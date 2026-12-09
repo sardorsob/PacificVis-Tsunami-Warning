@@ -268,11 +268,25 @@ describe("story view — exits, cancels and repairs", () => {
     expect(renderToStaticMarkup(<StoryView {...input()}/>)).toContain("Rows &amp; sources");
     expect(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>)).not.toContain("Rows &amp; sources");
   });
-  it("labels Compare as closable when on, and never offers A as B", () => {
-    const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
-    expect(html).toContain("Close compare ✕");
-    expect(html).not.toMatch(/<option value="1617760"/);
-    expect(renderToStaticMarkup(<StoryView {...input({ pinned: null })}/>)).toContain("Choose B…");
+  it("shows just the Compare toggle while idle, even if a B station is pinned", () => {
+    for (const step of [1, 4] as const) {
+      const html = renderToStaticMarkup(<StoryView {...input({ step })}/>);
+      expect(html).toContain('aria-pressed="false">⇄ Compare</button>');
+      expect(html).not.toContain("Pinned station B");
+      expect(html).not.toContain("Both share the UTC axis and the clock");
+    }
+  });
+  it("shows the pinned B picker after the close action on a linked or authored Compare scene", () => {
+    for (const search of ["?step=explore&cmp=1", "?step=5"]) {
+      const { params } = parseStoryParams(search, STORY_EVENT_ID);
+      const html = renderToStaticMarkup(<StoryView {...input(params)}/>);
+      expect(html).toMatch(/aria-pressed="true">Close compare ✕<\/button><label[^>]*class="story-compare__pick"/);
+      expect(html).toContain("Pinned station B");
+      expect(html).toContain('<option value="saip" selected="">');
+      expect(html).not.toMatch(/<option value="1617760"/);
+      expect(html).toContain("Both share the UTC axis and the clock");
+    }
+    expect(renderToStaticMarkup(<StoryView {...input({ compare: true, pinned: null })}/>)).toContain("Choose B…");
   });
   it("lets the reader leave the story view and resume the step they left", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: "explore", from: 4 })}/>);

@@ -410,6 +410,11 @@ describe("the step panel in every view", () => {
       onDismissIssues={noop} onState={noop} entry={illapel} events={index.events} onEvent={noop} onAllEvents={noop} arrivals={illapelFile} initialSize={{ w: 1440, h: 900 }}/>);
     expect(html).toContain("9 of 10"); expect(html).toContain("The same question, another earthquake");
     expect(html).toContain("At Hilo, NTWC&#x27;s published estimate was 13:09 UTC on 17 September");
+    const readingOrder = [`<h1`, 'id="story-step-title"', "At Hilo, NTWC&#x27;s published estimate", ">Next</button>",
+      ">Return to this step</button>", ">Skip to free exploration</button>", "Colour shows the published hour"];
+    const positions = readingOrder.map(text => html.indexOf(text));
+    expect(positions.every(position => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(html).toContain('story-lens-title__name">Test 1617760<');
     expect(html).not.toContain("unknown station");
   });

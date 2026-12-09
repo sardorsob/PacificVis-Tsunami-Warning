@@ -409,13 +409,16 @@ export function StoryView(props: StoryViewProps) {
     {wide && views}{events}
     {list.length > 0 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
       {params.compare ? "Close compare ✕" : "⇄ Compare"}</button>
-    <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
-      <select value={state.pinnedStationId ?? ""} onChange={e => dispatch({ type: "pin", id: e.target.value })}>
-        {state.pinnedStationId === null && <option value="">Choose B…</option>}
-        {list.filter(s => s.station_id !== state.selectedStationId || s.station_id === state.pinnedStationId)
-          .map(s => <option key={s.station_id} value={s.station_id}>{s.name}</option>)}
-      </select></label>
-    <p className="story-small">B is pinned while A follows the lens. Both share the UTC axis and the clock; heights stay station-local.</p></>}
+      {params.compare && <>
+        <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
+          <select value={state.pinnedStationId ?? ""} onChange={e => dispatch({ type: "pin", id: e.target.value })}>
+            {state.pinnedStationId === null && <option value="">Choose B…</option>}
+            {list.filter(s => s.station_id !== state.selectedStationId || s.station_id === state.pinnedStationId)
+              .map(s => <option key={s.station_id} value={s.station_id}>{s.name}</option>)}
+          </select></label>
+        <p className="story-small">B is pinned while A follows the lens. Both share the UTC axis and the clock; heights stay station-local.</p>
+      </>}
+    </>}
   </section>;
   const bar = <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;

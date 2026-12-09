@@ -69,19 +69,19 @@ export const kicker = (originUtc: string) => `Pacific · ${utcDate(originUtc)}`;
 /** The page kicker and title: top of the column when wide, top of the sheet otherwise. */
 export const ColumnHead = ({ originUtc, title = "How the published tsunami clock spread" }: { originUtc: string; title?: string }) => <>
   <p className="story-kicker">{kicker(originUtc)}</p><h1 className="story-title">{title}</h1></>;
-/** Editorial column: what this is, the clock, a strip tied to the lens, the legend, then step or station controls. */
+/** Editorial column: title and guided step first, then clock, legend and station details. */
 export function ClockColumn({ t, entry, stationName, counts, lead, children, alert, className = "", title, label = "Story",
   head, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
   const sampleCounts = stationName && counts?.some(c => c !== null) ? counts : null;
   const max = sampleCounts ? Math.max(0, ...sampleCounts.map(c => c ?? 0)) : 0, originUtc = entry.origin_time_utc, listed = !!entry.layers;
   return <aside className={`story-column ${className}`} aria-label={label}>
     {head && <ColumnHead originUtc={originUtc} title={title}/>}
+    {lead}
     {/* Without listed contours, Notes (in `alert`) says so instead. */}
     {listed && <p className="story-small">NOAA/NCEI travel-time contours, one line per hour after the {utcAt(originUtc, 0)} {placeName(entry.label)} origin.</p>}
     {/* The colour key sits with the contour map's line, on the ramp the slider's track uses, so it never reads as the samples strip's key. */}
     {listed && <p className="story-legend"><span className="story-ramp" style={{ background: RAMP_GRADIENT }} aria-hidden="true"/><b>Colour shows the published hour</b>: not wave height, not a reported time, and not when a warning was issued.</p>}
     {alert}
-    {lead}
     <p className="story-bigclock">{clockLabel(t)}</p>
     <p className="story-utc">{utcAt(originUtc, t)} · {utcDayAt(originUtc, t)}</p>
     {stationName && !sampleCounts
