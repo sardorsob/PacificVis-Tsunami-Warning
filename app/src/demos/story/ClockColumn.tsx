@@ -3,7 +3,7 @@ import type { SliceRecords } from "../slices";
 import type { EventEntry, StationRecords } from "../types";
 import type { ArrivalDisplay } from "./arrivals";
 import { clockLabel, T_MAX, utcAt, utcDate, utcDayAt } from "./clock";
-import { contourColour } from "./palette";
+import { contourColour, RAMP_GRADIENT } from "./palette";
 import { placeName, ReportMark } from "./StoryMap";
 
 /** Samples with a raw value in each hour after origin; null where the loaded window does not cover the whole hour. */
@@ -31,7 +31,7 @@ function Strip({ counts, t, label }: { counts: (number | null)[] | null; t: numb
       return <rect key={i} x={x} y={h - bh} width={cw - 1} height={bh} rx={1} fill={past || cur ? contourColour(i + 1) : "var(--story-muted)"}
         opacity={past ? 1 : cur ? 0.7 : 0.28}/>; })}
     <line x1={(t / T_MAX) * w} x2={(t / T_MAX) * w} y1={0} y2={h} className="story-strip__now"/>
-    {[0, 10, 20, 30].map(v => <text key={v} x={Math.min(w - 10, (v / T_MAX) * w)} y={h + 12} textAnchor={v ? "middle" : "start"}
+    {[0, 10, 20, 30].map(v => <text key={v} x={(v / T_MAX) * w} y={h + 12} textAnchor={v === 0 ? "start" : v === T_MAX ? "end" : "middle"}
       className="story-strip__tick">{v} h</text>)}
   </svg>;
 }
@@ -72,21 +72,28 @@ export const ColumnHead = ({ originUtc, title = "How the published tsunami clock
 /** Editorial column: what this is, the clock, a strip tied to the lens, the legend, then step or station controls. */
 export function ClockColumn({ t, entry, stationName, counts, lead, children, alert, className = "", title, label = "Story",
   head, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
-  const max = counts ? Math.max(0, ...counts.map(c => c ?? 0)) : 0, originUtc = entry.origin_time_utc, listed = !!entry.layers;
+  const sampleCounts = stationName && counts?.some(c => c !== null) ? counts : null;
+  const max = sampleCounts ? Math.max(0, ...sampleCounts.map(c => c ?? 0)) : 0, originUtc = entry.origin_time_utc, listed = !!entry.layers;
   return <aside className={`story-column ${className}`} aria-label={label}>
     {head && <ColumnHead originUtc={originUtc} title={title}/>}
     {/* Without listed contours, Notes (in `alert`) says so instead. */}
     {listed && <p className="story-small">NOAA/NCEI travel-time contours, one line per hour after the {utcAt(originUtc, 0)} {placeName(entry.label)} origin.</p>}
+    {/* The colour key sits with the contour map's line, on the ramp the slider's track uses, so it never reads as the samples strip's key. */}
+    {listed && <p className="story-legend"><span className="story-ramp" style={{ background: RAMP_GRADIENT }} aria-hidden="true"/><b>Colour shows the published hour</b>: not wave height, not a reported time, and not when a warning was issued.</p>}
     {alert}
     {lead}
     <p className="story-bigclock">{clockLabel(t)}</p>
     <p className="story-utc">{utcAt(originUtc, t)} · {utcDayAt(originUtc, t)}</p>
-    <p className="story-small"><b>{stationName ? `Samples per hour in ${stationName}'s record` : listed ? "Published hours on the map" : "Hours after the earthquake"}</b>
-      {stationName ? ` (busiest hour: ${max})` : ""}</p>
-    <Strip counts={counts} t={t} label={stationName
-      ? `Samples per hour after the earthquake in ${stationName}'s record; dashed where no record is loaded`
-      : listed ? "Published contour hours lit up to the clock" : "Hours after the earthquake, lit up to the clock"}/>
-    {listed && <p className="story-legend"><b>Colour shows the published hour</b>: not wave height, not a reported time, and not when a warning was issued.</p>}
+    {stationName && !sampleCounts
+      ? <p className="story-small">Sample counts unavailable for {stationName} in this window.</p>
+      : <>
+        <p className="story-small"><b>{sampleCounts ? `Samples per hour in ${stationName}'s record` : listed ? "Published hours on the map" : "Hours after the earthquake"}</b>
+          {sampleCounts ? ` (busiest hour: ${max})` : ""}</p>
+        <Strip counts={sampleCounts} t={t} label={sampleCounts
+          ? `Samples per hour after the earthquake in ${stationName}'s record; dashed where the selected window does not cover the full hour`
+          : listed ? "Published contour hours lit up to the clock" : "Hours after the earthquake, lit up to the clock"}/>
+        {sampleCounts && <p className="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock</p>}
+      </>}
     {reported === "rejected"
       ? <p className="story-legend">The reported-times file was rejected, so no published estimates or reported times are shown.</p>
       : reported && <ReportedKey d={reported} open={keyOpen}/>}

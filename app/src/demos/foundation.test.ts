@@ -1,5 +1,5 @@
 import { describe,expect,it } from "vitest";
-import { localYDomain,pointPath,selectWindow } from "./chart";
+import { localYDomain,pointPath,selectWindow,yAxis } from "./chart";
 import { LatestRequest,utcMicros } from "./loader";
 import { eventSearch,parseEvent,parseState,serializeState } from "./state";
 import { noRecordsView,sliceView } from "./slices";
@@ -29,6 +29,16 @@ describe("asset-independent chart and exact-time invariants",()=>{
     expect(localYDomain([{raw_value:0},{raw_value:10},{raw_value:null}],"raw_value")).toEqual([-0.5,10.5]);
     expect(localYDomain([{raw_value:5000},{raw_value:5001}],"raw_value")).toEqual([4999.95,5001.05]);
     expect(localYDomain([{raw_value:null}],"raw_value")).toBe(null);
+  });
+  it("formats overview y ticks at the axis step's precision (three significant digits), never at full source precision",()=>{
+    const dart=yAxis(localYDomain([{raw_value:5661.44361},{raw_value:5664.30501}],"raw_value")!);
+    expect(dart.ticks.map(t=>t.label)).toEqual(["5,661.30","5,662.87","5,664.45"]);
+    const coastal=yAxis(localYDomain([{raw_value:1.2919},{raw_value:2.7454}],"raw_value")!);
+    expect(coastal.ticks.map(t=>t.label)).toEqual(["1.219","2.019","2.818"]);
+    expect(yAxis([-0.5500001,0.55]).ticks.map(t=>t.label)).toEqual(["-0.550","0.000","0.550"]);   // never "-0.000"
+    // The gutter fits the longest label (about 8 px a character at the 12 px tick size, with room for the large-screen scale).
+    expect(dart.left).toBeGreaterThanOrEqual(8*8);
+    expect(coastal.left).toBeLessThan(dart.left);
   });
   it("makes independent point marks rather than connecting across a blank",()=>{
     expect(pointPath([row("2011-03-11T00:00:00Z",0),row("2011-03-11T00:02:00Z",null)],"raw_value",()=>10,()=>20)).toBe("M10,20h0.01");

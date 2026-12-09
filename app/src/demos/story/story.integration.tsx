@@ -15,7 +15,7 @@ import { eventOption } from "./ViewSwitch";
 import { ThreeClocks } from "./ThreeClocks";
 import { StationCard } from "../StationCard";
 import { loadBasemap, loadGeometry, loadStation, loadViewManifest } from "../slices";
-import { EventsDemo, loadFirst, LoadedDemo } from "../DemoApp";
+import { basemapFor, EventsDemo, loadFirst, LoadedDemo, loadMap } from "../DemoApp";
 import { parseEvent, parseState } from "../state";
 import { EventsView, type EventsViewProps } from "./EventsView";
 import type { AnySelection, AnyStation, DemoGeometry, EventEntry, StationSelection } from "../types";
@@ -180,7 +180,7 @@ describe("story view against the accepted local bundles", () => {
       onEvent: noop, onAllEvents: noop };
     const cursorMs = Date.parse(manifest.event.origin_time_utc) + 7.5 * 3_600_000;
     const card = (selection: StationSelection, role: "selected" | "pinned") => renderToStaticMarkup(<StationCard selection={selection} role={role}
-      windowId={windowId} productKey={state.productKey} cursorMs={cursorMs} onOpenEvidence={noop} onRetryStation={noop}/>);
+      windowId={windowId} productKey={state.productKey} cursorMs={cursorMs} onOpenEvidence={noop} onRetryStation={noop} compact/>);   // compact in the arms (L11)
     return { html: renderToStaticMarkup(<StoryView {...props}/>), cards: [card(props.selected, "selected"), card(props.pinned, "pinned")] };
   };
   it("Station lens shows Hilo's and Saipan's real cards on the shared clock without reprocessing", () => {
@@ -198,12 +198,12 @@ describe("story view against the accepted local bundles", () => {
   });
 });
 
-// Every listed event, opened the way DemoApp opens one: the manifest by its schema (or none), geometry and basemap, contours when listed,
-// the reported-times file, and station A's record.
+// Every listed event, opened the way DemoApp opens one: the manifest by its schema (or none), the map (geometry, and the basemap only without listed
+// contours), contours when listed, the reported-times file, and station A's record.
 const noop = () => undefined, byId = (id: string) => eventsIndex.events.find(e => e.event_id === id)!;
 async function open(entry: EventEntry) {
   const manifest = await loadViewManifest(entry, undefined, localFetch);
-  const [geometry, basemap, layers, arrivals] = await Promise.all([loadGeometry(manifest, entry, undefined, localFetch), loadBasemap(eventsIndex, undefined, localFetch),
+  const [[geometry, basemap], layers, arrivals] = await Promise.all([loadMap(eventsIndex, entry, manifest, undefined, localFetch),
     entry.layers ? loadLayers(entry, undefined, localFetch) : null, loadArrivals(entry, undefined, localFetch)]);
   const { state, issues } = parseState(entry.event_id === eventsIndex.default_event_id ? "" : `?event=${entry.event_id}`, manifest);
   const station = (manifest.stations as readonly AnyStation[]).find(s => s.station_id === state.selectedStationId);
@@ -298,6 +298,42 @@ describe("Checker round 1 on the real bundles", () => {
   });
   it("writes every listed magnitude with at least one decimal", () => {
     for (const e of eventsIndex.events) expect(eventOption(e), e.event_id).toMatch(/ · M\d+\.\d+$/);
+  });
+});
+
+describe("opening an event: the basemap only without a layers coastline (demo-bundle.md, Map layers for other events; Sizes)", () => {
+  const basemapUrl = `/data/${eventsIndex.basemap!.path}`;
+  /** An event's first screen before any station record, file by file as LoadedDemo's effects ask for them: the map, the contours when listed (and,
+   * if they fail, the basemap fallback), and the reported-times file. `fail` makes matching requests fail. */
+  async function opened(search: string, fail?: RegExp) {
+    const asked: string[] = []; let bytes = 0;
+    const request = async (u: string | URL | Request) => { const url = String(u); asked.push(url); if (fail?.test(url)) throw new TypeError("test-only network failure");
+      const b = await (await localFetch(u)).arrayBuffer(); bytes += b.byteLength; return new Response(b); };
+    const l = await loadFirst(search, undefined, request); if (!l.manifest) throw new Error("expected an event view");
+    const [map, failed] = await Promise.all([loadMap(eventsIndex, l.entry, l.manifest, undefined, request),
+      l.entry.layers ? loadLayers(l.entry, undefined, request).then(() => false, () => true) : false, loadArrivals(l.entry, undefined, request)]);
+    const fallback = failed ? await basemapFor(eventsIndex, l.entry, true, undefined, request) : null;   // the effect runs on a layers error only
+    return { asked, bytes, label: l.entry.label, coastline: map[1] ?? fallback };
+  }
+  it("opens Tōhoku and Illapel on their layers coastline, without the basemap, and Tōhoku within 3 MB", async () => {
+    const tohoku = await opened("?step=1"), illapel = await opened("?event=us20003k7a");
+    expect([tohoku.label, illapel.label]).toEqual(["Tōhoku, Japan", "Illapel, Chile"]);
+    expect(tohoku.asked).not.toContain(basemapUrl); expect(illapel.asked).not.toContain(basemapUrl);
+    expect([tohoku.coastline, illapel.coastline]).toEqual([null, null]);
+    console.info("Tōhoku first screen before any station record", { files: tohoku.asked.length, bytes: tohoku.bytes });
+    expect(tohoku.bytes).toBeLessThanOrEqual(3_000_000);
+  });
+  it("opens Adak and Haida Gwaii, which list no contours, on the basemap", async () => {
+    for (const search of ["?event=usp0007jcu", "?event=usp000juhz"]) {
+      const o = await opened(search);
+      expect(o.asked.filter(u => u === basemapUrl), o.label).toHaveLength(1);
+      expect(o.coastline?.parts.length, o.label).toBeGreaterThan(0);
+    }
+  });
+  it("falls back to the basemap when a listed layers bundle fails, so the map keeps a coastline", async () => {
+    const o = await opened("?step=1", new RegExp(tohokuEntry.layers!.bundle_id));
+    expect(o.asked.filter(u => u === basemapUrl)).toHaveLength(1);
+    expect(o.coastline?.parts.length).toBeGreaterThan(0);
   });
 });
 
@@ -396,6 +432,7 @@ describe("the guided story on the real bundles: a plain link, then Next from ste
         const shown = text(html);
         expect(shown, `step ${id}`).toContain(`${id + 1} of 10${STEPS[id].title}`);
         expect(shown, `step ${id}`).toContain(READ[id] ?? (STEPS[id].body as string));
+        expect(shown, `step ${id} enters on its own scene`).not.toContain("moved away from this step");
         if (id === 9) { expect(html).not.toMatch(/>Next<\/button>/); expect(html).toContain(">Open this event</button>"); break; }
         next();
         const [[entry, , url]] = history.pushState.mock.calls;   // Next pushes exactly one entry

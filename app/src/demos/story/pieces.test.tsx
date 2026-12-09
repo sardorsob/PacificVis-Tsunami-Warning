@@ -93,6 +93,27 @@ describe("StationCard — one station's full record on the shared clock", () => 
     expect(failed.onRetryStation).toHaveBeenCalledExactlyOnceWith("1617760");
     expect(renderToStaticMarkup(<StationCard {...failed}/>)).toContain("test hash mismatch");
   });
+  it("compact (Station lens): identity → chart → short support → evidence actions, with window, exact values, support and source in one disclosure (L11)", () => {
+    const url = "https://example.org/test-record", withUrl = { ...stations[0], source: { ...stations[0].source, url } };
+    const html = renderToStaticMarkup(<StationCard {...card({ ...ready(stations[0]), station: withUrl }, { compact: true })}/>);
+    const at = (s: string) => { const i = html.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
+    const order = ['class="story-card__head"', 'class="record-chart"', 'class="support-view support-view--compact"', ">Publisher record ↗<",
+      ">Rows &amp; sources", '<details class="story-card__more"><summary>Details</summary>'];
+    expect(order.map(at)).toEqual([...order.map(at)].sort((x, y) => x - y));
+    expect(html).toContain('height="140"');
+    // The disclosure shares the evidence actions' row (it takes the full width once open), so the closed card spends one row on them.
+    expect(html).toMatch(/<footer class="story-card__source"><div><a [^>]*>Publisher record ↗<\/a><button[^>]*>Rows &amp; sources<\/button><details class="story-card__more">/);
+    const details = html.slice(at('<details class="story-card__more">'));
+    for (const s of ["Shared window · [", "First 0 at", 'class="support-view"', "What supports this record", "Source: Test publisher", "Source time basis"])
+      expect(details, s).toContain(s);
+    expect(html.slice(0, at("<details")).match(/Source time basis|What supports this record|First 0 at/)).toBeNull();
+    // A schema-2 card discloses its window line, full support and source line the same way.
+    const slice = renderToStaticMarkup(<StationCard {...card({ station: { ...sliceStation, source: { ...sliceStation.source, url } }, status: "ready",
+      records: sliceRecords, error: null }, { compact: true })}/>);
+    const more = slice.slice(slice.indexOf('<details class="story-card__more">'));
+    for (const s of ["6 hours before to 30 hours after the origin · [", "What supports this record", "vertical datum STND"]) expect(more, s).toContain(s);
+    expect(slice.indexOf("Source file ↗")).toBeLessThan(slice.indexOf("<details"));
+  });
   it("says plainly when no reference is pinned", () => {
     expect(renderToStaticMarkup(<NoReference/>)).toContain("No reference pinned");
   });
@@ -204,6 +225,19 @@ describe("SliceChart — a schema-2 record, one line per segment", () => {
       counts: { rows: 0, blank: 0, duplicates_dropped: 0, outside_window: 0, backward_steps: 0 } }} role="selected"/>);
     expect(empty).toContain("This record has no rows in the display window.");
     expect(empty).not.toContain("record-points");
+  });
+});
+
+describe("record charts — overview ticks at display precision, exact values kept", () => {
+  it("labels both charts' y ticks with yAxis and keeps First/Last at source precision", () => {
+    const slice = renderToStaticMarkup(<SliceChart station={sliceStation} records={sliceRecords} role="selected"/>);
+    expect(slice).toMatch(/text-anchor="end">0\.950<.*text-anchor="end">1\.500<.*text-anchor="end">2\.050</);
+    const precise = { ...records(stations[0]) };
+    precise.rows = [{ ...precise.rows[0], raw_value: 5661.44361 }, { ...precise.rows[0], observation_id: "test-2", observed_at_utc: "2011-03-11T01:00:00Z", raw_value: 5664.30501 }];
+    const html = renderToStaticMarkup(<StationCard {...card({ ...ready(stations[0]), records: precise })}/>);
+    expect(html).toMatch(/text-anchor="end">5,661\.30<.*text-anchor="end">5,662\.87<.*text-anchor="end">5,664\.45</);
+    expect(html).toContain("First 5,661.44361 at");
+    expect(html).toContain("Last 5,664.30501 at");
   });
 });
 

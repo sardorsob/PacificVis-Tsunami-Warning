@@ -12,7 +12,7 @@ import { nearestHours, pointBetween, type Coastline, type Pt, type StoryLayers }
 import { B_LENS_MAG, capture, LENS_MAG } from "./lensMath";
 import { Lens } from "./Lens";
 import { distinct, historyPrev, reduce, stepFocus, type NavEvent, type NavResult, type StoryNav } from "./nav";
-import { ownStep, STEPS, STORY_EVENT_ID, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
+import { offScene, ownStep, STEPS, STORY_EVENT_ID, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
 import { centreOn, clampK, fitView, originLabel, Overlay, PACIFIC_CROP, pinchView, placeName, toMap, toScreen, useStage, WorldDefs, zoomAt } from "./StoryMap";
 import type { KLimits, MapStation, View } from "./StoryMap";
 import { Z_MAX, Z_MIN, type StoryParams } from "./url";
@@ -57,8 +57,10 @@ type StepAction = "back" | "next" | "returnToStep" | "explore";
 /** A guided step's panel, in every view that has steps: its position ("1 of 10"), title and body, Back (inert on the first step), Next (none on the last:
  * the reader picks an event there), Return to this step where the view has it, and Skip. Hook-free; the heading takes focus as it mounts when its step
  * was entered across a remount (stepFocus). */
-export function StepPanel({ step, body, onNav, canReturn = true, children }: { step: StoryStep; body: string; onNav: (type: StepAction) => void;
-  canReturn?: boolean; children?: ReactNode }) {
+export function StepPanel({ step, body, onNav, canReturn = true, away = false, children }: { step: StoryStep; body: string; onNav: (type: StepAction) => void;
+  canReturn?: boolean;
+  /** The screen has moved away from the step's scene (offScene): one plain line beside Return to this step. Nothing resets on its own. */
+  away?: boolean; children?: ReactNode }) {
   const n = step.id + 1;
   return <section className="story-step" aria-label={`Story step ${n} of ${STEPS.length}`}>
     <p className="story-kicker">{n} of {STEPS.length}</p>
@@ -68,6 +70,7 @@ export function StepPanel({ step, body, onNav, canReturn = true, children }: { s
     {children}
     <div className="story-step__nav"><button type="button" aria-disabled={step.id === 0} onClick={() => onNav("back")}>Back</button>
       {step.id < STEPS.length - 1 && <button type="button" onClick={() => onNav("next")}>Next</button>}</div>
+    {canReturn && away && <p className="story-small">You have moved away from this step's scene.</p>}
     <p className="story-step__links">
       {canReturn && <><button type="button" className="story-link" onClick={() => onNav("returnToStep")}>Return to this step</button>{" "}</>}
       <button type="button" className="story-link" onClick={() => onNav("explore")}>Skip to free exploration</button></p>
@@ -88,7 +91,9 @@ export function StoryView(props: StoryViewProps) {
   const root = useRef<HTMLElement>(null), svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState(() => props.initialSize
     ?? (typeof window === "undefined" ? { w: 1440, h: 848 } : { w: window.innerWidth, h: window.innerHeight }));
-  const L = layoutFor(size.w, size.h, lens ? 420 : 330), motionOK = !reducedMotion();
+  /** The top-right panel's bottom, measured after each wide render (0 until then): the right arm starts below it. */
+  const [panelBottom, setPanelBottom] = useState(0);
+  const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom), motionOK = !reducedMotion();
   const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = useStage(manifest, geometry, layers, props.basemap, props.entry);
   const between = useMemo(() => { const a = anchors.get(10); return a ? pointBetween(contours, a, 11) : null; }, [anchors, contours]);
   const reported = useMemo(() => props.arrivals && props.arrivals !== "rejected" ? arrivalDisplay(props.arrivals) : props.arrivals ?? null, [props.arrivals]);
@@ -313,6 +318,11 @@ export function StoryView(props: StoryViewProps) {
   // Side-arm heights, for centring them on the lens (wide story only): measured after every render, before paint, so a record
   // that finishes loading re-centres its arm without a visible jump. Unchanged heights stop the loop.
   const [armH, setArmH] = useState<[number, number]>([0, 0]);
+  // The panel's rows (views, event select, Compare and its note) wrap with the panel's width and the event's name: measured, before paint.
+  useLayoutEffect(() => {
+    const p = L.mode === "wide" ? root.current?.querySelector<HTMLElement>(".story-compare") : null, bottom = p ? p.offsetTop + p.offsetHeight : 0;
+    setPanelBottom(b => b === bottom ? b : bottom);
+  });
   useLayoutEffect(() => {
     const el = root.current; if (!el || L.mode !== "wide" || lens) return;
     const [a = 0, b = 0] = [...el.querySelectorAll<HTMLElement>(".story-arm--side")].map(x => x.offsetHeight);
@@ -365,8 +375,12 @@ export function StoryView(props: StoryViewProps) {
   const alert = <><Notes {...props}/>{stepsError && <div role="alert" className="story-alert"><p>{stepsError}</p></div>}</>;
   // Reduced motion: the step's play becomes a jump to its end, so a link that opens at the start still has a way there.
   const canPlayStep = !!stepNow?.play && !clockOff && !clock.playing && t < stepNow.play[1];
+  // The screen against the step's scene; a glide in flight is the step arriving, not the reader moving away.
+  const stepPoint = stepNow && stepTarget(stepNow);
+  const offStep = !!stepNow && !pending.current && offScene(stepNow, { subject: lensStation, nearTarget: !!stepPoint && away(stepPoint) < reach(view),
+    b: state.pinnedStationId, compare: params.compare, t });
   const lead = stepNow && !stepsError ? <StepPanel step={stepNow} body={stepBody(stepNow, { events: props.events, entry, arrivals: shownArrivals(props.arrivals) })}
-    onNav={type => dispatch({ type })}>
+    onNav={type => dispatch({ type })} away={offStep}>
     {canPlayStep && (motionOK
       ? <button type="button" className="story-step__play" onClick={() => clock.play(...stepNow.play!)}>▶ Play this step</button>
       : <button type="button" className="story-step__play" onClick={() => clock.seek(stepNow.play![1])}>
@@ -388,9 +402,11 @@ export function StoryView(props: StoryViewProps) {
     lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={lens ? "Station lens" : undefined} head={wide}
     label={lens ? "Station lens" : "Story"} reported={reported} keyOpen={!lens} providers={recordProviders(manifest)}>{extra}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
-  const compare = lens ? <div className="story-panel story-compare" style={panelWidth}><ViewSwitch view="radial" onView={switchView}/>{events}</div>
+  // Sheets carry the view switch in their sticky header instead (L10).
+  const views = <ViewSwitch view={lens ? "radial" : "story"} onView={switchView}/>;
+  const compare = lens ? <div className="story-panel story-compare" style={panelWidth}>{wide && views}{events}</div>
     : <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
-    <ViewSwitch view="story" onView={switchView}/>{events}
+    {wide && views}{events}
     {list.length > 0 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
       {params.compare ? "Close compare ✕" : "⇄ Compare"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
@@ -403,9 +419,11 @@ export function StoryView(props: StoryViewProps) {
   </section>;
   const bar = <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;
-  // Station lens: A's and B's full cards in the side arms (scrolling inside the arm above the clock bar when wide), the caveat below.
+  // Station lens: A's and B's compact cards in the side arms (full detail in each card's disclosure; a card that still overflows scrolls in its arm,
+  // its identity held at the top), the caveat below.
   const cursorMs = Date.parse(origin) + t * 3_600_000, armMax = (top: number) => wide ? { maxHeight: L.armBottom - top } : {};
-  const card = { windowId: state.windowId, productKey: state.productKey, cursorMs, onOpenEvidence: props.onOpenEvidence, onRetryStation: props.onRetryStation };
+  const card = { windowId: state.windowId, productKey: state.productKey, cursorMs, onOpenEvidence: props.onOpenEvidence, onRetryStation: props.onRetryStation,
+    compact: true };
   const file = shownArrivals(props.arrivals);
   const clocks = (s: AnySelection) => file && <ThreeClocks arrivals={file} t={t} stations={[{ id: s.station.station_id, name: s.station.name }]}/>;
   const cards = lens && <>
@@ -443,7 +461,7 @@ export function StoryView(props: StoryViewProps) {
         bId={b?.station.station_id ?? null} marks={reported && reported !== "rejected" ? reported.marks : undefined} origin={originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">
         {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={lens ? L.cy - L.r + 6 : leadY(L.record, armH[0])}/>
-          <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.cy - L.r + 6 : leadY(L.support, armH[1])}/>
+          <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>
           <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/></>}
         {bTarget && <path className="story-lead-b"
           d={`M${bSlot[0]} ${bSlot[1] - L.bR}Q${(bSlot[0] + bTarget[0]) / 2} ${Math.min(bSlot[1], bTarget[1]) - 60} ${bTarget[0]} ${bTarget[1]}`}/>}
@@ -461,14 +479,22 @@ export function StoryView(props: StoryViewProps) {
     <div className="story-lens-title" style={{ left: L.cx, top: L.titleBottom, maxWidth: L.titleW }}>
       <p className="story-lens-title__name">{title.name}</p><p className="story-lens-title__sub">{title.sub}</p></div>
     {wide ? <>{arms}{column}{compare}{bar}</>
-      : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}>
+      : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}
+        onFocusCapture={({ currentTarget: sheet, target }) => {
+          const header = sheet.querySelector(".story-sheet__top");
+          if (!header || header.contains(target)) return;
+          // Native focus scrolling sees the scrollport, not the header covering its top.
+          const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
+          if (coveredBy > 0) sheet.scrollTop -= coveredBy;
+        }}>
         <div className="story-sheet__top"><div className="story-sheet__head"><ColumnHead originUtc={origin} title={lens ? "Station lens" : undefined}/></div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
-            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button></div>
+            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{views}</div>
         {lead}
         {!lens && stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
-        {lens ? <>{bar}{column}{arms}{compare}</> : <>{bar}{arms}{compare}{column}</>}
+        {/* Records come straight after the clock: Station lens's compact cards, then its column (strip, keys, station tools) and the event select. */}
+        {lens ? <>{bar}{arms}{column}{compare}</> : <>{bar}{arms}{compare}{column}</>}
       </div>}
     <p className="story-sr" aria-live="polite">{said}</p>
   </main>;

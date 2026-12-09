@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DemoApp } from "../DemoApp";
 import { NoReference, StationCard } from "../StationCard";
 import type { DemoGeometry, DemoManifest, DemoState, EventEntry, StationMetadata, StationRecords, StationSelection } from "../types";
+import { ClockColumn } from "./ClockColumn";
 import type { StoryArrivals } from "./arrivals";
 import { ArrivalsView } from "./ArrivalsView";
 import type { StoryLayers } from "./layers";
@@ -15,6 +16,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { StepPanel, StoryView, type StoryViewProps } from "./StoryView";
 import { STEPS, STORY_EVENT_ID } from "./steps";
 import { parseStoryParams, type StoryParams } from "./url";
+import { reduce } from "./nav";
 
 // Typed test-only inputs. Never imported by a runtime renderer or scientific bundle.
 const STATION_IDS = ["1617760", "1770000", "21413", "21418", "32401", "46411", "9419750", "9461380", "saip", "valp"];
@@ -105,6 +107,18 @@ describe("story view — stage, lens and arms", () => {
 });
 
 describe("story view — clock, legend and compare", () => {
+  it("does not draw sample-count bars or a busiest hour for a station with no covered hour", () => {
+    const props = { t: 0, entry: tohoku, stationName: "Test harbour", head: false, alert: null, children: null };
+    for (const counts of [null, Array<null>(30).fill(null)]) {
+      const markup = renderToStaticMarkup(<ClockColumn {...props} counts={counts}/>);
+      expect(markup).toContain("Sample counts unavailable");
+      expect(markup).not.toContain("busiest hour");
+      expect(markup).not.toContain('aria-label="Samples per hour');
+    }
+    const observedZero = renderToStaticMarkup(<ClockColumn {...props} counts={[0, ...Array<null>(29).fill(null)]}/>);
+    expect(observedZero).toContain("busiest hour: 0");
+    expect(observedZero).toContain("dashed: hour not fully covered by the selected window");
+  });
   it("shows the clock reading, its UTC day and the colour legend", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ t: 7.5 })}/>);
     expect(html).toContain("+7 h 30 min");
@@ -122,6 +136,20 @@ describe("story view — clock, legend and compare", () => {
   it("disables the clock without the contour layer", () => {
     const html = renderToStaticMarkup(<StoryView {...input()} layers={null} layersError="missing"/>);
     expect(html).toMatch(/<button[^>]*class="story-play"[^>]*disabled/);
+  });
+  it("keys the colour with the contour line and its ramp, and the samples strip with its own key (L16)", () => {
+    for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
+      const html = renderToStaticMarkup(<StoryView {...input({ size })}/>);
+      // The colour key follows the contour map's line, on the ramp the slider's track uses; the strip's key follows the strip.
+      expect(html).toMatch(/one line per hour after the [^<]* origin\.<\/p><p class="story-legend"><span class="story-ramp"[^>]*><\/span><b>Colour shows the published hour<\/b>/);
+      expect(html).toMatch(/<svg class="story-strip"((?!<\/svg>).)*<\/svg><p class="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock<\/p>/);
+      expect(html.indexOf("Colour shows the published hour")).toBeLessThan(html.indexOf('class="story-strip"'));
+    }
+    // Over open ocean the strip shows published hours, not samples: no samples key.
+    expect(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>)).not.toContain("Bar height");
+  });
+  it("ends the strip's 30 h tick at its right edge, so the 12 px label is never cut (L07)", () => {
+    expect(renderToStaticMarkup(<StoryView {...input()}/>)).toMatch(/<text x="252" y="56" text-anchor="end" class="story-strip__tick">30 h<\/text>/);
   });
 });
 
@@ -155,6 +183,22 @@ describe("story view — guided steps and narrow layout", () => {
     expect(parseStoryParams("?step=explore&t=3&cmp=1", "other-event").params).toMatchObject({ step: "explore", t: 3, compare: true });
     expect(parseStoryParams("?step=4").params).toMatchObject({ step: 4, t: 7.5 });
   });
+  it("says plainly when the screen has moved away from the step's scene, beside Return to this step, and not on entry or after Return (L15)", () => {
+    const AWAY = "You have moved away from this step&#x27;s scene.";
+    const panel = (p: Partial<Parameters<typeof input>[0]>) => { const html = renderToStaticMarkup(<StoryView {...input(p)}/>);
+      return html.slice(html.indexOf('class="story-step"'), html.indexOf("Skip to free exploration")); };
+    // Entered as authored: step 1 on the epicentre at 0 h, step 4 on Hilo at 7.5 h, step 5 comparing Hilo with Saipan.
+    for (const p of [{ step: 1 as const, t: 0 }, { step: 4 as const, t: 7.5 }, { step: 5 as const, t: 7.5, compare: true }]) expect(panel(p)).not.toContain(AWAY);
+    // Station lens picked Valparaíso as A (its lens point rides along in the URL), then the reader switched to Story on step 1.
+    const moved = panel({ step: 1, t: 0, at: [18000, 0] });
+    expect(moved).toMatch(new RegExp(`<p class="story-small">${AWAY}</p><p class="story-step__links"><button[^>]*>Return to this step</button>`));
+    for (const p of [{ step: 1 as const, t: 3 }, { step: 4 as const, t: 7.5, compare: true }, { step: 5 as const, t: 7.5, compare: false }])
+      expect(panel(p), JSON.stringify(p)).toContain(AWAY);
+    // Return to this step restores the authored scene: the line goes.
+    const back = reduce({ t: 0, compare: false, step: 1, at: [18000, 0], z: 1, from: null, a: "valp", b: "saip" }, { type: "returnToStep" },
+      { motionOK: true, stationIds: STATION_IDS });
+    expect(panel({ step: 1, t: back.nav.t, at: back.nav.at, compare: back.nav.compare })).not.toContain(AWAY);
+  });
   it("leads on from step 6 with Next (step 7 is Reported times)", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: 6, t: 12, lensOverOcean: true })}/>);
     expect(html).toContain("7 of 10");
@@ -182,6 +226,20 @@ describe("story view — guided steps and narrow layout", () => {
     const short = renderToStaticMarkup(<StoryView {...input({ size: { w: 1280, h: 700 } })}/>);
     expect(short.match(/max-height:338px/g)).toHaveLength(2);    // side arms stop above the zoom buttons, then scroll
     expect(short).toContain("max-height:130px");                 // the read arm stops above the clock bar
+  });
+  it("keeps one sheet header with the title, Expand or Collapse and the view switch; nothing below repeats the switch (L10)", () => {
+    for (const view of ["story", "radial"] as const) for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
+      const html = renderToStaticMarkup(<StoryView {...input({ view, step: view === "story" ? 4 : "explore", size })}/>), label = `${view} ${size.w}×${size.h}`;
+      const at = (s: string) => { const i = html.indexOf(s); expect(i, `${label}: ${s}`).toBeGreaterThan(-1); return i; };
+      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', 'class="story-views"',
+        view === "story" ? 'class="story-step"' : 'class="story-panel story-clockbar"'];
+      expect(order.map(at), label).toEqual([...order.map(at)].sort((x, y) => x - y));
+      expect(html.match(/class="story-views"/g), label).toHaveLength(1);
+      expect(html, label).toContain('<option value="official20110311054624120_30" selected="">');   // the event select stays, in the panel below
+    }
+    // The wide stage keeps the switch in its top-right panel.
+    const wide = renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })}/>);
+    expect(wide.indexOf('class="story-views"')).toBeGreaterThan(wide.indexOf('class="story-panel story-compare"'));
   });
   it("opens the sheet on the page title, once, before the step or the clock", () => {
     for (const view of ["story", "radial"] as const) {
@@ -288,12 +346,22 @@ describe("map labels around the lens", () => {
 
 describe("Station lens — the story stage around one station", () => {
   const lens = (extra: Parameters<typeof input>[0] = {}) => input({ view: "radial", t: 7.5, ...extra });
+  // The arms hold compact cards (L11): the full detail sits in each card's disclosure.
   const common = (props: StoryViewProps) => ({ windowId: props.state.windowId, productKey: props.state.productKey, onOpenEvidence: noop,
-    onRetryStation: noop, cursorMs: Date.parse(props.manifest.event.origin_time_utc) + 7.5 * 3_600_000 });
-  it("shows A's and B's full cards on the shared clock", () => {
+    onRetryStation: noop, cursorMs: Date.parse(props.manifest.event.origin_time_utc) + 7.5 * 3_600_000, compact: true });
+  it("shows A's and B's compact cards on the shared clock", () => {
     const props = lens(), html = renderToStaticMarkup(<StoryView {...props}/>);
     expect(html).toContain(renderToStaticMarkup(<StationCard selection={props.selected!} role="selected" {...common(props)}/>));
     expect(html).toContain(renderToStaticMarkup(<StationCard selection={props.pinned!} role="pinned" {...common(props)}/>));
+  });
+  it("opens the phone sheet on the clock and A's compact record, before the column and the station tools (L03)", () => {
+    for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
+      const html = renderToStaticMarkup(<StoryView {...lens({ size })}/>), sheet = html.slice(html.indexOf("story-sheet story-sheet--"));
+      const at = (s: string) => { const i = sheet.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
+      const order = ['class="story-panel story-clockbar"', 'aria-label="Selected: Test station 1617760"', 'class="record-chart"',
+        'aria-label="Pinned reference: Test station saip"', 'class="story-strip"', 'aria-label="Stations and record controls"'];
+      expect(order.map(at), `${size.w}×${size.h}`).toEqual([...order.map(at)].sort((x, y) => x - y));
+    }
   });
   it("clears B without substitution: one chart, one support, and the no-reference card", () => {
     const html = renderToStaticMarkup(<StoryView {...lens({ pinned: null })}/>);
@@ -379,6 +447,13 @@ describe("Reported times (?view=times) — every listed report on the shared clo
     expect(html).toContain('style="--clock:25%"');
     expect(html).toContain("story-clockbar");
     expect(visible(html)).not.toMatch(/arrival|measured|error|wrong|late|warning time/i);
+  });
+  it("steps the clock one hour under reduced motion, with no play control", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener: noop, removeEventListener: noop }));
+    try {
+      const html = renderToStaticMarkup(<ArrivalsView {...times()} arrivals={arrivals}/>);
+      expect(html).toContain(">+1 h<"); expect(html).not.toMatch(/aria-label="Play /);
+    } finally { vi.unstubAllGlobals(); }
   });
   it("sorts by the URL's order", () => {
     const html = renderToStaticMarkup(<ArrivalsView {...times()} state={{ ...times().state, sort: "distance" }} arrivals={arrivals}/>);

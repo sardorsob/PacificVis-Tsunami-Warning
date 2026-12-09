@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatUtc, formatValue, localYDomain, pointPath, selectWindow } from "./chart";
+import { formatUtc, formatValue, localYDomain, pointPath, selectWindow, yAxis } from "./chart";
 import type { ProductKey, StationMetadata, StationRecords } from "./types";
 import { plotDateContext } from "./layout";
 import { SLICE_PRODUCT_LABEL, type SlicePoint, type SliceRecords, type SliceStation } from "./slices";
@@ -18,28 +18,36 @@ export function RecordChart({station,records,windowId,productKey,role,cursorMs,h
   const selected=useMemo(()=>selectWindow(records,windowId),[records,windowId]);
   const domain=useMemo(()=>localYDomain(selected.rows,productKey),[selected,productKey]);
   const product=station.products.find(p=>p.key===productKey)!;
-  const left=64,right=20,top=14,bottom=40;
+  const axis=domain?yAxis(domain):null,left=axis?.left??64,right=20,top=14,bottom=40;
   const start=Date.parse(selected.support.start_utc),end=Date.parse(selected.support.end_utc_exclusive);
   const x=(t:number)=>left+(t-start)/Math.max(1,end-start)*(width-left-right);
   const y=(v:number)=>domain?height-bottom-(v-domain[0])/(domain[1]-domain[0])*(height-top-bottom):0;
   const cursor=cursorMs!==undefined&&cursorMs>=start&&cursorMs<end?cursorMs:null;
   const [path,after]=useMemo(()=>{if(cursor===null)return [pointPath(selected.rows,productKey,x,y),""];const at=(r:{observed_at_utc:string})=>Date.parse(r.observed_at_utc)<=cursor;
     return [pointPath(selected.rows.filter(at),productKey,x,y),pointPath(selected.rows.filter(r=>!at(r)),productKey,x,y)];},[selected,productKey,width,domain,height,cursor]);
-  const valid=selected.rows.filter(r=>r[productKey]!==null);const first=valid[0],last=valid.at(-1);
+  const valid=selected.rows.filter(r=>r[productKey]!==null);
   const xTicks=width<480?[0,0.5,1]:[0,0.25,0.5,0.75,1];
   return <div className="record-chart" ref={container}>
     <h3>{product.label} <span>({product.units})</span></h3>
     <p className="chart-context">Datum: {station.vertical_reference} · UTC · station-local y-scale<span className="chart-date"> · {plotDateContext(selected.support.start_utc,selected.support.end_utc_exclusive)}</span></p>
     {domain&&product.available?<svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${station.name}: ${valid.length} actual ${product.label} measurements; independent station-local vertical scale. Points only; no interpolation.`}>
-      {[0,0.5,1].map(f=>{const v=domain[0]+f*(domain[1]-domain[0]);return <g key={f}><line className="chart-grid" x1={left} x2={width-right} y1={y(v)} y2={y(v)}/><text x={left-8} y={y(v)+4} textAnchor="end">{formatValue(v)}</text></g>;})}
+      {axis!.ticks.map(({v,label})=><g key={label}><line className="chart-grid" x1={left} x2={width-right} y1={y(v)} y2={y(v)}/><text x={left-8} y={y(v)+4} textAnchor="end">{label}</text></g>)}
       {xTicks.map(f=>{const t=start+f*(end-start);const iso=new Date(t).toISOString();return <text key={f} x={x(t)} y={height-16} textAnchor={f===0?"start":f===1?"end":"middle"}>{end-start>86400000?iso.slice(5,10):iso.slice(11,16)}</text>;})}
       <path d={path} className={`record-points record-points--${role}`} fill="none" strokeWidth="2.6" strokeLinecap="round"/>
       {cursor!==null&&<><path d={after} className={`record-points record-points--${role} record-points--after`} fill="none" strokeWidth="2.6" strokeLinecap="round"/><line className="clock-cursor" x1={x(cursor)} x2={x(cursor)} y1={top} y2={height-bottom}/></>}
     </svg>:<div className="chart-empty" role="status">{!product.available?`${product.label} is not available in this station’s source.`:`No non-null ${product.label} values in this reviewed window.`} No other product substituted.</div>}
-    {!compact&&<><p className="window-bounds">{windowId==="source_full"?"Station-specific full source · ":"Shared window · "}[{formatUtc(selected.support.start_utc)}, {formatUtc(selected.support.end_utc_exclusive)})</p>
-    {first&&last&&<p className="value-context">First {formatValue(first[productKey]!)} at {formatUtc(first.observed_at_utc)}<br/>Last {formatValue(last[productKey]!)} at {formatUtc(last.observed_at_utc)} · {valid.length.toLocaleString("en-US")} values</p>}</>}
+    {!compact&&<RecordValues records={records} windowId={windowId} productKey={productKey}/>}
   </div>;
 }
+/** The window's exact bounds and the first and last values at source precision, under a full chart (a compact card keeps them in its disclosure).
+ * Hook-free: selectWindow cuts each window once per records object. */
+export function RecordValues({records,windowId,productKey}:{records:StationRecords;windowId:string;productKey:ProductKey}) {
+  const {support,rows}=selectWindow(records,windowId),valid=rows.filter(r=>r[productKey]!==null),first=valid[0],last=valid.at(-1);
+  return <><p className="window-bounds">{windowId==="source_full"?"Station-specific full source · ":"Shared window · "}[{formatUtc(support.start_utc)}, {formatUtc(support.end_utc_exclusive)})</p>
+    {first&&last&&<p className="value-context">First {formatValue(first[productKey]!)} at {formatUtc(first.observed_at_utc)}<br/>Last {formatValue(last[productKey]!)} at {formatUtc(last.observed_at_utc)} · {valid.length.toLocaleString("en-US")} values</p>}</>;
+}
+/** A schema-2 record's display window, exactly. */
+export const SliceWindow=({w}:{w:SliceRecords["window"]})=><p className="window-bounds">{w.label} · [{formatUtc(w.start_utc)}, {formatUtc(w.end_utc_exclusive)})</p>;
 
 export type SliceChartProps={station:SliceStation;records:SliceRecords;role:"selected"|"pinned";cursorMs?:number;height?:number;compact?:boolean};
 /** A records-schema-2 record on its display window: each segment one line, in file order. Lines never join across a segment boundary (a blank
@@ -47,7 +55,7 @@ export type SliceChartProps={station:SliceStation;records:SliceRecords;role:"sel
 export function SliceChart({station,records,role,cursorMs,height=210,compact=false}:SliceChartProps) {
   const [container,width]=useWidth();const {segments,window:w}=records,label=SLICE_PRODUCT_LABEL[station.product];
   const domain=useMemo(()=>localYDomain(segments.flat().map(p=>({raw_value:p.v})),"raw_value"),[segments]);
-  const left=64,right=20,top=14,bottom=40,start=Date.parse(w.start_utc),end=Date.parse(w.end_utc_exclusive);
+  const axis=domain?yAxis(domain):null,left=axis?.left??64,right=20,top=14,bottom=40,start=Date.parse(w.start_utc),end=Date.parse(w.end_utc_exclusive);
   const x=(t:number)=>left+(t-start)/Math.max(1,end-start)*(width-left-right);
   const y=(v:number)=>domain?height-bottom-(v-domain[0])/(domain[1]-domain[0])*(height-top-bottom):0;
   const cursor=cursorMs!==undefined&&cursorMs>=start&&cursorMs<end?cursorMs:null;
@@ -64,11 +72,11 @@ export function SliceChart({station,records,role,cursorMs,height=210,compact=fal
     <p className="chart-context">Datum: {station.vertical_datum} · UTC · station-local y-scale<span className="chart-date"> · {plotDateContext(w.start_utc,w.end_utc_exclusive)}</span></p>
     {records.rows.length===0?<div className="chart-empty" role="status">This record has no rows in the display window.</div>
       :domain?<svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${station.name}: ${n} ${label} values in ${segments.length} line${segments.length===1?"":"s"}; a line breaks at every blank row and backward time step; independent station-local vertical scale. No interpolation.`}>
-        {[0,0.5,1].map(f=>{const v=domain[0]+f*(domain[1]-domain[0]);return <g key={f}><line className="chart-grid" x1={left} x2={width-right} y1={y(v)} y2={y(v)}/><text x={left-8} y={y(v)+4} textAnchor="end">{formatValue(v)}</text></g>;})}
+        {axis!.ticks.map(({v,label})=><g key={label}><line className="chart-grid" x1={left} x2={width-right} y1={y(v)} y2={y(v)}/><text x={left-8} y={y(v)+4} textAnchor="end">{label}</text></g>)}
         {(width<480?[0,0.5,1]:[0,0.25,0.5,0.75,1]).map(f=>{const t=start+f*(end-start);return <text key={f} x={x(t)} y={height-16} textAnchor={f===0?"start":f===1?"end":"middle"}>{new Date(t).toISOString().slice(11,16)}</text>;})}
         <path d={path} className={`record-points record-points--${role}`} fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
         {cursor!==null&&<><path d={after} className={`record-points record-points--${role} record-points--after`} fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/><line className="clock-cursor" x1={x(cursor)} x2={x(cursor)} y1={top} y2={height-bottom}/></>}
       </svg>:<div className="chart-empty" role="status">No row of this record has a value in the display window; blank rows are gaps.</div>}
-    {!compact&&<p className="window-bounds">{w.label} · [{formatUtc(w.start_utc)}, {formatUtc(w.end_utc_exclusive)})</p>}
+    {!compact&&<SliceWindow w={w}/>}
   </div>;
 }

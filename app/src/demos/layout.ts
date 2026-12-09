@@ -28,9 +28,10 @@ export type StoryLayout = {
 /**
  * Story view tiers. wide (≥ 1280 × ≥ 700): lens centred right of the column with three arms; narrow (< 768 portrait):
  * lens in the upper third, bottom sheet; side (tablets, small laptops, landscape phones): lens left, side sheet.
- * armMax caps the side arms when wide (Station lens passes more, for its full cards).
+ * armMax caps the side arms when wide (Station lens passes more, for its full cards). panelBottom is the top-right panel's measured bottom (wide;
+ * StoryView measures it, 0 before it can): the right arm starts 8 px below it, however many rows the views, event select and Compare take.
  */
-export function layoutFor(w: number, h: number, armMax = 330): StoryLayout {
+export function layoutFor(w: number, h: number, armMax = 330, panelBottom = 0): StoryLayout {
   const mode: StoryMode = w >= 1280 && h >= 700 ? "wide" : w < 768 && h > 450 ? "narrow" : "side";
   const none: Box = { left: 0, top: 0, width: 0 };
   if (mode === "narrow") {
@@ -60,7 +61,7 @@ export function layoutFor(w: number, h: number, armMax = 330): StoryLayout {
   const titleW = Math.min(400 * ui, w - col - 32);
   return { mode, cx, cy, r, aw, ui, armBottom,
     record: { left: cx - r - gap - aw, top: cy - r - 30, width: aw },
-    support: { left: cx + r + gap, top: cy - r - 30, width: aw },
+    support: { left: cx + r + gap, top: Math.max(cy - r - 30, panelBottom + 8), width: aw },
     // The read arm stops above the clock bar and scrolls past that (short wide screens, 700–760 px).
     read: { left: cx - r - gap + 12, top: cy + r + 30, width: 2 * (r + gap) - 24, maxHeight: h - bar - (cy + r + 30) },
     titleBottom: cy - r - 30, titleW, bSlot: slot(cx, cy, r, gap, aw, h, ui), bR: B_LENS_RADIUS * ui,

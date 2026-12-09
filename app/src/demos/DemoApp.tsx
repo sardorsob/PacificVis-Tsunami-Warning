@@ -24,6 +24,13 @@ export async function loadFirst(raw:string,signal?:AbortSignal,request:typeof fe
   const first={index,entry,issues:[...routed,...issues],search};
   return isEventsView(search)?{...first,manifest:null,basemap:await loadBasemap(index,signal,request)}:{...first,manifest:await loadViewManifest(entry,signal,request)};
 }
+/** The index's 1:110m basemap when the map needs it, else null: a listed layers bundle brings its own 1:50m coastline, so only an event that lists
+ * none, or whose layers bundle failed to load (demo-bundle.md, "Map layers for other events"; it keeps the event within its 3 MB opening budget). */
+export const basemapFor=(index:EventsIndex,entry:EventEntry,layersFailed:boolean,signal?:AbortSignal,request:typeof fetch=fetch)=>
+  index.basemap&&(!entry.layers||layersFailed)?loadBasemap(index,signal,request):Promise.resolve(null);
+/** The map when an event opens: its geometry (or, without records, the index's epicentre) and the basemap if it needs one; either failing offers Retry map. */
+export const loadMap=(index:EventsIndex,entry:EventEntry,manifest:ViewManifest,signal?:AbortSignal,request:typeof fetch=fetch)=>
+  Promise.all([loadGeometry(manifest,entry,signal,request),basemapFor(index,entry,false,signal,request)]);
 export function DemoApp() {
   const [loaded,setLoaded]=useState<Loaded|null>(null);const [manifestError,setManifestError]=useState<string|null>(null);
   const [manifestAttempt,setManifestAttempt]=useState(0);const [eventChange,setEventChange]=useState(0);
@@ -114,10 +121,14 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
   useEffect(()=>{const request=new LatestRequest<StoryArrivals|null>();
     void request.run(signal=>loadArrivals(entry,signal)).then(a=>{if(a!==undefined)setArrivals(a);}).catch(()=>setArrivals("rejected"));
     return()=>request.cancel();},[entry]);
-  // The map: the bundle's geometry (or, without records, the index's epicentre) and the index's basemap, both verified; either failing offers Retry map.
+  // The map: the bundle's geometry and, without listed contours, the basemap, both verified (loadMap); a basemap loaded as a fallback stays on Retry map.
   useEffect(()=>{const request=new LatestRequest<[StageGeometry,Coastline|null]>();setGeometryError(null);
-    void request.run(signal=>Promise.all([loadGeometry(manifest,entry,signal),index.basemap?loadBasemap(index,signal):null]))
-      .then(g=>{if(g){setGeometry(g[0]);setBasemap(g[1]);}}).catch(error=>setGeometryError(message(error)));return()=>request.cancel();},[manifest,geometryAttempt]);
+    void request.run(signal=>loadMap(index,entry,manifest,signal))
+      .then(g=>{if(g){setGeometry(g[0]);if(g[1])setBasemap(g[1]);}}).catch(error=>setGeometryError(message(error)));return()=>request.cancel();},[manifest,geometryAttempt]);
+  // A listed layers bundle that fails leaves the map on the basemap, so it keeps a coastline.
+  // ponytail: a failed fallback leaves the records bundle's own coastline; the next layers failure (after Retry contours) asks again.
+  useEffect(()=>{if(!layersError||basemap)return;const request=new LatestRequest<Coastline|null>();
+    void request.run(signal=>basemapFor(index,entry,true,signal)).then(b=>{if(b)setBasemap(b);}).catch(()=>undefined);return()=>request.cancel();},[layersError]);
   useEffect(()=>{
     if(manifest.schema_version===null)return; // no stations to load
     const ids=[...new Set([state.selectedStationId,...(state.pinnedStationId?[state.pinnedStationId]:[])])];

@@ -1,5 +1,34 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { centreArm, columnRight, layoutFor } from "../layout";
+
+/** The Night stylesheet, for the rules a render test cannot see. */
+const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+describe("stylesheet rules", () => {
+  it("gives the card's source link a 44 px hit area on touch screens (L12)", () => {
+    const coarse = css.slice(css.indexOf("@media (pointer:coarse)"));
+    expect(coarse).toMatch(/\.story-card__source a\{[^}]*display:inline-flex[^}]*min-height:44px/);
+  });
+  it("holds the sheet header in place, opaque, and keeps a scrolling wide card's identity in view (L10, L11)", () => {
+    expect(css).toMatch(/\.story-sheet__top\{[^}]*position:sticky;top:0;[^}]*background:var\(--story-ocean\)/);
+    expect(css).toMatch(/\.story--wide \.story-arm--card \.story-card__head\{position:sticky;[^}]*background:var\(--story-ocean\)/);
+  });
+  it("sticks both headers flush to their scroller's top edge, with no strip above them for content to show through (Checker round 1, P3)", () => {
+    // A sticky inset counts from the scroller's content edge (measured: the sheet header stuck 9 px low, under 1 px border + 8 px padding). The sheet has no
+    // top padding; the card arm keeps its 10 px, so its header's inset is −10 px.
+    expect(css).toMatch(/\.story-sheet\{[^}]*padding:0 12px 16px/);
+    expect(css).toMatch(/\.story-sheet__top\{[^}]*position:sticky;top:0;[^}]*margin:0 -12px 8px/);
+    expect(css).toMatch(/\.story--wide \.story-arm--card \.story-card__head\{position:sticky;top:-10px;/);
+  });
+  it("sets no text below the 12 px floor, through one type-scale token; only the non-essential map labels stay smaller (L07)", () => {
+    expect(css).toMatch(/\.story\{[^}]*--story-fs-min:calc\(12px\*var\(--ui,1\)\)/);
+    const evidence = readFileSync(new URL("../evidence/style.css", import.meta.url), "utf8");
+    const below = [...`${css}\n${evidence}`.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selector, body]) =>
+      [...body.matchAll(/font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g)].filter(m => Number(m[1]) < 12).map(m => `${selector.trim()} ${m[1]}px`));
+    // Map labels (station and origin names on the map) repeat what the headings, selectors and lens title already say.
+    expect(below).toEqual([".story-label 11px"]);
+  });
+});
 
 // Slider width left inside the clock control after the play button, readout, gaps and padding.
 // Lens title worst cases: phones and side sheets wrap the epicentre subtitle to 3 lines under a 20 px name
@@ -59,6 +88,30 @@ describe("story layout tiers", () => {
       const sheet = L.mode === "side" ? L.sheet!.width : w;
       expect(sheet - PAD - PLAY - 12).toBeGreaterThanOrEqual(240);
     }
+  });
+});
+
+describe("the top-right panel and the right arm never overlap (Checker round 1, P1)", () => {
+  // StoryView measures the panel's real bottom and passes it in. Estimates: Story with Compare at 1280 wraps the four views onto two rows, then the
+  // event row, the Compare row and a three-line note (about 252 px); Station lens is shorter (about 154 px). 280 leaves room for a longer event name.
+  const WIDE: [number, number][] = [[1280, 700], [1280, 800], [1440, 900], [1920, 1080]];
+  it.each(WIDE)("%i×%i starts the right arm 8 px below the measured panel and keeps it a usable band", (w, h) => {
+    for (const armMax of [330, 420]) for (const bottom of [172, 260, 280]) {
+      const ui = layoutFor(w, h).ui, L = layoutFor(w, h, armMax, bottom * ui), panel = { left: w - 14 - L.panel!, bottom: bottom * ui };
+      const clear = L.support.left + L.aw <= panel.left || L.support.top >= panel.bottom + 8;
+      expect(clear, `${w}×${h}, arm ${armMax}, panel bottom ${panel.bottom}`).toBe(true);
+      expect(L.armBottom - L.support.top).toBeGreaterThanOrEqual(240 * L.ui);
+    }
+  });
+  it("keeps today's geometry until the panel is measured (server render, first paint), and below a short panel", () => {
+    for (const [w, h] of WIDE) {
+      expect(layoutFor(w, h, 330, 0)).toEqual(layoutFor(w, h));
+      expect(layoutFor(w, h, 330, 120).support.top).toBe(layoutFor(w, h).support.top);   // the arm already clears a short panel
+      expect(layoutFor(w, h, 330, 280 * layoutFor(w, h).ui).record).toEqual(layoutFor(w, h).record);   // the left arm is never under the panel
+    }
+  });
+  it("has no top-right panel in the side and narrow tiers (1024×768, phones): the controls sit in the sheet", () => {
+    for (const [w, h] of [[1024, 768], [768, 1024], [390, 844]]) expect(layoutFor(w, h, 330, 300).panel).toBeUndefined();
   });
 });
 

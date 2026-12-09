@@ -80,6 +80,17 @@ export const stepOn = (step: StepId | "explore", event: string, view: string): S
   const s = step === "explore" ? null : STEPS[step];
   return s && s.view === view && (s.view === "events" || s.event === event) ? s : null;
 };
+/** What a Story screen shows, to compare with its step's scene. `subject`: the station under the lens (in Story, station A once the lens settles), or
+ * null; `nearTarget`: the lens centre is within capture reach of the step's lens point (read only for a step aimed at a point). */
+export type Scene = { subject: string | null; nearTarget: boolean; b: string | null; compare: boolean; t: number };
+/** The screen has moved away from the step's authored scene: its lens subject (which is A), Compare (and B, for a Compare step) or the clock (anywhere
+ * along its play, for a step that plays). Zoom alone keeps the subject, so it keeps the scene. */
+// A is read through the lens subject, not the URL's A: a step opened from another event's link corrects A one render after the lens lands on it.
+export function offScene(step: StoryStep, s: Scene): boolean {
+  const lens = "station" in step.lens ? s.subject === step.lens.station : s.subject === null && s.nearTarget;
+  const clock = step.play ? s.t >= step.play[0] && s.t <= step.play[1] : Math.abs(s.t - step.t) < 1e-6;
+  return !lens || !clock || s.compare !== step.compare || (step.compare && s.b !== step.b);
+}
 
 /** The stations an event's own steps name exist in its records. */
 export function validateSteps(stationIds: readonly string[], event = STORY_EVENT_ID): void {

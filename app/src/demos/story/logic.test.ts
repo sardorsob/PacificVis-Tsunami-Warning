@@ -4,7 +4,7 @@ import { contourStyle, pulseWidth } from "./reveal";
 import { capture, slot } from "./lensMath";
 import type { Pt } from "./layers";
 import { pinchView, placeLabel, toMap, toScreen, type KLimits } from "./StoryMap";
-import { STEPS, stepBody, validateSteps } from "./steps";
+import { offScene, STEPS, stepBody, validateSteps, type Scene, type StoryStep } from "./steps";
 import { parseStoryParams, storyQuery } from "./url";
 import { parseState } from "../state";
 import type { DemoManifest, EventEntry } from "../types";
@@ -126,6 +126,25 @@ describe("guided steps", () => {
     for (const step of STEPS) expect(`${step.title} ${stepBody(step, { events: [entry], entry, arrivals: null })}`)
       .not.toMatch(/arrived|arrival time is|warning time is|minutes of warning/i);
     expect(STEPS[5]).toMatchObject({ id: 5, compare: true, lens: { station: "1617760" }, b: "saip" });
+  });
+  it("knows when the screen has moved away from a step's authored scene: lens subject (A), Compare, B or the clock (L15)", () => {
+    /** The screen exactly as the step authors it. */
+    const authored = (s: StoryStep): Scene => ({ subject: "station" in s.lens ? s.lens.station : null, nearTarget: true, b: s.b ?? "saip",
+      compare: s.compare, t: s.t });
+    for (const s of STEPS.filter(x => x.view === "story")) {
+      expect(offScene(s, authored(s)), `step ${s.id}`).toBe(false);
+      expect(offScene(s, { ...authored(s), t: s.t + 1 }), `step ${s.id} clock`).toBe(true);
+      expect(offScene(s, { ...authored(s), compare: !s.compare }), `step ${s.id} compare`).toBe(true);
+      expect(offScene(s, { ...authored(s), subject: authored(s).subject === "valp" ? "saip" : "valp" }), `step ${s.id} lens`).toBe(true);
+    }
+    const [one, two, three, five, six] = [STEPS[1], STEPS[2], STEPS[3], STEPS[5], STEPS[6]];
+    expect(offScene(one, { ...authored(one), nearTarget: false })).toBe(true);    // open ocean, away from the epicentre
+    expect(offScene(six, { ...authored(six), nearTarget: false })).toBe(true);
+    expect(offScene(five, { ...authored(five), b: "valp" })).toBe(true);          // Compare steps author B too
+    expect(offScene(three, { ...authored(three), b: "valp" })).toBe(false);       // B is not on screen without Compare
+    // A step that plays is in its scene anywhere along its play (on entry it runs 0 → 8 h), and nowhere else.
+    for (const t of [0, 4, 8]) expect(offScene(two, { ...authored(two), t })).toBe(false);
+    expect(offScene(two, { ...authored(two), t: 9 })).toBe(true);
   });
 });
 
