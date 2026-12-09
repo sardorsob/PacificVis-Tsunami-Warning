@@ -137,3 +137,32 @@ describe("large screens and aligned arms", () => {
     }
   });
 });
+
+describe("comparison aperture fit", () => {
+  it.each(VIEWPORTS)("%i×%i fits both emphasis directions around fixed centers", (w, h, mode) => {
+    const L = layoutFor(w, h, 330, 190);
+    const a = layoutFor(w, h, 330, 190, "A"), b = layoutFor(w, h, 330, 190, "B");
+    expect(a.r).toBeGreaterThan(b.r);
+    expect(b.bR).toBeGreaterThan(a.bR);
+    expect(a.r).toBeGreaterThan(a.bR);
+    expect(b.bR).toBeGreaterThan(b.r);
+    expect([a.cx, a.cy]).toEqual([L.cx, L.cy]);
+    expect([b.cx, b.cy]).toEqual([L.cx, L.cy]);
+    expect(a.bSlot).toEqual(b.bSlot);
+    expect(a.bArmBottom).toBe(b.bArmBottom);
+    const right = mode === "side" ? w - L.sheet!.width - 8 : w;
+    const bottom = mode === "narrow" ? h * 0.46 : mode === "wide" ? h - 100 * L.ui : h;
+    for (const fit of [a, b]) {
+      const [bx, by] = fit.bSlot;
+      expect(Math.hypot(bx - L.cx, by - L.cy)).toBeGreaterThan(fit.r + fit.bR + 4);
+      expect(bx + fit.bR).toBeLessThan(right);
+      expect(Math.max(L.cy + fit.r, by + fit.bR + 16)).toBeLessThan(bottom);
+      if (mode === "wide") {
+        expect(fit.bArmBottom).toBeLessThan(by - fit.bR - 8);
+        expect(fit.bArmBottom! - L.support.top).toBeGreaterThanOrEqual(200);
+      }
+      if (mode === "narrow") expect(by - fit.bR).toBeGreaterThan(152);
+      if (mode === "side") expect(bx - fit.bR).toBeGreaterThan(66);
+    }
+  });
+});

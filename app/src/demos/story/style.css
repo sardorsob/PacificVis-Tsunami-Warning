@@ -18,6 +18,7 @@ button,select,summary{font:inherit}
 .story .story-map:focus-visible{outline-offset:-6px}
 .story-map{position:absolute;inset:0;display:block;touch-action:none;cursor:grab;transform-origin:55% 72%;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
 .story-map:active{cursor:grabbing}
+.story--compare .story-map{transition:none}
 .story-land{fill:var(--story-land);stroke:none}
 .story-coast{fill:none;stroke:var(--story-land-line);stroke-width:.6}
 .story-label{font-size:11px;fill:var(--story-muted);paint-order:stroke;stroke:var(--story-ocean);stroke-width:3px;pointer-events:none}
@@ -36,7 +37,9 @@ button,select,summary{font:inherit}
 .story-lens--b .story-lens__ring{stroke:var(--story-b)}
 .story-lens__cross{stroke:var(--story-ink);stroke-opacity:.5}
 .story-lens{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.story--compare .story-map:not(:active) .story-lens{cursor:pointer}
 .story-leads line{stroke:var(--story-ink);stroke-opacity:.45}
+.story-leads .story-lead-b-card{stroke:var(--story-b)}
 .story-lead-b{fill:none;stroke:var(--story-b);stroke-dasharray:4 4;stroke-width:1.4}
 .story-lens-title{position:absolute;transform:translate(-50%,-100%);width:max-content;text-align:center;pointer-events:none;
   text-shadow:0 0 4px var(--story-ocean),0 0 10px var(--story-ocean),0 1px 2px #000}
@@ -49,6 +52,13 @@ button,select,summary{font:inherit}
 .story-arm__h,.story-h{font-size:var(--story-fs-min);letter-spacing:.05em;text-transform:uppercase;color:var(--story-muted);font-weight:600;margin-bottom:3px}
 .story-arm__big{font-size:calc(15px*var(--ui,1));font-weight:600;color:var(--story-ink)}
 .story-arm__who{color:var(--story-ink)}.story-arm__who span{color:var(--story-muted)}
+.story-arm__station-head,.story-arm__actions{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
+.story-arm__station-head{justify-content:space-between}
+.story-arm__station-head .story-arm__who{font-size:calc(15px*var(--ui,1))}
+.story-arm__station-head .story-evidence{margin:0}
+.story-arm__kind{margin:4px 0!important}
+.story--wide .story-arm--station .story-arm__station-head{position:sticky;top:-10px;z-index:1;margin:-10px -12px 0;padding:8px 12px 4px;background:var(--story-ocean)}
+.story-arm--station{scrollbar-color:var(--story-line) transparent}
 .story-arm__note{font-size:var(--story-fs-min)}
 .story-tag{display:inline-block;font-size:var(--story-fs-min);font-weight:700;border-radius:4px;padding:0 5px;margin-right:5px;color:var(--story-ocean)!important}
 .story-tag--a{background:var(--story-accent)}.story-tag--b{background:var(--story-b)}
