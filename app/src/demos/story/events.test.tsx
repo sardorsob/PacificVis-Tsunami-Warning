@@ -249,6 +249,15 @@ describe("the All events stage", () => {
       expect(explore).toContain(">Back to the guided story (step 1)</button>");
     }
   });
+  it("explains the opening row strips before the list, after the guided actions", () => {
+    const guide = /Bars count reported times per hour \(0–30 h\): NTWC from the earthquake origin, NCEI from its own origin\. Bar heights use a separate count scale for each event\./;
+    for (const initialSize of sizes) {
+      const opening = view({ initialSize, step: 0 });
+      expect(opening.slice(opening.indexOf(">Skip to free exploration</button>"))).toMatch(new RegExp(`${guide.source}</p><ol class="events-list">`));
+      expect(view({ initialSize, from: 0 })).not.toMatch(guide);
+      expect(view({ initialSize, step: 9 })).not.toMatch(guide);
+    }
+  });
   it("draws only the counts connector on the wide opening, retaining both in Explore and step 9", () => {
     const connectors = (html: string) => html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g);
     expect(connectors(view({ step: 0 }))).toHaveLength(1);

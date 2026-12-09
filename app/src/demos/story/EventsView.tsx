@@ -64,7 +64,7 @@ export type EventListProps = {
   onSelect: (id: string, history: "push" | "replace") => void; onOrder: (order: EventsOrder) => void; onHas: (has: EventsHas | null) => void;
 };
 /** The column: order, filter, how many are shown, Previous/Next and one button per event. Hook-free, so tests walk it. */
-export function EventList({ events, selected, order, has, onSelect, onOrder, onHas }: EventListProps) {
+export function EventList({ events, selected, order, has, onSelect, onOrder, onHas, showStripGuide }: EventListProps & { showStripGuide?: boolean }) {
   const rows = shownEvents(events, order, has), alone = !rows.some(e => e !== selected);
   const pick = (e: EventEntry | null) => { if (e && e !== selected) onSelect(e.event_id, "push"); };
   const step = (d: 1 | -1) => pick(stepEvent(events, order, has, selected.event_id, d));
@@ -78,6 +78,8 @@ export function EventList({ events, selected, order, has, onSelect, onOrder, onH
     {!rows.includes(selected) && <p className="story-small">{`The selected event, ${selected.label}, is hidden by this filter.`}</p>}
     <div className="story-sheet__nav"><button type="button" disabled={alone} onClick={() => step(-1)}>‹ Previous event</button>
       <button type="button" disabled={alone} onClick={() => step(1)}>Next event ›</button></div>
+    {showStripGuide && <p className="story-small">Bars count reported times per hour (0–30 h): NTWC from the earthquake origin, NCEI from its own origin.
+      Bar heights use a separate count scale for each event.</p>}
     <ol className="events-list">{rows.map(e => <li key={e.event_id}>
       <button type="button" className="events-row" aria-current={e === selected ? "true" : undefined} onClick={() => pick(e)}>
         <span className="events-row__name"><b>{e.label}</b></span><span className="events-row__meta">{`${utcDate(e.origin_time_utc)} · M${magnitudeText(e.magnitude)}`}</span>
@@ -231,7 +233,8 @@ export function EventsView(props: EventsViewProps) {
     <RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>
     {wide && lead}
     {guidedOpening && <p className="story-small">Each star marks an epicentre. Choose an earthquake on the map or in the list to see its source counts.</p>}
-    <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOrder={props.onOrder} onHas={props.onHas}/>
+    <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOrder={props.onOrder} onHas={props.onHas}
+      showStripGuide={guidedOpening}/>
     <p className="story-credits">Counts: NTWC and NCEI source records, as the events index lists them. Natural Earth 1:110m · Equal Earth, 160° W. Internal descriptive
       evidence only.</p>
   </aside>;
