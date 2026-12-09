@@ -12,8 +12,9 @@ related—but materially different—PacificVis 2027 submissions:
 1. a **Conference Paper** investigating NTWC-reported arrival times and their
    differences from published estimates through hierarchical Bayesian models
    and uncertainty-aware visual analytics; and
-2. an **interactive visual data story** that uses one historical event to
-   explain why distance alone is a poor account of when a tsunami arrives.
+2. an **interactive visual data story** that follows the 2011 Tōhoku tsunami
+   and lets readers explore how published estimates, reported times, and
+   available station records differ across historical events.
 
 Both products share a governed scientific data foundation. They do not share a
 thesis, fitted-model result, final figure, narrative sequence, interaction
@@ -25,10 +26,10 @@ design, or submission claim.
 | --- | --- | --- | --- |
 | Shared scientific foundation | What source data can be acquired, normalized, and interpreted defensibly? | Versioned source contracts, checksums, tables, quality evidence, and release manifests | All 118 entries in the frozen archive snapshot preserved; separate reported-arrival, observation and display layers |
 | Conference Paper | How do reported coastal arrivals differ from published estimates, and what uncertainty can the observing network support? | Multi-event research corpus, hierarchical Bayesian methods, evaluation, figures, and manuscript | Three source-specific Bayesian fits and independent computational checks complete; reserved evaluation remains sealed |
-| Visual Data Story | How did one tsunami produce different arrival-time experiences around the Pacific, and why is distance alone misleading? | Guided browser story in `app/` | Data proof in progress; production story not started |
+| Visual Data Story | What do published estimates and source-reported times show about when tsunamis reached different places? | Guided Tōhoku story and multi-event explorer in `app/` | Internal browser demo; not cleared for public release |
 
-The **2011 Tōhoku earthquake and tsunami** is the provisional source event for
-the current data proof. “Tōhoku” names the event and its source region in Japan;
+The guided story centers on the **2011 Tōhoku earthquake and tsunami**.
+“Tōhoku” names the event and its source region in Japan;
 it does not limit the dataset to northeastern Japan. The observational chain
 extends across the Pacific to DART stations and coastal gauges in Alaska,
 Hawaiʻi, California, American Samoa, Saipan, and Chile.
@@ -46,9 +47,12 @@ Separate candidate views contain 258 reported durations from reviewed USGS
 reference origins and 169 signed estimated-minus-observed UTC differences.
 These source-level counts precede the model-specific eligibility and exclusion
 rules; eligible full-development counts appear below.
-The viewer export contains 13 development events that meet its station-ID and
-coverage rules; this display subset does not limit the broader acquisition.
-The browser demos do not yet load the multi-event export.
+The [internal browser demo](app/src/demos/README.md) lists **49 of 57 development
+events**. All 49 have reported-times files; 14 have station records and eight
+have published travel-time contours. The other eight development events did
+not meet the display rule: a qualifying station-record bundle or a reported
+time with a mapped location that fits the story clock. These are display
+limits, not evidence that no tsunami signal or source record exists.
 
 A separate NCEI collection adds 2,224 source reports, including 1,221 explicit
 reported travel-duration candidates across 47 development events. Source families
@@ -134,12 +138,12 @@ source metadata was verified, so images and shifted comparison plots are not
 used as substitutes. The published NCTR source coefficients are retained as
 separate source evidence.
 
-The browser shell does not contain a simulated wave, operational warning
-information, or an accepted scientific story claim. Separate internal
-[working demos](app/src/demos/README.md) show the verified descriptive data in
-three views on one Night map and one shared clock: a guided story, paired
-records and a station lens. All expose exact observation rows, source support
-and provenance; none validates arrivals.
+The separate internal [working demos](app/src/demos/README.md) open on the
+event list and include a guided story, reported-times view, paired records and
+a station lens. The app subtracts the published estimate from the NTWC
+reported time when both values qualify from the same source row. It keeps
+NCEI's reported durations separate and does not validate physical arrivals,
+infer which value is in error, or measure warning lead time.
 
 ## Dataset gathering
 
@@ -327,7 +331,7 @@ may consume it, but neither may consume the other's derived artifacts.
 
 | Surface | Shared foundation | Conference Paper | Visual Data Story |
 | --- | --- | --- | --- |
-| Data scope | Reviewed public sources and source-faithful tables | Versioned multi-event, multi-station corpus | One reviewed Tōhoku event and small observation chain |
+| Data scope | Reviewed sources and source-faithful tables | Versioned multi-event, multi-station corpus | Eligible development-event display bundles; guided story centered on Tōhoku |
 | Analysis | Data quality, missingness, schemas, and transparent source-factual derivations | Source-specific Bayesian modeling, uncertainty, sensitivity, and development checks; visual-analytics evaluation remains separate | Descriptive EDA used to choose defensible narrative contrasts |
 | Main contribution | Trustworthy, reusable evidence | Scientific visual-analytics method and evaluated research claim | Original guided narrative and interaction design |
 | Outputs | Release manifests and shared reports | Paper-only models, figures, tables, supplements, and manuscript | Story-only static exports, scenes, prose, and browser application |
@@ -370,7 +374,7 @@ notebooks/story/            Story-only exploratory views
 tests/paper/                Paper protocol and evaluation tests
 tests/story/                Story analysis and export tests
 paper/                      Manuscript, final paper figures, and supplements
-app/public/data/            Planned story-only static export location
+app/demo-public/data/       Ignored internal story bundles and events index
 ```
 
 Existing top-level modules, scripts, notebooks, and tests are

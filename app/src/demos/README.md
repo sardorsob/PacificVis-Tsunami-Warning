@@ -1,20 +1,30 @@
 # Descriptive station demos
 
-Three views inspect the same historical observations on one Night stage and
-one shared clock: **Story** (six guided steps around a map lens), **Paired**
-(two stations' full records, side by side) and **Station lens** (one station's
-full records around the map lens). They are internal research demos, not an
-operational warning interface.
+The demo opens on **All events**. Choose an event to explore **Reported
+times**, **Paired** station records or the **Station lens**, depending on
+what the sources provide. **Story** follows Tōhoku and ends with Illapel and
+the event list. This is an internal research demo, not an operational
+warning interface.
 
-The export preserves 143,655 observations at ten stations, including source
-blanks, off-grid timestamps, zeros and publisher QC. No physical arrival
-estimates are released. Arrival comparisons remain prohibited, and the continuous
-NCTR field remains unavailable; no contour or image proxy is substituted.
+The local index has 49 events with reported-times files, 14 with station
+records and eight with published travel-time contours. The Tōhoku records
+bundle preserves 143,655 observations at ten stations, including source
+blanks, off-grid timestamps, zeros and publisher QC. Published estimates and
+source-reported times are labelled separately. The app does not validate
+physical arrivals or calculate warning lead time. The continuous NCTR field
+remains unavailable; no contour or image is used as a substitute for it.
 
 ## Prepare the evidence
 
-Use the project environment and an existing checkout containing the accepted
-scientific cache and review receipts. This command does not acquire data:
+The internal demo needs the schema-2 `events.json` and the bundle files it
+references under `app/demo-public/data/`. If you already have a verified
+local export, use the checkout that contains it. A new Git checkout does
+not include these files. Do not point the demo at the raw archive or the
+paper's model outputs.
+
+To rebuild the Tōhoku station-record bundle, use the project environment and
+a checkout containing the accepted scientific cache and review receipts.
+This command does not acquire data or build the full event index:
 
 ```sh
 uv run python scripts/story/build_demo_data.py \
@@ -45,7 +55,8 @@ npm run samples:build
 python -m http.server 4177 --bind 127.0.0.1 --directory app/dist/samples
 ```
 
-Open [the story](http://127.0.0.1:4177/demos.html) (a plain link opens it),
+Open [All events](http://127.0.0.1:4177/demos.html),
+[the guided map](http://127.0.0.1:4177/demos.html?view=story),
 [paired records](http://127.0.0.1:4177/demos.html?view=paired) or
 [the station lens](http://127.0.0.1:4177/demos.html?view=radial).
 Only the built sample/demo directory is served. Do not serve the repository,
@@ -65,8 +76,8 @@ is absent. It never silently skips or creates replacement scientific data.
 - Station A is chosen through the native selector, the named map buttons or
   the named previous/next targets; B is pinned separately. B is never A: when
   A lands on B, B moves to the first other station, visibly.
-- All three views share A, B, UTC window, product and the clock. The URL holds
-  the whole screen (`view`, `selected`, `pinned`, `window`, `product`, `t`,
+- The station views share A, B, UTC window, product and the clock. The URL holds
+  their state (`view`, `event`, `selected`, `pinned`, `window`, `product`, `t`,
   `cmp`, `step`, `at`, `z`, `from`) and restores it on reload and Back at any
   screen size. Switching views keeps the moment: Back returns to it.
 - The station lens always rests on a station; a move over open ocean glides on
@@ -93,8 +104,9 @@ is absent. It never silently skips or creates replacement scientific data.
 Night map of the Pacific shows NOAA/NCEI's published hourly travel-time
 contours for 11 March 2011. A fixed lens magnifies the map; the station under it
 opens three panels: its record at the story clock, what supports that record,
-and how to read it. Six guided steps set the clock, lens and comparison, then
-free exploration opens all controls.
+and how to read it. The guided sequence opens with All events (step 0),
+follows Tōhoku (steps 1–7), visits Illapel (step 8), and returns to All events
+(step 9). Free exploration opens all controls.
 
 Build the companion map-layers bundle once (it does not change the records
 bundle), then build and serve as above:
@@ -113,16 +125,15 @@ contract is in [story-map-layers.md](../../../docs/data/story-map-layers.md).
 
 The app loads `/data/events.json` first
 ([contract](../../../docs/data/demo-bundle.md), "Events index"). Build it after
-both bundles, with `scripts/story/build_events_index.py`; the reference index
+the referenced bundles, with `scripts/story/build_events_index.py`; the index
 lives next to them at `app/demo-public/data/events.json` (Git-ignored). The
-URL field `event` picks an event; without it the index default (Tōhoku) opens,
-and the default is never written, so existing links are unchanged. An unknown
+URL field `event` picks an event; an event-specific view without it uses the
+index default (Tōhoku). A plain link opens All events. An unknown
 `event` is repaired to the default with a visible note. Each records and layers
 manifest is fetched from `<bundle_id>/manifest.json` and checked against the
 byte count and SHA-256 the index pins before it is parsed, then against the
 entry's event identity, and read by its own `schema_version` (records schema 1
-or 2). The six guided steps belong to Tōhoku; any other event opens in free
-exploration. The Event select (top-right panel on the stage, page header in
+or 2). Outside the guided sequence, the Event select (top-right panel on the stage, page header in
 Paired and Reported times) pushes one history entry and opens the new event on
 its own defaults, keeping the view where it can and the clock. An event with
 `layers: null` keeps the clock and says no contours are listed; one with
@@ -145,14 +156,14 @@ How to read it:
 Controls: drag or arrow keys move the map under the lens; `[` / `]` change
 station; `+` / `−` zoom; Space plays; the slider seeks. **⇄ Compare** adds a
 pinned second lens (B) and stacks both records on one UTC axis. URL fields
-`t`, `cmp` and `step` (1–6 or `explore`) restore the view on reload and Back.
+`t`, `cmp` and `step` (0–9 or `explore`) restore the view on reload and Back.
 While playing, the map tilts into an oblique view and the panels fade; it
 settles flat on pause. With reduced motion there is no tilt, pulse, glide or
 autoplay, and the play button steps one published hour.
 
-If the layers bundle is missing or fails its checks, the view keeps the map,
-lens and records, disables the clock and says "Published contour layer
-unavailable". Internal use only: the contour layer's terms are unconfirmed (G2).
+If the contour layer is missing or fails its checks, the view retains the
+available evidence and labels the layer unavailable. Internal use only: the
+contour layer's terms are unconfirmed (G2).
 
 ## Verification boundaries and limitations
 
