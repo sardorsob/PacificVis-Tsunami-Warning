@@ -363,6 +363,10 @@ describe("the step panel in every view", () => {
     expect(reduce({ step: 9, from: null, t: 0, compare: false, at: null, z: 1, a: "", b: null }, { type: "next" }, { motionOK: true, stationIds: [] }))
       .toMatchObject({ history: "none", effects: [] });
   });
+  it("keeps every authored continuation sentence after the guide actions", () => {
+    const html = renderToStaticMarkup(<StepPanel step={step(1)} body={"Opening claim.\nFirst detail.\nSecond detail."} onNav={noop}/>);
+    expect(html).toMatch(/Opening claim\.<\/p>.*>Skip to free exploration<\/button>.*First detail\. Second detail\./);
+  });
   it("presses each control once", () => {
     const pressed: string[] = [], nodes = tree(panel(7, t => pressed.push(t)));
     for (const label of ["Back", "Next", "Return to this step", "Skip to free exploration"]) nodes.find(n => n.type === "button" && n.props.children === label)!.props.onClick!();
@@ -381,7 +385,7 @@ describe("the step panel in every view", () => {
       issues={[]} onDismissIssues={noop} restoreKey={0} onSelect={noop} onOrder={noop} onHas={noop} onOpen={noop} onStep={noop} initialSize={{ w: 1440, h: 900 }} {...extra}/>);
     const zero = view({ step: 0 });
     expect(zero).toContain("1 of 10");
-    expect(zero).toContain("Each star is one of 3 Pacific earthquakes from 1996 to 2015.");
+    expect(zero).toMatch(/Each star is one of 3 Pacific earthquakes from 1996 to 2015\.<\/p>.*>Next<\/button>.*>Skip to free exploration<\/button>.*159 NTWC table rows have both times, and 61 of them have a reviewed position/);
     expect(zero).not.toContain("Return to this step");
     const nine = view({ step: 9, selected: illapel });
     expect(nine).toContain("10 of 10"); expect(nine).toContain("Choose an event"); expect(nine).toContain("Open this event");
@@ -397,7 +401,7 @@ describe("the step panel in every view", () => {
       arrivals: tohokuFile });
     const html = renderToStaticMarkup(<ArrivalsView {...props({})}/>);
     expect(html).toContain("8 of 10"); expect(html).toContain("Tōhoku, station by station");
-    expect(html).toContain("One row for each report. 92 NTWC table rows have both a published estimate and a reported time");
+    expect(html).toMatch(/<h1[^>]*>Reported times<\/h1>.*One row for each report\.<\/p>.*>Next<\/button>.*>Skip to free exploration<\/button>.*92 NTWC table rows have both a published estimate and a reported time.*Every listed report on the clock bar.*aria-label="Views"/);
     expect(html).toContain("Return to this step");
     expect(renderToStaticMarkup(<ArrivalsView {...props({ step: "explore", from: 7 })}/>)).toContain(">Back to the guided story (step 8)</button>");
     expect(renderToStaticMarkup(<ArrivalsView {...props({ step: 4 })}/>)).not.toMatch(/story-step|Back to the guided story/);   // a step carried from Story, as today
@@ -411,7 +415,8 @@ describe("the step panel in every view", () => {
     expect(html).toContain("9 of 10"); expect(html).toContain("The same question, another earthquake");
     expect(html).toContain("At Hilo, NTWC&#x27;s published estimate was 13:09 UTC on 17 September");
     const readingOrder = [`<h1`, 'id="story-step-title"', "At Hilo, NTWC&#x27;s published estimate", ">Next</button>",
-      ">Return to this step</button>", ">Skip to free exploration</button>", "Colour shows the published hour"];
+      ">Return to this step</button>", ">Skip to free exploration</button>", "NCEI&#x27;s reported time for Hilo is a separate source",
+      "Colour shows the published hour"];
     const positions = readingOrder.map(text => html.indexOf(text));
     expect(positions.every(position => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));

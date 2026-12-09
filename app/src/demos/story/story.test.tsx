@@ -151,6 +151,10 @@ describe("story view — clock, legend and compare", () => {
     expect(html).toContain("B · Test station saip");
     expect((html.match(/class="clock-cursor"/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
+  it("keeps the missing-versus-zero claim before Next, then presents the comparison caveat", () => {
+    const html = renderToStaticMarkup(<StoryView {...input({ step: 5, compare: true })}/>);
+    expect(html).toMatch(/A gap is a missing sample, not a zero\.<\/p>.*>Next<\/button>.*>Skip to free exploration<\/button>.*Hilo and Saipan use different instruments and datums, so their heights are not compared\./);
+  });
   it("keeps only the side connectors in guided Story, but preserves the third connector in Station lens", () => {
     const size = { w: 1440, h: 900 };
     const html = renderToStaticMarkup(<StoryView {...input({ step: 5, compare: true, size })}/>);
@@ -256,12 +260,14 @@ describe("story view — guided steps and narrow layout", () => {
     const shortLens = renderToStaticMarkup(<StoryView {...input({ view: "radial", size: { w: 1280, h: 700 } })}/>);
     expect(shortLens).toMatch(/class="story-arm story-arm--read"[^>]*max-height:130px/); // Station lens keeps the capped read arm.
   });
-  it("keeps one sheet header with the title, Expand or Collapse and the view switch; nothing below repeats the switch (L10)", () => {
-    for (const view of ["story", "radial"] as const) for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
-      const html = renderToStaticMarkup(<StoryView {...input({ view, step: view === "story" ? 4 : "explore", size })}/>), label = `${view} ${size.w}×${size.h}`;
+  it("keeps one view switch, after the guided actions only in short side sheets", () => {
+    for (const view of ["story", "radial"] as const) for (const step of [4, "explore"] as const) for (const size of [{ w: 390, h: 844 }, { w: 568, h: 320 }]) {
+      const html = renderToStaticMarkup(<StoryView {...input({ view, step, size })}/>), label = `${view} ${step} ${size.w}×${size.h}`;
       const at = (s: string) => { const i = html.indexOf(s); expect(i, `${label}: ${s}`).toBeGreaterThan(-1); return i; };
-      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', 'class="story-views"',
-        view === "story" ? 'class="story-step"' : 'class="story-panel story-clockbar"'];
+      const guided = view === "story" && step === 4;
+      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"',
+        ...(guided && size.h === 320 ? [">Next</button>", ">Skip to free exploration</button>", 'class="story-views"']
+          : ['class="story-views"', guided ? 'class="story-step"' : 'class="story-panel story-clockbar"'])];
       expect(order.map(at), label).toEqual([...order.map(at)].sort((x, y) => x - y));
       expect(html.match(/class="story-views"/g), label).toHaveLength(1);
       expect(html, label).toContain('<option value="official20110311054624120_30" selected="">');   // the event select stays, in the panel below
@@ -356,7 +362,7 @@ describe("story view — exits, cancels and repairs", () => {
     expect(html).toMatch(/>Dismiss</);
   });
   it("offers Play this step on step 2 only before it has run", () => {
-    expect(renderToStaticMarkup(<StoryView {...input({ step: 2, t: 0, lensOverOcean: true })}/>)).toContain("▶ Play this step");
+    expect(renderToStaticMarkup(<StoryView {...input({ step: 2, t: 0, lensOverOcean: true })}/>)).toMatch(/>Next<\/button>.*>Skip to free exploration<\/button>.*▶ Play this step/);
     expect(renderToStaticMarkup(<StoryView {...input({ step: 2, t: 8, lensOverOcean: true })}/>)).not.toContain("▶ Play this step");
   });
   it("offers visible zoom and reset controls for touch and mouse readers", () => {

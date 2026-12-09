@@ -430,8 +430,9 @@ describe("the guided story on the real bundles: a plain link, then Next from ste
             { motionOK: false, stationIds: stations.map(s => s.station_id) }));
         }
         const shown = text(html);
+        const copy = [...html.matchAll(/<p class="story-step__(?:body|detail)">(.*?)<\/p>/g)].map(([, paragraph]) => text(paragraph)).join(" ");
         expect(shown, `step ${id}`).toContain(`${id + 1} of 10${STEPS[id].title}`);
-        expect(shown, `step ${id}`).toContain(READ[id] ?? (STEPS[id].body as string));
+        expect(copy, `step ${id}`).toContain(READ[id] ?? (STEPS[id].body as string));
         expect(shown, `step ${id} enters on its own scene`).not.toContain("moved away from this step");
         if (id === 9) { expect(html).not.toMatch(/>Next<\/button>/); expect(html).toContain(">Open this event</button>"); break; }
         next();

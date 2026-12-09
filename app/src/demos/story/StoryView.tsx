@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { centreArm, layoutFor } from "../layout";
 import type { AnySelection, AnyStation, DemoState, EventEntry, ViewProps } from "../types";
 import { NoReference, StationCard } from "../StationCard";
@@ -12,7 +12,7 @@ import { nearestHours, pointBetween, type Coastline, type Pt, type StoryLayers }
 import { B_LENS_MAG, capture, LENS_MAG } from "./lensMath";
 import { Lens } from "./Lens";
 import { distinct, historyPrev, reduce, stepFocus, type NavEvent, type NavResult, type StoryNav } from "./nav";
-import { offScene, ownStep, STEPS, STORY_EVENT_ID, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
+import { offScene, ownStep, STEPS, STORY_EVENT_ID, stepCopy, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
 import { centreOn, clampK, fitView, originLabel, Overlay, PACIFIC_CROP, pinchView, placeName, toMap, toScreen, useStage, WorldDefs, zoomAt } from "./StoryMap";
 import type { KLimits, MapStation, View } from "./StoryMap";
 import { Z_MAX, Z_MIN, type StoryParams } from "./url";
@@ -53,6 +53,13 @@ const CAPTURE_M = 400_000, READING_RADIUS = 450_000, DRAG_SLOP = 3, SETTLE_MS = 
 const afterCommit = (f: () => void) => { if (typeof window !== "undefined") window.setTimeout(f, 0); };
 /** Focus the element after React commits (the page views and All events, where no view-local root is at hand). */
 export const focusSoon = (selector: string) => afterCommit(() => document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+/** Native focus scrolling sees the sheet's scrollport, not the sticky header over it. */
+export function keepSheetFocusVisible({ currentTarget: sheet, target }: FocusEvent<HTMLDivElement>) {
+  const header = sheet.querySelector(".story-sheet__top");
+  if (!header || header.contains(target)) return;
+  const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
+  if (coveredBy > 0) sheet.scrollTop -= coveredBy;
+}
 type StepAction = "back" | "next" | "returnToStep" | "explore";
 /** A guided step's panel, in every view that has steps: its position ("1 of 10"), title and body, Back (inert on the first step), Next (none on the last:
  * the reader picks an event there), Return to this step where the view has it, and Skip. Hook-free; the heading takes focus as it mounts when its step
@@ -61,19 +68,20 @@ export function StepPanel({ step, body, onNav, canReturn = true, away = false, c
   canReturn?: boolean;
   /** The screen has moved away from the step's scene (offScene): one plain line beside Return to this step. Nothing resets on its own. */
   away?: boolean; children?: ReactNode }) {
-  const n = step.id + 1;
+  const n = step.id + 1, [claim, ...details] = body.split("\n"), detail = details.join(" ");
   return <section className="story-step" aria-label={`Story step ${n} of ${STEPS.length}`}>
     <p className="story-kicker">{n} of {STEPS.length}</p>
     <h2 className="story-step__title" id="story-step-title" tabIndex={-1}
       ref={el => { if (el && stepFocus.step === step.id) { stepFocus.step = null; el.focus({ preventScroll: true }); } }}>{step.title}</h2>
-    <p className="story-step__body">{body}</p>
-    {children}
+    <p className="story-step__body">{claim}</p>
     <div className="story-step__nav"><button type="button" aria-disabled={step.id === 0} onClick={() => onNav("back")}>Back</button>
       {step.id < STEPS.length - 1 && <button type="button" onClick={() => onNav("next")}>Next</button>}</div>
     {canReturn && away && <p className="story-small">You have moved away from this step's scene.</p>}
     <p className="story-step__links">
       {canReturn && <><button type="button" className="story-link" onClick={() => onNav("returnToStep")}>Return to this step</button>{" "}</>}
       <button type="button" className="story-link" onClick={() => onNav("explore")}>Skip to free exploration</button></p>
+    {children}
+    {detail && <p className="story-step__detail">{detail}</p>}
   </section>;
 }
 /** "Back to the guided story (step n)", numbered by position like the step panel; it takes focus after Skip. */
@@ -379,7 +387,7 @@ export function StoryView(props: StoryViewProps) {
   const stepPoint = stepNow && stepTarget(stepNow);
   const offStep = !!stepNow && !pending.current && offScene(stepNow, { subject: lensStation, nearTarget: !!stepPoint && away(stepPoint) < reach(view),
     b: state.pinnedStationId, compare: params.compare, t });
-  const lead = stepNow && !stepsError ? <StepPanel step={stepNow} body={stepBody(stepNow, { events: props.events, entry, arrivals: shownArrivals(props.arrivals) })}
+  const lead = stepNow && !stepsError ? <StepPanel step={stepNow} body={stepCopy(stepNow, { events: props.events, entry, arrivals: shownArrivals(props.arrivals) })}
     onNav={type => dispatch({ type })} away={offStep}>
     {canPlayStep && (motionOK
       ? <button type="button" className="story-step__play" onClick={() => clock.play(...stepNow.play!)}>▶ Play this step</button>
@@ -402,7 +410,9 @@ export function StoryView(props: StoryViewProps) {
     lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={lens ? "Station lens" : undefined} head={wide}
     label={lens ? "Station lens" : "Story"} reported={reported} keyOpen={!lens} providers={recordProviders(manifest)}>{extra}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
-  // Sheets carry the view switch in their sticky header instead (L10).
+  // Keep the switch accessible in short guided sheets without a second sticky row above the claim.
+  const compactGuide = !!lead && L.mode === "side" && size.h <= 450;
+  // Other sheets carry the view switch in their sticky header (L10).
   const views = <ViewSwitch view={lens ? "radial" : "story"} onView={switchView}/>;
   const compare = lens ? <div className="story-panel story-compare" style={panelWidth}>{wide && views}{events}</div>
     : <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
@@ -482,18 +492,13 @@ export function StoryView(props: StoryViewProps) {
     <div className="story-lens-title" style={{ left: L.cx, top: L.titleBottom, maxWidth: L.titleW }}>
       <p className="story-lens-title__name">{title.name}</p><p className="story-lens-title__sub">{title.sub}</p></div>
     {wide ? <>{arms}{column}{compare}{bar}</>
-      : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}
-        onFocusCapture={({ currentTarget: sheet, target }) => {
-          const header = sheet.querySelector(".story-sheet__top");
-          if (!header || header.contains(target)) return;
-          // Native focus scrolling sees the scrollport, not the header covering its top.
-          const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
-          if (coveredBy > 0) sheet.scrollTop -= coveredBy;
-        }}>
+      : <div className={`story-sheet story-sheet--${L.mode}${compactGuide ? " story-sheet--compact-guide" : ""}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}
+        onFocusCapture={keepSheetFocusVisible}>
         <div className="story-sheet__top"><div className="story-sheet__head"><ColumnHead originUtc={origin} title={lens ? "Station lens" : undefined}/></div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
-            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{views}</div>
+            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{!compactGuide && views}</div>
         {lead}
+        {compactGuide && views}
         {!lens && stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
         {/* Records come straight after the clock: Station lens's compact cards, then its column (strip, keys, station tools) and the event select. */}

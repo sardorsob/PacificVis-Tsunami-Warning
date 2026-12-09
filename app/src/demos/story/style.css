@@ -117,6 +117,8 @@ button,select,summary{font:inherit}
 .story--paired .story-card{background:var(--story-panel);border:1px solid var(--story-line);border-radius:10px;padding:12px 14px;min-width:0}
 .story--paired .story-clockbar{position:sticky;bottom:10px;left:auto;transform:none;width:auto;max-width:720px;margin-top:12px;z-index:4;
   background:var(--story-ocean);box-shadow:0 -6px 24px rgba(0,0,0,.55)}
+/* Keep keyboard-scrolled sort and row controls clear of the sticky clock on short landscapes. */
+@media (max-height:450px) and (orientation:landscape){.story--ladder{scroll-padding-bottom:100px}}
 .paired-foot{margin-top:14px;padding-bottom:24px;font-size:var(--story-fs-min);color:var(--story-muted)}.paired-foot p+p{margin-top:4px}
 /* Reported-times lanes (three-clocks strip, Reported times rows) on the clock bar's 0–30 h scale. The clock line is each lane's ::before,
    placed by --clock on an ancestor, so a moving clock re-renders no lane; the side padding keeps edge marks inside a scrolling arm. */
@@ -202,7 +204,7 @@ button,select,summary{font:inherit}
 @media (prefers-reduced-motion:reduce){.story-map,.story-arm,.story-lens,.story-lens-title,.story-leads{transition:none}.story--cine .story-map{transform:none}}
 .story-step{margin-top:10px;padding-top:10px;border-top:1px solid var(--story-line)}
 .story-step__title{font:600 calc(17px*var(--ui,1))/1.25 "Iowan Old Style","Palatino Linotype",Georgia,serif;margin-top:2px!important}
-.story-step__body{font-size:calc(13px*var(--ui,1));line-height:1.45;margin-top:6px!important}
+.story-step__body,.story-step__detail{font-size:calc(13px*var(--ui,1));line-height:1.45;margin-top:6px!important}
 .story-step__nav{display:flex;gap:6px;margin-top:10px}.story-step__nav button{flex:1;min-height:40px}
 .story-step__links{margin-top:6px!important;display:flex;flex-wrap:wrap;gap:0 10px}
 .story .story-link{border:0;min-height:32px;padding:2px 0;margin:0;color:var(--story-accent);text-decoration:underline;border-radius:0;background:none}
@@ -222,6 +224,11 @@ button,select,summary{font:inherit}
 .story--side .story-zoom{right:auto;left:12px;bottom:12px}
 .story--narrow .story-zoom{bottom:auto;top:8px;right:8px}
 .story-sheet .story-step{margin-top:0;padding-top:4px;border-top:0}
+/* Recover space for the guide actions on short side sheets without shrinking touch targets. */
+.story-sheet--compact-guide>.story-sheet__top{margin-bottom:4px}
+.story-sheet--compact-guide>.story-step{padding-top:0}
+.story-sheet--compact-guide .story-step__nav{margin-top:6px}
+.story-sheet--compact-guide .story-step__links{margin-top:4px!important}
 .story-sheet__nav{display:flex;gap:6px;margin-top:8px}.story-sheet__nav button{flex:1}
 .story-sheet .story-arm,.story-sheet .story-panel,.story-sheet .story-column{position:static;width:auto!important;max-height:none;margin-top:10px;transform:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 .story-sheet .story-clockbar{width:auto;grid-template-columns:auto 1fr;row-gap:6px}

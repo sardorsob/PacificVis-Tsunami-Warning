@@ -34,7 +34,7 @@ const EVENTS = { view: "events", t: 0, play: null, lens: { point: "epicentre" },
 export const STEPS: readonly StoryStep[] = [
   { id: 0, title: "Many earthquakes, one question", ...EVENTS, event: STORY_EVENT_ID,
     // The index lists events by origin instant (validateIndex), so the first and last give the years; schema 2 gives every entry its counts.
-    body: ({ events }) => `Each star is one of ${events.length} Pacific earthquakes from ${year(events[0])} to ${year(events.at(-1)!)}. For each, the archives list an `
+    body: ({ events }) => `Each star is one of ${events.length} Pacific earthquakes from ${year(events[0])} to ${year(events.at(-1)!)}.\nFor each, the archives list an `
       + "NTWC published estimate of a time at a coastal place, a reported time there, or both. Across these earthquakes, "
       + `${sum(events, "ntwc_pairs")} NTWC table rows have both times, and ${sum(events, "ntwc_pairs_with_position")} of them have a reviewed position and are drawn. `
       + "Where both exist, the app shows how many minutes they differ by. The story starts with one earthquake." },
@@ -47,32 +47,34 @@ export const STEPS: readonly StoryStep[] = [
   { id: 4, title: "Hilo, seven and a half hours on", ...TOHOKU, t: 7.5, lens: { station: HILO },
     body: (d, s) => { const hilo = nceiAt(d.arrivals, HILO, "within_1km"), m = hilo?.report.reported_minutes;
       // The line says the clock has not reached that time at this step: it is left out if the file ever says otherwise.
-      return and("Hilo's tide gauge records raw water level, tide included, on its own vertical scale. The white line marks the story clock on its record; it is a time on the clock, not a reported time.",
+      return and("Hilo's tide gauge records raw water level, tide included, on its own vertical scale.\nThe white line marks the story clock on its record; it is a time on the clock, not a reported time.",
         m != null && m > s.t * 60 ? `NCEI reports a time for Hilo of ${nceiTime(m)}. The clock has not reached it yet.` : null); } },
   { id: 5, title: "When the record goes quiet", ...TOHOKU, t: 7.5, lens: { station: HILO }, compare: true, b: "saip",
     body: (d, s) => { const saipan = nceiAt(d.arrivals, s.b!), hilo = nceiAt(d.arrivals, HILO);
-      return and("Saipan's record has gaps, stretches with no samples at all. A gap is a missing sample, not a zero. Hilo and Saipan use different instruments and datums, so their heights are not compared.",
+      return and("Saipan's record has gaps, stretches with no samples at all. A gap is a missing sample, not a zero.\nHilo and Saipan use different instruments and datums, so their heights are not compared.",
         saipan && hilo ? `Each strip carries its own place's NCEI reported time: Saipan, ${km(saipan.place.distance_km)} in a straight line from the epicentre, at `
           + `${nceiTime(saipan.report.reported_minutes!)}; Hilo, ${km(hilo.place.distance_km)}, at ${nceiTime(hilo.report.reported_minutes!)}.` : null); } },
   { id: 6, title: "A contour is a published estimate", ...TOHOKU, t: 12, lens: { point: "between-10-11" },
     body: "Two times are easy to mix up: the published travel time on this map and the time a source reported for a place. Neither is a validated arrival time, and neither is when a warning was issued. The data cannot say which one is off." },
   { id: 7, title: "Tōhoku, station by station", ...TOHOKU, view: "times", sort: "time", t: 30, lens: { point: "epicentre" },
-    body: ({ arrivals: a }) => and("One row for each report.", a && `${a.accounting.ntwc_rows_with_both_times} NTWC table rows have both a published estimate and a `
+    body: ({ arrivals: a }) => "One row for each report." + (a ? `\n${a.accounting.ntwc_rows_with_both_times} NTWC table rows have both a published estimate and a `
       + `reported time, and the row says how many minutes they differ by, not which one is off; ${a.accounting.ntwc_pairs_with_position} have a reviewed position and `
-      + `appear on the map. NCEI's ${a.accounting.ncei_reported_durations} reported times are a separate source, listed with no estimate and never compared with NTWC's.`) },
+      + `appear on the map. NCEI's ${a.accounting.ncei_reported_durations} reported times are a separate source, listed with no estimate and never compared with NTWC's.` : "") },
   { id: 8, title: "The same question, another earthquake", ...TOHOKU, event: ILLAPEL, t: 14.5, lens: { station: HILO },
     // The NTWC row's own times and the exporter's difference; NCEI's Hilo time is never combined with them.
     body: ({ entry, arrivals }, s) => { const lens = s.lens as { station: string };
       const r = arrivals && linkedReports(arrivals, lens.station).map(x => x.report).find(x => x.source === "ntwc" && x.estimate_utc && x.reported_utc
         && x.reported_minus_estimate_minutes !== null), d = r && Math.abs(r.reported_minus_estimate_minutes!);
       return and(`${entry.label} earthquake of ${utcDate(entry.origin_time_utc)} (UTC).`, r ? `At Hilo, NTWC's published estimate was ${hhmm(r.estimate_utc!)} on `
-        + `${utcDate(r.estimate_utc!).replace(/ \d+$/, "")} and its reported time ${hhmm(r.reported_utc!)}: they differ by ${d} minute${d === 1 ? "" : "s"}. `
+        + `${utcDate(r.estimate_utc!).replace(/ \d+$/, "")} and its reported time ${hhmm(r.reported_utc!)}: they differ by ${d} minute${d === 1 ? "" : "s"}.\n`
         + "NCEI's reported time for Hilo is a separate source and is not combined with them." : null); } },
   { id: 9, title: "Choose an event", ...EVENTS, event: null,
     body: "Pick any earthquake on the map or in the list. Events with station records open with a record under the lens; events with only reported times show their marks as the clock plays." },
 ];
-/** A step's copy, with the sentences read from the bundles. */
-export const stepBody = (step: StoryStep, d: StepData) => typeof step.body === "string" ? step.body : step.body(d, step);
+/** A step's copy with bundle values. An authored line break separates the opening claim from its supporting detail. */
+export const stepCopy = (step: StoryStep, d: StepData) => typeof step.body === "string" ? step.body : step.body(d, step);
+/** The continuous text for copy and source checks. */
+export const stepBody = (step: StoryStep, d: StepData) => stepCopy(step, d).replaceAll("\n", " ");
 /** A step this event's views open: authored for the event, not on All events (Tōhoku 1–7, Illapel 8). */
 export const ownStep = (id: StepId, event: string) => STEPS[id].event === event && STEPS[id].view !== "events";
 /** The step whose panel this screen shows: a step in its own view (on All events, with any event selected). Elsewhere it is only carried in the URL. */
