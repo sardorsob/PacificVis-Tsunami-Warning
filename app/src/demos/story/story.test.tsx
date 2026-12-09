@@ -119,13 +119,29 @@ describe("story view — clock, legend and compare", () => {
     expect(observedZero).toContain("busiest hour: 0");
     expect(observedZero).toContain("dashed: hour not fully covered by the selected window");
   });
-  it("shows the clock reading, its UTC day and the colour legend", () => {
+  it("keeps the full clock readout in the bar, not the editorial column", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ t: 7.5 })}/>);
-    expect(html).toContain("+7 h 30 min");
-    expect(html).toContain("13:16 UTC");
-    expect(html).toContain("Friday 11 March 2011");
-    expect(html).toContain(": not wave height, not a reported time, and not when a warning was issued.");
-    expect(html).toContain("Samples per hour in Test station 1617760");
+    const column = html.match(/<aside class="story-column[^>]*>(.*?)<\/aside>/)?.[1];
+    expect(column).toContain(": not wave height, not a reported time, and not when a warning was issued.");
+    expect(column).toContain("Samples per hour in Test station 1617760");
+    expect(column).not.toMatch(/\+7 h 30 min|13:16 UTC|Friday 11 March 2011/);
+  });
+  it("reads the linked clock across UTC midnight in Story, Station lens, Paired and Reported times", () => {
+    for (const view of ["story", "radial", "paired", "times"] as const) {
+      const Page = view === "paired" ? PairedView : view === "times" ? ArrivalsView : StoryView;
+      for (const [t, elapsed, time, day] of [
+        [18, "+18 h 00 min", "23:46 UTC", "Friday 11 March 2011"],
+        [18.5, "+18 h 30 min", "00:16 UTC", "Saturday 12 March 2011"],
+      ] as const) {
+        const { params } = parseStoryParams(`?view=${view}&step=explore&t=${t}&cmp=0`, STORY_EVENT_ID);
+        const html = renderToStaticMarkup(<Page {...input({ view, ...params })}/>);
+        const bar = html.match(/<section[^>]*aria-label="Story clock"[^>]*>(.*?)<\/section>/)?.[1];
+        const readout = bar?.match(/<p class="story-clockbar__read">(.*?)<\/p>/)?.[1];
+        expect(html.match(/aria-label="Story clock"/g), view).toHaveLength(1);
+        expect(bar, view).toContain(`aria-valuetext="${elapsed}, ${time}, ${day}"`);
+        for (const text of [elapsed, time, day, "NOAA/NCEI published contours"]) expect(readout, view).toContain(text);
+      }
+    }
   });
   it("stacks A and B with one clock and station-local heights when comparing", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);

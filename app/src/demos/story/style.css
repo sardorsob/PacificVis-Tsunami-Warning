@@ -154,8 +154,6 @@ button,select,summary{font:inherit}
 .story-arm,.story-lens,.story-lens-title,.story-leads{transition:opacity .5s}
 .story--cine .story-map{transform:perspective(1500px) rotateX(38deg) scale(1.1)}
 .story--cine .story-arm,.story--cine .story-lens,.story--cine .story-lens-title,.story--cine .story-leads{opacity:0;pointer-events:none}
-.story-bigclock{font:400 calc(40px*var(--ui,1))/1 "Iowan Old Style","Palatino Linotype",Georgia,serif;margin-top:10px!important;font-variant-numeric:tabular-nums}
-.story-utc{font-size:calc(13px*var(--ui,1));margin-top:2px!important}
 .story-legend{font-size:var(--story-fs-min);color:var(--story-muted);margin-top:6px!important}.story-legend b{color:var(--story-ink)}
 .story-key ul{list-style:none;margin:4px 0;padding:0}.story-key li{display:flex;align-items:center;gap:6px}.story-key svg{flex:none}
 .story-key p+p{margin-top:4px}.story-key summary{cursor:pointer;color:var(--story-ink);font-weight:600}.story-key[open] summary{margin-bottom:4px}
@@ -199,6 +197,7 @@ button,select,summary{font:inherit}
 .story-clockbar input[type=range]:focus-visible{outline:3px solid var(--story-accent);outline-offset:2px}
 .story-clockbar__ticks{position:absolute;left:0;right:0;top:calc(100% + 1px);display:flex;justify-content:space-between;font-size:var(--story-fs-min);color:var(--story-muted);padding:0 4px}
 .story-clockbar__read{display:flex;flex-direction:column;text-align:right;min-width:170px;font-variant-numeric:tabular-nums}.story-clockbar__read span{font-size:var(--story-fs-min);color:var(--story-muted)}
+.story-clockbar__read b span{font-weight:400}
 @media (prefers-reduced-motion:reduce){.story-map,.story-arm,.story-lens,.story-lens-title,.story-leads{transition:none}.story--cine .story-map{transform:none}}
 .story-step{margin-top:10px;padding-top:10px;border-top:1px solid var(--story-line)}
 .story-step__title{font:600 calc(17px*var(--ui,1))/1.25 "Iowan Old Style","Palatino Linotype",Georgia,serif;margin-top:2px!important}
@@ -227,7 +226,6 @@ button,select,summary{font:inherit}
 .story-sheet .story-clockbar{width:auto;grid-template-columns:auto 1fr;row-gap:6px}
 /* Sheets are 320–450 px: the readout takes its own row above the slider (beside it would leave the slider under 240 px). */
 .story-sheet .story-clockbar__read{grid-row:1;grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px;text-align:left;min-width:0}
-.story-sheet .story-bigclock{display:none} /* the sheet's reading is the readout by the slider; the column keeps the UTC day */
 .story--narrow .story-lens-title__name,.story--side .story-lens-title__name{font-size:calc(20px*var(--ui,1))}
 /* All events: Open this event leads the panel; the wide column keeps its controls and scrolls only the list; one button per event, each with its
    two-row hour strip (NTWC above NCEI, bars on one scale). */

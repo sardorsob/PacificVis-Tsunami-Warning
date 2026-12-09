@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { SliceRecords } from "../slices";
 import type { EventEntry, StationRecords } from "../types";
 import type { ArrivalDisplay } from "./arrivals";
-import { clockLabel, T_MAX, utcAt, utcDate, utcDayAt } from "./clock";
+import { T_MAX, utcAt, utcDate } from "./clock";
 import { contourColour, RAMP_GRADIENT } from "./palette";
 import { placeName, ReportMark } from "./StoryMap";
 
@@ -69,7 +69,7 @@ export const kicker = (originUtc: string) => `Pacific · ${utcDate(originUtc)}`;
 /** The page kicker and title: top of the column when wide, top of the sheet otherwise. */
 export const ColumnHead = ({ originUtc, title = "How the published tsunami clock spread" }: { originUtc: string; title?: string }) => <>
   <p className="story-kicker">{kicker(originUtc)}</p><h1 className="story-title">{title}</h1></>;
-/** Editorial column: title and guided step first, then clock, legend and station details. */
+/** Editorial column: title and guided step first, then legend and station details. */
 export function ClockColumn({ t, entry, stationName, counts, lead, children, alert, className = "", title, label = "Story",
   head, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
   const sampleCounts = stationName && counts?.some(c => c !== null) ? counts : null;
@@ -82,8 +82,6 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
     {/* The colour key sits with the contour map's line, on the ramp the slider's track uses, so it never reads as the samples strip's key. */}
     {listed && <p className="story-legend"><span className="story-ramp" style={{ background: RAMP_GRADIENT }} aria-hidden="true"/><b>Colour shows the published hour</b>: not wave height, not a reported time, and not when a warning was issued.</p>}
     {alert}
-    <p className="story-bigclock">{clockLabel(t)}</p>
-    <p className="story-utc">{utcAt(originUtc, t)} · {utcDayAt(originUtc, t)}</p>
     {stationName && !sampleCounts
       ? <p className="story-small">Sample counts unavailable for {stationName} in this window.</p>
       : <>
