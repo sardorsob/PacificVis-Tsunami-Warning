@@ -45,6 +45,7 @@ button,select,summary{font:inherit}
 .story-arm,.story-column,.story-panel{position:absolute;background:var(--story-panel);border:1px solid var(--story-line);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .story-arm{font-size:calc(12px*var(--ui,1));color:var(--story-muted);overflow:auto}
 .story-arm p+p,.story-arm div+div{margin-top:6px}
+.story-arm__head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
 .story-arm b{color:var(--story-ink)}
 .story-arm__h,.story-h{font-size:var(--story-fs-min);letter-spacing:.05em;text-transform:uppercase;color:var(--story-muted);font-weight:600;margin-bottom:3px}
 .story-arm__big{font-size:calc(15px*var(--ui,1));font-weight:600;color:var(--story-ink)}

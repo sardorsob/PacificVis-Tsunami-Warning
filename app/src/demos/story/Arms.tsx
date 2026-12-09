@@ -18,7 +18,7 @@ type ArmsProps = {
   onRetry: (stationId: string) => void; onOpenEvidence: (stationId: string) => void;
   /** The reported-times file to show (shownArrivals), or null: then the record arm has no three-clocks strip. */
   arrivals: StoryArrivals | null;
-  styles: { record: CSSProperties; support: CSSProperties; read: CSSProperties };
+  styles: { record: CSSProperties; support: CSSProperties };
 };
 export const typeLabel = (type: string) => type === "dart" ? "Deep-ocean DART buoy" : "Coastal tide gauge";
 /** What a station's record is: its type (records schema 1), or its one product (schema 2 gives no station type). */
@@ -64,8 +64,8 @@ function Support({ s, tag, cursorMs, windowId, productKey }: RecordProps) {
       : <SupportView station={s.station} records={s.records!} windowId={windowId} productKey={productKey} cursorMs={cursorMs} compact/>}</div>;
 }
 
-/** Record (upper left), what supports it (upper right), how to read it (below). The record arm opens on the three-clocks strip: above A's
- * record, or in Compare A's and B's stacked on one axis above both records. */
+/** Record and source action (upper left), what supports it or the local clock reading (upper right).
+ * The three-clocks strips sit above the records, stacked on one axis in Compare. */
 export function Arms(props: ArmsProps) {
   const { listed, ocean, atOrigin, nearestName, reading, t, originUtc, a, b, windowId, productKey, onRetry, onOpenEvidence, arrivals, styles } = props;
   const cursorMs = Date.parse(originUtc) + t * 3_600_000, both = !!b, here = ocean ? null : a;
@@ -73,13 +73,19 @@ export function Arms(props: ArmsProps) {
     stations={list.map(({ s, tag }) => ({ id: s.station.station_id, name: s.station.name, tag }))}/>;
   return <>
     <section className="story-arm story-arm--side" style={styles.record} aria-label="Record at the story clock">
-      <h2 className="story-arm__h">{both ? "Records at the same clock" : "Record at the same clock"}</h2>
+      <header className="story-arm__head">
+        <h2 className="story-arm__h">{both ? "Records at the same clock" : "Record at the same clock"}</h2>
+        {here?.status === "ready" && here.records
+          && <button type="button" className="story-evidence" onClick={() => onOpenEvidence(here.station.station_id)}>Rows &amp; sources</button>}
+      </header>
       {b && clocks([...(here ? [{ s: here, tag: "A" as const }] : []), { s: b, tag: "B" }])}
       {nearestName === null ? <p className="story-arm__big">No station records are published for this event.</p>
         : !here ? <><p className="story-arm__big">{both ? "A: no station record here" : "No station record here"}</p>
         <p>No instrument measured this water. Nearest record: <b>{nearestName}</b>.</p></>
-        : <Record s={here} tag={both ? "A" : undefined} cursorMs={cursorMs} windowId={windowId} productKey={productKey} onRetry={onRetry}
-          clocks={both ? null : clocks([{ s: here }])}/>}
+        : <><Record s={here} tag={both ? "A" : undefined} cursorMs={cursorMs} windowId={windowId} productKey={productKey} onRetry={onRetry}
+          clocks={both ? null : clocks([{ s: here }])}/>
+          <p className="story-arm__note">The white line is the clock ({utcAt(originUtc, t)}); no time is picked from the record.{listed && <>
+            {" "}The published contours near {here.station.name} are model estimates, not a time reported there.</>}{!isSlice(here) && <> Source: {here.station.source.publisher}.</>}</p></>}
       {b && <Record s={b} tag="B" cursorMs={cursorMs} windowId={windowId} productKey={productKey} onRetry={onRetry}/>}
       {both && <p className="story-arm__note">Shared UTC axis and clock; heights stay station-local and are not compared.</p>}
     </section>
@@ -92,15 +98,9 @@ export function Arms(props: ArmsProps) {
           : <p>{reading ? <>Nearest published contours: <b>{reading.a} h</b> and <b>{reading.b} h</b>.</> : null} {hereText(reading, t)}</p>}</>
         : <><h2 className="story-arm__h">What supports it</h2>
           <Support s={here} tag={both ? "A" : undefined} cursorMs={cursorMs} windowId={windowId} productKey={productKey}/></>}
+      {!here && (listed || arrivals) && <p className="story-arm__note">{listed ? CAVEAT
+        : "Marks light up as the clock reaches each published estimate or reported time; a filled mark takes its reported hour's colour."}</p>}
       {b && <Support s={b} tag="B" cursorMs={cursorMs} windowId={windowId} productKey={productKey}/>}
-    </section>
-    <section className="story-arm story-arm--read" style={styles.read} aria-label="How to read this">
-      <h2 className="story-arm__h">Read this as</h2>
-      <p>{!here ? listed ? CAVEAT : "Marks light up as the clock reaches each published estimate or reported time; a filled mark takes its reported hour's colour."
-        : <>The white line is the clock ({utcAt(originUtc, t)}); no time is picked from the record.{listed && <>
-        {" "}The published contours near {here.station.name} are model estimates, not a time reported there.</>}{!isSlice(here) && <> Source: {here.station.source.publisher}.</>}</>}</p>
-      {here?.status === "ready"
-        && <button type="button" className="story-evidence" onClick={() => onOpenEvidence(here.station.station_id)}>Rows &amp; sources</button>}
     </section>
   </>;
 }

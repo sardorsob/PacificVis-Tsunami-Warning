@@ -449,7 +449,7 @@ export function StoryView(props: StoryViewProps) {
   const arms = lens ? cards : <Arms listed={listed} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
     a={aSel} b={b} arrivals={file}
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
-    styles={{ record: armBox(L.record, armH[0]), support: armBox(L.support, armH[1]), read: L.read }}/>;
+    styles={{ record: armBox(L.record, armH[0]), support: armBox(L.support, armH[1]) }}/>;
   return <main className={`story story--${L.mode}${cine ? " story--cine" : ""}`} ref={root} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
@@ -465,7 +465,7 @@ export function StoryView(props: StoryViewProps) {
       <g className="story-leads" aria-hidden="true">
         {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={lens ? L.cy - L.r + 6 : leadY(L.record, armH[0])}/>
           <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>
-          <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/></>}
+          {lens && <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/>}</>}
         {bTarget && <path className="story-lead-b"
           d={`M${bSlot[0]} ${bSlot[1] - L.bR}Q${(bSlot[0] + bTarget[0]) / 2} ${Math.min(bSlot[1], bTarget[1]) - 60} ${bTarget[0]} ${bTarget[1]}`}/>}
       </g>
