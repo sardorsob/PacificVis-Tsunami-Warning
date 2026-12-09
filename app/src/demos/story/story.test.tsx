@@ -227,12 +227,13 @@ describe("story view — guided steps and narrow layout", () => {
     expect(short.match(/max-height:338px/g)).toHaveLength(2);    // side arms stop above the zoom buttons, then scroll
     expect(short).toContain("max-height:130px");                 // the read arm stops above the clock bar
   });
-  it("keeps one sheet header with the title, Expand or Collapse and the view switch; nothing below repeats the switch (L10)", () => {
+  it("keeps view navigation separate from phone scene navigation without duplicating the switch", () => {
     for (const view of ["story", "radial"] as const) for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
       const html = renderToStaticMarkup(<StoryView {...input({ view, step: view === "story" ? 4 : "explore", size })}/>), label = `${view} ${size.w}×${size.h}`;
       const at = (s: string) => { const i = html.indexOf(s); expect(i, `${label}: ${s}`).toBeGreaterThan(-1); return i; };
-      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', 'class="story-views"',
-        view === "story" ? 'class="story-step"' : 'class="story-panel story-clockbar"'];
+      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', ...(view === "story"
+        ? ['class="story-step"', '>Next</button>', 'class="story-step__body"', 'class="story-views"']
+        : ['class="story-views"', 'class="story-panel story-clockbar"'])];
       expect(order.map(at), label).toEqual([...order.map(at)].sort((x, y) => x - y));
       expect(html.match(/class="story-views"/g), label).toHaveLength(1);
       expect(html, label).toContain('<option value="official20110311054624120_30" selected="">');   // the event select stays, in the panel below
@@ -240,6 +241,13 @@ describe("story view — guided steps and narrow layout", () => {
     // The wide stage keeps the switch in its top-right panel.
     const wide = renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })}/>);
     expect(wide.indexOf('class="story-views"')).toBeGreaterThan(wide.indexOf('class="story-panel story-compare"'));
+  });
+  it("keeps the interpretation panel and all three main lens connectors on a wide comparison", () => {
+    const html = renderToStaticMarkup(<StoryView {...input({ step: 5, compare: true, t: 7.5, size: { w: 1440, h: 900 } })}/>);
+    expect(html).toContain('aria-label="How to read this"');
+    expect(html).toContain('aria-label="What supports the record"');
+    expect(html).toContain('aria-label="Record at the story clock"');
+    expect(html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g)).toHaveLength(3);
   });
   it("opens the sheet on the page title, once, before the step or the clock", () => {
     for (const view of ["story", "radial"] as const) {
@@ -435,6 +443,12 @@ describe("story view — reported times", () => {
 });
 
 describe("Reported times (?view=times) — every listed report on the shared clock", () => {
+  it("keeps the guided scene actions ahead of the view and event controls without losing the report explanation", () => {
+    const html = renderToStaticMarkup(<ArrivalsView {...input({ view: "times", step: 7, t: 30 })} arrivals={arrivals}/>);
+    expect(html.indexOf(">Next</button>")).toBeGreaterThan(html.indexOf("Tōhoku, station by station"));
+    expect(html.indexOf(">Next</button>")).toBeLessThan(html.indexOf('aria-label="Views"'));
+    expect(html).toContain("one-minute source resolution is not one-minute accuracy.");
+  });
   const times = (extra: Parameters<typeof input>[0] = {}) => input({ view: "times", t: 7.5, ...extra });
   const visible = (html: string) => html.replace(/<[^>]*>/g, " ");
   it("lists the rows under the view switch, with the clock bar and its line at the clock", () => {

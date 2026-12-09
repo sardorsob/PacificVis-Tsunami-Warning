@@ -10,7 +10,7 @@ import { capture, LENS_MAG } from "./lensMath";
 import { contourColour } from "./palette";
 import { centreOn, fitView, PACIFIC_CROP, pinchView, star, toMap, toScreen, WorldDefs, zoomAt, type KLimits, type View } from "./StoryMap";
 import { STEPS, stepBody, type StepId } from "./steps";
-import { RepairNote, ResumeLink, StepPanel } from "./StoryView";
+import { keepSheetFocusVisible, RepairNote, ResumeLink, StepPanel } from "./StoryView";
 import { HourTicks } from "./ThreeClocks";
 import { Z_MAX, Z_MIN } from "./url";
 import { reducedMotion } from "./useStoryClock";
@@ -218,7 +218,7 @@ export function EventsView(props: EventsViewProps) {
   </>;
   // The guided step (All events has no "Return to this step": nothing here is authored but the selection the reader moves), else the way back to it.
   const stepNow = props.step === undefined ? null : STEPS[props.step];
-  const lead = stepNow ? <StepPanel step={stepNow} body={stepBody(stepNow, { events, entry: selected, arrivals: null })} onNav={props.onStep} canReturn={false}/>
+  const lead = stepNow ? <StepPanel step={stepNow} compact={!wide} body={stepBody(stepNow, { events, entry: selected, arrivals: null })} onNav={props.onStep} canReturn={false}/>
     : props.from !== undefined && <ResumeLink step={props.from} onResume={() => props.onStep("resumeStory")}/>;
   // "Open this event" takes the view switch's place.
   const panel = <section className="story-panel story-compare" style={wide ? { width: L.panel } : undefined} aria-label="Selected event">
@@ -256,7 +256,7 @@ export function EventsView(props: EventsViewProps) {
       <p className="story-lens-title__name">{selected.label}</p>
       <p className="story-lens-title__sub">{`${utcDate(selected.origin_time_utc)} · M${magnitudeText(selected.magnitude)}`}</p></div>
     {wide ? <>{arms}{column}{panel}</>
-      : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}>
+      : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined} onFocusCapture={keepSheetFocusVisible}>
         <div className="story-sheet__top"><div className="story-sheet__head">{head}</div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
             {sheetExpanded ? "Collapse panel" : "Expand panel"}</button></div>

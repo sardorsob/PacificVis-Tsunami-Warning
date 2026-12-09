@@ -7,9 +7,6 @@ export function plotDateContext(startUtc:string,endUtc:string):string {
 
 /** Right edge of the story's editorial column (left 16 + width 282, scaled with the stage). */
 export const columnRight = (ui: number) => 16 + 282 * ui;
-/** Top of a side arm centred on the lens (cy), kept between the top panel and the clock bar; a taller arm starts at the top. */
-export const centreArm = (cy: number, h: number, minTop: number, maxBottom: number) =>
-  h >= maxBottom - minTop ? minTop : Math.max(minTop, Math.min(cy - h / 2, maxBottom - h));
 const COLUMN = 300, GAP = 44, TOP_PANEL_BOTTOM = 200, READ_ARM = 130, CLOCK_BAR = 100;
 type Box = { left: number; top: number; width: number };
 export type StoryMode = "wide" | "side" | "narrow";
@@ -29,7 +26,7 @@ export type StoryLayout = {
  * Story view tiers. wide (≥ 1280 × ≥ 700): lens centred right of the column with three arms; narrow (< 768 portrait):
  * lens in the upper third, bottom sheet; side (tablets, small laptops, landscape phones): lens left, side sheet.
  * armMax caps the side arms when wide (Station lens passes more, for its full cards). panelBottom is the top-right panel's measured bottom (wide;
- * StoryView measures it, 0 before it can): the right arm starts 8 px below it, however many rows the views, event select and Compare take.
+ * StoryView measures it, 0 before it can): both evidence arms align at a safe top at least 8 px below the controls.
  */
 export function layoutFor(w: number, h: number, armMax = 330, panelBottom = 0): StoryLayout {
   const mode: StoryMode = w >= 1280 && h >= 700 ? "wide" : w < 768 && h > 450 ? "narrow" : "side";
@@ -59,9 +56,10 @@ export function layoutFor(w: number, h: number, armMax = 330, panelBottom = 0): 
   // The zoom buttons (style.css: 54 × 144 px, 16 px from the bottom-right corner) sit under the right arm's reach on narrower screens.
   const armBottom = cx + r + gap + aw > w - 16 - 54 ? Math.min(h - bar - 16, h - 16 - 144 - 8) : h - bar - 16;
   const titleW = Math.min(400 * ui, w - col - 32);
+  const armTop = Math.max(cy - r - 30, panelBottom + 8);
   return { mode, cx, cy, r, aw, ui, armBottom,
-    record: { left: cx - r - gap - aw, top: cy - r - 30, width: aw },
-    support: { left: cx + r + gap, top: Math.max(cy - r - 30, panelBottom + 8), width: aw },
+    record: { left: cx - r - gap - aw, top: armTop, width: aw },
+    support: { left: cx + r + gap, top: armTop, width: aw },
     // The read arm stops above the clock bar and scrolls past that (short wide screens, 700–760 px).
     read: { left: cx - r - gap + 12, top: cy + r + 30, width: 2 * (r + gap) - 24, maxHeight: h - bar - (cy + r + 30) },
     titleBottom: cy - r - 30, titleW, bSlot: slot(cx, cy, r, gap, aw, h, ui), bR: B_LENS_RADIUS * ui,

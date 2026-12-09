@@ -69,18 +69,21 @@ export function ArrivalsView(props: StoryViewProps) {
   const rows = useMemo(() => file && <Ladder arrivals={file} sort={sort} onSort={s => props.onState({ sort: s }, live())}/>, [file, sort]);
   // Step 7 is this page's (Tōhoku); after Skip the way back. A step carried in from Story stays in the URL only, as before.
   const stepNow = stepOn(params.step, entry.event_id, "times");
-  const lead = stepNow ? <StepPanel step={stepNow} body={stepBody(stepNow, { events: props.events, entry, arrivals: file })} onNav={type => dispatch({ type })}/>
+  const lead = stepNow ? <StepPanel step={stepNow} compact body={stepBody(stepNow, { events: props.events, entry, arrivals: file })} onNav={type => dispatch({ type })}/>
     : params.step === "explore" && params.from !== null && <ResumeLink step={params.from} onResume={() => dispatch({ type: "resumeStory" })}/>;
+  const intro = <p className="story-small">Every listed report on the clock bar's 0–30 h scale: NTWC published estimates and reported times, and NCEI reported times
+    on their own. Reported times are what the sources reported, not validated onsets. A difference is plain subtraction and does not say which side
+    is off; one-minute source resolution is not one-minute accuracy.</p>;
+  const tools = <div className="paired-head__tools"><ViewSwitch view="times" onView={v => props.onState({ view: v }, live())}/>
+    <EventSelect events={props.events} value={props.entry.event_id} onEvent={id => props.onEvent(id, live())} onAll={() => props.onAllEvents(live())}/></div>;
   return <main className="story story--paired story--ladder" aria-label="Reported times">
     <header className="paired-head">
       <div><p className="story-kicker">{kicker(origin)}</p><h1 className="story-title">Reported times</h1>
-        <p className="story-small">Every listed report on the clock bar's 0–30 h scale: NTWC published estimates and reported times, and NCEI reported times
-          on their own. Reported times are what the sources reported, not validated onsets. A difference is plain subtraction and does not say which side
-          is off; one-minute source resolution is not one-minute accuracy.</p></div>
-      <div className="paired-head__tools"><ViewSwitch view="times" onView={v => props.onState({ view: v }, live())}/>
-        <EventSelect events={props.events} value={props.entry.event_id} onEvent={id => props.onEvent(id, live())} onAll={() => props.onAllEvents(live())}/></div>
+        {!stepNow && intro}</div>
+      {!stepNow && tools}
     </header>
     {lead}
+    {stepNow && <div className="paired-head story-ladder__context">{intro}{tools}</div>}
     <Notes {...props}/>
     {rows ? <div style={clockAt(clock.t)}>{rows}</div>
       : props.arrivals === undefined ? <p role="status" className="story-alert">Loading the reported-times file…</p>

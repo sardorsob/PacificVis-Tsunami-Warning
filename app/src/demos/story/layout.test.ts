@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { centreArm, columnRight, layoutFor } from "../layout";
+import { columnRight, layoutFor } from "../layout";
 
 /** The Night stylesheet, for the rules a render test cannot see. */
 const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
@@ -107,7 +107,8 @@ describe("the top-right panel and the right arm never overlap (Checker round 1, 
     for (const [w, h] of WIDE) {
       expect(layoutFor(w, h, 330, 0)).toEqual(layoutFor(w, h));
       expect(layoutFor(w, h, 330, 120).support.top).toBe(layoutFor(w, h).support.top);   // the arm already clears a short panel
-      expect(layoutFor(w, h, 330, 280 * layoutFor(w, h).ui).record).toEqual(layoutFor(w, h).record);   // the left arm is never under the panel
+      const aligned = layoutFor(w, h, 330, 280 * layoutFor(w, h).ui);
+      expect(aligned.record.top).toBe(aligned.support.top); // paired evidence headings share a line, even when controls wrap
     }
   });
   it("has no top-right panel in the side and narrow tiers (1024×768, phones): the controls sit in the sheet", () => {
@@ -115,7 +116,7 @@ describe("the top-right panel and the right arm never overlap (Checker round 1, 
   });
 });
 
-describe("large screens and centred arms", () => {
+describe("large screens and aligned arms", () => {
   it("scale the stage gently from 1440 to 1920 wide (and only as far as the height allows)", () => {
     expect(layoutFor(1440, 900).ui).toBe(1);
     expect(layoutFor(1920, 1080).ui).toBeCloseTo(1.25);
@@ -134,11 +135,5 @@ describe("large screens and centred arms", () => {
       expect(L.record.left).toBeGreaterThanOrEqual(columnRight(L.ui) + 8);
       expect(L.support.left + L.aw).toBeLessThanOrEqual(w - 8);
     }
-  });
-  it("centre a side arm on the lens, kept between the top panel and the clock bar", () => {
-    expect(centreArm(360, 130, 200, 780)).toBe(295);        // fits: centred on the lens
-    expect(centreArm(360, 400, 200, 780)).toBe(200);        // would cross the top panel: starts below it
-    expect(centreArm(600, 400, 200, 780)).toBe(380);        // would cross the clock bar: ends above it
-    expect(centreArm(360, 700, 200, 780)).toBe(200);        // taller than the band: starts at the top (it scrolls)
   });
 });
