@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { centreArm, layoutFor } from "../layout";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { layoutFor } from "../layout";
 import type { AnySelection, AnyStation, DemoState, EventEntry, ViewProps } from "../types";
 import { NoReference, StationCard } from "../StationCard";
 import { recordProviders } from "../slices";
@@ -53,27 +53,36 @@ const CAPTURE_M = 400_000, READING_RADIUS = 450_000, DRAG_SLOP = 3, SETTLE_MS = 
 const afterCommit = (f: () => void) => { if (typeof window !== "undefined") window.setTimeout(f, 0); };
 /** Focus the element after React commits (the page views and All events, where no view-local root is at hand). */
 export const focusSoon = (selector: string) => afterCommit(() => document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+/** Native focus scrolling sees the scrollport, not the sticky title covering its top. */
+export function keepSheetFocusVisible({ currentTarget: sheet, target }: FocusEvent<HTMLDivElement>) {
+  const header = sheet.querySelector(".story-sheet__top");
+  if (!header || header.contains(target)) return;
+  const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
+  if (coveredBy > 0) sheet.scrollTop -= coveredBy;
+}
 type StepAction = "back" | "next" | "returnToStep" | "explore";
 /** A guided step's panel, in every view that has steps: its position ("1 of 10"), title and body, Back (inert on the first step), Next (none on the last:
  * the reader picks an event there), Return to this step where the view has it, and Skip. Hook-free; the heading takes focus as it mounts when its step
  * was entered across a remount (stepFocus). */
-export function StepPanel({ step, body, onNav, canReturn = true, away = false, children }: { step: StoryStep; body: string; onNav: (type: StepAction) => void;
+export function StepPanel({ step, body, onNav, canReturn = true, away = false, compact = false, children }: {
+  step: StoryStep; body: string; onNav: (type: StepAction) => void; compact?: boolean;
   canReturn?: boolean;
   /** The screen has moved away from the step's scene (offScene): one plain line beside Return to this step. Nothing resets on its own. */
   away?: boolean; children?: ReactNode }) {
   const n = step.id + 1;
+  const description = <><p className="story-step__body">{body}</p>{children}</>;
   return <section className="story-step" aria-label={`Story step ${n} of ${STEPS.length}`}>
     <p className="story-kicker">{n} of {STEPS.length}</p>
     <h2 className="story-step__title" id="story-step-title" tabIndex={-1}
       ref={el => { if (el && stepFocus.step === step.id) { stepFocus.step = null; el.focus({ preventScroll: true }); } }}>{step.title}</h2>
-    <p className="story-step__body">{body}</p>
-    {children}
+    {!compact && description}
     <div className="story-step__nav"><button type="button" aria-disabled={step.id === 0} onClick={() => onNav("back")}>Back</button>
       {step.id < STEPS.length - 1 && <button type="button" onClick={() => onNav("next")}>Next</button>}</div>
     {canReturn && away && <p className="story-small">You have moved away from this step's scene.</p>}
     <p className="story-step__links">
       {canReturn && <><button type="button" className="story-link" onClick={() => onNav("returnToStep")}>Return to this step</button>{" "}</>}
       <button type="button" className="story-link" onClick={() => onNav("explore")}>Skip to free exploration</button></p>
+    {compact && description}
   </section>;
 }
 /** "Back to the guided story (step n)", numbered by position like the step panel; it takes focus after Skip. */
@@ -93,8 +102,15 @@ export function StoryView(props: StoryViewProps) {
     ?? (typeof window === "undefined" ? { w: 1440, h: 848 } : { w: window.innerWidth, h: window.innerHeight }));
   /** The top-right panel's bottom, measured after each wide render (0 until then): the right arm starts below it. */
   const [panelBottom, setPanelBottom] = useState(0);
-  const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom), motionOK = !reducedMotion();
   const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = useStage(manifest, geometry, layers, props.basemap, props.entry);
+  const b = lens || params.compare ? props.pinned : null;
+  // Station lens shows full cards, not a second aperture.
+  const bStation = !lens && b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
+  const [emphasis, setEmphasis] = useState<"A" | "B">("A");
+  const emphasisScope = useRef(0);
+  const resetEmphasis = () => { emphasisScope.current++; setEmphasis("A"); };
+  useLayoutEffect(resetEmphasis, [b?.station.station_id, params.compare, eventId, state.view, props.restoreKey]);
+  const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom, bStation ? emphasis : undefined), motionOK = !reducedMotion();
   const between = useMemo(() => { const a = anchors.get(10); return a ? pointBetween(contours, a, 11) : null; }, [anchors, contours]);
   const reported = useMemo(() => props.arrivals && props.arrivals !== "rejected" ? arrivalDisplay(props.arrivals) : props.arrivals ?? null, [props.arrivals]);
   /** Steps belong to their event (Tōhoku 1–7, Illapel 8); an event without steps has nothing to check. */
@@ -154,6 +170,7 @@ export function StoryView(props: StoryViewProps) {
     anim.current = requestAnimationFrame(step);
   };
   const run = (r: NavResult) => {
+    if (r.entered) resetEmphasis();
     for (const e of r.effects) {
       if (e.kind === "stopPlay") clock.stop(false);
       else if (e.kind === "play") clock.play(e.from, e.until);
@@ -246,24 +263,37 @@ export function StoryView(props: StoryViewProps) {
   // ---- input: one finger or the mouse pans, two fingers pinch; a finger left after a pinch never re-bases the pan ----
   const fingers = useRef(new Map<number, Pt>());
   /** `g`: the glide this press interrupted; a tap without a drag lands it, so the screen matches the entry just written. */
-  const drag = useRef<{ x: number; y: number; v: View; moved: boolean; g: typeof pending.current } | null>(null);
+  const drag = useRef<{ x: number; y: number; v: View; moved: boolean; g: typeof pending.current; tap: "A" | "B" | null; scope: number } | null>(null);
   const pinch = useRef<{ from: [Pt, Pt]; v: View } | null>(null);
   const local = (e: PointerEvent<SVGSVGElement>): Pt => {
     const r = e.currentTarget.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top];
   };
   const pair = (): [Pt, Pt] => { const [a, b] = fingers.current.values(); return [a, b]; };
+  const lensAt = ([x, y]: Pt) => !bStation ? null
+    : Math.hypot(x - L.cx, y - L.cy) <= L.r + 1 ? "A"
+    : Math.hypot(x - L.bSlot[0], y - L.bSlot[1]) <= L.bR + 1 ? "B" : null;
+  const startMoving = () => { const g = pending.current; cancelGlide(); clock.stop(); moving.current = true; return g; };
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
-    fingers.current.set(e.pointerId, local(e)); e.currentTarget.setPointerCapture(e.pointerId);
-    const g = pending.current; cancelGlide(); clock.stop(); moving.current = true;
-    if (fingers.current.size === 2) { drag.current = null; pinch.current = { from: pair(), v: viewRef.current }; }
-    else if (fingers.current.size === 1) drag.current = { x: e.clientX, y: e.clientY, v: viewRef.current, moved: false, g };
+    const point = local(e);
+    fingers.current.set(e.pointerId, point); e.currentTarget.setPointerCapture(e.pointerId);
+    if (fingers.current.size === 2) { startMoving(); drag.current = null; pinch.current = { from: pair(), v: viewRef.current }; }
+    else if (fingers.current.size === 1) {
+      const tap = e.button === 0 ? lensAt(point) : null;
+      // A lens press can become a normal drag or pinch, but a tap leaves the map and live clock alone.
+      const g = tap ? null : startMoving();
+      drag.current = { x: e.clientX, y: e.clientY, v: viewRef.current, moved: false, g, tap, scope: emphasisScope.current };
+    }
   };
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
     if (!fingers.current.has(e.pointerId)) return;
     fingers.current.set(e.pointerId, local(e));
     const p = pinch.current; if (p) { if (fingers.current.size >= 2) setView(pinchView(p.v, p.from, pair(), kLimits)); return; }
     const d = drag.current; if (!d) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > DRAG_SLOP) d.moved = true;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) > DRAG_SLOP) {
+      if (d.tap) { startMoving(); d.v = viewRef.current; d.tap = null; }
+      d.moved = true;
+    }
     if (d.moved) setView({ ...d.v, tx: d.v.tx + dx, ty: d.v.ty + dy });
   };
   const onPointerUp = (e: PointerEvent<SVGSVGElement>) => {
@@ -272,7 +302,13 @@ export function StoryView(props: StoryViewProps) {
       if (fingers.current.size === 0) { pinch.current = null; moving.current = false; userMoved.current = true; settle(); }
       return;
     }
-    const d = drag.current; drag.current = null; moving.current = false;
+    const d = drag.current; drag.current = null;
+    if (d?.tap) {
+      if (e.type === "pointerup" && d.scope === emphasisScope.current && lensAt(local(e)) === d.tap
+        && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= DRAG_SLOP) setEmphasis(d.tap);
+      return;
+    }
+    moving.current = false;
     if (!d?.moved) { if (d?.g) land(d.g.target, d.g.settleAs); return; }
     userMoved.current = true; if (lensStation) focusStation(lensStation); else settle();
   };
@@ -315,8 +351,7 @@ export function StoryView(props: StoryViewProps) {
   }, []);
   // Leaving the story view (view switch, Back to a Paired entry) must not let a pending settle or glide write history.
   useEffect(() => () => { dropSettle(); cancelGlide(); }, []);
-  // Side-arm heights, for centring them on the lens (wide story only): measured after every render, before paint, so a record
-  // that finishes loading re-centres its arm without a visible jump. Unchanged heights stop the loop.
+  // Side-arm heights place connectors inside the aligned cards, including short no-record cards.
   const [armH, setArmH] = useState<[number, number]>([0, 0]);
   // The panel's rows (views, event select, Compare and its note) wrap with the panel's width and the event's name: measured, before paint.
   useLayoutEffect(() => {
@@ -359,14 +394,11 @@ export function StoryView(props: StoryViewProps) {
     : ocean ? { name: "Open Pacific", sub: reading ? `nearest published contours: ${reading.a} h and ${reading.b} h`
       : listed ? "no published contour nearby" : "no published contours for this event" }
     : { name: lensMeta!.name, sub: `${kindLabel(lensMeta!)} · clock ${clockLabel(t)} · ${utcAt(origin, t)}` };
-  const b = lens || params.compare ? props.pinned : null;
-  // The B mini-lens is the story's Compare; Station lens shows B's full card instead (B stays marked on the map).
-  const bStation = !lens && b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
   const bSlot = L.bSlot, bScreen = bStation ? toScreen(view, bStation.xy) : null;
   const bOff = !!bScreen && (bScreen[0] < 0 || bScreen[0] > size.w || bScreen[1] < 0 || bScreen[1] > size.h);
   const within = (v: number, max: number) => Math.max(8, Math.min(max - 8, v));
   const bTarget: Pt | null = bScreen ? [within(bScreen[0], size.w), within(bScreen[1], size.h)] : null;
-  const wide = L.mode === "wide", cine = clock.playing && motionOK && wide;
+  const wide = L.mode === "wide", cine = clock.playing && motionOK && wide && !bStation;
 
   if (!geometry) return <main className="story story--loading" ref={root}>{props.geometryError
     ? <div role="alert"><p>{props.geometryError}</p><button type="button" onClick={props.onRetryGeometry}>Retry map</button>
@@ -379,7 +411,7 @@ export function StoryView(props: StoryViewProps) {
   const stepPoint = stepNow && stepTarget(stepNow);
   const offStep = !!stepNow && !pending.current && offScene(stepNow, { subject: lensStation, nearTarget: !!stepPoint && away(stepPoint) < reach(view),
     b: state.pinnedStationId, compare: params.compare, t });
-  const lead = stepNow && !stepsError ? <StepPanel step={stepNow} body={stepBody(stepNow, { events: props.events, entry, arrivals: shownArrivals(props.arrivals) })}
+  const lead = stepNow && !stepsError ? <StepPanel step={stepNow} compact={!wide} body={stepBody(stepNow, { events: props.events, entry, arrivals: shownArrivals(props.arrivals) })}
     onNav={type => dispatch({ type })} away={offStep}>
     {canPlayStep && (motionOK
       ? <button type="button" className="story-step__play" onClick={() => clock.play(...stepNow.play!)}>▶ Play this step</button>
@@ -402,7 +434,7 @@ export function StoryView(props: StoryViewProps) {
     lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={lens ? "Station lens" : undefined} head={wide}
     label={lens ? "Station lens" : "Story"} reported={reported} keyOpen={!lens} providers={recordProviders(manifest)}>{extra}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
-  // Sheets carry the view switch in their sticky header instead (L10).
+  // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view={lens ? "radial" : "story"} onView={switchView}/>;
   const compare = lens ? <div className="story-panel story-compare" style={panelWidth}>{wide && views}{events}</div>
     : <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
@@ -435,24 +467,20 @@ export function StoryView(props: StoryViewProps) {
     <section className="story-arm story-arm--read" style={L.read} aria-label="How to read this"><h2 className="story-arm__h">Read this as</h2>
       <p>The white line on each record is the shared clock ({utcAt(origin, t)}); no time is picked from the records.{listed && <> {CAVEAT}</>}</p></section>
   </>;
-  // Side arms centred on the lens (wide story): never above the title line, never into the clock bar or the zoom buttons;
-  // a taller arm keeps its top and scrolls.
-  const armBox = (box: typeof L.record, h: number) => {
-    if (!wide) return box;
-    const top = h ? centreArm(L.cy, h, box.top, L.armBottom) : box.top;
-    return { ...box, top, maxHeight: L.armBottom - top };
-  };
-  const leadY = (box: typeof L.record, h: number) => { const b = armBox(box, h); return Math.min(Math.max(L.cy, b.top + 14), b.top + Math.max(h, 28) - 14); };
+  const armBox = (box: typeof L.record, bottom = L.armBottom) => wide ? { ...box, maxHeight: bottom - box.top } : box;
+  const leadY = (box: typeof L.record, h: number) => Math.min(Math.max(L.cy, box.top + 14), box.top + Math.max(h, 28) - 14);
   const arms = lens ? cards : <Arms listed={listed} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
     a={aSel} b={b} arrivals={file}
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
-    styles={{ record: armBox(L.record, armH[0]), support: armBox(L.support, armH[1]), read: L.read }}/>;
-  return <main className={`story story--${L.mode}${cine ? " story--cine" : ""}`} ref={root} data-ocean={ocean ? "1" : "0"}
+    emphasis={emphasis} onEmphasis={bStation ? setEmphasis : undefined}
+    styles={{ record: armBox(L.record), support: armBox(L.support, L.bArmBottom), read: L.read }}/>;
+  return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={`Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `
         + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station; Space plays the clock."}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onKeyDown={onKeyDown}>
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+      onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
       <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
       <Overlay view={view} stations={stations} epicentre={epicentre} anchors={anchors} t={t} aId={lensStation} width={size.w} height={size.h}
@@ -460,8 +488,9 @@ export function StoryView(props: StoryViewProps) {
         avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - 80 * L.ui, bottom: L.titleBottom }]}
         bId={b?.station.station_id ?? null} marks={reported && reported !== "rejected" ? reported.marks : undefined} origin={originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">
-        {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={lens ? L.cy - L.r + 6 : leadY(L.record, armH[0])}/>
-          <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>
+        {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={lens ? L.record.top + 36 : leadY(L.record, armH[0])}/>
+          {bStation ? <line className="story-lead-b-card" x1={bSlot[0]} y1={bSlot[1] - L.bR} x2={bSlot[0]} y2={L.support.top + armH[1]}/>
+            : <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>}
           <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/></>}
         {bTarget && <path className="story-lead-b"
           d={`M${bSlot[0]} ${bSlot[1] - L.bR}Q${(bSlot[0] + bTarget[0]) / 2} ${Math.min(bSlot[1], bTarget[1]) - 60} ${bTarget[0]} ${bTarget[1]}`}/>}
@@ -480,17 +509,12 @@ export function StoryView(props: StoryViewProps) {
       <p className="story-lens-title__name">{title.name}</p><p className="story-lens-title__sub">{title.sub}</p></div>
     {wide ? <>{arms}{column}{compare}{bar}</>
       : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}
-        onFocusCapture={({ currentTarget: sheet, target }) => {
-          const header = sheet.querySelector(".story-sheet__top");
-          if (!header || header.contains(target)) return;
-          // Native focus scrolling sees the scrollport, not the header covering its top.
-          const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
-          if (coveredBy > 0) sheet.scrollTop -= coveredBy;
-        }}>
+        onFocusCapture={keepSheetFocusVisible}>
         <div className="story-sheet__top"><div className="story-sheet__head"><ColumnHead originUtc={origin} title={lens ? "Station lens" : undefined}/></div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
-            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{views}</div>
+            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{!lead && views}</div>
         {lead}
+        {lead && views}
         {!lens && stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
         {/* Records come straight after the clock: Station lens's compact cards, then its column (strip, keys, station tools) and the event select. */}

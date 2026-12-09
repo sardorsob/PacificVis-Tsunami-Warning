@@ -211,6 +211,14 @@ describe("the All events stage", () => {
   const view = (extra: Partial<EventsViewProps> = {}) => renderToStaticMarkup(<EventsView events={events} selected={tohoku} order="date" has={null} basemap={coast}
     issues={[]} onDismissIssues={noop} restoreKey={0} onSelect={noop} onOrder={noop} onHas={noop} onOpen={noop} onStep={noop} initialSize={{ w: 1440, h: 900 }} {...extra}/>);
   const sizes = [{ w: 1440, h: 900 }, { w: 390, h: 844 }];
+  it("keeps the opening timing chart and puts phone scene controls before the full guide prose", () => {
+    for (const initialSize of [...sizes, { w: 568, h: 320 }]) {
+      const html = view({ initialSize, step: 0 });
+      expect(html).toContain('aria-label="Reported times by clock hour"');
+      expect(html).toContain('aria-label="Listed for this earthquake"');
+      if (initialSize.w < 768) expect(html.indexOf('>Next</button>')).toBeLessThan(html.indexOf('class="story-step__body"'));
+    }
+  });
   it("puts every epicentre on the basemap, rests the lens on the selected one, and names only the lens subject", () => {
     for (const initialSize of sizes) {
       const html = view({ initialSize });

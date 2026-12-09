@@ -83,6 +83,11 @@ export function input({ lensOverOcean = false, t = 7.5, compare = false, step = 
 const tree = (node: ReactNode): ReactElement<{ children?: ReactNode; onClick?: () => void }>[] => Array.isArray(node) ? node.flatMap(tree)
   : !isValidElement<{ children?: ReactNode; onClick?: () => void }>(node) ? [] : [node, ...(typeof node.type === "function"
     ? tree((node.type as (p: unknown) => ReactNode)(node.props)) : []), ...tree(node.props.children)];
+const stationRegion = (html: string, name: string) => {
+  const start = html.indexOf(`aria-label="Station ${name}"`);
+  if (start < 0) return "";
+  return html.slice(start).split(/<section [^>]*aria-label="(?:Station B:|How to read this)/, 1)[0];
+};
 
 describe("story view — stage, lens and arms", () => {
   it("renders the published-estimate caveat and an honest open-ocean state", () => {
@@ -127,11 +132,45 @@ describe("story view — clock, legend and compare", () => {
     expect(html).toContain(": not wave height, not a reported time, and not when a warning was issued.");
     expect(html).toContain("Samples per hour in Test station 1617760");
   });
-  it("stacks A and B with one clock and station-local heights when comparing", () => {
+  it("keeps waveform, coverage and sources together for each station in A then B order", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
+    const a = stationRegion(html, "A: Test station 1617760");
+    const b = stationRegion(html, "B: Test station saip");
+    expect(html.indexOf('aria-label="Station A:')).toBeGreaterThan(-1);
+    expect(html.indexOf('aria-label="Station B:')).toBeGreaterThan(html.indexOf('aria-label="Station A:'));
+    for (const card of [a, b]) {
+      expect(card).toContain('class="record-chart"');
+      expect(card).toContain('class="support-view support-view--compact"');
+      expect(card).toContain('Rows &amp; sources');
+    }
     expect(html).toContain("heights stay station-local");
     expect(html).toContain("B · Test station saip");
     expect((html.match(/class="clock-cursor"/g) ?? []).length).toBeGreaterThanOrEqual(4);
+  });
+  it("keeps the open-water point and B's record when A has no station", () => {
+    const html = renderToStaticMarkup(<StoryView {...input({ compare: true, lensOverOcean: true })}/>);
+    const a = stationRegion(html, "A: Open Pacific");
+    const b = stationRegion(html, "B: Test station saip");
+    expect(a).toContain("No instrument measured this water");
+    expect(a).toContain("Published clock here");
+    expect(a).not.toContain("Rows &amp; sources");
+    expect(b).toContain('class="record-chart"');
+    expect(b).toContain("Rows &amp; sources");
+    expect(html).toContain("NOAA/NCEI published travel-time estimates");
+  });
+  it("renders retry for failed B and does not offer sources until B is ready", () => {
+    const props = input({ compare: true });
+    const html = renderToStaticMarkup(<StoryView {...props} pinned={{ station: ready("saip").station, status: "error", records: null, error: "B record unavailable" }}/>);
+    const b = stationRegion(html, "B: Test station saip");
+    expect(b).toContain("B record unavailable");
+    expect(b).toContain("Retry record");
+    expect(b).not.toContain("Rows &amp; sources");
+  });
+  it("starts with an accessible A emphasis control pressed and B available", () => {
+    const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
+    expect(html).toMatch(/<button[^>]*aria-label="Emphasize lens A"[^>]*aria-pressed="true"/);
+    expect(html).toMatch(/<button[^>]*aria-label="Emphasize lens B"[^>]*aria-pressed="false"/);
+    expect(renderToStaticMarkup(<StoryView {...input()}/>)).not.toContain("Emphasize lens");
   });
   it("disables the clock without the contour layer", () => {
     const html = renderToStaticMarkup(<StoryView {...input()} layers={null} layersError="missing"/>);
@@ -227,12 +266,13 @@ describe("story view — guided steps and narrow layout", () => {
     expect(short.match(/max-height:338px/g)).toHaveLength(2);    // side arms stop above the zoom buttons, then scroll
     expect(short).toContain("max-height:130px");                 // the read arm stops above the clock bar
   });
-  it("keeps one sheet header with the title, Expand or Collapse and the view switch; nothing below repeats the switch (L10)", () => {
+  it("keeps view navigation separate from phone scene navigation without duplicating the switch", () => {
     for (const view of ["story", "radial"] as const) for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
       const html = renderToStaticMarkup(<StoryView {...input({ view, step: view === "story" ? 4 : "explore", size })}/>), label = `${view} ${size.w}×${size.h}`;
       const at = (s: string) => { const i = html.indexOf(s); expect(i, `${label}: ${s}`).toBeGreaterThan(-1); return i; };
-      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', 'class="story-views"',
-        view === "story" ? 'class="story-step"' : 'class="story-panel story-clockbar"'];
+      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', ...(view === "story"
+        ? ['class="story-step"', '>Next</button>', 'class="story-step__body"', 'class="story-views"']
+        : ['class="story-views"', 'class="story-panel story-clockbar"'])];
       expect(order.map(at), label).toEqual([...order.map(at)].sort((x, y) => x - y));
       expect(html.match(/class="story-views"/g), label).toHaveLength(1);
       expect(html, label).toContain('<option value="official20110311054624120_30" selected="">');   // the event select stays, in the panel below
@@ -240,6 +280,13 @@ describe("story view — guided steps and narrow layout", () => {
     // The wide stage keeps the switch in its top-right panel.
     const wide = renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })}/>);
     expect(wide.indexOf('class="story-views"')).toBeGreaterThan(wide.indexOf('class="story-panel story-compare"'));
+  });
+  it("keeps the interpretation panel and all three main lens connectors on a wide comparison", () => {
+    const html = renderToStaticMarkup(<StoryView {...input({ step: 5, compare: true, t: 7.5, size: { w: 1440, h: 900 } })}/>);
+    expect(html).toContain('aria-label="How to read this"');
+    expect(html).toContain('aria-label="Station A: Test station 1617760"');
+    expect(html).toContain('aria-label="Station B: Test station saip"');
+    expect(html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g)).toHaveLength(3);
   });
   it("opens the sheet on the page title, once, before the step or the clock", () => {
     for (const view of ["story", "radial"] as const) {
@@ -421,11 +468,18 @@ describe("story view — reported times", () => {
       expect(renderToStaticMarkup(<StoryView {...input()} selected={selected} arrivals={linked}/>)).toContain("NTWC: reported 15 min after the published estimate · this station&#x27;s record.");
     expect(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })} arrivals={linked}/>)).not.toContain("Reported times linked to");
   });
-  it("in Compare stacks B's strip under A's, above both records, each named with its straight-line distance", () => {
+  it("in Compare leads each station's evidence with its waveform, before its own report lane", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ compare: true })} arrivals={linked}/>);
-    const a = html.indexOf("<b>Test station 1617760</b> · 1,113.2 km in a straight line from the epicentre");
-    const b = html.indexOf("<b>Test station saip</b> · 1,565.1 km in a straight line from the epicentre");
-    expect(a).toBeGreaterThan(-1); expect(b).toBeGreaterThan(a); expect(b).toBeLessThan(html.indexOf('class="record-chart"'));
+    const a = html.indexOf(group("Test station 1617760"));
+    const b = html.indexOf(group("Test station saip"));
+    const charts = [...html.matchAll(/class="record-chart"/g)].map(match => match.index);
+    expect(a).toBeGreaterThan(-1);
+    expect(charts).toHaveLength(2);
+    expect(charts[0]).toBeLessThan(a);
+    expect(a).toBeLessThan(charts[1]);
+    expect(charts[1]).toBeLessThan(b);
+    expect(html.slice(a, charts[1])).toContain("1,113.2 km in a straight line from the epicentre");
+    expect(html.slice(b)).toContain("1,565.1 km in a straight line from the epicentre");
     expect(html).toContain("record from a station within 1 km, not verified as the same instrument.");
   });
   it("gives each Station lens card its own station's strip", () => {
@@ -435,6 +489,12 @@ describe("story view — reported times", () => {
 });
 
 describe("Reported times (?view=times) — every listed report on the shared clock", () => {
+  it("keeps the guided scene actions ahead of the view and event controls without losing the report explanation", () => {
+    const html = renderToStaticMarkup(<ArrivalsView {...input({ view: "times", step: 7, t: 30 })} arrivals={arrivals}/>);
+    expect(html.indexOf(">Next</button>")).toBeGreaterThan(html.indexOf("Tōhoku, station by station"));
+    expect(html.indexOf(">Next</button>")).toBeLessThan(html.indexOf('aria-label="Views"'));
+    expect(html).toContain("one-minute source resolution is not one-minute accuracy.");
+  });
   const times = (extra: Parameters<typeof input>[0] = {}) => input({ view: "times", t: 7.5, ...extra });
   const visible = (html: string) => html.replace(/<[^>]*>/g, " ");
   it("lists the rows under the view switch, with the clock bar and its line at the clock", () => {

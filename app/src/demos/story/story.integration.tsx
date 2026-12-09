@@ -211,10 +211,12 @@ async function open(entry: EventEntry) {
     ? { station, status: "ready", error: null, records: await loadStation(manifest, station.station_id, undefined, localFetch) } as AnySelection : null;
   return { manifest, geometry, basemap, layers, arrivals, state, issues, selected };
 }
-const stage = (entry: EventEntry, o: Awaited<ReturnType<typeof open>>, t = 30, view: "story" | "radial" = "story", size = { w: 1440, h: 900 }) =>
+const stage = (entry: EventEntry, o: Awaited<ReturnType<typeof open>>, t = 30, view: "story" | "radial" = "story", size = { w: 1440, h: 900 },
+  pinned: AnySelection | null = null) =>
   renderToStaticMarkup(<StoryView manifest={o.manifest} geometry={o.geometry}
-  geometryError={null} basemap={o.basemap} layers={o.layers} layersError={null} layersPending={null} onRetryLayers={noop} state={{ ...o.state, view }} selected={o.selected}
-  pinned={null} onOpenEvidence={noop} onRetryStation={noop} onRetryGeometry={noop} params={{ t, compare: false, step: "explore", at: null, z: 1, from: null }}
+  geometryError={null} basemap={o.basemap} layers={o.layers} layersError={null} layersPending={null} onRetryLayers={noop}
+  state={{ ...o.state, view, pinnedStationId: pinned?.station.station_id ?? o.state.pinnedStationId }} selected={o.selected}
+  pinned={pinned} onOpenEvidence={noop} onRetryStation={noop} onRetryGeometry={noop} params={{ t, compare: pinned !== null, step: "explore", at: null, z: 1, from: null }}
   onNav={noop} restoreKey={0} evidenceOpen={false} issues={[]} onDismissIssues={noop} onState={noop} entry={entry} events={eventsIndex.events} onEvent={noop} onAllEvents={noop}
   initialSize={size} arrivals={o.arrivals}/>);
 const playOff = /<button[^>]*class="story-play"[^>]*disabled/;
@@ -239,6 +241,22 @@ describe("every listed event opens", () => {
     expect(html).toContain("NTWC: reported 15 min after the published estimate · this station&#x27;s record.");
     expect(html).toContain("record from a station within 1 km, not verified as the same instrument");
     expect(o.layers?.contours.length).toBeGreaterThan(0);
+  });
+  it("places each of Illapel's real slice products, datum and coverage in its station's card", async () => {
+    const entry = byId("us20003k7a"), o = await open(entry);
+    if (o.manifest.schema_version !== "2") throw new Error("Expected the Illapel slice manifest");
+    const station = o.manifest.stations.find(s => s.station_id !== o.state.selectedStationId)!;
+    const html = stage(entry, o, 7.5, "story", { w: 390, h: 844 },
+      { station, status: "ready", error: null, records: await loadStation(o.manifest, station.station_id, undefined, localFetch) } as AnySelection);
+    const a = html.indexOf('aria-label="Station A: La Jolla"'), b = html.indexOf(`aria-label="Station B: ${station.name}"`);
+    expect(a).toBeGreaterThan(html.indexOf('class="story-sheet story-sheet--narrow"'));
+    expect(b).toBeGreaterThan(a);
+    for (const card of [html.slice(a, b), html.slice(b, html.indexOf('aria-label="How to read this"'))]) {
+      expect(card).toContain("Datum:");
+      expect(card).toContain("UTC · station-local y-scale");
+      expect(card).toContain("of the display window (rule");
+      expect(card).toContain(">Rows &amp; sources</button>");
+    }
   });
   it("opens Haida Gwaii (records, no contours listed) with the clock on and a calm note", async () => {
     const entry = byId("usp000juhz"), html = stage(entry, await open(entry), 7.5);
