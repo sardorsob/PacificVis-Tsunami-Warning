@@ -207,14 +207,15 @@ export function EventsView(props: EventsViewProps) {
 
   // ---- display ----
   const centre = toMap(view, L.cx, L.cy), c = selected.counts!;
+  const guidedOpening = props.step === 0;
   const head = <><p className="story-kicker">{`Pacific · ${events[0].origin_time_utc.slice(0, 4)}–${events.at(-1)!.origin_time_utc.slice(0, 4)}`}</p>
     <h1 className="story-title">All events</h1></>;
   const armBox = (box: typeof L.record) => wide ? { ...box, maxHeight: L.armBottom - box.top } : undefined;
   const arms = <>
     <section className="story-arm" style={armBox(L.record)} aria-label="Listed for this earthquake"><h2 className="story-arm__h">Listed for this earthquake</h2>
       <p>{countsLine(c)}</p><p>{selected.layers ? "Published contours listed" : "No published contours listed"}</p></section>
-    <section className="story-arm" style={armBox(L.support)} aria-label="Reported times by clock hour"><h2 className="story-arm__h">Reported times by clock hour</h2>
-      <HourStrip perHour={c.reported_per_hour} big/><p>{GUIDE}</p></section>
+    {!guidedOpening && <section className="story-arm" style={armBox(L.support)} aria-label="Reported times by clock hour"><h2 className="story-arm__h">Reported times by clock hour</h2>
+      <HourStrip perHour={c.reported_per_hour} big/><p>{GUIDE}</p></section>}
   </>;
   // The guided step (All events has no "Return to this step": nothing here is authored but the selection the reader moves), else the way back to it.
   const stepNow = props.step === undefined ? null : STEPS[props.step];
@@ -226,9 +227,10 @@ export function EventsView(props: EventsViewProps) {
     <EventSelect events={events} value={selected.event_id} onEvent={id => onSelect(id, "push")}/></section>;
   const column = <aside className="story-column events-column" aria-label="All events">
     {wide && head}
-    <p className="story-small">Each star is one earthquake's epicentre. Choose one on the map or in the list; the lens and its arms show what the sources list for it.</p>
+    {!guidedOpening && <p className="story-small">Each star is one earthquake's epicentre. Choose one on the map or in the list; the lens and its arms show what the sources list for it.</p>}
     <RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>
     {wide && lead}
+    {guidedOpening && <p className="story-small">Each star marks an epicentre. Choose an earthquake on the map or in the list to see its source counts.</p>}
     <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOrder={props.onOrder} onHas={props.onHas}/>
     <p className="story-credits">Counts: NTWC and NCEI source records, as the events index lists them. Natural Earth 1:110m · Equal Earth, 160° W. Internal descriptive
       evidence only.</p>
@@ -243,7 +245,7 @@ export function EventsView(props: EventsViewProps) {
       <g className="story-overlay" aria-hidden="true">{points.map(p => { const [x, y] = toScreen(view, p.xy);
         return <path key={p.id} d={star(x, y, 6, 2.5)} className="story-epicentre events-star"/>; })}</g>
       {wide && <g className="story-leads" aria-hidden="true"><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={L.cy - L.r + 6}/>
-        <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={L.cy - L.r + 6}/></g>}
+        {!guidedOpening && <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={L.cy - L.r + 6}/>}</g>}
       <Lens id="story-lens-a" view={view} cx={L.cx} cy={L.cy} centre={centre} r={L.r} mag={LENS_MAG} stations={[]} epicentre={xyOf(selected.event_id)} variant="a"
         others={points.filter(p => p.id !== selected.event_id).map(p => p.xy)}/>
     </svg>

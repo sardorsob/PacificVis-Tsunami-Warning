@@ -230,6 +230,34 @@ describe("the All events stage", () => {
     expect(html).toContain('aria-label="NTWC: 16 reported times by clock hour, 0 to 30 h"');
     expect(view({ selected: adak })).toContain(">No published contours listed<");
   });
+  it("defers the large selected-event strip from the opening to Explore, keeping catalog access", () => {
+    for (const initialSize of sizes) {
+      const opening = view({ initialSize, selected: adak, step: 0 });
+      expect(opening).not.toContain('aria-label="Reported times by clock hour"');
+      expect(opening).not.toContain("events-strip--big");
+      expect(opening).toContain("16 NCEI reported times");
+      expect(opening).toContain('<option value="usp0007jcu" selected="">Adak, Alaska');
+      expect(opening.match(/class="events-row"/g)).toHaveLength(5);
+      expect(opening).toContain('aria-label="Show"');
+      expect(opening).toContain(">Skip to free exploration</button>");
+      expect(opening.indexOf(">Next</button>")).toBeGreaterThan(-1);
+      expect(opening.indexOf(">Next</button>")).toBeLessThan(opening.indexOf('class="events-list"'));
+
+      const explore = view({ initialSize, selected: adak, from: 0 });
+      expect(explore).toContain('aria-label="Reported times by clock hour"');
+      expect(explore).toContain('aria-label="NCEI: 16 reported times by clock hour, 0 to 30 h, counted from NCEI&#x27;s origin"');
+      expect(explore).toContain(">Back to the guided story (step 1)</button>");
+    }
+  });
+  it("draws only the counts connector on the wide opening, retaining both in Explore and step 9", () => {
+    const connectors = (html: string) => html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g);
+    expect(connectors(view({ step: 0 }))).toHaveLength(1);
+    expect(connectors(view({ from: 0 }))).toHaveLength(2);
+    const ending = view({ step: 9, selected: illapel });
+    expect(connectors(ending)).toHaveLength(2);
+    expect(ending).toContain('aria-label="Reported times by clock hour"');
+    expect(ending).not.toContain(">Next</button>");
+  });
   it("replaces the view switch with Open this event, keeps the event select, and has no clock", () => {
     for (const initialSize of sizes) {
       const html = view({ initialSize }), panel = html.slice(html.indexOf("story-panel story-compare"));
