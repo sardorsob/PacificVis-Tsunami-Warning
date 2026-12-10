@@ -37,7 +37,7 @@ button,select,summary{font:inherit}
 .story-lens--b .story-lens__ring{stroke:var(--story-b)}
 .story-lens__cross{stroke:var(--story-ink);stroke-opacity:.5}
 .story-lens{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
-.story--compare .story-map:not(:active) .story-lens{cursor:pointer}
+.story--compare .story-map:not(:active) .story-lens--b{cursor:pointer}
 .story-leads line{stroke:var(--story-ink);stroke-opacity:.45}
 .story-lead-b{fill:none;stroke:var(--story-b);stroke-dasharray:5 4;stroke-width:2;filter:drop-shadow(0 0 2px var(--story-ocean))}
 .story-lead-b-arrow{fill:var(--story-b);stroke:var(--story-ocean);stroke-width:1.5;stroke-linejoin:round}

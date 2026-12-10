@@ -185,6 +185,7 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
       next={...next,view:s.view,...(s.sort?{sort:s.sort}:{})};
     }
     if(r.history==="none"){stateRef.current=next;storyRef.current=params;setState(next);setStory(params);return;}
+    if(r.before){const {a,b,...before}=r.before;write({...stateRef.current,selectedStationId:a,pinnedStationId:b},before,"replace");}
     write(next,params,r.history);
   };
   const selection=(id:string):AnySelection|null=>{const station=stations.find(s=>s.station_id===id);return chunks[id]??(station?pick(station,"loading",null,null):null);};

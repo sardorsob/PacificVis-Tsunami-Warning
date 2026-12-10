@@ -106,12 +106,7 @@ export function StoryView(props: StoryViewProps) {
   const b = lens || params.compare ? props.pinned : null;
   // Station lens shows full cards, not a second aperture.
   const bStation = !lens && b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
-  const [emphasis, setEmphasis] = useState<"A" | "B">("A");
-  const emphasisScope = useRef(0);
-  const resetEmphasis = () => { emphasisScope.current++; setEmphasis("A"); };
-  useLayoutEffect(resetEmphasis, [b?.station.station_id, params.compare, eventId, state.view, props.restoreKey]);
-  const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom, bStation ? emphasis : undefined), motionOK = !reducedMotion();
-  const other = bStation ? layoutFor(size.w, size.h, 330, panelBottom, emphasis === "A" ? "B" : "A") : L;
+  const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom, !!bStation), motionOK = !reducedMotion();
   const [mapCovers, setMapCovers] = useState<MapCover[]>([]);
   const between = useMemo(() => { const a = anchors.get(10); return a ? pointBetween(contours, a, 11) : null; }, [anchors, contours]);
   const reported = useMemo(() => props.arrivals && props.arrivals !== "rejected" ? arrivalDisplay(props.arrivals) : props.arrivals ?? null, [props.arrivals]);
@@ -154,9 +149,7 @@ export function StoryView(props: StoryViewProps) {
       const next = panels.flatMap(el => {
         const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
         if (!width || !height) return [];
-        // A's title follows its rim. Reserve both heights so emphasizing B doesn't change its placement.
-        const shift = el.classList.contains("story-lens-title") ? other.titleBottom - L.titleBottom : 0;
-        return [{ left: left - x, right: right - x, top: top - y + Math.min(0, shift), bottom: bottom - y + Math.max(0, shift) }];
+        return [{ left: left - x, right: right - x, top: top - y, bottom: bottom - y }];
       });
       setMapCovers(prev => prev.length === next.length && next.every((box, i) => {
         const p = prev[i]; return p.left === box.left && p.right === box.right && p.top === box.top && p.bottom === box.bottom;
@@ -167,8 +160,8 @@ export function StoryView(props: StoryViewProps) {
     const observer = new ResizeObserver(measure);
     panels.forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  }, [bStation?.id, size, sheetExpanded, L.titleBottom, other.titleBottom, !!geometry]);
-  /** Polite announcements: lens settle, pause and the one-hour step. A step change moves focus to its heading instead. */
+  }, [bStation?.id, size, sheetExpanded, L.titleBottom, !!geometry]);
+  /** Polite announcements: lens settle/swap, pause and the one-hour step. A step change moves focus instead. */
   const [said, setSaid] = useState("");
   const clock = useStoryClock({ initialT: params.t, svgRef, paths, motionOK, onCommit: (kind, t) => dispatch({ type: kind, t }),
     onPause: t => setSaid(`Clock paused at ${clockLabel(t)}.`) });
@@ -197,15 +190,16 @@ export function StoryView(props: StoryViewProps) {
     anim.current = requestAnimationFrame(step);
   };
   const run = (r: NavResult) => {
-    if (r.entered) resetEmphasis();
     for (const e of r.effects) {
       if (e.kind === "stopPlay") clock.stop(false);
       else if (e.kind === "play") clock.play(e.from, e.until);
       else if (e.kind === "aim") {
-        dropSettle(); // a zoom settling now would overwrite the new step's entry
-        userMoved.current = false;
-        const v = viewFor(r.nav); if (e.instant) { cancelGlide(); setView(v); } else glide(v);
-        owedPush.current = false; // the new step's entry is already written
+        dropSettle();
+        discardPointers();
+        userMoved.current = !!e.point;
+        const v = e.point ? centreOn(viewRef.current, e.point, L.cx, L.cy) : viewFor(r.nav);
+        if (e.instant) { cancelGlide(); land(v); } else glide(v);
+        owedPush.current = false; // the new entry already records this camera
       }
       else if (e.kind === "focus") {
         const selector = e.target === "step" ? "#story-step-title" : ".story-focus-panel";
@@ -220,7 +214,11 @@ export function StoryView(props: StoryViewProps) {
   // The URL's t is written only when play ends or pauses, so every action starts from the live clock: otherwise a no-op
   // (Escape over the evidence dialog) or Compare during play would rewind the clock to the last committed time.
   const live = (): StoryNav => ({ ...navRef.current, t: clock.tRef.current });
-  const dispatch = (ev: NavEvent) => { const r = reduce(live(), ev, ctx()); run(r); navRef.current = r.nav; props.onNav(r); };
+  const dispatch = (ev: NavEvent) => {
+    const now = live(), r = reduce(now, ev, ctx());
+    if (r.nav.a !== now.a || r.nav.b !== now.b || r.nav.compare !== now.compare) discardLensPress();
+    run(r); navRef.current = r.nav; props.onNav(r);
+  };
 
   // Browser Back/Forward: the URL is already restored by DemoApp; move lens and clock to it without writing history.
   const restoreSeen = useRef(props.restoreKey);
@@ -290,19 +288,32 @@ export function StoryView(props: StoryViewProps) {
   // ---- input: one finger or the mouse pans, two fingers pinch; a finger left after a pinch never re-bases the pan ----
   const fingers = useRef(new Map<number, Pt>());
   /** `g`: the glide this press interrupted; a tap without a drag lands it, so the screen matches the entry just written. */
-  const drag = useRef<{ x: number; y: number; v: View; moved: boolean; g: typeof pending.current; tap: "A" | "B" | null; scope: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; v: View; moved: boolean; g: typeof pending.current; tap: "A" | "B" | "blocked" | null } | null>(null);
   const pinch = useRef<{ from: [Pt, Pt]; v: View } | null>(null);
+  const discardPointers = () => { fingers.current.clear(); drag.current = null; pinch.current = null; };
+  const discardLensPress = () => { if (drag.current?.tap) discardPointers(); };
+  // Includes pair changes from the live camera, which do not go through dispatch.
+  useLayoutEffect(discardLensPress, [nav.a, nav.b, nav.compare, props.restoreKey]);
   const local = (e: PointerEvent<SVGSVGElement>): Pt => {
     const r = e.currentTarget.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top];
   };
   const pair = (): [Pt, Pt] => { const [a, b] = fingers.current.values(); return [a, b]; };
   const bScreen = bStation ? toScreen(view, bStation.xy) : null;
-  const bPlace = bScreen ? placeBLens(bScreen, L.bSlot, [L.cx, L.cy], Math.max(L.r, other.r),
-    Math.max(L.bR, other.bR), size.w, size.h, mapCovers) : null;
+  const bPlace = bScreen ? placeBLens(bScreen, L.bSlot, [L.cx, L.cy], L.r, L.bR, size.w, size.h, mapCovers) : null;
   const bSlot = bPlace?.center ?? L.bSlot;
   const lensAt = ([x, y]: Pt) => !bStation ? null
     : Math.hypot(x - L.cx, y - L.cy) <= L.r + 1 ? "A"
     : Math.hypot(x - bSlot[0], y - bSlot[1]) <= L.bR + 1 ? "B" : null;
+  const cameraBusy = () => moving.current || pending.current !== null;
+  const canSwap = !!bStation && nav.b === bStation.id && nav.a !== nav.b && stations.some(s => s.id === nav.a);
+  const swapLenses = () => {
+    if (!canSwap || !bStation || navRef.current.b !== bStation.id || cameraBusy()) return;
+    const v = viewRef.current, center = toMap(v, L.cx, L.cy);
+    // The outgoing entry already includes the live seek and camera, even if their debounces have not fired.
+    clock.cancelSeek();
+    dispatch({ type: "swapLenses", center, target: bStation.xy, z: v.k / fitK });
+    setSaid(`${bStation.name} is now primary.`);
+  };
   const startMoving = () => { const g = pending.current; cancelGlide(); clock.stop(); moving.current = true; return g; };
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
     const point = local(e);
@@ -312,7 +323,7 @@ export function StoryView(props: StoryViewProps) {
       const tap = e.button === 0 ? lensAt(point) : null;
       // A lens press can become a normal drag or pinch, but a tap leaves the map and live clock alone.
       const g = tap ? null : startMoving();
-      drag.current = { x: e.clientX, y: e.clientY, v: viewRef.current, moved: false, g, tap, scope: emphasisScope.current };
+      drag.current = { x: e.clientX, y: e.clientY, v: viewRef.current, moved: false, g, tap: tap === "B" && cameraBusy() ? "blocked" : tap };
     }
   };
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
@@ -335,8 +346,8 @@ export function StoryView(props: StoryViewProps) {
     }
     const d = drag.current; drag.current = null;
     if (d?.tap) {
-      if (e.type === "pointerup" && d.scope === emphasisScope.current && lensAt(local(e)) === d.tap
-        && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= DRAG_SLOP) setEmphasis(d.tap);
+      if (d.tap === "B" && e.type === "pointerup" && lensAt(local(e)) === "B"
+        && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= DRAG_SLOP) swapLenses();
       return;
     }
     moving.current = false;
@@ -377,7 +388,7 @@ export function StoryView(props: StoryViewProps) {
   // Browser Back/Forward: drop a pending settle or slider commit synchronously, before the restored state renders,
   // so neither writes the old screen over the restored entry.
   useEffect(() => {
-    const drop = () => { dropSettle(); clock.cancelSeek(); };
+    const drop = () => { dropSettle(); cancelGlide(); owedPush.current = false; discardPointers(); clock.cancelSeek(); };
     window.addEventListener("popstate", drop); return () => window.removeEventListener("popstate", drop);
   }, []);
   // Leaving the story view (view switch, Back to a Paired entry) must not let a pending settle or glide write history.
@@ -478,7 +489,7 @@ export function StoryView(props: StoryViewProps) {
         {list.filter(s => s.station_id !== state.selectedStationId || s.station_id === state.pinnedStationId)
           .map(s => <option key={s.station_id} value={s.station_id}>{s.name}</option>)}
       </select></label>
-    <p className="story-small">B is pinned while A follows the lens. Both share the UTC axis and the clock; heights stay station-local.</p></>}
+    <p className="story-small">{canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.</p></>}
   </section>;
   const bar = <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;
@@ -503,7 +514,7 @@ export function StoryView(props: StoryViewProps) {
   const arms = lens ? cards : <Arms listed={listed} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
     a={aSel} b={b} arrivals={file}
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
-    emphasis={emphasis} onEmphasis={bStation ? setEmphasis : undefined}
+    onSwap={canSwap ? swapLenses : undefined}
     styles={{ record: armBox(L.record), support: armBox(L.support, L.bArmBottom), read: L.read }}/>;
   return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>

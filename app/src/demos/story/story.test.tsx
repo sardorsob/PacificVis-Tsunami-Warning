@@ -166,11 +166,22 @@ describe("story view — clock, legend and compare", () => {
     expect(b).toContain("Retry record");
     expect(b).not.toContain("Rows &amp; sources");
   });
-  it("starts with an accessible A emphasis control pressed and B available", () => {
-    const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
-    expect(html).toMatch(/<button[^>]*aria-label="Emphasize lens A"[^>]*aria-pressed="true"/);
-    expect(html).toMatch(/<button[^>]*aria-label="Emphasize lens B"[^>]*aria-pressed="false"/);
-    expect(renderToStaticMarkup(<StoryView {...input()}/>)).not.toContain("Emphasize lens");
+  it("offers a native swap button only in B's card, separately from its evidence", () => {
+    const props = input({ compare: true });
+    const html = renderToStaticMarkup(<StoryView {...props}/>);
+    expect(stationRegion(html, "A: Test station 1617760")).not.toContain("Make primary");
+    const b = stationRegion(html, "B: Test station saip");
+    expect(b).toMatch(/<button[^>]*aria-label="Make Test station saip primary"[^>]*>Make primary<\/button>/);
+    expect(b).toMatch(/<button[^>]*>Rows &amp; sources<\/button>/);
+    expect(renderToStaticMarkup(<StoryView {...input()}/>)).not.toContain("Make primary");
+    expect(renderToStaticMarkup(<StoryView {...props} geometry={null}/>)).not.toContain("Make primary");
+    expect(renderToStaticMarkup(<StoryView {...input({ compare: true, view: "radial" })}/>)).not.toContain("Make primary");
+  });
+  it("anchors B when only its displayed aperture fits under the map's top edge", () => {
+    const props = input({ compare: true, size: { w: 1440, h: 900 } });
+    const points = geometry.points.map(p => p.id === "saip" ? { ...p, x: -3_500_000, y: 3_480_000 } : p);
+    const html = renderToStaticMarkup(<StoryView {...props} geometry={{ ...geometry, points }}/>);
+    expect(html).not.toContain("B · Zoomed inset");
   });
   it("centers lens B on the projected station when its full aperture fits", () => {
     const props = input({ compare: true, size: { w: 1440, h: 900 } });
