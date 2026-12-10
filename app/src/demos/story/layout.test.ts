@@ -1,9 +1,23 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { columnRight, layoutFor } from "../layout";
+import { placeBLens } from "./lensMath";
 
 /** The Night stylesheet, for the rules a render test cannot see. */
 const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+
+describe("geographic placement of B", () => {
+  it("reserves space for both emphasis sizes and distinguishes a visible marker from a covered one", () => {
+    const place = (x: number, y: number) => placeBLens([x, y], [700, 500], [400, 250], 100, 70, 800, 600,
+      [{ left: 100, right: 220, top: 100, bottom: 400 }]);
+    expect(place(580, 250)).toEqual({ center: [580, 250], mode: "anchored" });
+    expect(place(560, 250)).toEqual({ center: [700, 500], mode: "linked" }); // Fits only while B is small.
+    expect(place(480, 250).mode).toBe("hidden"); // Inside A.
+    expect(place(250, 250).mode).toBe("linked"); // Marker visible, full aperture crosses card.
+    expect(place(200, 250).mode).toBe("hidden"); // Marker behind card.
+    expect(place(801, 250).mode).toBe("offscreen");
+  });
+});
 describe("stylesheet rules", () => {
   it("gives the card's source link a 44 px hit area on touch screens (L12)", () => {
     const coarse = css.slice(css.indexOf("@media (pointer:coarse)"));

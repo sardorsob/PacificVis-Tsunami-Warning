@@ -144,7 +144,7 @@ describe("story view — clock, legend and compare", () => {
       expect(card).toContain('Rows &amp; sources');
     }
     expect(html).toContain("heights stay station-local");
-    expect(html).toContain("B · Test station saip");
+    expect(html).toContain("B · Zoomed inset");
     expect((html.match(/class="clock-cursor"/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
   it("keeps the open-water point and B's record when A has no station", () => {
@@ -171,6 +171,34 @@ describe("story view — clock, legend and compare", () => {
     expect(html).toMatch(/<button[^>]*aria-label="Emphasize lens A"[^>]*aria-pressed="true"/);
     expect(html).toMatch(/<button[^>]*aria-label="Emphasize lens B"[^>]*aria-pressed="false"/);
     expect(renderToStaticMarkup(<StoryView {...input()}/>)).not.toContain("Emphasize lens");
+  });
+  it("centers lens B on the projected station when its full aperture fits", () => {
+    const props = input({ compare: true, size: { w: 1440, h: 900 } });
+    const points = geometry.points.map(p => p.id === "saip" ? { ...p, x: -3_500_000, y: 2_800_000 } : p);
+    const html = renderToStaticMarkup(<StoryView {...props} geometry={{ ...geometry, points }}/>);
+    const [, x, y] = html.match(/id="story-lens-b"><circle cx="([^"]+)" cy="([^"]+)"/) ?? [];
+    // The 900px viewport fits the 10.9 Mm map height; station A is at (870, 360).
+    expect(Number(x)).toBeCloseTo(581.01);
+    expect(Number(y)).toBeCloseTo(128.81);
+    expect(html).not.toContain("B · Zoomed inset");
+    expect(html).not.toContain('class="story-lead-b"');
+  });
+  it("signals that an off-screen station is an inset, without drawing a false map pin on the edge", () => {
+    const html = renderToStaticMarkup(<StoryView {...input({ compare: true, size: { w: 1440, h: 900 } })}/>);
+    expect(html).toContain("B · Zoomed inset");
+    expect(html).toContain("Station B is off-screen");
+    expect(html).toContain('class="story-lead-b-arrow"');
+    expect(html).not.toContain('class="story-lead-b"');
+  });
+  it("links the inset to the exact visible station when its aperture would clip the map", () => {
+    const props = input({ compare: true, size: { w: 1440, h: 900 } });
+    const points = geometry.points.map(p => p.id === "saip" ? { ...p, x: -3_500_000, y: 4_000_000 } : p);
+    const html = renderToStaticMarkup(<StoryView {...props} geometry={{ ...geometry, points }}/>);
+    const [, x, y] = html.match(/class="story-lead-b" d="[^"]+L([^ ]+) ([^"]+)"/) ?? [];
+    expect(Number(x)).toBeCloseTo(581.01);
+    expect(Number(y)).toBeCloseTo(29.72);
+    expect(html).toContain("B · Zoomed inset");
+    expect(html).not.toContain('class="story-lead-b-arrow"');
   });
   it("disables the clock without the contour layer", () => {
     const html = renderToStaticMarkup(<StoryView {...input()} layers={null} layersError="missing"/>);
@@ -281,12 +309,12 @@ describe("story view — guided steps and narrow layout", () => {
     const wide = renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })}/>);
     expect(wide.indexOf('class="story-views"')).toBeGreaterThan(wide.indexOf('class="story-panel story-compare"'));
   });
-  it("keeps the interpretation panel and all three main lens connectors on a wide comparison", () => {
+  it("keeps the interpretation panel connected to A without adding a second, misleading leader for B", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: 5, compare: true, t: 7.5, size: { w: 1440, h: 900 } })}/>);
     expect(html).toContain('aria-label="How to read this"');
     expect(html).toContain('aria-label="Station A: Test station 1617760"');
     expect(html).toContain('aria-label="Station B: Test station saip"');
-    expect(html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g)).toHaveLength(3);
+    expect(html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g)).toHaveLength(2);
   });
   it("opens the sheet on the page title, once, before the step or the clock", () => {
     for (const view of ["story", "radial"] as const) {

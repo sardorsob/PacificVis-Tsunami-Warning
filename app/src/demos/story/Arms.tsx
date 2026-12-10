@@ -89,6 +89,7 @@ export function Arms(props: ArmsProps) {
         <h2 className="story-arm__who"><Tag tag={tag}/>{name}</h2>
         <div className="story-arm__actions">
           {onEmphasis && <button type="button" className="story-lens-focus" aria-label={`Emphasize lens ${tag}`} aria-pressed={emphasis === tag}
+            aria-describedby={tag === "B" ? "story-b-location" : undefined}
             onClick={() => onEmphasis(tag)}>Emphasize lens</button>}
           {source(s)}
         </div>

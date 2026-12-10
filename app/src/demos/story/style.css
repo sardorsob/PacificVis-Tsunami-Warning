@@ -39,8 +39,9 @@ button,select,summary{font:inherit}
 .story-lens{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 .story--compare .story-map:not(:active) .story-lens{cursor:pointer}
 .story-leads line{stroke:var(--story-ink);stroke-opacity:.45}
-.story-leads .story-lead-b-card{stroke:var(--story-b)}
-.story-lead-b{fill:none;stroke:var(--story-b);stroke-dasharray:4 4;stroke-width:1.4}
+.story-lead-b{fill:none;stroke:var(--story-b);stroke-dasharray:5 4;stroke-width:2;filter:drop-shadow(0 0 2px var(--story-ocean))}
+.story-lead-b-arrow{fill:var(--story-b);stroke:var(--story-ocean);stroke-width:1.5;stroke-linejoin:round}
+.story-b-caption{font-size:var(--story-fs-min)}
 .story-lens-title{position:absolute;transform:translate(-50%,-100%);width:max-content;text-align:center;pointer-events:none;
   text-shadow:0 0 4px var(--story-ocean),0 0 10px var(--story-ocean),0 1px 2px #000}
 .story-lens-title__name{font:600 calc(26px*var(--ui,1))/1.1 "Iowan Old Style","Palatino Linotype",Georgia,serif}

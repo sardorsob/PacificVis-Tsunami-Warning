@@ -9,7 +9,7 @@ import { ClockBar } from "./ClockBar";
 import { ClockColumn, ColumnHead, hourlySamples } from "./ClockColumn";
 import { clockLabel, utcAt } from "./clock";
 import { nearestHours, pointBetween, type Coastline, type Pt, type StoryLayers } from "./layers";
-import { B_LENS_MAG, capture, LENS_MAG } from "./lensMath";
+import { B_LENS_MAG, capture, LENS_MAG, placeBLens, type MapCover } from "./lensMath";
 import { Lens } from "./Lens";
 import { distinct, historyPrev, reduce, stepFocus, type NavEvent, type NavResult, type StoryNav } from "./nav";
 import { offScene, ownStep, STEPS, STORY_EVENT_ID, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
@@ -111,6 +111,8 @@ export function StoryView(props: StoryViewProps) {
   const resetEmphasis = () => { emphasisScope.current++; setEmphasis("A"); };
   useLayoutEffect(resetEmphasis, [b?.station.station_id, params.compare, eventId, state.view, props.restoreKey]);
   const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom, bStation ? emphasis : undefined), motionOK = !reducedMotion();
+  const other = bStation ? layoutFor(size.w, size.h, 330, panelBottom, emphasis === "A" ? "B" : "A") : L;
+  const [mapCovers, setMapCovers] = useState<MapCover[]>([]);
   const between = useMemo(() => { const a = anchors.get(10); return a ? pointBetween(contours, a, 11) : null; }, [anchors, contours]);
   const reported = useMemo(() => props.arrivals && props.arrivals !== "rejected" ? arrivalDisplay(props.arrivals) : props.arrivals ?? null, [props.arrivals]);
   /** Steps belong to their event (Tōhoku 1–7, Illapel 8); an event without steps has nothing to check. */
@@ -141,6 +143,31 @@ export function StoryView(props: StoryViewProps) {
   const viewRef = useRef(view); viewRef.current = view;
   const [sheetExpanded, setSheetExpanded] = useState(false);
   useEffect(() => setSheetExpanded(false), [L.mode]);
+  // Use the rendered footprints: editorial copy, records and disclosures can change panel heights.
+  useLayoutEffect(() => {
+    if (!bStation || !root.current || !svgRef.current) return;
+    const svg = svgRef.current;
+    const panels = [...root.current.querySelectorAll(".story-column,.story-compare,.story-arm,.story-clockbar,.story-sheet,.story-zoom,.story-lens-title")]
+      .filter(el => !el.closest(".story-sheet") || el.classList.contains("story-sheet"));
+    const measure = () => {
+      const { left: x, top: y } = svg.getBoundingClientRect();
+      const next = panels.flatMap(el => {
+        const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+        if (!width || !height) return [];
+        // A's title follows its rim. Reserve both heights so emphasizing B doesn't change its placement.
+        const shift = el.classList.contains("story-lens-title") ? other.titleBottom - L.titleBottom : 0;
+        return [{ left: left - x, right: right - x, top: top - y + Math.min(0, shift), bottom: bottom - y + Math.max(0, shift) }];
+      });
+      setMapCovers(prev => prev.length === next.length && next.every((box, i) => {
+        const p = prev[i]; return p.left === box.left && p.right === box.right && p.top === box.top && p.bottom === box.bottom;
+      }) ? prev : next);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    panels.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [bStation?.id, size, sheetExpanded, L.titleBottom, other.titleBottom, !!geometry]);
   /** Polite announcements: lens settle, pause and the one-hour step. A step change moves focus to its heading instead. */
   const [said, setSaid] = useState("");
   const clock = useStoryClock({ initialT: params.t, svgRef, paths, motionOK, onCommit: (kind, t) => dispatch({ type: kind, t }),
@@ -269,9 +296,13 @@ export function StoryView(props: StoryViewProps) {
     const r = e.currentTarget.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top];
   };
   const pair = (): [Pt, Pt] => { const [a, b] = fingers.current.values(); return [a, b]; };
+  const bScreen = bStation ? toScreen(view, bStation.xy) : null;
+  const bPlace = bScreen ? placeBLens(bScreen, L.bSlot, [L.cx, L.cy], Math.max(L.r, other.r),
+    Math.max(L.bR, other.bR), size.w, size.h, mapCovers) : null;
+  const bSlot = bPlace?.center ?? L.bSlot;
   const lensAt = ([x, y]: Pt) => !bStation ? null
     : Math.hypot(x - L.cx, y - L.cy) <= L.r + 1 ? "A"
-    : Math.hypot(x - L.bSlot[0], y - L.bSlot[1]) <= L.bR + 1 ? "B" : null;
+    : Math.hypot(x - bSlot[0], y - bSlot[1]) <= L.bR + 1 ? "B" : null;
   const startMoving = () => { const g = pending.current; cancelGlide(); clock.stop(); moving.current = true; return g; };
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
     const point = local(e);
@@ -394,10 +425,10 @@ export function StoryView(props: StoryViewProps) {
     : ocean ? { name: "Open Pacific", sub: reading ? `nearest published contours: ${reading.a} h and ${reading.b} h`
       : listed ? "no published contour nearby" : "no published contours for this event" }
     : { name: lensMeta!.name, sub: `${kindLabel(lensMeta!)} · clock ${clockLabel(t)} · ${utcAt(origin, t)}` };
-  const bSlot = L.bSlot, bScreen = bStation ? toScreen(view, bStation.xy) : null;
-  const bOff = !!bScreen && (bScreen[0] < 0 || bScreen[0] > size.w || bScreen[1] < 0 || bScreen[1] > size.h);
-  const within = (v: number, max: number) => Math.max(8, Math.min(max - 8, v));
-  const bTarget: Pt | null = bScreen ? [within(bScreen[0], size.w), within(bScreen[1], size.h)] : null;
+  const bNote = bPlace?.mode === "anchored" ? "Lens B is centered on the station."
+    : bPlace?.mode === "linked" ? "Lens B is a zoomed inset. The dashed line points to the station on the map."
+    : bPlace?.mode === "offscreen" ? "Station B is off-screen. Its zoomed inset has an arrow pointing towards it."
+    : "Station B is behind part of the display. Its zoomed inset has an arrow pointing towards it.";
   const wide = L.mode === "wide", cine = clock.playing && motionOK && wide && !bStation;
 
   if (!geometry) return <main className="story story--loading" ref={root}>{props.geometryError
@@ -479,6 +510,7 @@ export function StoryView(props: StoryViewProps) {
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={`Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `
         + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station; Space plays the clock."}
+      aria-describedby={bPlace ? "story-b-location" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
       <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t}/>
@@ -489,16 +521,16 @@ export function StoryView(props: StoryViewProps) {
         bId={b?.station.station_id ?? null} marks={reported && reported !== "rejected" ? reported.marks : undefined} origin={originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">
         {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={lens ? L.record.top + 36 : leadY(L.record, armH[0])}/>
-          {bStation ? <line className="story-lead-b-card" x1={bSlot[0]} y1={bSlot[1] - L.bR} x2={bSlot[0]} y2={L.support.top + armH[1]}/>
-            : <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>}
+          {!bStation && <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>}
           <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/></>}
-        {bTarget && <path className="story-lead-b"
-          d={`M${bSlot[0]} ${bSlot[1] - L.bR}Q${(bSlot[0] + bTarget[0]) / 2} ${Math.min(bSlot[1], bTarget[1]) - 60} ${bTarget[0]} ${bTarget[1]}`}/>}
+        {bScreen && bPlace?.mode === "linked" && <path className="story-lead-b" d={`M${bSlot.join(" ")}L${bScreen.join(" ")}`}/>}
       </g>
       <Lens id="story-lens-a" view={view} cx={L.cx} cy={L.cy} centre={centre} r={L.r} mag={LENS_MAG} stations={stations} epicentre={epicentre}
         variant="a"/>
       {bStation && <Lens id="story-lens-b" view={view} cx={bSlot[0]} cy={bSlot[1]} centre={bStation.xy} r={L.bR} mag={B_LENS_MAG} stations={stations}
-        epicentre={epicentre} variant="b" caption={`B · ${bStation.name}${bOff ? " (off-screen)" : ""}`}/>}
+        epicentre={epicentre} variant="b" stationId={bStation.id} inset={bPlace?.mode !== "anchored"} caption={bPlace?.mode === "anchored" ? "B" : "B · Zoomed inset"}
+        bearing={bScreen && (bPlace?.mode === "hidden" || bPlace?.mode === "offscreen")
+          ? Math.atan2(bScreen[1] - bSlot[1], bScreen[0] - bSlot[0]) * 180 / Math.PI : undefined}/>}
     </svg>
     <div className="story-zoom" role="group" aria-label="Map zoom">
       <button type="button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
@@ -520,6 +552,7 @@ export function StoryView(props: StoryViewProps) {
         {/* Records come straight after the clock: Station lens's compact cards, then its column (strip, keys, station tools) and the event select. */}
         {lens ? <>{bar}{arms}{column}{compare}</> : <>{bar}{arms}{compare}{column}</>}
       </div>}
+    {bPlace && <p className="story-sr" id="story-b-location">{bStation?.name}. {bNote}</p>}
     <p className="story-sr" aria-live="polite">{said}</p>
   </main>;
 }
