@@ -16,7 +16,7 @@ export type StoryLayout = {
   ui: number;
   /** Lowest a side arm may reach (wide): above the clock bar, and above the zoom buttons when the right arm reaches over them. */
   armBottom: number;
-  /** Story Compare only: the right card ends above B's largest aperture. */
+  /** Story Compare only: the right card ends above B's inset. */
   bArmBottom?: number;
   /** Lens title: bottom edge (it grows upward when the subtitle wraps) and maximum width. */
   titleBottom: number; titleW: number;
@@ -30,24 +30,21 @@ export type StoryLayout = {
  * armMax caps the side arms when wide (Station lens passes more, for its full cards). panelBottom is the top-right panel's measured bottom (wide;
  * StoryView measures it, 0 before it can): both evidence arms align at a safe top at least 8 px below the controls.
  */
-export function layoutFor(w: number, h: number, armMax = 330, panelBottom = 0, emphasis?: "A" | "B"): StoryLayout {
+export function layoutFor(w: number, h: number, armMax = 330, panelBottom = 0, compare = false): StoryLayout {
   const L = baseLayoutFor(w, h, armMax, panelBottom);
-  if (!emphasis) return L;
+  if (!compare) return L;
   const { cx, cy, mode, ui } = L, wide = mode === "wide", narrow = mode === "narrow";
   const right = L.sheet ? w - L.sheet.width - 8 : w;
   const bottom = wide ? h - CLOCK_BAR * ui : narrow ? h * 0.46 : h;
-  // Reserve the full focused aperture in both modes. Wide: leave room for a scrolling card
-  // above B. Narrow: fit B between the bottom of the zoom controls and the collapsed sheet.
-  const bMax = Math.max(16, wide ? Math.min(82 * ui, (bottom - 38 - L.support.top - 180) / 2)
-    : Math.min(64, L.r * 0.78, narrow ? (bottom - 160 - 20) / 2 : Infinity));
-  const bx = wide ? L.bSlot[0] : right - bMax - 10;
-  const by = wide ? bottom - bMax - 26 : Math.min(bottom - bMax - 20, cy + L.r + 36);
+  // Wide: keep room for the card above B. Narrow: fit B between the zoom controls and the collapsed sheet.
+  const bR = Math.max(12, Math.min(L.bR, L.r * 0.56, wide ? (bottom - 38 - L.support.top - 200) / 2
+    : narrow ? (bottom - 160 - 20) / 2 : Infinity));
+  const bx = wide ? L.bSlot[0] : right - bR - 10;
+  const by = wide ? bottom - bR - 26 : Math.min(bottom - bR - 20, cy + L.r + 36);
   const room = Math.hypot(bx - cx, by - cy) - 8;
-  const aMax = Math.max(16, Math.min(L.r, bottom - cy - 8, room - 16));
-  const r = emphasis === "A" ? aMax : Math.max(12, Math.min(aMax * 0.56, bMax * 0.82, room - bMax));
-  const bR = emphasis === "B" ? bMax : Math.max(12, Math.min(L.bR, bMax * 0.72, aMax * 0.82, room - aMax));
+  const r = Math.max(16, Math.min(L.r, bottom - cy - 8, room - bR));
   return { ...L, r, bR, bSlot: [bx, by], titleBottom: L.titleBottom + L.r - r,
-    bArmBottom: wide ? Math.min(L.armBottom, by - bMax - 12) : undefined };
+    bArmBottom: wide ? Math.min(L.armBottom, by - bR - 12) : undefined };
 }
 
 function baseLayoutFor(w: number, h: number, armMax: number, panelBottom: number): StoryLayout {

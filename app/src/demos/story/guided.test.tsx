@@ -253,6 +253,16 @@ const T = "selected=1617760&pinned=saip&window=common_day&product=raw_value";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Next and Back across views, events and All events (the navigation contract)", () => {
+  it("snapshots the open-water view before pushing one swap on the same step", () => {
+    const { send, onEventChange } = event(`?view=story&${T}&t=12.3456&cmp=1&step=explore&from=5`, tohoku, { step: "explore", prev: 5 });
+    send({ type: "swapLenses", center: [-3_000_451, 8_999_789], target: [2_137_790, -500_223], z: 1.23456 });
+    expect(history.replaceState.mock.calls).toEqual([[{ step: "explore", prev: 5 }, "",
+      `/demos.html?view=story&${T}&t=12.35&cmp=1&step=explore&at=-3000,9000&z=1.23&from=5`]]);
+    expect(history.pushState.mock.calls).toEqual([[{ step: "explore", prev: "explore" }, "",
+      "/demos.html?view=story&selected=saip&pinned=1617760&window=common_day&product=raw_value&t=12.35&cmp=1&step=explore&at=2138,-500&z=1.23&from=5"]]);
+    expect(history.replaceState.mock.invocationCallOrder[0]).toBeLessThan(history.pushState.mock.invocationCallOrder[0]);
+    expect(onEventChange).not.toHaveBeenCalled();
+  });
   it("Next from 6 pushes step 7 on Reported times, sorted by reported time, at 30 h", () => {
     const { send, onEventChange } = event(`?view=story&${T}&t=12&cmp=0&step=6`, tohoku, { step: 6, prev: 5 });
     send({ type: "next" });

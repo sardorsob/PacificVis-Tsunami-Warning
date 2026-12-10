@@ -19,7 +19,7 @@ type ArmsProps = {
   /** The reported-times file to show (shownArrivals), or null: then the record arm has no three-clocks strip. */
   arrivals: StoryArrivals | null;
   /** The native equivalent of pressing a map aperture. */
-  emphasis: "A" | "B"; onEmphasis?: (tag: "A" | "B") => void;
+  onSwap?: () => void;
   styles: { record: CSSProperties; support: CSSProperties; read: CSSProperties };
 };
 export const typeLabel = (type: string) => type === "dart" ? "Deep-ocean DART buoy" : "Coastal tide gauge";
@@ -67,7 +67,7 @@ function Support({ s, cursorMs, windowId, productKey }: RecordProps) {
 
 /** Compare gives each station an evidence arm. Without B, keep the record and its support (or the point reading) separate. */
 export function Arms(props: ArmsProps) {
-  const { listed, ocean, atOrigin, nearestName, reading, t, originUtc, a, b, windowId, productKey, onRetry, onOpenEvidence, arrivals, emphasis, onEmphasis, styles } = props;
+  const { listed, ocean, atOrigin, nearestName, reading, t, originUtc, a, b, windowId, productKey, onRetry, onOpenEvidence, arrivals, onSwap, styles } = props;
   const cursorMs = Date.parse(originUtc) + t * 3_600_000, here = ocean ? null : a;
   const timing = { cursorMs, windowId, productKey };
   const clocks = (s: AnySelection) => arrivals && <ThreeClocks arrivals={arrivals} t={t}
@@ -88,9 +88,8 @@ export function Arms(props: ArmsProps) {
       <header className="story-arm__station-head">
         <h2 className="story-arm__who"><Tag tag={tag}/>{name}</h2>
         <div className="story-arm__actions">
-          {onEmphasis && <button type="button" className="story-lens-focus" aria-label={`Emphasize lens ${tag}`} aria-pressed={emphasis === tag}
-            aria-describedby={tag === "B" ? "story-b-location" : undefined}
-            onClick={() => onEmphasis(tag)}>Emphasize lens</button>}
+          {tag === "B" && onSwap && <button type="button" className="story-lens-focus" aria-label={`Make ${name} primary`}
+            aria-describedby="story-b-location" onClick={onSwap}>Make primary</button>}
           {source(s)}
         </div>
       </header>

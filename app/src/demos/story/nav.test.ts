@@ -46,6 +46,26 @@ describe("navigation contract — explicit actions push", () => {
     expect(reduce(at("explore"), { type: "compareOn" }, ctx)).toMatchObject({ history: "push", nav: { compare: true, b: "saip" } });
     expect(reduce(at("explore", { compare: true }), { type: "compareOff" }, ctx)).toMatchObject({ history: "push", nav: { compare: false, b: "saip" } });
   });
+  it("swaps exactly A and B without entering the step or touching playback", () => {
+    const nav = at(5, { compare: true, t: 8.12345 });
+    const swap = { type: "swapLenses", center: [123_456, 456_789], target: [-800_123, 354_456], z: 2.34567 } as const;
+    const r = reduce(nav, { ...swap, center: [...swap.center], target: [...swap.target] }, ctx);
+    expect(r).toEqual({
+      before: { ...nav, at: [123.456, 456.789], z: 2.34567 },
+      nav: { ...nav, a: "saip", b: "1617760", at: [-800.123, 354.456], z: 2.34567 },
+      history: "push",
+      effects: [{ kind: "aim", instant: true, point: [-800_123, 354_456] }],
+    });
+    expect(reduce(r.nav, { type: "swapLenses", center: [-800_123, 354_456], target: [0, 0], z: 2.34567 }, ctx).nav)
+      .toMatchObject({ a: "1617760", b: "saip", step: 5, t: 8.12345, at: [0, 0] });
+  });
+  it.each([{ compare: false }, { b: null }, { b: "1617760" }, { b: "unknown" }, { a: "unknown" }])(
+    "does not swap an unavailable or invalid pair (%j)", extra => {
+      const nav = at("explore", { compare: true, ...extra });
+      expect(reduce(nav, { type: "swapLenses", center: [100, 200], target: [300, 400], z: 1 }, ctx))
+        .toEqual({ nav, history: "none", effects: [] });
+    },
+  );
   it("clearing B pushes, turns Compare off, and is inert when nothing is pinned", () => {
     expect(reduce(at("explore", { compare: true }), { type: "unpin" }, ctx)).toMatchObject({ history: "push", nav: { b: null, compare: false } });
     expect(reduce(at("explore", { b: null }), { type: "unpin" }, ctx).history).toBe("none");
