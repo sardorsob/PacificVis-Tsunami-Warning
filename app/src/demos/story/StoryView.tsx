@@ -455,6 +455,11 @@ export function StoryView(props: StoryViewProps) {
     b: state.pinnedStationId, compare: params.compare, t });
   const lead = stepNow && !stepsError ? <StepPanel step={stepNow} compact={!wide} body={stepBody(stepNow, { events: props.events, entry, arrivals: shownArrivals(props.arrivals) })}
     onNav={type => dispatch({ type })} away={offStep}>
+    {stepNow.id === 8 && stationIds.includes("1617433") && stationIds.includes("1617760") &&
+      <button type="button" className="story-step__play" onClick={() => {
+        handOver();
+        props.onState({ view: "paired", selectedStationId: "1617760", pinnedStationId: "1617433" }, live());
+      }}>Compare Hilo and Kawaihae</button>}
     {canPlayStep && (motionOK
       ? <button type="button" className="story-step__play" onClick={() => clock.play(...stepNow.play!)}>▶ Play this step</button>
       : <button type="button" className="story-step__play" onClick={() => clock.seek(stepNow.play![1])}>
@@ -537,7 +542,7 @@ export function StoryView(props: StoryViewProps) {
         {bScreen && bPlace?.mode === "linked" && <path className="story-lead-b" d={`M${bSlot.join(" ")}L${bScreen.join(" ")}`}/>}
       </g>
       <Lens id="story-lens-a" view={view} cx={L.cx} cy={L.cy} centre={centre} r={L.r} mag={LENS_MAG} stations={stations} epicentre={epicentre}
-        variant="a"/>
+        variant="a" activeRim={!!bStation}/>
       {bStation && <Lens id="story-lens-b" view={view} cx={bSlot[0]} cy={bSlot[1]} centre={bStation.xy} r={L.bR} mag={B_LENS_MAG} stations={stations}
         epicentre={epicentre} variant="b" stationId={bStation.id} inset={bPlace?.mode !== "anchored"} caption={bPlace?.mode === "anchored" ? "B" : "B · Zoomed inset"}
         bearing={bScreen && (bPlace?.mode === "hidden" || bPlace?.mode === "offscreen")

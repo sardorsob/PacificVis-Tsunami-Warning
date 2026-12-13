@@ -1,0 +1,38 @@
+.report-ruler {
+  min-width: 0;
+  margin-block: 6px;
+  font-size: max(12px, var(--story-fs-min, 12px));
+  overflow-wrap: anywhere;
+}
+.report-ruler__row + .report-ruler__row { border-top: 1px solid var(--story-line); padding-top: 6px; }
+.report-ruler__summary { color: var(--ruler-color, var(--story-ink)); font-weight: 600; }
+.report-ruler__times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  list-style: none;
+  padding: 0;
+  margin: 1px 0;
+  color: var(--story-ink);
+}
+.report-ruler__times span { color: var(--ruler-color, var(--story-ink)); }
+.report-ruler__axis { margin-inline: 6px; }
+.report-ruler__axis svg { display: block; overflow: visible; }
+.report-ruler__rule { stroke: var(--story-line); stroke-width: 1.5; }
+.report-ruler__tick { stroke: var(--story-muted); }
+.report-ruler__join { stroke: var(--ruler-color, var(--story-ink)); stroke-width: 2.5; }
+.report-ruler__estimate { fill: var(--story-ocean); stroke: var(--ruler-color, var(--story-ink)); stroke-width: 1.7; }
+.report-ruler__reported { fill: var(--ruler-color, var(--story-ink)); stroke: var(--story-ocean); }
+.report-ruler .report-ruler__ends, .report-ruler__date {
+  color: var(--story-muted);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.report-ruler .report-ruler__ends { display: flex; justify-content: space-between; gap: 4px; margin-top: 0; }
+.report-ruler__date { text-align: center; }
+.report-ruler__ends span:last-child { text-align: right; }
+.report-ruler details > summary { cursor: pointer; width: fit-content; padding-block: 5px; }
+@media (pointer: coarse) {
+  .report-ruler details > summary { min-height: 44px; padding-block: 12px; }
+}

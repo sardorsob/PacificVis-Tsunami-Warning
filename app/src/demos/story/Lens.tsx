@@ -4,17 +4,18 @@ import { Marker, star, WORLD_ID, type MapStation, type View } from "./StoryMap";
 type LensProps = {
   id: string; view: View; cx: number; cy: number; centre: Pt; r: number; mag: number;
   stations: MapStation[]; epicentre: Pt; variant: "a" | "b"; caption?: string;
-  inset?: boolean; bearing?: number; stationId?: string;
+  inset?: boolean; bearing?: number; stationId?: string; activeRim?: boolean;
   /** All events: the other epicentres, magnified as small unlabelled stars. */
   others?: Pt[];
 };
 /** A magnifier over the shared world: same map, same contours, larger. Its size carries no quantity. */
-export function Lens({ id, view, cx, cy, centre, r, mag, stations, epicentre, variant, caption, inset, bearing, stationId, others = [] }: LensProps) {
+export function Lens({ id, view, cx, cy, centre, r, mag, stations, epicentre, variant, caption, inset, bearing, stationId, activeRim, others = [] }: LensProps) {
   const K = view.k * mag, at = (p: Pt): Pt => [cx + (p[0] - centre[0]) * K, cy + (p[1] - centre[1]) * K];
   const inside = stations.map(s => ({ s, p: at(s.xy) })).filter(({ p }) => Math.hypot(p[0] - cx, p[1] - cy) <= r + 10);
   const [ex, ey] = at(epicentre);
   return <g className={`story-lens story-lens--${variant}`} aria-hidden="true">
     <defs><clipPath id={id}><circle cx={cx} cy={cy} r={r}/></clipPath></defs>
+    {activeRim && <ActiveRim id={id} cx={cx} cy={cy} r={r} thickness={r < 100 ? 4 : 7}/>}
     <circle className="story-lens__bg" cx={cx} cy={cy} r={r}/>
     <g clipPath={`url(#${id})`}>
       <g transform={`translate(${cx},${cy}) scale(${K}) translate(${-centre[0]},${-centre[1]})`}><use href={`#${WORLD_ID}`}/></g>
@@ -34,4 +35,15 @@ export function Lens({ id, view, cx, cy, centre, r, mag, stations, epicentre, va
     {caption && <text x={inset ? cx + r : cx} y={cy + r + 16} textAnchor={inset ? "end" : "middle"}
       className="story-label story-label--strong story-b-caption">{caption}</text>}
   </g>;
+}
+
+export function ActiveRim({ id, cx, cy, r, thickness }: { id: string; cx: number; cy: number; r: number; thickness: number }) {
+  return <>
+    <defs><linearGradient id={id + "-rim"} x2="1" y2="1">
+      <stop stopColor="#d1e5ed"/><stop offset=".48" stopColor="#7393a1"/><stop offset=".52" stopColor="#254352"/>
+      <stop offset="1" stopColor="#aac5d3"/>
+    </linearGradient></defs>
+    <circle cx={cx} cy={cy + 3} r={r + thickness + 2} fill="#071723" stroke="#587989" strokeWidth=".75"/>
+    <circle cx={cx} cy={cy} r={r + thickness / 2} fill="none" stroke={`url(#${id}-rim)`} strokeWidth={thickness}/>
+  </>;
 }

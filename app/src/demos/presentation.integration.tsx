@@ -15,10 +15,12 @@ const props:StoryViewProps={manifest,geometry,geometryError:null,layers:null,lay
   state:{view:"paired",...manifest.default_state,pinnedStationId:null},selected:pick("1617760"),pinned:null,onOpenEvidence:noop,onRetryStation:noop,
   onRetryGeometry:noop,params:{t:7.5,compare:false,step:1,at:null,z:1,from:null},onNav:noop,restoreKey:0,evidenceOpen:false,issues:[],onDismissIssues:noop,
   onState:noop,initialSize:{w:1440,h:900},entry:tohokuEntry,events:eventsIndex.events,onEvent:noop,onAllEvents:noop};
-it("keeps every real station reachable on the map band and names A and B by role",()=>{
+it("keeps every real station reachable and both real records attached to the lenses",()=>{
   const html=renderToStaticMarkup(<PairedView {...props} state={{...props.state,pinnedStationId:"saip"}} pinned={pick("saip")}/>);
-  expect(html.match(/class="paired-station[^"]*"/g)).toHaveLength(10);
-  expect(html).toContain("Selected A: Hilo");expect(html).toContain("Pinned reference B: Saipan");expect(html).toContain("Equal Earth");
+  for(const station of manifest.stations)expect(html).toContain(`<option value="${station.station_id}"`);
+  expect(html).toContain("Selected: Hilo");expect(html).toContain("Pinned reference: Saipan");expect(html).toContain("Equal Earth");
+  const overview=renderToStaticMarkup(<PairedView {...props}/>);
+  expect(overview.match(/class="paired-station[^"]*"/g)).toHaveLength(10);
 });
 it("shows real source next to selected data, retains explicit clear-pin state and scoped error identity",()=>{
   const html=renderToStaticMarkup(<PairedView {...props}/>);

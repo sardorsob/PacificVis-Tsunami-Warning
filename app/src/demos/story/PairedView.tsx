@@ -1,7 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { NoReference, StationCard } from "../StationCard";
 import { ClockBar } from "./ClockBar";
-import { clockLabel } from "./clock";
+import { clockLabel, utcDate } from "./clock";
+import { isSlice } from "../slices";
+import { compareStationPositions, PairMap } from "./PairMap";
+import { reportRulers } from "./ReportRuler";
 import { historyPrev, reduce, type NavEvent, type StoryNav } from "./nav";
 import { StationTools } from "./StationTools";
 import { fitView, originLabel, Overlay, PACIFIC_CROP, toScreen, useStage, WorldDefs } from "./StoryMap";
@@ -16,9 +19,20 @@ import "./style.css";
 export function PairedView(props: StoryViewProps) {
   const { manifest, geometry, layers, state, selected, pinned } = props;
   const origin = manifest.event.origin_time_utc;
-  const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = useStage(manifest, geometry, layers, props.basemap, props.entry);
+  const stage = useStage(manifest, geometry, layers, props.basemap, props.entry);
+  const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = stage;
+  const A = state.selectedStationId, B = state.pinnedStationId;
+  const primary = stations.find(s => s.id === A), secondary = stations.find(s => s.id === B);
+  const [overview, setOverview] = useState(false);
+  const [zoom, setZoom] = useState(100);
+  const [fullRecord, setFullRecord] = useState(false);
+  const pair = primary && secondary && !overview;
+  const { ruler, closeUp } = useMemo(() => reportRulers(props.arrivals ?? null, A, B), [props.arrivals, A, B]);
+  const canFocus = pair && closeUp && selected && pinned && [selected, pinned].every(s =>
+    isSlice(s) && s.station.product !== "archive_window" && s.records &&
+    Date.parse(s.records.window.start_utc) <= closeUp.start && Date.parse(s.records.window.end_utc_exclusive) > closeUp.end);
   const band = useRef<HTMLDivElement>(null), svgRef = useRef<SVGSVGElement>(null);
-  // ponytail: a fitted, fixed Pacific band (no pan or zoom); Station lens is the place to explore the map.
+  // The overview stays fitted to the Pacific, independent of the local inset zoom.
   const [size, setSize] = useState({ w: 960, h: 260 });
   // Measured before the first paint (the 960 × 260 default is only for the server render), then kept in step by ResizeObserver.
   useLayoutEffect(() => {
@@ -32,14 +46,22 @@ export function PairedView(props: StoryViewProps) {
   const view = fitView(PACIFIC_CROP, size.w, size.h);
 
   const { clock, navRef, live, dispatch, toggle, said, motionOK, clockOff } = usePageClock(props, svgRef, paths, stationIds);
+  const swap = () => dispatch({ type: "swapPair", target: secondary?.xy ?? null });
   const pick = (id: string) => {
     if (id === state.selectedStationId) return;
+    if (id === B) return swap();
     const s = stations.find(x => x.id === id);
     dispatch({ type: "lensSettle", at: s ? [Math.round(s.xy[0] / 1000), Math.round(s.xy[1] / 1000)] : null, z: navRef.current.z, station: id, explicit: true });
   };
 
-  const t = clock.t, cursorMs = Date.parse(origin) + t * 3_600_000, A = state.selectedStationId, B = state.pinnedStationId;
-  const card = { windowId: state.windowId, productKey: state.productKey, cursorMs, onOpenEvidence: props.onOpenEvidence, onRetryStation: props.onRetryStation };
+  const t = clock.t, cursorMs = Date.parse(origin) + t * 3_600_000;
+  const card = { windowId: state.windowId, productKey: state.productKey, cursorMs, closeUp: canFocus && !fullRecord ? closeUp : undefined,
+    onOpenEvidence: props.onOpenEvidence, onRetryStation: props.onRetryStation };
+  const tools = <StationTools stations={manifest.stations} windows={manifest.windows} selectedStationId={A} pinnedStationId={B} windowId={state.windowId}
+    productKey={state.productKey} onSelect={pick} onPin={id => { setOverview(false); dispatch(id ? { type: "pin", id } : { type: "unpin" }); }}
+    onWindow={windowId => props.onState({ windowId }, live())} onProduct={productKey => props.onState({ productKey }, live())}/>;
+  const bar = <ClockBar t={t} playing={clock.playing} disabled={clockOff} contours={!!props.entry.layers} originUtc={origin} reduced={!motionOK}
+    onToggle={toggle} onSeek={clock.seek}/>;
   return <main className="story story--paired" aria-label="Paired station records">
     <header className="paired-head">
       <div><p className="story-kicker">{kicker(origin)}</p><h1 className="story-title">Paired records</h1>
@@ -49,8 +71,9 @@ export function PairedView(props: StoryViewProps) {
         <EventSelect events={props.events} value={props.entry.event_id} onEvent={id => props.onEvent(id, live())} onAll={() => props.onAllEvents(live())}/></div>
     </header>
     <Notes {...props}/>
-    <section className="paired-band" aria-label="Station map" ref={band}>
-      {geometry ? <>
+    <section className={pair ? "paired-band paired-band--focus" : "paired-band"} aria-label="Station map" ref={band}>
+      {pair ? <PairMap stage={stage} svgRef={svgRef} t={t} primary={primary} secondary={secondary} zoom={zoom / 100} onSwap={swap}/>
+      : geometry ? <>
         <svg ref={svgRef} width={size.w} height={size.h} aria-hidden="true">
           <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t}/>
           <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
@@ -67,18 +90,28 @@ export function PairedView(props: StoryViewProps) {
         <button type="button" onClick={props.onRetryGeometry}>Retry map</button><p className="story-small">The records below stay available.</p></div>
         : <p role="status" className="story-small">Loading the verified map…</p>}
     </section>
-    <p className="story-small paired-band__caption">Pacific locator · Equal Earth, 160° W{props.entry.layers && " · published hourly contours lit up to the clock"}.
-      Tap a station to make it A; where marks crowd, use Station A below.</p>
-    <StationTools stations={manifest.stations} windows={manifest.windows} selectedStationId={A} pinnedStationId={B} windowId={state.windowId}
-      productKey={state.productKey} onSelect={pick} onPin={id => dispatch(id ? { type: "pin", id } : { type: "unpin" })}
-      onWindow={windowId => props.onState({ windowId }, live())} onProduct={productKey => props.onState({ productKey }, live())}/>
-    <div className="paired-cards">
-      {/* DemoApp opens Paired only for an event with records, so A exists */}
-      <StationCard selection={selected!} role="selected" {...card}/>
-      {pinned ? <StationCard selection={pinned} role="pinned" {...card}/> : <NoReference/>}
+    {pair && <div className="paired-strip">
+      <div><strong>A · In focus</strong><p className="story-small">Tap lens B to switch focus</p></div>
+      {bar}
+      <div className="paired-zoom" role="group" aria-label="Map zoom">
+        <button aria-label="Zoom out" disabled={zoom <= 70} onClick={() => setZoom(z => Math.max(70, z - 15))}>−</button>
+        <button aria-label="Reset map zoom" onClick={() => setZoom(100)}>{zoom}%</button>
+        <button aria-label="Zoom in" disabled={zoom >= 160} onClick={() => setZoom(z => Math.min(160, z + 15))}>+</button>
+      </div>
+    </div>}
+    <div className="paired-options">
+      {canFocus && <button onClick={() => setFullRecord(!fullRecord)}>{fullRecord ? "6 h close-up" : "Full record"}</button>}
+      {primary && secondary && <button onClick={() => setOverview(!overview)}>{pair ? "Pacific overview" : "Station insets"}</button>}
+      <p className="story-small">{pair ? utcDate(origin, t) + " UTC" : "Pacific locator"} · Equal Earth, 160° W{props.entry.layers && " · published hourly contours lit up to the clock"}.
+        {!pair && " Tap a station to make it A; where marks crowd, use Station A below."}</p>
     </div>
-    <ClockBar t={t} playing={clock.playing} disabled={clockOff} contours={!!props.entry.layers} originUtc={origin} reduced={!motionOK} onToggle={toggle}
-      onSeek={clock.seek}/>
+    {pair ? <details className="paired-settings"><summary>Change stations, window or product</summary>{tools}</details> : tools}
+    <div className={pair && compareStationPositions(primary, secondary) > 0 ? "paired-cards paired-cards--east" : "paired-cards"}>
+      {/* DemoApp opens Paired only for an event with records, so A exists */}
+      <StationCard key={A} selection={selected!} role="selected" {...card} clocks={ruler(A)}/>
+      {pinned ? <StationCard key={B} selection={pinned} role="pinned" {...card} clocks={ruler(pinned.station.station_id)}/> : <NoReference/>}
+    </div>
+    {!pair && bar}
     <footer className="paired-foot"><p>{manifest.bundle_id} · internal descriptive evidence only. No validated arrival times, no claim about when a warning was
       issued, and no continuous ocean field.</p><p>Integrity is checked against this local manifest, not a signature against replacement of the whole bundle. Source terms and
       unknown datums remain in force.</p></footer>

@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { RecordChart, SliceChart } from "../RecordChart";
 import { isSlice, isSliceStation, SLICE_PRODUCT_LABEL } from "../slices";
 import { SliceSupport, SupportView } from "../SupportView";
 import type { AnySelection, AnyStation, ProductKey } from "../types";
 import type { StoryArrivals } from "./arrivals";
 import { utcAt } from "./clock";
+import { reportRulers } from "./ReportRuler";
 import { ThreeClocks } from "./ThreeClocks";
 
 export const CAVEAT = "Contours are NOAA/NCEI published travel-time estimates: hours after the earthquake, computed from a point at the epicentre (not the full rupture), for the first wave only, with no wave height. A contour is not a time reported at any station, and not when a warning was issued.";
@@ -69,6 +70,8 @@ function Support({ s, cursorMs, windowId, productKey }: RecordProps) {
 export function Arms(props: ArmsProps) {
   const { listed, ocean, atOrigin, nearestName, reading, t, originUtc, a, b, windowId, productKey, onRetry, onOpenEvidence, arrivals, onSwap, styles } = props;
   const cursorMs = Date.parse(originUtc) + t * 3_600_000, here = ocean ? null : a;
+  const hereId = here?.station.station_id ?? "", bId = b?.station.station_id ?? null;
+  const { ruler } = useMemo(() => reportRulers(arrivals, hereId, bId), [arrivals, hereId, bId]);
   const timing = { cursorMs, windowId, productKey };
   const clocks = (s: AnySelection) => arrivals && <ThreeClocks arrivals={arrivals} t={t}
     stations={[{ id: s.station.station_id, name: s.station.name }]}/>;
@@ -95,6 +98,7 @@ export function Arms(props: ArmsProps) {
       </header>
       {s ? <>
         <p className="story-arm__kind">{kindLabel(s.station)}</p>
+        {ruler(s.station.station_id)}
         <Record s={s} tag={tag} {...timing} onRetry={onRetry}/>
         {clocks(s)}
         <Support s={s} {...timing}/>
