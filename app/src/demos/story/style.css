@@ -35,6 +35,7 @@ button,select,summary{font:inherit}
 .story-lens__bg{fill:var(--story-ocean2)}
 .story-lens__ring{fill:none;stroke:var(--story-ink);stroke-width:2;stroke-opacity:.9}
 .story-lens--b .story-lens__ring{stroke:var(--story-b)}
+.story--compare .story-lens--a .story-lens__ring{stroke:var(--story-accent)}
 .story-lens__cross{stroke:var(--story-ink);stroke-opacity:.5}
 .story-lens{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 .story--compare .story-map:not(:active) .story-lens--b{cursor:pointer}
@@ -120,7 +121,26 @@ button,select,summary{font:inherit}
 .story .paired-station,.story .paired-station[aria-pressed=true]{position:absolute;width:44px;height:44px;min-height:44px;padding:0;
   transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent}
 .story .paired-station:focus-visible{outline:3px solid var(--story-accent);outline-offset:-6px}
-.paired-band__caption{margin-top:4px}
+.story .paired-band--focus{height:clamp(245px,36vh,360px);border-radius:12px 12px 0 0}
+.paired-strip,.paired-options,.paired-zoom{display:flex;align-items:center;gap:8px}
+.paired-strip{padding:6px 14px;justify-content:space-between;background:var(--story-ocean2);border-radius:0 0 12px 12px}
+.story--paired .paired-strip .story-clockbar{position:static;flex:1 1 440px;min-width:0;margin:0;
+  background:none;border:none;box-shadow:none;padding:0;backdrop-filter:none}
+.story .paired-zoom button{min-width:44px;min-height:44px;padding:4px 8px;cursor:pointer}
+.paired-options{margin-top:8px;flex-wrap:wrap}
+.paired-options p{flex:1 1 250px}
+.paired-settings summary{width:fit-content;padding-block:10px;cursor:pointer;color:var(--story-accent)}
+.story-arm--station,.story-card--selected{--ruler-color:var(--story-accent)}
+.story-arm--station:has(.story-tag--b),.story-card--pinned{--ruler-color:var(--story-b)}
+.paired-cards .report-ruler{font-size:14px}
+.paired-cards .report-ruler__summary{font-size:16px}
+@media(min-width:1024px){.paired-cards--east .story-card--pinned{order:-1}}
+@media(max-width:940px){
+  .paired-strip{flex-wrap:wrap;padding:8px 10px}
+  .story--paired .paired-strip .story-clockbar{order:-1;flex-basis:100%;max-width:none}
+  .paired-strip>div:first-child{flex:1 1 120px}
+  .paired-zoom{gap:2px}
+}
 .story--paired .story-tools{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-end;border:0;margin-top:6px}
 .story--paired .story-tools>*{flex:1 1 190px;min-width:0}.story--paired .story-tools>.story-small{flex-basis:100%}
 .paired-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}

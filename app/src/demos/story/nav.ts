@@ -9,6 +9,8 @@ export type NavEvent =
   | { type: "compareOn" } | { type: "compareOff" } | { type: "pin"; id: string } | { type: "unpin" }
   /** Projected points in map metres, with the camera's live zoom relative to the fitted Pacific. */
   | { type: "swapLenses"; center: Pt; target: Pt; z: number }
+  /** Paired can have a pinned reference even while Story compare is off. */
+  | { type: "swapPair"; target: Pt | null }
   /** explicit: a station chosen by name (push); otherwise a drag, zoom or key move settling (replace). */
   | { type: "lensSettle"; at: Pt | null; z: number; station: string | null; explicit?: boolean }
   | { type: "seekEnd"; t: number } | { type: "playEnd"; t: number }
@@ -96,9 +98,14 @@ export function reduce(nav: StoryNav, ev: NavEvent, ctx: NavContext): NavResult 
       return { nav: { ...nav, b: ev.id }, history: "push", effects: [] };
     case "unpin":
       return nav.b === null ? stay(nav) : { nav: { ...nav, b: null, compare: false }, history: "push", effects: [] };
+    case "swapPair":
     case "swapLenses": {
-      if (!nav.compare || nav.b === null || nav.a === nav.b || !ctx.stationIds.includes(nav.a) || !ctx.stationIds.includes(nav.b)) return stay(nav);
+      if (nav.b === null || nav.a === nav.b || !ctx.stationIds.includes(nav.a) || !ctx.stationIds.includes(nav.b)) return stay(nav);
       const km = ([x, y]: Pt): Pt => [x / 1000, y / 1000]; // storyQuery rounds for links; the live view uses the exact aim.
+      if (ev.type === "swapPair") return {
+        before: nav, nav: { ...nav, a: nav.b, b: nav.a, at: ev.target && km(ev.target) }, history: "push", effects: [],
+      };
+      if (!nav.compare) return stay(nav);
       return {
         before: { ...nav, at: km(ev.center), z: ev.z },
         nav: { ...nav, a: nav.b, b: nav.a, at: km(ev.target), z: ev.z },

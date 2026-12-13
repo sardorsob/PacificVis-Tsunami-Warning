@@ -583,11 +583,18 @@ describe("Paired — records first, on the shared clock", () => {
     expect(html).toContain(cardOf(props, "selected"));
     expect(html).toContain(cardOf(props, "pinned"));
   });
-  it("names every station on the map band by its role", () => {
+  it("opens a pinned pair as zoomed insets even without Story compare", () => {
     const html = renderToStaticMarkup(<PairedView {...paired()}/>);
+    expect(html).toContain("Pacific overview");
+    expect(html).toContain('aria-label="Zoom in"');
+    expect(html).toContain('aria-label="Make Test station saip station A"');
+    expect(html.match(/aria-label="Story clock"/g)).toHaveLength(1);
+  });
+  it("keeps the Pacific map picker available without a pinned station", () => {
+    const html = renderToStaticMarkup(<PairedView {...paired({ pinned: null })}/>);
     expect(html.match(/class="paired-station[^"]*"/g)).toHaveLength(10);
     expect(html).toContain('aria-label="Selected A: Test station 1617760 (1617760)"');
-    expect(html).toContain('aria-label="Pinned reference B: Test station saip (saip). Make it A"');
+    expect(html).not.toContain('aria-label="Zoom in"');
     expect(html).toContain('aria-label="Make Test station 21418 (21418) A"');
   });
   it("keeps the records when the map fails, with Retry map", () => {

@@ -1,0 +1,61 @@
+.pair-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 50% 52%, #16445b, #0a2233);
+  --story-land: #4c7481;
+  --story-land-line: #a2c2c7;
+}
+
+.pair-map__svg { display: block; width: 100%; height: 100%; }
+.pair-map__caption {
+  font-size: 13px;
+  fill: #eaf6ff;
+  paint-order: stroke;
+  stroke: #102639;
+  stroke-width: 3px;
+}
+.pair-map__grid { fill: none; stroke: #d0eaf6; stroke-opacity: .14; }
+.pair-map__hour rect { fill: #133446; }
+.pair-map__hour text { font: 13px ui-monospace, monospace; fill: #a4e0e7; }
+.pair-map__role--A { color: #ffd078; }
+.pair-map__role--B { color: #ea8bcc; }
+.pair-map__leader, .pair-map__rim { stroke: currentColor; stroke-width: 1.55; }
+.pair-map__marker { fill: currentColor; stroke: #102639; stroke-width: 1.3; }
+.pair-map__inset-bg { fill: #112d42; }
+.pair-map__inset-label {
+  position: absolute;
+  transform: translateX(-50%);
+  text-align: center;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #0b2233, 0 0 3px #0b2233;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.story button.pair-map__swap {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+}
+.story button.pair-map__swap:focus-visible { outline: 3px solid #f4f8fb; outline-offset: 3px; }
+
+@container (max-width: 579px) {
+  .pair-map__inset-label { font-size: 14px; }
+}
+@media (forced-colors: active) {
+  .pair-map { forced-color-adjust: none; }
+  .story button.pair-map__swap:focus-visible { outline-color: Highlight; }
+}

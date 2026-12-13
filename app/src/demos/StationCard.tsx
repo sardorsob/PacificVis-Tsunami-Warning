@@ -10,6 +10,7 @@ export type StationCardProps = {
   selection: AnySelection; role: "selected" | "pinned"; windowId: string; productKey: ProductKey;
   /** The shared clock: a time on the record, never an arrival pick. */
   cursorMs?: number;
+  closeUp?: { start: number; end: number };
   onOpenEvidence: (stationId: string) => void; onRetryStation: (stationId: string) => void;
   /** Shown under the header whatever the record's state (Station lens: the station's three-clocks strip). */
   clocks?: ReactNode;
@@ -18,12 +19,12 @@ export type StationCardProps = {
   compact?: boolean;
 };
 /** One station's full record on the shared clock: chart, gap support and source. Hook-free, so tests can walk it. */
-export function StationCard({ selection, role, windowId, productKey, cursorMs, onOpenEvidence, onRetryStation, clocks, compact = false }: StationCardProps) {
+export function StationCard({ selection, role, windowId, productKey, cursorMs, closeUp, onOpenEvidence, onRetryStation, clocks, compact = false }: StationCardProps) {
   const { station, status, error } = selection, ready = status === "ready" && selection.records !== null, url = safeSourceUrl(station.source.url);
   const tag = role === "selected" ? "A" : "B", small = compact ? { compact, height: 140 } : {};
   // A schema-2 bundle has no publisher, title, time basis or horizontal datum: those lines are left out, not filled in.
   const body = !ready ? null : isSlice(selection) ? <>
-    <SliceChart station={selection.station} records={selection.records!} role={role} cursorMs={cursorMs} {...small}/>
+    <SliceChart station={selection.station} records={selection.records!} role={role} cursorMs={cursorMs} closeUp={closeUp} {...small}/>
     <SliceSupport station={selection.station} records={selection.records!} compact={compact}/>
   </> : <>
     <RecordChart station={selection.station} records={selection.records!} windowId={windowId} productKey={productKey} role={role} cursorMs={cursorMs} {...small}/>

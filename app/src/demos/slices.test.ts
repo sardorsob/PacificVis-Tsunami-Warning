@@ -122,6 +122,15 @@ const decode = (rows: Fields[], s: SliceStation = a1, header = HEADER) =>
   decodeSliceStation(gz(`${[header, ...rows.map(line)].join("\n")}\n`), { ...s, rows: rows.length }, manifest);
 const series = (r: { segments: { t: number }[][] }) => r.segments.map(s => s.map(p => p.t));
 
+it("keeps both close-up endpoints and breaks at missing sample times and source boundaries", async () => {
+  const { traceWindow } = await import("./RecordChart");
+  const points = (times: number[]) => times.map(t => ({ t, v: 0 }));
+  const source = [points([0, 1, 2, 4]), points([5, 6])];
+  expect(traceWindow(source, 1, 5, 1)).toEqual([points([1, 2]), points([4]), points([5])]);
+  expect(source[0]).toHaveLength(4);
+  expect(traceWindow(source, 7, 8, 1)).toEqual([]);
+});
+
 describe("records schema 2 station file", () => {
   it("decodes rows in file order, with quoted QC JSON, into drawing-ready segments", async () => {
     const qc = '"{""f"":""0,0,0,0"",""q"":""v"",""s"":""0.021""}"';

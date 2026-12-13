@@ -59,6 +59,13 @@ describe("navigation contract — explicit actions push", () => {
     expect(reduce(r.nav, { type: "swapLenses", center: [-800_123, 354_456], target: [0, 0], z: 2.34567 }, ctx).nav)
       .toMatchObject({ a: "1617760", b: "saip", step: 5, t: 8.12345, at: [0, 0] });
   });
+  it.each([false, true])("exchanges the pinned pair independently of Story compare=%s", compare => {
+    const nav = at("explore", { a: "21418", b: "valp", t: 15.1, compare, z: 2, at: [15, 80] });
+    const result = reduce(nav, { type: "swapPair", target: [112500, -4000] }, ctx);
+    expect(result).toMatchObject({ before: nav, history: "push", effects: [],
+      nav: { ...nav, a: "valp", b: "21418", at: [112.5, -4] } });
+    expect(reduce({ ...nav, b: null }, { type: "swapPair", target: null }, ctx).history).toBe("none");
+  });
   it.each([{ compare: false }, { b: null }, { b: "1617760" }, { b: "unknown" }, { a: "unknown" }])(
     "does not swap an unavailable or invalid pair (%j)", extra => {
       const nav = at("explore", { compare: true, ...extra });

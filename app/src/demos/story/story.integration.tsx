@@ -6,6 +6,7 @@ import { decodeStation, validateGeometry, validateManifest } from "../loader";
 import { RecordChart } from "../RecordChart";
 import { linkedReports, loadArrivals } from "./arrivals";
 import { ArrivalsView } from "./ArrivalsView";
+import { PairedView } from "./PairedView";
 import { loadLayers, nearestHours, validateCoastline, validateContours, validateLayersManifest } from "./layers";
 import { reduce } from "./nav";
 import { STEPS, stepBody, validateSteps } from "./steps";
@@ -241,6 +242,39 @@ describe("every listed event opens", () => {
     expect(html).toContain("NTWC: reported 15 min after the published estimate · this station&#x27;s record.");
     expect(html).toContain("record from a station within 1 km, not verified as the same instrument");
     expect(o.layers?.contours.length).toBeGreaterThan(0);
+  });
+  it("offers the island comparison from the original Illapel step without replacing its starting scene", async () => {
+    const entry = byId("us20003k7a"), o = await open(entry);
+    stage(entry, o);
+    const props = seen.props as StoryViewProps;
+    const html = renderToStaticMarkup(<StoryView {...props} params={{ ...props.params, step: 8, t: 14.5 }}/>);
+    expect(html).toContain("Compare Hilo and Kawaihae");
+    expect(html).toContain("9 of 10");
+    expect(html).not.toContain("story-lens-b");
+    expect(stage(entry, o)).not.toContain("Compare Hilo and Kawaihae");
+  });
+  it("frames both island traces around the published times without moving the clock or cropping the source rows", async () => {
+    const entry = byId("us20003k7a"), o = await open(entry), manifest = o.manifest;
+    if (manifest.schema_version !== "2") throw new Error("Expected the Illapel slice manifest");
+    stage(entry, o);
+    const props = seen.props as StoryViewProps;
+    const [hilo, kawaihae] = await Promise.all(["1617760", "1617433"].map(async id => ({
+      station: manifest.stations.find(s => s.station_id === id)!, status: "ready" as const, error: null,
+      records: await loadStation(manifest, id, undefined, localFetch),
+    } as AnySelection)));
+    const render = (selected: AnySelection, pinned: AnySelection, t: number) =>
+      renderToStaticMarkup(<PairedView {...props} selected={selected} pinned={pinned} params={{ ...props.params, t }}
+        state={{ ...props.state, view: "paired", selectedStationId: selected.station.station_id, pinnedStationId: pinned.station.station_id }}/>);
+    const html = render(hilo, kawaihae, 15);
+    expect(html.includes("Full record")).toBe(true);
+    expect(html.includes("61 Six-minute water level values")).toBe(true);
+    expect(html.includes("361 One-minute water level values")).toBe(true);
+    expect(html.match(/class="clock-cursor"/g)).toHaveLength(2);
+    const swapped = render(kawaihae, hilo, 0);
+    expect(swapped.includes("361 One-minute water level values")).toBe(true);
+    expect(swapped.includes("clock-cursor")).toBe(false);
+    expect(swapped.includes("Clock outside")).toBe(true);
+    expect(kawaihae.records?.rows.length).toBe(2160);
   });
   it("places each of Illapel's real slice products, datum and coverage in its station's card", async () => {
     const entry = byId("us20003k7a"), o = await open(entry);
