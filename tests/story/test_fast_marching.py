@@ -12,7 +12,7 @@ from analysis.story.bathymetry import (
     haversine_m,
     travel_time_seconds,
 )
-from analysis.story.fast_marching import solve
+from analysis.story.fast_marching import solve, solve_boundary
 
 SPEED = np.sqrt(GRAVITY_M_S2 * 4000)
 
@@ -104,3 +104,60 @@ def test_d8_matches_sparse_periodic_graph() -> None:
     expected = travel_time_seconds(grid, build_graph(grid), 179, 41)
     actual = solve(grid, 2, 359, "d8")
     np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-10)
+
+
+def test_boundary_replays_same_grid_crop_with_multiple_faces() -> None:
+    grid = regular_grid(0.125, 35.0)
+    grid.elevation_m[:, 18:] = -2800
+    grid.elevation_m[22:25, 20:23] = 0
+    original = solve(grid, 12, 14, "fmm", periodic=False)
+    window = np.s_[16:29, 17:30]
+    expected = original[window]
+    times = np.full_like(expected, np.inf)
+    times[[0, -1], :] = expected[[0, -1], :]
+    times[:, [0, -1]] = expected[:, [0, -1]]
+    assert times[0, 0] < times[-1, -1]
+    crop = BathymetryGrid(grid.lon[window[1]], grid.lat[window[0]], grid.elevation_m[window])
+    np.testing.assert_array_equal(solve_boundary(crop, times), expected)
+
+
+def test_boundary_accepts_uneven_fixed_times_in_causal_order() -> None:
+    grid = regular_grid(1.0, 0.0)
+    step_s = float(haversine_m(0, 0, 1, 0)) / SPEED
+    boundary = np.full((5, 5), np.inf)
+    boundary[2, 0] = 0
+    boundary[3, 0] = 100 * step_s
+    steps = solve_boundary(grid, boundary) / step_s
+    assert steps[2, 1] == pytest.approx(1)
+    assert steps[3, 0] == pytest.approx(100)  # A fixed late seed cannot be improved.
+    assert steps[1, 0] == pytest.approx(1)  # An unseeded wet edge remains traversable.
+    assert steps[2, 4] == pytest.approx(4)  # No cyclic shortcut between the blank faces.
+    assert np.isinf(boundary[2, 4])  # Input remains an immutable boundary condition.
+
+
+@pytest.mark.parametrize(
+    ("row", "col", "value", "message"),
+    [
+        (2, 2, 1, "outer"),
+        (4, 1, 1, "dry"),
+        (0, 1, -1, "nonnegative"),
+        (0, 1, -np.inf, "nonnegative"),
+        (0, 1, np.nan, "nonnegative"),
+    ],
+)
+def test_boundary_rejects_invalid_seeds(row: int, col: int, value: float, message: str) -> None:
+    grid = regular_grid(1.0, 0.0)
+    grid.elevation_m[4, 1] = 0
+    times = np.full((5, 5), np.inf)
+    times[0, 0] = 0
+    times[row, col] = value
+    with pytest.raises(ValueError, match=message):
+        solve_boundary(grid, times)
+
+
+def test_boundary_requires_at_least_one_seed_and_matching_shape() -> None:
+    grid = regular_grid(1.0, 0.0)
+    with pytest.raises(ValueError, match="at least one"):
+        solve_boundary(grid, np.full((5, 5), np.inf))
+    with pytest.raises(ValueError, match="shape"):
+        solve_boundary(grid, np.full((5, 4), np.inf))

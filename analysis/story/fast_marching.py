@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 import numpy as np
 from numba import njit  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
+from numpy.typing import NDArray
 
 from analysis.story.bathymetry import (
     EARTH_RADIUS_M,
@@ -66,8 +67,8 @@ def _godunov(
 @_compile
 def _march(
     slowness: FloatArray,
-    row: int,
-    col: int,
+    seed_indices: NDArray[np.int64],
+    seed_seconds: FloatArray,
     fmm: bool,
     periodic: bool,
     dx: FloatArray,
@@ -80,8 +81,15 @@ def _march(
     rows, cols = slowness.shape
     times = np.full((rows, cols), np.inf, dtype=np.float64)
     accepted = np.zeros((rows, cols), dtype=np.bool_)
-    times[row, col] = 0.0
-    queue: list[tuple[float, int]] = [(0.0, row * cols + col)]
+    fixed = np.zeros((rows, cols), dtype=np.bool_)
+    queue: list[tuple[float, int]] = [
+        (float(seed_seconds[seed]), int(seed_indices[seed])) for seed in range(seed_indices.size)
+    ]
+    for value, index in queue:
+        r, c = divmod(index, cols)
+        times[r, c] = value
+        fixed[r, c] = True
+    heapq.heapify(queue)
     while queue:
         time, index = heapq.heappop(queue)
         r, c = divmod(index, cols)
@@ -100,7 +108,7 @@ def _march(
                     cc %= cols
                 elif cc < 0 or cc >= cols:
                     continue
-                if accepted[rr, cc] or slowness[rr, cc] == 0:
+                if accepted[rr, cc] or fixed[rr, cc] or slowness[rr, cc] == 0:
                     continue
                 if fmm:
                     candidate = _godunov(
@@ -145,6 +153,41 @@ def solve(
     """
     if method not in ("d8", "fmm"):
         raise ValueError(f"Unknown marching method: {method}")
+    if not (0 <= row < grid.lat.size and 0 <= col < grid.lon.size):
+        raise ValueError("Source pixel is outside the grid")
+    seeds = np.array([row * grid.lon.size + col], dtype=np.int64)
+    return _solve_seeds(grid, seeds, np.zeros(1), method == "fmm", periodic)
+
+
+def solve_boundary(grid: BathymetryGrid, boundary_seconds: FloatArray) -> FloatArray:
+    """March from fixed wet-edge arrival times on a closed regional grid.
+
+    Finite nonnegative inputs are fixed outer-ring values, accepted in priority
+    order rather than ahead of the front. All other pixels must have +inf as
+    input; unseeded wet edge pixels remain traversable.
+    """
+    if boundary_seconds.ndim != 2 or boundary_seconds.shape != grid.elevation_m.shape:
+        raise ValueError("Boundary seconds shape must match the elevation grid")
+    if np.any(np.isnan(boundary_seconds) | (boundary_seconds < 0)):
+        raise ValueError("Boundary seconds must be nonnegative finite values or +inf")
+    seeded = np.isfinite(boundary_seconds)
+    if np.any(seeded[1:-1, 1:-1]):
+        raise ValueError("Finite boundary seconds belong on the outer ring only")
+    seeds = np.asarray(np.flatnonzero(seeded), dtype=np.int64)
+    if seeds.size == 0:
+        raise ValueError("Boundary solve requires at least one finite wet-edge time")
+    seconds = np.asarray(boundary_seconds.ravel()[seeds], dtype=np.float64)
+    return _solve_seeds(grid, seeds, seconds, True, False)
+
+
+def _solve_seeds(
+    grid: BathymetryGrid,
+    seed_indices: NDArray[np.int64],
+    seed_seconds: FloatArray,
+    fmm: bool,
+    periodic: bool,
+) -> FloatArray:
+    """Validate the grid and compile its metric and wet slowness for a solve."""
     lon, lat = grid.lon, grid.lat
     if lon.ndim != 1 or lat.ndim != 1 or len(lon) < 2 or len(lat) < 2:
         raise ValueError("Expected at least two longitude and latitude pixel centers")
@@ -164,18 +207,16 @@ def solve(
         if len(lon) < 3 or not math.isclose(dlon * len(lon), 360, rel_tol=0, abs_tol=1e-9):
             raise ValueError("Periodic longitude requires a complete global axis")
         dlon = 360 / len(lon)
-    if not (0 <= row < len(lat) and 0 <= col < len(lon)):
-        raise ValueError("Source pixel is outside the grid")
     wet = np.isfinite(grid.elevation_m) & (grid.elevation_m < 0)
-    if not wet[row, col]:
+    if not np.all(wet.ravel()[seed_indices]):
         raise ValueError("Source pixel is dry or NoData; no relocation")
     slowness = np.zeros(wet.shape, dtype=np.float64)
     slowness[wet] = 1 / np.sqrt(-GRAVITY_M_S2 * grid.elevation_m[wet])
     return _march(
         slowness,
-        row,
-        col,
-        method == "fmm",
+        seed_indices,
+        seed_seconds,
+        fmm,
         periodic,
         EARTH_RADIUS_M * np.radians(dlon) * np.cos(np.radians(lat)),
         EARTH_RADIUS_M * math.radians(dlat),
