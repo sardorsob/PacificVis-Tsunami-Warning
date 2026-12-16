@@ -1,0 +1,42 @@
+event_id,origin_utc,label,app_stations,ntwc_jpeg,map_ocr_unverified,nctr_lead_only,prior_source_ids,local_sha_matches,normalized_sources,header_evidence,unparsed,provider_unavailable,missing_download,display_eligible_sites,other_series_codes_not_verified_sites,suggested_check
+usp0007jcu,1996-06-10T04:03:35.480Z,"Adak, Alaska",0,False,,https://nctr.pmel.noaa.gov/andreanov960610.html,0,0,0,0,0,0,0,0,,hold: resolve sequence attribution
+usp0008mdk,1998-05-03T23:30:21.910Z,"Ishigaki, Japan",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp0008rpa,1998-07-17T08:49:13.280Z,"Aitape, Papua New Guinea",0,False,,https://nctr.pmel.noaa.gov/PNG/png_pmel.html,0,0,0,0,0,0,0,0,,screen other archives
+usp0009j4n,1999-11-26T13:21:15.570Z,"Lakatoro, Vanuatu",0,False,,https://nctr.pmel.noaa.gov/database_devel.html,0,0,0,0,0,0,0,0,,screen other archives
+official20010623203314130_33,2001-06-23T20:33:14.130Z,"Atico, Peru",0,False,,https://nctr.pmel.noaa.gov/peru_pmel.html,7,7,0,0,7,0,0,0,,screen other archives
+usp000bbpf,2002-09-08T18:44:23.710Z,"Aitape, Papua New Guinea",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000bnvq,2003-01-20T08:43:06.070Z,"Kirakira, Solomon Islands",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000bnyr,2003-01-22T02:06:34.610Z,"Cuyutlán, Mexico",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+official20030925195006360_27,2003-09-25T19:50:06.360Z,"Tokachi-Oki, Japan",0,False,,https://nctr.pmel.noaa.gov/hokkaido20030925.html,10,10,0,0,10,0,0,0,,screen other archives
+usp000cd1n,2003-11-17T06:43:06.800Z,"Rat Islands, Alaska",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000d3ka,2004-09-05T10:07:07.820Z,"Shingū, Japan",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000d3mb,2004-09-05T14:57:18.610Z,"Shingū, Japan",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000d9h1,2004-11-28T18:32:14.130Z,"Nemuro, Japan",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000db93,2004-12-23T14:59:04.410Z,Tasman Sea region,0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000dt25,2005-06-15T02:50:54.190Z,"Big Lagoon, California",0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000eg5g,2006-05-03T15:26:40.290Z,Tonga Islands region,0,False,,,0,0,0,0,0,0,0,0,,screen other archives
+usp000fshy,2007-11-14T15:40:50.530Z,"Tocopilla, Chile",3,True,,https://nctr.pmel.noaa.gov/chile20071114.html,28,28,19,9,0,0,0,3,,seek native lines and verify source
+usp000g3eq,2008-04-09T12:46:12.720Z,"Isangel, Vanuatu",0,True,,,1,1,1,0,0,0,0,0,,seek native lines and verify source
+usp000gs2d,2009-01-03T19:43:50.650Z,"Manokwari, Indonesia",0,True,,,0,0,0,0,0,0,0,0,,hold: resolve sequence attribution
+usp000gsmz,2009-01-15T17:49:39.070Z,East of the Kuril Islands,0,True,,,12,12,12,0,0,0,0,2,,review Wake product offset and identity
+usp000gtnc,2009-02-11T17:34:50.490Z,"Sarangani, Philippines",0,False,,,1,1,1,0,0,0,0,0,,screen other archives
+usp000gv5p,2009-03-19T18:17:40.470Z,"‘Ohonua, Tonga",5,True,,,40,40,30,9,0,1,0,5,,seek native lines and verify source
+usp000h2g9,2009-10-07T22:03:14.470Z,"Sola, Vanuatu",0,True,,https://nctr.pmel.noaa.gov/vanuatu20091007/,0,0,0,0,0,0,0,0,,hold: resolve sequence attribution
+usp000h5np,2010-01-03T22:36:25.640Z,"Gizo, Solomon Islands",0,True,,https://nctr.pmel.noaa.gov/solomon20100103/,0,0,0,0,0,0,0,0,,hold: resolve sequence attribution
+usp000hr97,2010-12-21T17:19:40.660Z,"Bonin Islands, Japan",0,True,,https://nctr.pmel.noaa.gov/bonin20101221/,11,11,11,0,0,0,0,1,JMA:ntwc-hana;JMA:ntwc-ofun;JMA:ntwc-tosa;UHSLC:ntwc-saip,review provider identity and units; preserve eligibility rules
+usp000hrw0,2010-12-25T13:16:37.000Z,"Isangel, Vanuatu",0,True,,,6,5,5,0,0,0,1,0,AUST1:ntwc-porv,review provider identity and units; preserve eligibility rules
+usp000j3mq,2011-06-24T03:09:39.470Z,"Fox Islands, Alaska",6,True,6/24/2011 03:09:40,,24,24,24,0,0,0,0,6,,seek native lines and verify source
+usp000j48h,2011-07-06T19:03:18.260Z,Kermadec Islands region,6,True,7/6/2011 19:03:16,https://nctr.pmel.noaa.gov/kermadec20110706/,56,56,56,0,0,0,0,6,AUST1:ntwc-porv;AUSTC:ntwc-viti;France:ntwc-huah;GNS:ntwc-gbit;GNS:ntwc-lott;GNS:ntwc-rbct;GNS:ntwc-rfrt;UHSLC:ntwc-lega;UHSLC:ntwc-mani;UHSLC:ntwc-pape;UHSLC:ntwc-penr,seek native lines and verify source
+usp000j9nm,2011-10-21T17:57:16.100Z,Kermadec Islands region,0,True,10/21/2011 17:57:16,,4,4,4,0,0,0,0,0,GNS:ntwc-rbct;GNS:ntwc-rfrt,review provider identity and units; preserve eligibility rules
+usp000jeag,2012-02-02T13:34:40.650Z,"Port-Vila, Vanuatu",0,True,2/2/2012 13:34:43,,1,1,1,0,0,0,0,0,,seek native lines and verify source
+usp000jqvm,2012-08-27T04:37:19.430Z,"Puerto El Triunfo, El Salvador",0,True,8/27/2012 04:37:24,https://nctr.pmel.noaa.gov/elsalvador20120826/,18,18,14,4,0,0,0,0,CHILE:ntwc-sano;Chile:ntwc-juan;GNS:ntwc-lott;UHSLC:ntwc-valp,review provider identity and units; preserve eligibility rules
+usp000jr83,2012-08-31T12:47:33.380Z,"Sulangan, Philippines",0,True,8/31/2012 12:47:36,,7,7,7,0,0,0,0,0,,seek native lines and verify source
+usp000jrsw,2012-09-05T14:42:07.800Z,"Hojancha, Costa Rica",0,True,9/5/2012 14:42:12,https://nctr.pmel.noaa.gov/costarica20120905/,2,2,2,0,0,0,0,0,,seek native lines and verify source
+usp000juhz,2012-10-28T03:04:08.820Z,"Haida Gwaii, Canada",38,True,10/28/2012 03:04:10,https://nctr.pmel.noaa.gov/queencharlotte20121027/,237,237,230,7,0,0,0,38,"AUST1:ntwc-porv;AUSTC:ntwc-apia;AUSTC:ntwc-cook;AUSTC:ntwc-funa;AUSTC:ntwc-honi;AUSTC:ntwc-lata;AUSTC:ntwc-manu;AUSTC:ntwc-pmur;AUSTC:ntwc-tare;France:ntwc-huah;French:ntwc-rani;GNS:ntwc-auct;GNS:ntwc-chit;GNS:ntwc-gist;GNS:ntwc-lott;GNS:ntwc-rbct;GNS:ntwc-rfrt;JMA:ntwc-abur;JMA:ntwc-fuka;JMA:ntwc-mera;NATWC:ntwc-ohak;NATWC:ntwc-sdpt;NATWC:ntwc-sitk;NOS:ntwc-lpbc;NOS:ntwc-whbc;Neptune,_BC,_Ca:ntwc-05bc;PTWC:ntwc-hale;PTWC:ntwc-hana;PTWC:ntwc-honk;PTWC:ntwc-laha;PTWC:ntwc-maka;SHOM:ntwc-hien;SHOM:ntwc-ouin;UHSLC:ntwc-bphi;UHSLC:ntwc-fren;UHSLC:ntwc-kaum;UHSLC:ntwc-nukb;UHSLC:ntwc-pape;UHSLC:ntwc-riki;UHSLC:ntwc-saip;UHSLC:ntwc-xmas",seek native lines and verify source
+usc000f40j,2013-02-08T15:26:38.470Z,"Lata, Solomon Islands",0,True,2/8/2013 15:26:43,,1,1,1,0,0,0,0,0,,seek native lines and verify source
+usc000phx5,2014-04-12T20:14:39.300Z,"Kirakira, Solomon Islands",0,True,4/12/2014 20:14:40,https://nctr.pmel.noaa.gov/solomon20140412/index.html,6,6,6,0,0,0,0,0,AUSTC:ntwc-honi;AUSTC:ntwc-lata;AUSTC:ntwc-luga,review provider identity and units; preserve eligibility rules
+usc000piqj,2014-04-13T12:36:19.230Z,"Kirakira, Solomon Islands",0,True,4/13/2014 12:36:19,https://nctr.pmel.noaa.gov/solomon20140413/index.html,10,10,9,0,1,0,0,0,AUSTC:ntwc-lata;AUSTC:ntwc-luga;AUSTC:ntwc-porv;AUSTC:ntwc-tare,review provider identity and units; preserve eligibility rules
+usb000sk6k,2014-10-09T02:14:31.440Z,Southern East Pacific Rise,0,True,9/10/2014 02:14:32,,4,4,4,0,0,0,0,0,,hold: printed date order unresolved
+us10006jbi,2016-09-01T16:37:57.300Z,"Gisborne, New Zealand",0,True,9/1/2016 16:37:57,https://nctr.pmel.noaa.gov/newzealand20160901/,8,8,8,0,0,0,0,0,GNS:ntwc-gbit;GNS:ntwc-gist;GNS:ntwc-lott;GNS:ntwc-taut,review provider identity and units; preserve eligibility rules
+us20007z80,2016-12-08T17:38:46.280Z,"Kirakira, Solomon Islands",5,True,12/8/2016 17:38:48,https://nctr.pmel.noaa.gov/solomon20161208/,48,48,43,5,0,0,0,5,AUSTC:ntwc-honi;AUSTC:ntwc-ross;AUSTC:ntwc-tare;SHOM:ntwc-lifo;SHOM:ntwc-ouin,seek native lines and verify source
+us2000cmy3,2018-01-23T09:31:40.890Z,"Chiniak, Alaska",0,True,1/23/2018 09:31:41,https://nctr.pmel.noaa.gov/alaska20180123/,0,0,0,0,0,0,0,0,,seek native lines and verify source

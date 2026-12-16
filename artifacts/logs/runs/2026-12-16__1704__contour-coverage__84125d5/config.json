@@ -1,0 +1,13 @@
+{
+  "seed": null,
+  "deterministic": true,
+  "role": "development",
+  "inventory_window_days": 1,
+  "geometry_hour": 5,
+  "ellipsoid_approx": "WGS84",
+  "display_rule": "viewer_36h_80pct_60min_v1",
+  "catalog": "foundation-v2",
+  "waveforms": "foundation-v5",
+  "http_inventory_refresh": "503",
+  "date": "2026-12-16"
+}
