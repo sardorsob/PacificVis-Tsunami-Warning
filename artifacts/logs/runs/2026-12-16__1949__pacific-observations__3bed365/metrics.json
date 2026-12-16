@@ -1,0 +1,22 @@
+{
+  "cohort": 41,
+  "alternate_stations": 7,
+  "coastal_queries": 177,
+  "numeric_windows": 164,
+  "all_clear_360": 86,
+  "events_direct_or_registry": 19,
+  "events_numeric_beyond_reference": 25,
+  "dart_deployments": 59,
+  "dart_pairs": 95,
+  "dart_event_station_years_numeric": 63,
+  "dart_numeric_events": 10,
+  "residual_slots": 2129,
+  "supported_blocks": 35,
+  "post_blocks_linked": 29,
+  "reported_ntwc": 261,
+  "descriptive_pairs": 13,
+  "paired_events": 5,
+  "gebco_abs_minutes": 13.544875671464037,
+  "etopo_abs_minutes": 13.003886220778874,
+  "independent_picks": 0
+}
