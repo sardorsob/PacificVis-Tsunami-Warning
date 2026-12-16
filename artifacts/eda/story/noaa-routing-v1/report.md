@@ -19,10 +19,42 @@ Changing the grid with the USGS source fixed had a much larger effect. The follo
 
 [Protocol and data sources](protocol.md) · [Results by hour](baseline/event-hour.csv) · [Coverage](baseline/slices.csv) · [Paired shifts](baseline/paired.csv) · [Source cells](baseline/sources.csv) · [Input and output hashes](baseline/manifest.json)
 
+## Where the curves separate
+
+The difference builds across Torres Strait. At 10.25° S we intersected the original NOAA lines with the latitude between 140° and 144° E. The table shows the easternmost and westernmost crossings, not interpolated station arrivals. Negative means earlier than the NOAA label.
+
+| Event | Longitude | NOAA label | GEBCO difference | ETOPO difference |
+|---|---:|---:|---:|---:|
+| Samoa | 143.80° E | 8 h | −6 min | +8 min |
+| Samoa | 140.27° E | 20 h | −291 min | −6 min |
+| Santa Cruz | 143.87° E | 4 h | −4 min | −1 min |
+| Santa Cruz | 140.41° E | 16 h | −297 min | −7 min |
+
+At the eastern crossings GEBCO gives 33–34 m of water; ETOPO gives 5 m. For the same long-wave speed law, deeper cells allow faster travel. A line of crossings does not identify the wave path. The NOAA labels change progressively across the strait, which gives little reason to assume NOAA simply treated it as closed.
+
+The [transect table](transects.csv) includes the 10° and 11° S checks. We intersected individual straight lon/lat segments, skipping seam chords, retaining separate parts and deduplicating shared vertices within features. At exact pixel boundaries the primary choice is north/east, with a second row for the southern pixel at a latitude tie. There were 71 primary crossings across the three latitudes. ETOPO reached all 71; GEBCO missed one Santa Cruz crossing on a dry pixel. Rows with no crossing are not zero differences.
+
+## What if the model cannot go through Torres Strait?
+
+We blocked a single land-to-land column and recalculated globally, leaving alternative paths open. On the **same shared 30-hour segments** as above, the mean delays were:
+
+| Event | GEBCO closure delay | ETOPO closure delay |
+|---|---:|---:|
+| Samoa | 273.8 min | 19.9 min |
+| Santa Cruz | 312.2 min | 47.5 min |
+
+Neither model lost any regional hour-30 samples due to the closure. Across the longer lines reachable on GEBCO alone, its paired delays were 199.0 and 198.2 minutes. The early Pacific comparison did not move on either grid. Globally, 14 GEBCO cells and 41 ETOPO cells became unreachable. The barrier edited 42 wet ETOPO cells, one already unreachable. No surviving pixel became earlier.
+
+GEBCO depends much more on this passage for these targets. Blocking the passage still left GEBCO early by 173 and 253 minutes on average, and worsened ETOPO agreement. Closure is a diagnostic, not a correction, and does not show which route NOAA used.
+
+[Closure checks](closure/manifest.json) · [Paired changes and lost lengths](closure/paired.csv) · [Regional and control results](closure/slices.csv)
+
 ## Reproduction
 
 Follow the [source instructions](protocol.md), including the earlier pinned archive and GEBCO inputs. The program checks the original individual 6′ results for both events at all 30 hours before accepting the comparison. Use a fresh output directory.
 
 ```sh
 python -m scripts.story.compare_noaa_routing --source-root "$SOURCE" --mode baseline --output-dir baseline-replay
+python -m scripts.story.compare_noaa_routing --source-root "$SOURCE" --mode closure --output-dir closure-replay
+python -m scripts.story.torres_transects --source-root "$SOURCE" --output transects-replay.csv
 ```

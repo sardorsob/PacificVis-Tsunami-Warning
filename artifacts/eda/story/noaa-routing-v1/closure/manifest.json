@@ -1,0 +1,231 @@
+{
+  "mode": "closure",
+  "events": [
+    "usp000h1ys",
+    "usc000f1s0"
+  ],
+  "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "comparison": "exploratory model concordance, not NOAA settings or operational validation",
+  "support": "common requires all four variants finite; pair requires both finite",
+  "regional_hour": 30,
+  "regional_bounds": [
+    130,
+    150,
+    -20,
+    -10
+  ],
+  "early_pacific_hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "early_pacific_bounds_lon360": [
+    170,
+    200,
+    -35,
+    5
+  ],
+  "geo_bounds": "west and south inclusive; east and north exclusive",
+  "sample_length_limit_m": 5000,
+  "ce12_hourly_parity": {
+    "sha256": "f61ea46845c38c2b37ce70521076e609dd2c8f1138bf5255c28f3742c9898f6f",
+    "passed": true,
+    "absolute_tolerance": 1e-06
+  },
+  "gebco_sha256": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+  "etopo_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+  "noaa_source_catalog_sha256": {},
+  "global_closure_tolerance_seconds": 1e-05,
+  "global_closure": [
+    {
+      "event_id": "usp000h1ys",
+      "grid": "gebco_6min",
+      "paired_reachable_cells": 4254185,
+      "newly_unreachable_cells": 14,
+      "newly_reachable_cells": 0,
+      "max_speedup_seconds": 0.0
+    },
+    {
+      "event_id": "usc000f1s0",
+      "grid": "gebco_6min",
+      "paired_reachable_cells": 4254185,
+      "newly_unreachable_cells": 14,
+      "newly_reachable_cells": 0,
+      "max_speedup_seconds": 0.0
+    },
+    {
+      "event_id": "usp000h1ys",
+      "grid": "etopo2v2c_2min",
+      "paired_reachable_cells": 38297061,
+      "newly_unreachable_cells": 41,
+      "newly_reachable_cells": 0,
+      "max_speedup_seconds": 0.0
+    },
+    {
+      "event_id": "usc000f1s0",
+      "grid": "etopo2v2c_2min",
+      "paired_reachable_cells": 38297061,
+      "newly_unreachable_cells": 41,
+      "newly_reachable_cells": 0,
+      "max_speedup_seconds": 0.0
+    }
+  ],
+  "corridor_topology": [
+    {
+      "grid": "gebco_6min",
+      "extent": "narrow",
+      "resolution_arcmin": 6,
+      "closure_column_lon_deg": 142.55,
+      "south_cap_lat_deg": -12.049999999999997,
+      "south_cap_elevation_m": 65.0,
+      "north_cap_lat_deg": -7.949999999999989,
+      "north_cap_elevation_m": 21.0,
+      "land_caps_valid": true,
+      "only_wet_band_changed": true,
+      "wet_cells_changed_total": 14,
+      "wet_cells_changed_in_box": 14,
+      "native_wet_cells": 727,
+      "closed_wet_cells": 713,
+      "native_west_wet": true,
+      "native_east_wet": true,
+      "closed_west_wet": true,
+      "closed_east_wet": true,
+      "native_four_connected": true,
+      "closed_four_connected": false,
+      "native_bottleneck_depth_m": 9.0,
+      "closed_bottleneck_depth_m": null,
+      "connectivity_state": "blocked_by_closure"
+    },
+    {
+      "grid": "gebco_6min",
+      "extent": "wide",
+      "resolution_arcmin": 6,
+      "closure_column_lon_deg": 142.55,
+      "south_cap_lat_deg": -12.049999999999997,
+      "south_cap_elevation_m": 65.0,
+      "north_cap_lat_deg": -7.949999999999989,
+      "north_cap_elevation_m": 21.0,
+      "land_caps_valid": true,
+      "only_wet_band_changed": true,
+      "wet_cells_changed_total": 14,
+      "wet_cells_changed_in_box": 14,
+      "native_wet_cells": 1892,
+      "closed_wet_cells": 1878,
+      "native_west_wet": true,
+      "native_east_wet": true,
+      "closed_west_wet": true,
+      "closed_east_wet": true,
+      "native_four_connected": true,
+      "closed_four_connected": false,
+      "native_bottleneck_depth_m": 9.0,
+      "closed_bottleneck_depth_m": null,
+      "connectivity_state": "blocked_by_closure"
+    },
+    {
+      "grid": "etopo2v2c_2min",
+      "extent": "narrow",
+      "resolution_arcmin": 2,
+      "closure_column_lon_deg": 142.51666666666665,
+      "south_cap_lat_deg": -12.016666666666666,
+      "south_cap_elevation_m": 58.0,
+      "north_cap_lat_deg": -7.983333333333334,
+      "north_cap_elevation_m": 26.0,
+      "land_caps_valid": true,
+      "only_wet_band_changed": true,
+      "wet_cells_changed_total": 42,
+      "wet_cells_changed_in_box": 41,
+      "native_wet_cells": 6433,
+      "closed_wet_cells": 6392,
+      "native_west_wet": true,
+      "native_east_wet": true,
+      "closed_west_wet": true,
+      "closed_east_wet": true,
+      "native_four_connected": true,
+      "closed_four_connected": false,
+      "native_bottleneck_depth_m": 5.0,
+      "closed_bottleneck_depth_m": null,
+      "connectivity_state": "blocked_by_closure"
+    },
+    {
+      "grid": "etopo2v2c_2min",
+      "extent": "wide",
+      "resolution_arcmin": 2,
+      "closure_column_lon_deg": 142.51666666666665,
+      "south_cap_lat_deg": -12.016666666666666,
+      "south_cap_elevation_m": 58.0,
+      "north_cap_lat_deg": -7.983333333333334,
+      "north_cap_elevation_m": 26.0,
+      "land_caps_valid": true,
+      "only_wet_band_changed": true,
+      "wet_cells_changed_total": 42,
+      "wet_cells_changed_in_box": 42,
+      "native_wet_cells": 16743,
+      "closed_wet_cells": 16701,
+      "native_west_wet": true,
+      "native_east_wet": true,
+      "closed_west_wet": true,
+      "closed_east_wet": true,
+      "native_four_connected": true,
+      "closed_four_connected": false,
+      "native_bottleneck_depth_m": 5.0,
+      "closed_bottleneck_depth_m": null,
+      "connectivity_state": "blocked_by_closure"
+    }
+  ],
+  "outputs": {
+    "event-hour.csv": {
+      "rows": 480,
+      "sha256": "a939eb98e4fcd7a3b241a66d5110d916491bfc9dba014f51be2dc2a6eb2a0a4c"
+    },
+    "slices.csv": {
+      "rows": 48,
+      "sha256": "9c77dae58ececd6c3eff83ead3ef7fbe29484215bcda28fe60f6d36cf1d4bda1"
+    },
+    "paired.csv": {
+      "rows": 264,
+      "sha256": "4937077106113ff5ac1bed59879f79d9f7dd57097297e8292e564f998747c21b"
+    },
+    "sources.csv": {
+      "rows": 8,
+      "sha256": "dcb363e55cec0e02f9d1f34b5eb3d534a10106883df89144a337e833eee4da1f"
+    }
+  }
+}
