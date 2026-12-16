@@ -1,0 +1,12 @@
+{
+  "grid": "GMT GEBCO 2025, 10/6 arcmin global and 1 arcmin local",
+  "gravity_m_per_s2": 9.81,
+  "radius_m": 6371000,
+  "methods": "D8, first-order fast marching",
+  "quadrature_max_m": 5000,
+  "reference": "foundation-v2 NOAA 1-30 h",
+  "split": "2 Kuril debug, 6 repeat comparisons",
+  "support": "four-way matched contour length; equal event weights",
+  "nested": "Samoa, Santa Cruz; hour 30; wet perimeter from 6 arcmin parent; two domains, two relief variants",
+  "replay_tol_s": 0.00001
+}

@@ -43,6 +43,21 @@ No. Both [fixed boxes](torres-strait.csv) yielded the same west-to-east crossing
 
 The artificial crossing changed by about 16 minutes from 10′ to 1′. This cannot establish which routes the modeled fronts took. Source timing, contour construction, differences in coastal masks and shallow-water travel remain open questions.
 
+### What happened with 1′ relief across northern Australia?
+
+The [regional follow-up](nested-australia.csv) made the discrepancy **larger**. We selected Samoa and Santa Cruz because of the earlier results. The table shows how many minutes **early** the calculations were on the same 30-hour segments. This comparison requires agreement on usable locations between the 6′ parent and four regional variants, not the 10′ grid. That is why the lengths differ from the table above.
+
+| Event | Midpoints | Common / total km | Global 6′ | 1′ spacing, repeated 6′ depths | 1′ spacing and relief |
+|---|---:|---:|---:|---:|---:|
+| Samoa | 151/155 | 651.7/668.5 | 455.6 | 482.9 | 508.4 |
+| Santa Cruz | 103/106 | 437.6/446.7 | 608.9 | 644.5 | 671.3 |
+
+We imposed the 6′ global times along wet edges of a 120–150° E, 30–0° S box. Repeating each coarse depth on six by six finer cells moved times earlier by 27.4 and 35.6 minutes. Using the 1′ product moved them earlier by another 25.4 and 26.8 minutes. This second change includes coastline and wet-edge differences, not just depth. Repeating with the boundary at 124–148° E, 24–4° S removed no target length and changed native 1′ times by only 3.45 seconds on average in each case. Both boxes can inherit the same errors from the global model.
+
+Before refinement, each of the four same-grid replays recovered the parent wet reachability and times to within 10⁻⁵ seconds. Only finite parent times at wet child perimeter pixels were fixed, using the containing parent pixel. Other wet edge cells remained traversable. No interior values were prescribed. This one-way test is **not** a global 1′ simulation.
+
+**Next check:** compare source coordinates, shallow-water treatment and wet connections against the grid used for the published contours. [NOAA describes its maps](https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis/travel-time-maps) as using 2′ relief and epicenters from its historical database. Confirm the exact settings of the archived layers before attributing these differences to a cause. Do not apply a regional time correction.
+
 ## Reproduce
 
 Follow the [protocol and grid links](protocol.md). Use the locked project Python environment with JPEG 2000 support and set SOURCE to the checkout with the original raw and processed NOAA inputs. Choose new output locations. The scripts verify hashes and require 10′ D8 parity before writing the global comparisons.
@@ -51,6 +66,7 @@ Follow the [protocol and grid links](protocol.md). Use the locked project Python
 python -m scripts.story.audit_torres_strait --source-root . --output torres-replay.csv
 python -m scripts.story.benchmark_refinement --source-root "$SOURCE" --group debug --output-dir debug-replay
 python -m scripts.story.benchmark_refinement --source-root "$SOURCE" --group evaluation --output-dir evaluation-replay
+python -m scripts.story.nested_australia --source-root "$SOURCE" --output nested-replay.csv
 ```
 
-The regional table and both benchmark directories reproduced byte for byte on a second run. [Development manifest](debug/manifest.json) · [Evaluation manifest](evaluation/manifest.json)
+Both regional tables and both benchmark directories reproduced byte for byte on a second run. [Development manifest](debug/manifest.json) · [Evaluation manifest](evaluation/manifest.json)

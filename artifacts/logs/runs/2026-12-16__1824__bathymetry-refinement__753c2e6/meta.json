@@ -1,0 +1,16 @@
+{
+  "run_id": "2026-12-16__1824__bathymetry-refinement__753c2e6",
+  "git_sha": "753c2e6ee718f0497c50d936e9fd88360c40b4cf",
+  "scope": "Retrospective comparison. Regional script and tests pinned by SHA-256 in inputs.",
+  "selection": "Retain 6 arcminute fast marching as a research comparator; withhold from atlas and operational use.",
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "pyproj": "3.8.0",
+    "numba": "0.68.0",
+    "pillow": "12.3.0",
+    "mlflow-skinny": "3.16.0"
+  }
+}
