@@ -10,6 +10,7 @@ import { Notes, ResumeLink, StepPanel, type StoryViewProps } from "./StoryView";
 import { nceiTime } from "./clock";
 import { clockAt, distance, HourTicks, Lane, ntwcTimes } from "./ThreeClocks";
 import { EventSelect, ViewSwitch } from "./ViewSwitch";
+import { RecoveredEvidence } from "./RecoveredEvidence";
 import "./style.css";
 
 type Sort = "time" | "distance";
@@ -71,7 +72,7 @@ export function ArrivalsView(props: StoryViewProps) {
   const stepNow = stepOn(params.step, entry.event_id, "times");
   const lead = stepNow ? <StepPanel step={stepNow} compact body={stepBody(stepNow, { events: props.events, entry, arrivals: file })} onNav={type => dispatch({ type })}/>
     : params.step === "explore" && params.from !== null && <ResumeLink step={params.from} onResume={() => dispatch({ type: "resumeStory" })}/>;
-  const intro = <p className="story-small">Every listed report on the clock bar's 0–30 h scale: NTWC published estimates and reported times, and NCEI reported times
+  const intro = <p className="story-small">The ladder uses the clock bar's 0–30 h scale for NTWC published estimates and reported times, and NCEI reported times
     on their own. Reported times are what the sources reported, not validated onsets. A difference is plain subtraction and does not say which side
     is off; one-minute source resolution is not one-minute accuracy.</p>;
   const tools = <div className="paired-head__tools"><ViewSwitch view="times" onView={v => props.onState({ view: v }, live())}/>
@@ -85,14 +86,15 @@ export function ArrivalsView(props: StoryViewProps) {
     {lead}
     {stepNow && <div className="paired-head story-ladder__context">{intro}{tools}</div>}
     <Notes {...props}/>
+    <RecoveredEvidence eventId={entry.event_id}/>
     {rows ? <div style={clockAt(clock.t)}>{rows}</div>
       : props.arrivals === undefined ? <p role="status" className="story-alert">Loading the reported-times file…</p>
-      : <p className="story-alert">{props.arrivals === null
+      : <p className="story-alert">NTWC/NCEI ladder: {props.arrivals === null
         ? "This event has no reported-times file, so there are no published estimates or reported times to list."
         : "The reported-times file was rejected, so no published estimates or reported times are shown."}</p>}
     <ClockBar t={clock.t} playing={clock.playing} disabled={clockOff} contours={!!props.entry.layers} originUtc={origin} reduced={!motionOK} onToggle={toggle}
       onSeek={clock.seek}/>
-    <footer className="paired-foot"><p>{manifest.bundle_id && `${manifest.bundle_id} · `}internal descriptive evidence only. Reported times come from NTWC and NCEI source records;
+    <footer className="paired-foot"><p>{manifest.bundle_id && `${manifest.bundle_id} · `}internal descriptive evidence only. The ladder uses NTWC and NCEI source records;
       nothing here is a model output or a prediction.</p></footer>
     <p className="story-sr" aria-live="polite">{said}</p>
   </main>;
