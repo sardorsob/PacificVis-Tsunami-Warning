@@ -1,5 +1,9 @@
 # Why do the northern Australia contours differ?
 
+**How the grids represent shallow water in Torres Strait accounts for several hours of the difference in our model.** We changed only local depths, keeping the source, coastline and solver fixed. Calculated times on the reachable parts of the northern Australia 30-hour lines moved about four hours earlier for both earthquakes. The earthquake catalog choice moved them by seconds.
+
+This does **not** identify the exact NOAA input grid or establish real wave arrivals. A separate coastline problem prevents comparisons along much of the late contour, particularly for Santa Cruz. Keep these calculations out of the atlas wave layers.
+
 ## Source location or relief?
 
 The catalog coordinates do not explain the hours of disagreement. Changing from USGS to NCEI coordinates left Samoa unchanged. Santa Cruz moved one 2′ cell north, delaying the calculated time by **8.7 seconds** on average on the reachable part of its northern Australia hour-30 line. At 6′ the containing cell did not change for either event. Catalog clocks differed by less than a tenth of a second.
@@ -49,6 +53,32 @@ GEBCO depends much more on this passage for these targets. Blocking the passage 
 
 [Closure checks](closure/manifest.json) · [Paired changes and lost lengths](closure/paired.csv) · [Regional and control results](closure/slices.csv)
 
+## Changing only the local depths
+
+To separate depth from routing, we kept the 2′ ETOPO grid and its land mask. Within 140–144° E and 11–9° S we substituted the depth of each containing 6′ GEBCO pixel wherever both grids were wet. This changed 6,167 cells, averaging 13.94 m deeper across changed cells. All other elevations stayed fixed. Both global solves reached exactly the same cells as an independent four-neighbor connectivity check with the longitude seam joined.
+
+| Event | Hours | Reachable length | Mean shift from the depth change | Absolute difference from NOAA, before → after |
+|---|---|---:|---:|---:|
+| Samoa | 15–30 | 82.5% | 157.9 min earlier | 5.3 → 157.6 min |
+| Santa Cruz | 15–30 | 69.4% | 201.3 min earlier | 3.4 → 201.6 min |
+| Samoa | 30 | 40.5% | 235.7 min earlier | 3.0 → 235.7 min |
+| Santa Cruz | 30 | 9.8% | 250.1 min earlier | 10.3 → 260.4 min |
+
+The 15–30 hour comparison was added after seeing how little of hour 30 remained. It pools segments by length, not as independent observations. The depth change and closure tests overlap in what they affect; their delays cannot be added to explain the full discrepancy.
+
+### Where did the remaining 30-hour line go?
+
+| Event | Reached | Land or zero elevation | Wet but disconnected | Missing elevation |
+|---|---:|---:|---:|---:|
+| Samoa | 270.6 km | 397.9 km | 0 km | 0 km |
+| Santa Cruz | 43.9 km | 271.6 km | 131.2 km | 0 km |
+
+These labels describe the ETOPO pixel containing each sampled line midpoint. A contour falling on a land pixel is a disagreement between products, not proof of a missing observation or of a real dry coastline. No targets were moved offshore.
+
+[Hourly coverage and shifts](depth/regional-hour.csv) · [Changed cells and depths](depth/footprint.csv) · [Source and connectivity checks](depth/sources.csv)
+
+**What remains unresolved:** the exact TTT input grid, treatment of shallow cells and contour processing for layers 14 and 18. The most informative next evidence would be the original travel-time rasters or generation settings from NOAA, especially shoreline masking and any minimum-depth rule. A closer match to these lines alone does not make the historical grid a better physical model.
+
 ## Reproduction
 
 Follow the [source instructions](protocol.md), including the earlier pinned archive and GEBCO inputs. The program checks the original individual 6′ results for both events at all 30 hours before accepting the comparison. Use a fresh output directory.
@@ -57,4 +87,5 @@ Follow the [source instructions](protocol.md), including the earlier pinned arch
 python -m scripts.story.compare_noaa_routing --source-root "$SOURCE" --mode baseline --output-dir baseline-replay
 python -m scripts.story.compare_noaa_routing --source-root "$SOURCE" --mode closure --output-dir closure-replay
 python -m scripts.story.torres_transects --source-root "$SOURCE" --output transects-replay.csv
+python -m scripts.story.torres_depth_test --source-root "$SOURCE" --output-dir depth-replay
 ```

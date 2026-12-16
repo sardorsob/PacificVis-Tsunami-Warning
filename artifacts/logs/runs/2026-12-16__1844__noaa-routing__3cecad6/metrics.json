@@ -1,0 +1,13 @@
+{
+  "events": 2,
+  "common_30h_pct_samoa": 40.48,
+  "common_30h_pct_santa_cruz": 9.83,
+  "source_shift_30h_sc_min": 0.145736,
+  "closure_gebco_30h_samoa_min": 273.792,
+  "closure_gebco_30h_sc_min": 312.192,
+  "changed_depth_cells": 6167,
+  "depth_shift_30h_samoa_min": -235.669523,
+  "depth_shift_30h_sc_min": -250.118034,
+  "depth_shift_pooled_samoa_min": -157.87657,
+  "depth_shift_pooled_sc_min": -201.30712
+}
