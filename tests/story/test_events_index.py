@@ -68,6 +68,15 @@ def _copy_real_bundles(root: Path) -> None:
         pytest.skip("local story bundles unavailable")
     for name in sorted(names):
         shutil.copytree(REAL_BUNDLES / name, root / name)
+    # A serving bundle omits the rejected events. Replay their exclusion from the
+    # full export, never substituting a staged file for a listed event.
+    listed = _labels(NAMES)
+    for entry in settings["events"]:
+        if "arrivals" not in entry or entry["event_id"] in listed:
+            continue
+        destination = root / entry["arrivals"]
+        if not destination.exists():
+            shutil.copyfile(ROOT / "data/interim/story-index" / entry["arrivals"], destination)
 
 
 def test_builds_the_pinned_real_index_and_report(tmp_path: Path) -> None:
