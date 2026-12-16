@@ -1,6 +1,7 @@
 """Analytic and topology controls for the experimental bathymetry solver."""
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,12 +10,21 @@ from analysis.story.bathymetry import (
     BathymetryGrid,
     build_graph,
     haversine_m,
+    load_bathymetry,
     source_cell,
     travel_time_seconds,
 )
 
 STEP_M = 6_371_000 * math.pi / 180
 SPEED = math.sqrt(9.81 * 4_000)
+
+
+def test_finer_snapshot_requires_exact_six_minute_grid(tmp_path: Path) -> None:
+    cache = tmp_path / "data/raw/gebco"
+    cache.mkdir(parents=True)
+    (cache / "earth_gebco_06m_p.grd").write_bytes(b"not the pinned grid")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        load_bathymetry(tmp_path, 6)
 
 
 def grid_with_depth(elevation_m: float) -> BathymetryGrid:

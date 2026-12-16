@@ -20,6 +20,8 @@ from scipy.sparse.csgraph import (  # pyright: ignore[reportMissingTypeStubs]
 EARTH_RADIUS_M = 6_371_000
 GRAVITY_M_S2 = 9.81
 GEBCO_ROOT = Path("data/raw/gebco")
+REFINEMENT_HASH = "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2"
+# The original comparison exports these two hashes as its input manifest.
 SOURCE_HASHES = {
     10: "904cfa2d3571b6225262bc0b698eb2cb5ee3004dbb51fc3c421f9aa082143158",
     20: "37c37e01d146c8c587e706183cbdded4fb45a82ced13cdef381848e1e71f533d",
@@ -39,14 +41,15 @@ class BathymetryGrid:
 
 def load_bathymetry(source_root: Path, resolution_minutes: int) -> BathymetryGrid:
     """Read one hash-pinned GMT GEBCO grid, without repair or resampling."""
-    if resolution_minutes not in SOURCE_HASHES:
+    digest = REFINEMENT_HASH if resolution_minutes == 6 else SOURCE_HASHES.get(resolution_minutes)
+    if digest is None:
         raise ValueError(f"Unknown pinned GEBCO resolution: {resolution_minutes}")
-    relative = GEBCO_ROOT / f"earth_gebco_{resolution_minutes}m_p.grd"
+    relative = GEBCO_ROOT / f"earth_gebco_{resolution_minutes:02d}m_p.grd"
     path = source_root / relative
     if path.resolve() != source_root.resolve() / relative:
         raise ValueError(f"Unexpected GEBCO snapshot path: {path}")
     payload = path.read_bytes()
-    if sha256(payload).hexdigest() != SOURCE_HASHES[resolution_minutes]:
+    if sha256(payload).hexdigest() != digest:
         raise ValueError(f"GEBCO SHA-256 mismatch: {path}")
 
     with h5py.File(BytesIO(payload), "r") as dataset:
