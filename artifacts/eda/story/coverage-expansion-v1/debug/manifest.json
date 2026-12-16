@@ -1,0 +1,88 @@
+{
+  "comparison": "published NOAA model concordance; not observational or operational validation",
+  "group": "debug",
+  "split": {
+    "debug": [
+      "usp000exfn",
+      "usp000f2ab"
+    ],
+    "evaluation": [
+      "usp000fjta",
+      "usp000h1ys",
+      "official20100227063411530_30",
+      "official20110311054624120_30",
+      "usc000f1s0",
+      "us20003k7a"
+    ]
+  },
+  "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "max_geodesic_subsegment_m": 5000,
+  "sampling": "WGS84 geodesic approximation; native datum unverified; midpoint pixel lookup",
+  "constant_depth_m": 4000.0,
+  "gravity_m_s2": 9.81,
+  "sphere_radius_m": 6371000,
+  "coastal_proxy": "10 arcmin wet target with at least one non-wet eight-neighbour pixel",
+  "source_pair": "one 10 arcmin cell north; all central and both shifted methods must be finite",
+  "comparison_support": "intersection of finite values for all five central methods",
+  "metrics": "length-weighted; model minus published except shifted minus central delta",
+  "p90": "inverted weighted empirical CDF of absolute residuals",
+  "events_sha256": "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc",
+  "native_manifest_sha256": "c19827f4bd1589d3c38aaab57138601dc278b0a28a5693816c844c6fff3aedc6",
+  "grids": [
+    {
+      "resolution_arcmin": 10,
+      "path": "data/raw/gebco/earth_gebco_10m_p.grd",
+      "sha256": "904cfa2d3571b6225262bc0b698eb2cb5ee3004dbb51fc3c421f9aa082143158"
+    },
+    {
+      "resolution_arcmin": 20,
+      "path": "data/raw/gebco/earth_gebco_20m_p.grd",
+      "sha256": "37c37e01d146c8c587e706183cbdded4fb45a82ced13cdef381848e1e71f533d"
+    }
+  ],
+  "outputs": {
+    "event-hour.csv": {
+      "rows": 1260,
+      "sha256": "743dd3d613e76d2991423b75362b083fa193bfdeaff5c975049bec4f9202776d"
+    },
+    "event-summary.csv": {
+      "rows": 42,
+      "sha256": "4aef74790352f883afa638e6ac4ade9559a0eeab3c08ba6818a71a3d04ca678e"
+    },
+    "sources.csv": {
+      "rows": 4,
+      "sha256": "861a10ca4622e77107f8149a2c42dc062610d4d6a6297d2a827119b0b87df576"
+    }
+  }
+}

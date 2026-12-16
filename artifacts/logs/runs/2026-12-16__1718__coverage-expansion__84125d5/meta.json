@@ -1,0 +1,14 @@
+{
+  "run_id": "2026-12-16__1718__coverage-expansion__84125d5",
+  "git_sha": "ec512622199b1edda90cf741486e94d49bfb3d26",
+  "scope": "offline coverage audit and historical comparison; uncommitted benchmark scripts pinned in inputs.json",
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "pyproj": "3.8.0",
+    "mlflow-skinny": "3.16.0"
+  },
+  "selection": "retain as research only; no release, observed-arrival or warning claim"
+}

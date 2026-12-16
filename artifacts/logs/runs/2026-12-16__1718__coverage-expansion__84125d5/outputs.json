@@ -1,0 +1,20 @@
+{
+  "artifacts/eda/story/coverage-expansion-v1/debug/event-hour.csv": "743dd3d613e76d2991423b75362b083fa193bfdeaff5c975049bec4f9202776d",
+  "artifacts/eda/story/coverage-expansion-v1/debug/event-summary.csv": "4aef74790352f883afa638e6ac4ade9559a0eeab3c08ba6818a71a3d04ca678e",
+  "artifacts/eda/story/coverage-expansion-v1/debug/manifest.json": "3d09391a61a0608ebaff0ff0ef2cf2334a68fa33c31259f9118d049b28909f51",
+  "artifacts/eda/story/coverage-expansion-v1/debug/sources.csv": "861a10ca4622e77107f8149a2c42dc062610d4d6a6297d2a827119b0b87df576",
+  "artifacts/eda/story/coverage-expansion-v1/evaluation/event-hour.csv": "6c44d55f28f1a6f9b13c3da9699f10488164c55a855b714fa3f06772d1e77392",
+  "artifacts/eda/story/coverage-expansion-v1/evaluation/event-summary.csv": "198e7c63985ad2e34e2eaff68aa73f32fa88f7694d2001067d29b242c5558ccd",
+  "artifacts/eda/story/coverage-expansion-v1/evaluation/manifest.json": "27280618b0e2ad3a64f6860856209a155a836660cec6aeba34ac29cda587889b",
+  "artifacts/eda/story/coverage-expansion-v1/evaluation/sources.csv": "3e6e668543b9d380e4c9f62ee45be8572c83147cf47a3d4320b4f6c0864f57e1",
+  "artifacts/eda/story/coverage-expansion-v1/haida.md": "cfe5e4cbec627aed4ff5fa7b836384b1464a351fee2565399c76f3616f63a184",
+  "artifacts/eda/story/coverage-expansion-v1/late-regions.csv": "ba490250793ba35aacd05d3db4ee13394f14bb732afd5de94b1da38dc43a333f",
+  "artifacts/eda/story/coverage-expansion-v1/protocol.md": "d089b3b2e8ee1e4652de9547e74403c4c46a32378663ef595624ac8c248d978c",
+  "artifacts/eda/story/coverage-expansion-v1/report.md": "0f6d767e9507ef42f1a54225dcc7abfc32f68d09b8e2d7fdce4540514e25a0d9",
+  "artifacts/eda/story/coverage-expansion-v1/station-days.csv": "435dde80ec0de65fb705a71a60ec039c1799e86fe9fe700eb171f448ccbb6e16",
+  "artifacts/eda/story/coverage-expansion-v1/station-review.csv": "1233c4ea306af84a41d5799b5b396e09d1f47e6d1545bca11b314fa27fe8e014",
+  "artifacts/eda/story/coverage-expansion-v1/stations.md": "2be727895881ee3db62256c9b6673a731113fef6a5628417f9ed9d5ae6def62c",
+  "artifacts/eda/story/coverage-expansion-v1/wake-comparisons.csv": "aa6d7effca71bbe1d1c4019f0774810d28718c6c86e20202585bd63c726ce716",
+  "artifacts/eda/story/coverage-expansion-v1/wake-datum.csv": "26ec885a1756fb66d29e4aabe61d653b4f15fa7fe45b173babb028224dc2b077",
+  "artifacts/eda/story/coverage-expansion-v1/wake.md": "e4b204510d9f4edd05a0bb475f1f11f54d877a9fda8aafb55b8de2b7262f4fe4"
+}
