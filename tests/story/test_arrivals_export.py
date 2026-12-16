@@ -695,10 +695,26 @@ def test_record_links_read_a_schema_2_station() -> None:
     }
 
 
-def test_export_matches_the_published_bundle(bundle: Path) -> None:
+def _check_published_bundle(bundle: Path) -> None:
+    # The full export contains candidates that the index excludes. Compare
+    # against the independent, reviewed display roster, never a directory intersection.
+    with (ROOT / "config/story-event-names.csv").open(encoding="utf-8", newline="") as stream:
+        names = sorted(f"{row['event_id']}.json" for row in csv.DictReader(stream))
     published = BUNDLES / bundle.name
     if not published.is_dir():
         pytest.skip("published arrivals bundle unavailable")
-    names = sorted(path.name for path in bundle.iterdir())
     assert names == sorted(path.name for path in published.iterdir())
+    configured = sorted(f"{e['event_id']}.json" for e in _settings()["events"])
+    assert configured == sorted(path.name for path in bundle.iterdir())
     assert all((bundle / name).read_bytes() == (published / name).read_bytes() for name in names)
+
+
+def test_export_matches_the_published_bundle(bundle: Path) -> None:
+    _check_published_bundle(bundle)
+
+
+def test_staged_export_matches_the_published_bundle() -> None:
+    bundle = ROOT / "data/interim/story-index" / BUNDLE_ID
+    if not bundle.is_dir():
+        pytest.skip("full reported-times staging export unavailable")
+    _check_published_bundle(bundle)
