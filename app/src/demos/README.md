@@ -14,6 +14,32 @@ source-reported times are labelled separately. The app does not validate
 physical arrivals or calculate warning lead time. The continuous NCTR field
 remains unavailable; no contour or image is used as a substitute for it.
 
+## Explore the recovered records
+
+In **Reported times**, select Ishigaki (3 May 1998). Seven JMA instrument
+reports have minute-level times, even though no sampled NOAA series
+qualified beyond the reference check. Move **Explore an hour** with the
+arrow keys or by touch, or open **Hour counts as text**. This changes the
+selected hour, not map playback.
+
+The panel covers the 41 events without published contours. NOAA counts
+describe [search results](../../../artifacts/eda/story/pacific-evidence-v1/report.md),
+not confirmed signals. A single qualifying number counts. The denominators
+include searches that returned an error or no file. Offshore counts refer
+to distinct event and station-year targets; coastal counts omit reference-only
+checks. Legacy files can include edited values.
+
+For 16 events the [JMA check](../../../artifacts/eda/story/pacific-validation-v1/report.md)
+supports a chart. Its hours start at JMA’s own origin. A report exactly
+one hour later belongs to the second bar. Dates without minutes are not
+plotted. These reports may overlap NTWC and NCEI records. The app neither
+combines them nor derives new wavefronts from them.
+
+The samples build checks the SHA-256 of the [internal summary](../../../artifacts/releases/story-recovered-evidence-v1.json).
+Reproduce it with `python -m scripts.story.release_recovered_evidence` from
+the repository root. It uses reviewed aggregate tables, not raw traces.
+Changed inputs or display permissions require review before changing the pin.
+
 ## Prepare the evidence
 
 The internal demo needs the schema-2 `events.json` and the bundle files it
@@ -21,6 +47,21 @@ references under `app/demo-public/data/`. If you already have a verified
 local export, use the checkout that contains it. A new Git checkout does
 not include these files. Do not point the demo at the raw archive or the
 paper's model outputs.
+
+To replay the index tests with a serving-only bundle, also build the
+complete reported-times export in **unserved** staging. The source checkout
+must contain the released foundation tables and the station bundles.
+From the repository root, with a fresh output directory:
+
+```sh
+python -m scripts.story.build_arrivals --source-root /absolute/path/to/source-checkout \
+  --output-root "$PWD/data/interim/story-index" --config config/story-arrivals.toml
+python -m pytest -q tests/story/test_events_index.py
+```
+
+Of 56 configured events, 54 have reported-times inputs. The index lists
+49 events. Its test can recover the five excluded inputs from staging but
+still requires every listed file in the serving bundle. Do not serve staging.
 
 To rebuild the Tōhoku station-record bundle, use the project environment and
 a checkout containing the accepted scientific cache and review receipts.

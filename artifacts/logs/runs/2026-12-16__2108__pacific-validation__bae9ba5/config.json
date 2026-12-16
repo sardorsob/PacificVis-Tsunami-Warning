@@ -1,0 +1,9 @@
+{
+  "source": "JMA dat97_22 plus frozen Pacific evidence v1",
+  "clock": "observed JST to UTC, exact elapsed from JMA origin",
+  "window_hours": "[0,30)",
+  "hour_bin_width": 1,
+  "travel_tolerance_seconds": 60,
+  "match_seconds": 60,
+  "match_km": 100
+}
