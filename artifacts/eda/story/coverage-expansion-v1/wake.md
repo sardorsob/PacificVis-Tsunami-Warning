@@ -1,0 +1,11 @@
+# One station, three records
+
+**Wake Island · 15 January 2009 Kuril earthquake.** A change in requested NOAA reference level does not explain the disagreement. The physical cause is still unknown. These products cannot be joined or treated as three gauges.
+
+In the [36-hour analysis window](wake-comparisons.csv) the one-minute product minus the six-minute product had a median difference of −0.335 m (358 shared UTC times; range −0.350 to −0.317). The span of the six-hour bin medians was 0.005 m. The two sources are not equivalent measurements: [CO-OPS](https://api.tidesandcurrents.noaa.gov/api/prod/) describes the minute series as preliminary, while all six-minute entries carry q=v. Neither request establishes a common historical sensor or processing method.
+
+**Independent reference-level check.** For January 15 UTC only, I requested each NOAA product separately in MLLW and MSL as well as station datum (STND). For each [request](wake-datum.csv), compare unique, nonblank decimal values at exactly the same UTC timestamp with the corresponding [original STND product](../contour-coverage/2026-12-16__1704__contour-coverage__84125d5/wake-screen.csv) on that day. All 1,428 one-minute and 240 six-minute values shifted identically by product: −1.262 m for MLLW and −1.608 m for MSL. These agree with the [NOAA station datums](https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/1890000/datums.json?units=metric) (1983–2001 tidal epoch; accepted October 2011). That tests the API transforms, not which reference the 2009 telemetry actually used.
+
+**Archive check.** The archived Wake A file says MLLW and unfiltered. Yet every one of its 678 exact common timestamps on January 15 agrees numerically with the one-minute STND download (352 in the viewer window), not the requested one-minute MLLW values. Similarity may reflect shared telemetry; it does not verify the labels. No off-minute sample was rounded or interpolated. Ask the maintainer about historical offsets and processing versions before integrating any series. Do not shift by the observed median. No timing or warning inference.
+
+Replay the three stored products with `python scripts/story/check_wake_products.py --source-root <primary-checkout> --output <new.csv>`. The four extra API response hashes and URLs in the datum table describe a separate same-time cross-check.
