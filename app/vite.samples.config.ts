@@ -2,9 +2,21 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 export default defineConfig({
   plugins: [react(), {
+    name: "reviewed-archive-summary",
+    enforce: "pre",
+    async load(id) {
+      if (!id.endsWith("/artifacts/releases/story-recovered-evidence-v1.json")) return;
+      const data = await readFile(id);
+      if (createHash("sha256").update(data).digest("hex") !==
+          "f3916aefc79edf7607d6514c42a09501b54a9583a390d45e12af40fa5f8aa30a")
+        throw new Error("Archive summary differs from the reviewed release");
+      return data.toString("utf8");
+    },
+  }, {
     name: "station-archive-bytes",
     configureServer({ middlewares, config }) {
       // Vite otherwise sends .gz as HTTP compression. The manifest hashes the archive itself.
