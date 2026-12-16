@@ -1,0 +1,4 @@
+filename,url,http_status,checked_utc,path,sha256
+notes_e.txt,https://www.data.jma.go.jp/eqev/data/bulletin/data/tsunami/notes_e.txt,200,2026-12-16T20:44:28.580523+00:00,data/raw/pacific-evidence-v1/jma/notes_e.txt,dafb4b10d43ad50f77c63629b991fcb132a942adccae3053101617c044ddf16f
+format_e.txt,https://www.data.jma.go.jp/eqev/data/bulletin/data/tsunami/format_e.txt,200,2026-12-16T20:44:29.764740+00:00,data/raw/pacific-evidence-v1/jma/format_e.txt,b7cbaff9a0a00905ac80a952c1a636ee4a4c11da0da348d875625521fe0eb806
+dat97_22.zip,https://www.data.jma.go.jp/eqev/data/bulletin/data/tsunami/dat97_22.zip,200,2026-12-16T20:44:31.065158+00:00,data/raw/pacific-evidence-v1/jma/dat97_22.zip,709d6b41641e6dfaa76e4cd0d4f354e4b4676393b553161072d9e61312efb8cf
