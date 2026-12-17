@@ -13,7 +13,7 @@ type LayersManifest = {
   accounting: { contour_features: number; contour_parts: number; contour_vertices: number; hours: number[]; coastline_parts: number };
 };
 export type ContourFeature = { hours: number; index: boolean; parts: Pt[][] };
-export type Coastline = { parts: Pt[][]; closed: boolean[] };
+export type Coastline = { parts: Pt[][]; closed: boolean[]; landScale?: "50m" | "110m"; fineLand?: string };
 export type StoryLayers = { manifest: LayersManifest; contours: ContourFeature[]; coastline: Coastline };
 
 const MANIFEST_KEYS = ["schema_version","exporter_version","bundle_id","evidence_state","display_crs","central_meridian","coordinate_order","units","statement","contour_source_id","coastline_source_id","origin_time_utc","hours_semantics","assets","input_fingerprints","config_sha256","accounting"];
@@ -54,15 +54,19 @@ export function validateCoastline(input: unknown, manifest: Pick<LayersManifest,
   const c=object(input);keys(c,["schema_version","source_id","parts","closed"]);requireValue(c.schema_version==="1"&&c.source_id===manifest.coastline_source_id,"coastline identity mismatch");
   const parts=points(c.parts,{parts:0,vertices:0});const closed=array(c.closed);
   requireValue(parts.length===manifest.accounting.coastline_parts&&closed.length===parts.length&&closed.every(v=>typeof v==="boolean"),"coastline cohort mismatch");
-  return {parts,closed:closed as boolean[]};
+  const landScale = c.source_id === "natural-earth-50m-coastline" ? "50m" :
+    c.source_id === "natural-earth-110m-coastline" ? "110m" : undefined;
+  return {parts,closed:closed as boolean[],landScale};
 }
 /** The entry's layers manifest, verified against the index pin before parsing; an event without contours fetches nothing. */
 export async function loadLayers(entry: EventEntry, signal?: AbortSignal, request: typeof fetch = fetch): Promise<StoryLayers> {
   const ref=entry.layers;if(!ref)throw new Error("No published contours for this event.");
   const manifest=validateLayersManifest(await fetchHashed(`/data/${ref.bundle_id}/manifest.json`,ref.manifest_bytes,ref.manifest_sha256,signal,request),entry);
   const get=(path:LayersAsset["path"])=>{const a=manifest.assets.find(x=>x.path===path)!;return fetchHashed(`/data/${ref.bundle_id}/${path}`,a.bytes,a.sha256,signal,request);};
-  const [contours,coastline]=await Promise.all([get("contours.json"),get("coastline.json")]);
-  return {manifest,contours:validateContours(contours,manifest),coastline:validateCoastline(coastline,manifest)};
+  // Only contour events need the detailed land. A missing decorative asset must not suppress the science.
+  const [contours,coastline,fineLand]=await Promise.all([get("contours.json"),get("coastline.json"),
+    import("./land-50m.svgpath?raw").then(m=>m.default).catch(()=>undefined)]);
+  return {manifest,contours:validateContours(contours,manifest),coastline:{...validateCoastline(coastline,manifest),fineLand}};
 }
 export const linePath=(parts: Pt[][], close=false)=>parts.map(part=>`M${part.map(p=>`${p[0]} ${p[1]}`).join("L")}${close?"Z":""}`).join("");
 export function hourPaths(contours: ContourFeature[]): Map<number,string> {

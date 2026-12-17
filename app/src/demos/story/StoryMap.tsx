@@ -5,6 +5,8 @@ import type { ArrivalMark, MarkKind } from "./arrivals";
 import { hourPaths, labelAnchors, linePath, toSvg, type StoryLayers, type Coastline, type ContourFeature, type Pt } from "./layers";
 import { contourColour } from "./palette";
 import { contourStyle, nextHaloOpacity, pulseWidth } from "./reveal";
+import land110 from "./land-110m.svgpath?raw";
+import "./marine.css";
 
 /** Screen transform of the stage: screen = map·k + (tx, ty). Map units are SVG-space metres. */
 export type View = { k: number; tx: number; ty: number };
@@ -39,21 +41,29 @@ type WorldProps = { coastline: Coastline; contours: ContourFeature[]; paths: Map
 /** The map drawn once in <defs>; the stage and every lens <use> it. Contour styling is updated imperatively by paintContours. */
 export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, initialT }: WorldProps) {
   const index = useMemo(() => new Set(contours.filter(f => f.index).map(f => f.hours)), [contours]);
-  const land = useMemo(() => linePath(coastline.parts.filter((_, i) => coastline.closed[i]), true), [coastline]);
+  // A coastline is not a polygon: never join the ends of an open mainland path.
+  const land = useMemo(() => {
+    if (coastline.closed.includes(false) && coastline.landScale)
+      return coastline.fineLand ?? land110;
+    return linePath(coastline.parts.filter((_, i) => coastline.closed[i]), true);
+  }, [coastline]);
   const coast = useMemo(() => linePath(coastline.parts), [coastline]);
   return <defs>
     <filter id="story-land-shadow" x="-5%" y="-5%" width="110%" height="120%">
-      <feDropShadow dx="0" dy="30000" stdDeviation="40000" floodColor="#000" floodOpacity="0.6"/>
+      <feDropShadow dx="0" dy="21000" stdDeviation="24000" floodColor="#00152e" floodOpacity="0.55"/>
     </filter>
+    <linearGradient id="story-porcelain" x1="0" y1="0" x2=".3" y2="1">
+      <stop stopColor="#fffefa"/><stop offset=".65" stopColor="#f3f7f9"/><stop offset="1" stopColor="#e1edf3"/>
+    </linearGradient>
     <g id={WORLD_ID}>
-      <path className="story-land" d={land} filter="url(#story-land-shadow)"/>
-      <path className="story-coast" d={coast} vectorEffect="non-scaling-stroke"/>
       <path className="story-halo story-halo--next" d="" fill="none" strokeWidth="7" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
       <path className="story-halo story-halo--front" d="" fill="none" strokeWidth="9" strokeOpacity="0.22" strokeLinecap="round"
         vectorEffect="non-scaling-stroke"/>
       {[...paths].map(([h, d]) => { const s = contourStyle(h, initialT, index.has(h));
         return <path key={h} className="story-contour" data-h={h} data-index={index.has(h) ? "1" : "0"} d={d} fill="none" stroke={contourColour(h)}
           strokeOpacity={s.opacity} strokeWidth={s.width} vectorEffect="non-scaling-stroke"/>; })}
+      <path className="story-land" d={land} data-land={land === land110 ? "110m" : coastline.landScale} fillRule="evenodd" filter="url(#story-land-shadow)"/>
+      <path className="story-coast" d={coast} vectorEffect="non-scaling-stroke"/>
     </g>
   </defs>;
 }, (a, b) => a.coastline === b.coastline && a.contours === b.contours && a.paths === b.paths);

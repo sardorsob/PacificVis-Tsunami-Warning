@@ -264,7 +264,7 @@ describe("loading a schema-2 bundle", () => {
     const index = (bytes: Uint8Array): EventsIndex => ({ schema_version: "2", evidence_state: "internal_descriptive_only", default_event_id: "test-event", events: [entry],
       basemap: { path: "basemap-v1/coastline.json", bytes: bytes.byteLength, sha256: sha(bytes) } });
     const good = coast("natural-earth-110m-coastline"); let url = "";
-    expect(await loadBasemap(index(good), undefined, async u => { url = String(u); return new Response(good); })).toEqual({ parts: [[[0, -10], [5, -20]]], closed: [false] });
+    expect(await loadBasemap(index(good), undefined, async u => { url = String(u); return new Response(good); })).toEqual({ parts: [[[0, -10], [5, -20]]], closed: [false], landScale: "110m" });
     expect(url).toBe("/data/basemap-v1/coastline.json");
     for (const bad of [coast("natural-earth-50m-coastline"), coast("natural-earth-110m-coastline", [])])
       await expect(loadBasemap(index(bad), undefined, async () => new Response(bad))).rejects.toThrow(/coastline/);
