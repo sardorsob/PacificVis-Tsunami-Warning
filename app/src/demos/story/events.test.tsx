@@ -77,14 +77,14 @@ describe("All events in the URL — view=events, order and has", () => {
   it("says that order and has belong to All events when another view's link carries them", () => {
     expect(parseState("?view=story&order=magnitude&has=records", manifest).issues).toEqual(["order", "has"].map(k => `URL field “${k}” applies only to All events and was ignored.`));
   });
-  it("keeps every link today's views write byte-identical, and none of them opens All events", () => {
+  it("preserves view state while canonicalizing old Station lens links, and none of them opens All events", () => {
     const old = ["?view=story&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=0&cmp=0&step=1",
       "?view=times&selected=21418&pinned=&window=common_day&product=raw_value&sort=distance&t=7.25&cmp=0&step=explore&at=1,2&z=2&from=4",
       "?event=us20003k7a&view=radial&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=4.5&cmp=1&step=explore"];
     for (const url of old) {
       const { state, issues } = parseState(url, manifest), event = parseEvent(url, index).entry;
       expect([isEventsView(url), issues]).toEqual([false, []]);
-      expect(serializeState(state, parseStoryParams(url).params, event === tohoku ? null : event.event_id)).toBe(url);
+      expect(serializeState(state, parseStoryParams(url).params, event === tohoku ? null : event.event_id)).toBe(url.replace("view=radial", "view=explore"));
     }
   });
 });
@@ -299,15 +299,15 @@ describe("DemoApp's All events writer", () => {
     expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=events&order=magnitude", "/demos.html?view=events&order=reports",
       "/demos.html?view=events&order=magnitude&has=records"]);
   });
-  it("Open this event pushes the selected event's Story view in free exploration, then hands over to DemoApp", () => {
+  it("Open this event pushes the selected event's Explore view, then hands over to DemoApp", () => {
     const { p, onLeave } = open("?event=us20003k7a&view=events&has=pairs");
     p.onOpen();
-    expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=story&t=0&cmp=0&step=explore"]);
+    expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=explore&t=0&cmp=0&step=explore"]);
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
-  it("builds the Story link through the event-change path: the event's defaults, free exploration, the default event omitted", () => {
-    expect(openSearch(tohoku, index)).toBe("?view=story&t=0&cmp=0&step=explore");
-    expect(openSearch(adak, index)).toBe("?event=usp0007jcu&view=story&t=0&cmp=0&step=explore");
+  it("builds the Explore link through the event-change path: the event's defaults, the default event omitted", () => {
+    expect(openSearch(tohoku, index)).toBe("?view=explore&t=0&cmp=0&step=explore");
+    expect(openSearch(adak, index)).toBe("?event=usp0007jcu&view=explore&t=0&cmp=0&step=explore");
     expect(parseStoryParams(openSearch(tohoku, index)).params.step).toBe("explore");
     expect(parseEvent(openSearch(adak, index), index)).toEqual({ entry: adak, issues: [] });
   });

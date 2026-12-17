@@ -169,8 +169,8 @@ describe("story URL", () => {
     expect(parseStoryParams("?step=explore").params.step).toBe("explore");
     const bad = parseStoryParams("?t=99&step=12");
     expect(bad.params.t).toBe(T_MAX);
-    expect(bad.params.step).toBe(1);
-    expect(bad.issues).toEqual(["Invalid story step: step 2 restored.", "Story clock limited to 0–30 h."]);   // step 1 is the second of ten
+    expect(bad.params.step).toBe("explore");
+    expect(bad.issues).toEqual(["Invalid story step: free exploration opened.", "Story clock limited to 0–30 h."]);
   });
   it("lets the shared demo state accept the story view and its fields", () => {
     const manifest = { stations: STATION_IDS.map(station_id => ({ station_id })), windows: [{ id: "common_day" }],

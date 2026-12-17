@@ -453,7 +453,7 @@ describe("the guided story on the real bundles: a plain link, then Next from ste
     const write = (s: unknown, _title: string, _url: string) => { history.state = s; };
     const history = { state: null as unknown, pushState: vi.fn(write), replaceState: vi.fn(write), back: vi.fn() };
     const got: unknown[][] = [];
-    let search = "";   // a plain link
+    let search = "?view=events&step=0";   // explicit tour entry
     try {
       for (let id = 0; id < 10; id++) {
         const l = await loadFirst(search, undefined, localFetch);

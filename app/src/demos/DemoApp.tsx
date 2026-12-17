@@ -6,9 +6,9 @@ import { eventSearch,eventsSearch,isEventsView,openSearch,parseEvent,parseEvents
 import { loadArrivals,type StoryArrivals } from "./story/arrivals";
 import { ArrivalsView } from "./story/ArrivalsView";
 import { loadLayers,type Coastline,type StoryLayers } from "./story/layers";
-import { entryFor,historyPrev,keptPrev,reduce,stepFocus,type NavEvent,type NavResult,type StoryNav } from "./story/nav";
+import { entryFor,historyPrev,keptPrev,reduce,stepFocus,type NavResult,type StoryNav } from "./story/nav";
 import { NoRecordsPage,PairedView } from "./story/PairedView";
-import { EventsView } from "./story/EventsView";
+import { EventsView,type EventsViewProps } from "./story/EventsView";
 import { STEPS } from "./story/steps";
 import { focusSoon,StoryView,type StoryViewProps } from "./story/StoryView";
 import { parseStoryParams,stepId,type StoryParams } from "./story/url";
@@ -18,7 +18,7 @@ const message=(error:unknown)=>error instanceof Error?error.message:"Unexpected 
 type Loaded={index:EventsIndex;entry:EventEntry;issues:string[];search:string}&({manifest:ViewManifest}|{manifest:null;basemap:Coastline});
 /** The first screen's files: the events index, then the URL's event and the records manifest the index pins (verified before parsing, then read by
  * its schema; none for an event without records). All events (?view=events) loads only the index's shared basemap instead. The link is routed first
- * (routeSearch: a plain link opens step 0, a misplaced step is repaired); `search` is the link the screen reads. */
+ * (routeSearch: a plain link opens All events, a misplaced step is repaired); `search` is the link the screen reads. */
 export async function loadFirst(raw:string,signal?:AbortSignal,request:typeof fetch=fetch):Promise<Loaded> {
   const index=await loadIndex(signal,request),{search,issues:routed}=routeSearch(raw,index),{entry,issues}=parseEvent(search,index);
   const first={index,entry,issues:[...routed,...issues],search};
@@ -58,7 +58,7 @@ export function DemoApp() {
 }
 type EventsScreen={entry:EventEntry}&EventsState;
 /** All events: the selected event, order, filter and guided step are the URL (a pick, an order or a filter pushes and keeps the step; the lens settling
- * replaces). Back/Forward within All events restores them without writing; leaving it is DemoApp's. Open this event pushes that event's Story view
+ * replaces). Back/Forward within All events restores them without writing; leaving it is DemoApp's. Open this event pushes that event's Explore view
  * and hands over; a step on an event's views (Next from 0, Back from 9) does the same with that step's link. */
 export function EventsDemo({index,entry,basemap,issues:eventIssues,onLeave}:{index:EventsIndex;entry:EventEntry;basemap:Coastline;issues:string[];onLeave:()=>void}) {
   const [screen,setScreen]=useState<EventsScreen>(()=>({entry,...parseEventsState(window.location.search).state}));
@@ -70,18 +70,23 @@ export function EventsDemo({index,entry,basemap,issues:eventIssues,onLeave}:{ind
   // The link as read: a repaired one is rewritten in place.
   useEffect(()=>go("replace",href(screen),screen.step),[]);
   useEffect(()=>{const restore=()=>{const search=window.location.search;if(!isEventsView(search))return;
-    const e=parseEvent(search,index),s=parseEventsState(search);setScreen({entry:e.entry,...s.state});setIssues([...e.issues,...s.issues]);setRestoreKey(k=>k+1);};
+    const e=parseEvent(search,index),s=parseEventsState(search);stepFocus.step=s.state.step??null;
+    setScreen({entry:e.entry,...s.state});setIssues([...e.issues,...s.issues]);setRestoreKey(k=>k+1);};
     window.addEventListener("popstate",restore);return()=>window.removeEventListener("popstate",restore);},[]);
   const write=(next:EventsScreen,history:"push"|"replace")=>{setScreen(next);go(history,href(next),next.step);};
-  /** The step panel and Back to the guided story, through the story's reducer (one navigation contract). */
-  const onStep=(type:"next"|"back"|"returnToStep"|"explore"|"resumeStory")=>{
-    const r=reduce({step:screen.step??"explore",from:screen.from??null,t:0,compare:false,at:null,z:1,a:"",b:null},{type} as NavEvent,
+  /** The tour controls, through the story's reducer (one navigation contract). */
+  const onStep=(type:Parameters<EventsViewProps["onStep"]>[0])=>{
+    const r=reduce({step:screen.step??"explore",from:screen.from??null,t:0,compare:false,at:null,z:1,a:"",b:null},{type},
       {motionOK:false,stationIds:[],prevEntryStep:historyPrev()});
     if(r.history==="back"){window.history.back();return;}
     if(r.history==="none")return;
     const id=typeof r.nav.step==="number"?r.nav.step:null,base={entry:screen.entry,order:screen.order,has:screen.has};
     if(id!==null&&STEPS[id].view!=="events"){stepFocus.step=id;go(r.history,`${window.location.pathname}${stepSearch(id,index,screen.entry)}${window.location.hash}`,id);onLeave();return;}
-    if(id!==null){stepFocus.step=id;write({...base,step:id as 0|9},r.history);}
+    if(id!==null){
+      stepFocus.step=id;
+      const start=type==="startTour"?stepSearch(id,index,screen.entry):null;
+      write(start?{entry:parseEvent(start,index).entry,...parseEventsState(start).state}:{...base,step:id as 0|9},r.history);
+    }
     else{write({...base,from:r.nav.from as 0|9},r.history);focusSoon(".story-focus-panel");}
   };
   return <EventsView events={index.events} selected={screen.entry} order={screen.order} has={screen.has} step={screen.step} from={screen.from} basemap={basemap} issues={issues}
@@ -91,7 +96,7 @@ export function EventsDemo({index,entry,basemap,issues:eventIssues,onLeave}:{ind
 }
 export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChange}:{index:EventsIndex;entry:EventEntry;manifest:ViewManifest;issues:string[];onEventChange:()=>void}) {
   const [initial]=useState(()=>parseState(window.location.search,manifest));
-  // The guided steps belong to their event; the URL omits the default event, so every existing link stays as it was.
+  // The guided steps belong to their event; the URL omits the default event.
   const event=entry.event_id===index.default_event_id?null:entry.event_id;
   const [story,setStory]=useState<StoryParams>(()=>parseStoryParams(window.location.search,entry.event_id).params);const storyRef=useRef(story);storyRef.current=story;
   // Bumped on browser Back/Forward so the views restore the lens and clock without writing history.
@@ -174,6 +179,7 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
    * and step 7's order); a step on another event or on All events is one push (Next) or replace (Back) of that step's own link, which DemoApp then loads. */
   const writeNav=(r:NavResult)=>{
     if(r.history==="back"){window.history.back();return;}
+    if(r.before){const {a,b,...before}=r.before;write({...stateRef.current,selectedStationId:a,pinnedStationId:b},before,"replace");}
     const {a,b,...params}=r.nav;let next:DemoState={...stateRef.current,selectedStationId:a,pinnedStationId:b};
     const s=r.entered&&typeof params.step==="number"?STEPS[params.step]:null;
     if(s&&r.history!=="none"){
@@ -185,7 +191,6 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
       next={...next,view:s.view,...(s.sort?{sort:s.sort}:{})};
     }
     if(r.history==="none"){stateRef.current=next;storyRef.current=params;setState(next);setStory(params);return;}
-    if(r.before){const {a,b,...before}=r.before;write({...stateRef.current,selectedStationId:a,pinnedStationId:b},before,"replace");}
     write(next,params,r.history);
   };
   const selection=(id:string):AnySelection|null=>{const station=stations.find(s=>s.station_id===id);return chunks[id]??(station?pick(station,"loading",null,null):null);};
@@ -197,9 +202,8 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
     pinned:state.pinnedStationId?selection(state.pinnedStationId):null,onOpenEvidence:openEvidence,onRetryStation:()=>setStationAttempt(v=>v+1),
     onRetryGeometry:()=>setGeometryAttempt(v=>v+1),layers,layersError,layersPending,onRetryLayers:()=>setLayersAttempt(v=>v+1),arrivals,params:story,onNav:writeNav,
     restoreKey,evidenceOpen:evidenceId!==null,issues,onDismissIssues:()=>setIssues([]),onState,entry,events:index.events,onEvent,onAllEvents};
-  // Story and Station lens share the stage; Paired and Reported times are pages. The key remounts the view so each one starts from the URL.
-  // Paired and Station lens need a station: an event without records gets a plain note there.
-  const recordsOnly=!stations.length&&(state.view==="paired"||state.view==="radial");
+  // Paired needs a station: an event without records gets a plain note there. Explore and Reported times still open.
+  const recordsOnly=!stations.length&&state.view==="paired";
   return <>{recordsOnly?<NoRecordsPage key={`none-${state.view}`} {...props}/>:state.view==="paired"?<PairedView key="paired" {...props}/>:state.view==="times"?<ArrivalsView key="times" {...props}/>
     :<StoryView key={state.view} {...props}/>}
     {inspected?.records&&(isSlice(inspected)?manifest.schema_version==="2"&&<SliceEvidencePanel manifest={manifest} station={inspected.station}

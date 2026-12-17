@@ -18,16 +18,16 @@ export const Z_MIN = 0.25, Z_MAX = 20;
 /** A step id in a URL value (0–9), or null. */
 export const stepId = (v: string | null): StepId | null => v !== null && /^[0-9]$/.test(v) ? Number(v) as StepId : null;
 
-/** Steps belong to their event (ownStep): Tōhoku opens step 1 by default; any other event opens in free exploration, except its own step. A step of
+/** Events open in free exploration unless a link names a step that belongs to its event (ownStep). A step of
  * another event that the link router could not repair (its event is not listed) opens free exploration, with a note. */
 export function parseStoryParams(search: string, event = STORY_EVENT_ID): { params: StoryParams; issues: string[] } {
-  const q = new URLSearchParams(search), issues: string[] = [], guided = event === STORY_EVENT_ID;
-  const params: StoryParams = { t: 0, compare: false, step: guided ? 1 : "explore", at: null, z: 1, from: null };
-  const step = q.get("step"), id = stepId(step);
-  if (step === "explore") params.step = "explore";
-  else if (id !== null && ownStep(id, event)) params.step = id;
-  else if (id !== null) { params.step = "explore"; issues.push(`Invalid event for story step ${id + 1}: free exploration opened.`); }
-  else if (step !== null && guided) issues.push("Invalid story step: step 2 restored.");
+  const q = new URLSearchParams(search), issues: string[] = [], view = q.get("view"), radial = view === "radial";
+  const params: StoryParams = { t: 0, compare: radial && !!q.get("pinned"), step: "explore", at: null, z: 1, from: null };
+  // A retired station-lens link may carry the step from the view it left.
+  const step = radial || view === "explore" ? null : q.get("step"), id = stepId(step);
+  if (id !== null && ownStep(id, event)) params.step = id;
+  else if (id !== null) issues.push(`Invalid event for story step ${id + 1}: free exploration opened.`);
+  else if (step !== null && step !== "explore") issues.push("Invalid story step: free exploration opened.");
   // A hand-written step link opens that step as authored; the app always writes t and cmp itself.
   if (typeof params.step === "number") { const s = STEPS[params.step]; params.t = s.play ? s.play[0] : s.t; params.compare = s.compare; }
   const t = q.get("t");
@@ -36,8 +36,9 @@ export function parseStoryParams(search: string, event = STORY_EVENT_ID): { para
     if (!Number.isFinite(n)) issues.push("Invalid story clock: the step's time restored.");
     else { params.t = Math.max(0, Math.min(T_MAX, n)); if (n !== params.t) issues.push(`Story clock limited to 0–${T_MAX} h.`); }
   }
+  // Station lens showed a pinned B even when the old Story compare switch was off.
   const cmp = q.get("cmp");
-  if (cmp !== null) { if (cmp === "1" || cmp === "0") params.compare = cmp === "1"; else issues.push("Invalid compare flag: the step's setting restored."); }
+  if (cmp !== null) { if (cmp === "1" || cmp === "0") params.compare = cmp === "1" || (radial && !!q.get("pinned")); else issues.push("Invalid compare flag: the step's setting restored."); }
   const at = q.get("at");
   if (at !== null) {
     const xy = at.split(",").map(Number);
@@ -50,10 +51,10 @@ export function parseStoryParams(search: string, event = STORY_EVENT_ID): { para
     if (!Number.isFinite(n)) issues.push("Invalid zoom: default restored.");
     else { params.z = Math.max(Z_MIN, Math.min(Z_MAX, n)); if (n !== params.z) issues.push(`Zoom limited to ${Z_MIN}–${Z_MAX}.`); }
   }
-  const from = q.get("from");
+  const from = radial ? null : q.get("from");
   const fromId = stepId(from);
   if (fromId !== null && ownStep(fromId, event)) params.from = fromId;
-  else if (from !== null && guided) issues.push("Invalid resume step: step 2 will be used.");
+  else if (from !== null && event === STORY_EVENT_ID) issues.push("Invalid resume step: ignored.");
   return { params, issues };
 }
 /** Defaults are left out so a plain story link stays short. */

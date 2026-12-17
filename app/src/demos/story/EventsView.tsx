@@ -88,7 +88,7 @@ export function EventList({ events, selected, order, has, onSelect, onOrder, onH
 export type EventsViewProps = EventListProps & {
   basemap: Coastline; issues: string[]; onDismissIssues: () => void; onOpen: () => void;
   /** The guided step shown here (0 or 9), or after Skip the step to resume; onStep is the step panel's and the way back's. */
-  step?: StepId; from?: StepId; onStep: (type: "back" | "next" | "returnToStep" | "explore" | "resumeStory") => void;
+  step?: StepId; from?: StepId; onStep: (type: "back" | "next" | "returnToStep" | "explore" | "resumeStory" | "startTour") => void;
   /** Bumped on Back/Forward: the lens jumps to the restored event instead of gliding. */
   restoreKey: number;
   /** Test seam: the first-render viewport (the browser measures window size). */
@@ -216,10 +216,11 @@ export function EventsView(props: EventsViewProps) {
     <section className="story-arm" style={armBox(L.support)} aria-label="Reported times by clock hour"><h2 className="story-arm__h">Reported times by clock hour</h2>
       <HourStrip perHour={c.reported_per_hour} big/><p>{GUIDE}</p></section>
   </>;
-  // The guided step (All events has no "Return to this step": nothing here is authored but the selection the reader moves), else the way back to it.
+  // The guided step, the way back to it after Skip, or the invitation to start a tour.
   const stepNow = props.step === undefined ? null : STEPS[props.step];
   const lead = stepNow ? <StepPanel step={stepNow} compact={!wide} body={stepBody(stepNow, { events, entry: selected, arrivals: null })} onNav={props.onStep} canReturn={false}/>
-    : props.from !== undefined && <ResumeLink step={props.from} onResume={() => props.onStep("resumeStory")}/>;
+    : props.from !== undefined ? <ResumeLink step={props.from} onResume={() => props.onStep("resumeStory")}/>
+      : <p className="story-step__links"><button type="button" className="story-link" onClick={() => props.onStep("startTour")}>Take the tour</button></p>;
   // "Open this event" takes the view switch's place.
   const panel = <section className="story-panel story-compare" style={wide ? { width: L.panel } : undefined} aria-label="Selected event">
     <button type="button" className="events-open" onClick={props.onOpen}>Open this event</button>
