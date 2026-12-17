@@ -2,7 +2,7 @@ import { RecordChart, RecordValues, SliceChart, SliceWindow } from "./RecordChar
 import { SliceSupport, SupportView } from "./SupportView";
 import { safeSourceUrl } from "./loader";
 import { isSlice } from "./slices";
-import { ClockNote, kindLabel } from "./story/Arms";
+import { ClockNote, kindLabel } from "./story/StationNote";
 import type { ReactNode } from "react";
 import type { AnySelection, ProductKey } from "./types";
 
@@ -14,12 +14,13 @@ export type StationCardProps = {
   onOpenEvidence: (stationId: string) => void; onRetryStation: (stationId: string) => void;
   /** Shown under the header whatever the record's state (Station lens: the station's three-clocks strip). */
   clocks?: ReactNode;
+  onSwap?: () => void;
   /** Station lens: identity → chart → short support summary → evidence actions, so the card fits its arm; the window, exact first/last values, full
    * support and provenance move into one disclosure. */
   compact?: boolean;
 };
 /** One station's full record on the shared clock: chart, gap support and source. Hook-free, so tests can walk it. */
-export function StationCard({ selection, role, windowId, productKey, cursorMs, closeUp, onOpenEvidence, onRetryStation, clocks, compact = false }: StationCardProps) {
+export function StationCard({ selection, role, windowId, productKey, cursorMs, closeUp, onOpenEvidence, onRetryStation, clocks, onSwap, compact = false }: StationCardProps) {
   const { station, status, error } = selection, ready = status === "ready" && selection.records !== null, url = safeSourceUrl(station.source.url);
   const tag = role === "selected" ? "A" : "B", small = compact ? { compact, height: 140 } : {};
   // A schema-2 bundle has no publisher, title, time basis or horizontal datum: those lines are left out, not filled in.
@@ -43,7 +44,10 @@ export function StationCard({ selection, role, windowId, productKey, cursorMs, c
     {source}</details>;
   return <article className={`story-card story-card--${role}`} aria-label={`${role === "selected" ? "Selected" : "Pinned reference"}: ${station.name}`}>
     <header className="story-card__head"><span className={`story-tag story-tag--${tag.toLowerCase()}`}>{tag}</span>
-      <h2>{station.name} <span>{station.station_id}</span></h2><p>{kindLabel(station)}</p></header>
+      <h2>{station.name} <span>{station.station_id}</span></h2>
+      {onSwap && <button type="button" className="story-lens-focus" aria-label={`Make ${station.name} primary`}
+        aria-describedby="story-b-location" onClick={onSwap}>Make primary</button>}
+      <p>{kindLabel(station)}</p></header>
     {clocks}
     {ready ? body : status === "error" ? <div className="story-card__error" role="alert"><p>{station.name}: {error}</p>
       <button type="button" aria-label={`Retry ${station.name}`} onClick={() => onRetryStation(station.station_id)}>Retry {station.name}</button></div>

@@ -29,3 +29,7 @@
 .story--side .story-lens-title {
   background:var(--story-panel); box-shadow:0 0 6px 3px var(--story-panel); border-radius:6px;
 }
+/* Align the two station headers without displacing B's record for the swap control. */
+.story--compare .story-arm--card .story-card__head { align-items:center }
+.story--compare .story-arm--card .story-card__head h2 { min-height:36px; display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.story .story-lens-focus { margin-left:auto }

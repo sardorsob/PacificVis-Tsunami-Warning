@@ -156,10 +156,10 @@ export function usePageClock(props: StoryViewProps, svgRef: RefObject<SVGSVGElem
   return { clock, navRef, live, dispatch, toggle, said, motionOK, clockOff };
 }
 
-/** Paired and Station lens for an event without a records bundle: a plain note, with a way to the views that can show it. Hook-free. */
+/** Paired for an event without a records bundle: a plain note, with a way to the views that can show it. Hook-free. */
 export function NoRecordsPage(props: StoryViewProps) {
   const { state, params } = props, live = (): StoryNav => ({ ...params, a: state.selectedStationId, b: state.pinnedStationId });
-  const go = (view: DemoState["view"]) => props.onState({ view }, live()), name = state.view === "paired" ? "Paired records" : "Station lens";
+  const go = (view: DemoState["view"]) => props.onState({ view }, live()), name = "Paired records";
   return <main className="story story--paired" aria-label={name}>
     <header className="paired-head">
       <div><p className="story-kicker">{kicker(props.manifest.event.origin_time_utc)}</p><h1 className="story-title">{name}</h1></div>
@@ -167,9 +167,9 @@ export function NoRecordsPage(props: StoryViewProps) {
         onAll={() => props.onAllEvents(live())}/></div>
     </header>
     <Notes {...props}/>
-    <div className="story-alert"><p>No station time series are loaded for this event. {name} shows station records; Story and Reported times show
+    <div className="story-alert"><p>No station time series are loaded for this event. Paired shows station records; Explore and Reported times show
       this event's reported times.</p>
-      <p className="story-step__links"><button type="button" onClick={() => go("story")}>Story</button>
+      <p className="story-step__links"><button type="button" onClick={() => go("story")}>Explore</button>
         <button type="button" onClick={() => go("times")}>Reported times</button></p></div>
   </main>;
 }

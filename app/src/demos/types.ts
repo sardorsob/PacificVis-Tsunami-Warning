@@ -2,7 +2,7 @@ import type { NoRecordsView, SliceRecords, SliceStation, SliceView } from "./sli
 
 export type ProductKey = "raw_value" | "residual_value" | "fitted_value";
 export type DemoState = {
-  view: "paired" | "radial" | "story" | "times"; selectedStationId: string; pinnedStationId: string | null; windowId: string; productKey: ProductKey;
+  view: "paired" | "story" | "times"; selectedStationId: string; pinnedStationId: string | null; windowId: string; productKey: ProductKey;
   /** The Reported times rows' order; parseState always sets it (absent reads as "time"). */
   sort?: "time" | "distance";
 };

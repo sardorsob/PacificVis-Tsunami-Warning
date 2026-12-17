@@ -1,11 +1,11 @@
 import type { DemoState, EventEntry } from "../types";
 import { utcDate } from "./clock";
 
-const LABEL: Record<DemoState["view"], string> = { story: "Story", paired: "Paired", radial: "Station lens", times: "Reported times" };
-/** The four views; the current one is pressed and inert. */
+const LABEL = { story: "Explore", paired: "Paired", times: "Reported times" } as const;
+/** The three views; the current one is pressed and inert. */
 export function ViewSwitch({ view, onView }: { view: DemoState["view"]; onView: (view: DemoState["view"]) => void }) {
   return <nav className="story-views" aria-label="Views">
-    {(Object.keys(LABEL) as DemoState["view"][]).map(v =>
+    {(Object.keys(LABEL) as (keyof typeof LABEL)[]).map(v =>
       <button key={v} type="button" aria-pressed={view === v} onClick={() => { if (v !== view) onView(v); }}>{LABEL[v]}</button>)}
   </nav>;
 }

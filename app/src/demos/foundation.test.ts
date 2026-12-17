@@ -81,7 +81,7 @@ describe("asset-independent shared URL and request ownership",()=>{
     expect(serializeState({...parsed.state,sort:"time"},story)).toBe("?view=times&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=0&cmp=0&step=1");
     expect(parseState("?view=times&sort=size",manifest)).toEqual({state:{...plain,view:"times"},issues:["Invalid sort: reported time restored."]});
     expect(parseState("?sort=time&sort=distance",manifest).issues).toEqual(["Repeated URL field “sort”: first value used."]);
-    expect(parseState("?view=arrivals",manifest)).toEqual({state:plain,issues:["Invalid view: story restored."]});
+    expect(parseState("?view=arrivals",manifest)).toEqual({state:plain,issues:["Invalid view: Explore restored."]});
   });
   it("repairs each invalid URL value visibly and reports repeated/unknown fields",()=>{
     const invalid=parseState("?selected=evil&window=missing&product=no&view=other&pinned=missing",manifest);

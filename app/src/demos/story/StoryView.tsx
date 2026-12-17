@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { layoutFor } from "../layout";
 import type { AnySelection, AnyStation, DemoState, EventEntry, ViewProps } from "../types";
-import { NoReference, StationCard } from "../StationCard";
 import { recordProviders } from "../slices";
 import { arrivalDisplay, shownArrivals, type StoryArrivals } from "./arrivals";
-import { Arms, CAVEAT, kindLabel } from "./Arms";
+import { Arms } from "./Arms";
+import { kindLabel } from "./StationNote";
 import { ClockBar } from "./ClockBar";
 import { ClockColumn, ColumnHead, hourlySamples, StationReplay } from "./ClockColumn";
 import { clockLabel, utcAt } from "./clock";
@@ -12,13 +12,12 @@ import { nearestHours, pointBetween, type Coastline, type Pt, type StoryLayers }
 import { B_LENS_MAG, capture, LENS_MAG, placeBLens, type MapCover } from "./lensMath";
 import { Lens } from "./Lens";
 import { distinct, historyPrev, reduce, stepFocus, type NavEvent, type NavResult, type StoryNav } from "./nav";
-import { offScene, ownStep, STEPS, STORY_EVENT_ID, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
+import { offScene, ownStep, STEPS, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
 import { centreOn, clampK, fitView, originLabel, Overlay, PACIFIC_CROP, pinchView, placeName, toMap, toScreen, useStage, WorldDefs, zoomAt } from "./StoryMap";
 import type { KLimits, MapStation, View } from "./StoryMap";
 import { Z_MAX, Z_MIN, type StoryParams } from "./url";
 import { reducedMotion, useStoryClock } from "./useStoryClock";
 import { StationTools } from "./StationTools";
-import { ThreeClocks } from "./ThreeClocks";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
 import "./style.css";
 
@@ -91,8 +90,6 @@ export const ResumeLink = ({ step, onResume }: { step: StepId; onResume: () => v
 
 export function StoryView(props: StoryViewProps) {
   const { manifest, geometry, layers, state, selected, params } = props;
-  /** Station lens (?view=radial): the same stage, the lens always on a station, full A/B cards and station tools, no guided steps. */
-  const lens = state.view === "radial";
   // Steps belong to the open event (its records manifest names it).
   const origin = manifest.event.origin_time_utc, eventId = manifest.event.event_id, { entry } = props;
   /** Contours listed for the event; the clock waits for them only then (loading or failed: off, with Retry). */
@@ -103,10 +100,9 @@ export function StoryView(props: StoryViewProps) {
   /** The top-right panel's bottom, measured after each wide render (0 until then): the right arm starts below it. */
   const [panelBottom, setPanelBottom] = useState(0);
   const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = useStage(manifest, geometry, layers, props.basemap, props.entry);
-  const b = lens || params.compare ? props.pinned : null;
-  // Station lens shows full cards, not a second aperture.
-  const bStation = !lens && b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
-  const L = layoutFor(size.w, size.h, lens ? 420 : 330, panelBottom, !!bStation), motionOK = !reducedMotion();
+  const b = params.compare ? props.pinned : null;
+  const bStation = b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
+  const L = layoutFor(size.w, size.h, 420, panelBottom, !!bStation), motionOK = !reducedMotion();
   const [mapCovers, setMapCovers] = useState<MapCover[]>([]);
   const between = useMemo(() => { const a = anchors.get(10); return a ? pointBetween(contours, a, 11) : null; }, [anchors, contours]);
   const reported = useMemo(() => props.arrivals && props.arrivals !== "rejected" ? arrivalDisplay(props.arrivals) : props.arrivals ?? null, [props.arrivals]);
@@ -119,15 +115,14 @@ export function StoryView(props: StoryViewProps) {
   const nav: StoryNav = { ...params, a: state.selectedStationId, b: state.pinnedStationId };
   const navRef = useRef(nav); navRef.current = nav;
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
-  const stepNow = lens ? null : stepOn(params.step, eventId, "story");
+  const stepNow = stepOn(params.step, eventId, "story");
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
   const stepTarget = ({ lens }: StoryStep): Pt | null => "station" in lens ? stations.find(x => x.id === lens.station)?.xy ?? null
     : lens.point === "epicentre" ? epicentre : between ?? epicentre;
   /** The step whose lens target applies: the current step, or in Explore the step it was entered from. */
   const own = (id: StepId | null) => id !== null && ownStep(id, eventId) ? id : null;
-  const lensStep = (n: StoryNav) => { const id = lens ? null : own(typeof n.step === "number" ? n.step : n.from); return id === null ? null : STEPS[id]; };
+  const lensStep = (n: StoryNav) => { const id = own(typeof n.step === "number" ? n.step : n.from); return id === null ? null : STEPS[id]; };
   const targetOf = (n: StoryNav): Pt => {
-    if (lens) return stations.find(s => s.id === n.a)?.xy ?? epicentre; // Station lens: always on A, whatever the story's lens point
     if (n.at) return [n.at[0] * 1000, n.at[1] * 1000];
     const step = lensStep(n);
     return (step ? stepTarget(step) : null) ?? stations.find(s => s.id === n.a)?.xy ?? epicentre;
@@ -250,11 +245,6 @@ export function StoryView(props: StoryViewProps) {
     dropSettle();
     const v = viewRef.current, c = toMap(v, L.cx, L.cy);
     const station = stations.length ? capture(c, reach(v), stations) : null;
-    // Station lens rests centred on a station: a move that ends off one glides on to it (the nearest, over open ocean), then settles.
-    if (lens && stations.length) {
-      const id = station ?? capture(c, Infinity, stations)!, s = stations.find(x => x.id === id)!;
-      if (Math.hypot(s.xy[0] - c[0], s.xy[1] - c[1]) * v.k > 1) return focusStation(id, explicit);
-    }
     setSaid(`${stations.find(s => s.id === station)?.name ?? "Open Pacific"} under the lens.`);
     const at: Pt = [Math.round(c[0] / 1000), Math.round(c[1] / 1000)], z = Math.round((v.k / fitK) * 100) / 100;
     const push = explicit || owedPush.current; owedPush.current = false;
@@ -280,8 +270,8 @@ export function StoryView(props: StoryViewProps) {
   };
   const away = (p: Pt) => Math.hypot(p[0] - centre[0], p[1] - centre[1]);
   const atOrigin = !lensStation && away(epicentre) < reach(view);
-  const reading = useMemo(() => lensStation || atOrigin ? null : nearestHours(contours, centre[0], centre[1], READING_RADIUS),
-    [lensStation, atOrigin, contours, centre[0], centre[1]]);
+  const reading = useMemo(() => atOrigin ? null : nearestHours(contours, centre[0], centre[1], READING_RADIUS),
+    [atOrigin, contours, centre[0], centre[1]]);
   const nearest = useMemo(() => stations.reduce<MapStation | null>((best, s) => !best || away(s.xy) < away(best.xy) ? s : best, null),
     [stations, centre[0], centre[1]]);
 
@@ -401,7 +391,7 @@ export function StoryView(props: StoryViewProps) {
     setPanelBottom(b => b === bottom ? b : bottom);
   });
   useLayoutEffect(() => {
-    const el = root.current; if (!el || L.mode !== "wide" || lens) return;
+    const el = root.current; if (!el || L.mode !== "wide") return;
     const [a = 0, b = 0] = [...el.querySelectorAll<HTMLElement>(".story-arm--side")].map(x => x.offsetHeight);
     setArmH(h => h[0] === a && h[1] === b ? h : [a, b]);
   });
@@ -434,7 +424,7 @@ export function StoryView(props: StoryViewProps) {
     [ocean, aSel?.records, state.windowId, origin]);
   const title = atOrigin ? { name: `${placeName(entry.label)} epicentre`, sub: `USGS origin ${origin.slice(11, 19)} UTC · M${magnitudeText(entry.magnitude)}${listed ? " · the published clock starts here" : ""}` }
     : ocean ? { name: "Open Pacific", sub: reading ? `nearest published contours: ${reading.a} h and ${reading.b} h`
-      : listed ? "no published contour nearby" : "no published contours for this event" }
+      : clockOff ? "contour layer unavailable" : listed ? "no published contour nearby" : "no published contours for this event" }
     : { name: lensMeta!.name, sub: `${kindLabel(lensMeta!)} · clock ${clockLabel(t)} · ${utcAt(origin, t)}` };
   const bNote = bPlace?.mode === "anchored" ? "Lens B is centered on the station."
     : bPlace?.mode === "linked" ? "Lens B is a zoomed inset. The dashed line points to the station on the map."
@@ -465,60 +455,42 @@ export function StoryView(props: StoryViewProps) {
       : <button type="button" className="story-step__play" onClick={() => clock.seek(stepNow.play![1])}>
         Show this step at {clockLabel(stepNow.play![1]).replace(" 00 min", "")}</button>)}
   </StepPanel> : null;
-  // The way back: to a step carried in from another view, else the step Explore was entered from (Tōhoku: step 1 by default).
-  const resumeTo = typeof params.step === "number" ? own(params.step) : own(params.from) ?? (eventId === STORY_EVENT_ID ? 1 : null);
+  const resumeTo = typeof params.step === "number" ? own(params.step) : own(params.from);
+  const tour = lead ? null : resumeTo !== null ? <ResumeLink step={resumeTo} onResume={() => dispatch({ type: "resumeStory" })}/>
+    : <button type="button" onClick={() => dispatch({ type: "startTour" })}>Take the tour</button>;
   const pick = (id: string) => stations.length ? focusStation(id, id !== lensStation)
     : dispatch({ type: "lensSettle", at: null, z: navRef.current.z, station: id, explicit: true });
-  const tools = <StationTools stations={manifest.stations} windows={manifest.windows} selectedStationId={state.selectedStationId}
+  const tools = stations.length > 0 && !stepNow && <StationTools overOcean={ocean} hidePin stations={manifest.stations} windows={manifest.windows} selectedStationId={state.selectedStationId}
     pinnedStationId={state.pinnedStationId} windowId={state.windowId} productKey={state.productKey} onSelect={pick}
     onPin={id => dispatch(id ? { type: "pin", id } : { type: "unpin" })} onWindow={windowId => props.onState({ windowId }, live())}
     onProduct={productKey => props.onState({ productKey }, live())}/>;
-  const extra = lens ? tools : stepNow ? null : <>
-    {resumeTo !== null && <ResumeLink step={resumeTo} onResume={() => dispatch({ type: "resumeStory" })}/>}
-    {stations.length > 0 && <StationChips stations={stations} lensStation={lensStation} onPick={id => focusStation(id, id !== lensStation)}/>}
-  </>;
   const replay = !listed && reported && reported !== "rejected" ? reported : null;
-  const pageTitle = lens ? "Station lens" : replay ? "Reported times at stations" : undefined;
+  const pageTitle = replay ? "Reported times at stations" : undefined;
   const column = <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
-    lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
-    label={lens ? "Station lens" : "Story"} reported={reported} keyOpen={!lens} providers={recordProviders(manifest)}>{extra}</ClockColumn>;
+    lead={wide ? lead ?? tour : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
+    label="Explore" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
-  const views = <ViewSwitch view={lens ? "radial" : "story"} onView={switchView}/>;
-  const compare = lens ? <div className="story-panel story-compare" style={panelWidth}>{wide && views}{events}</div>
-    : <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
+  const views = <ViewSwitch view="story" onView={switchView}/>;
+  const compare = <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
     {wide && views}{events}
-    {list.length > 0 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
+    {list.length > 1 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
       {params.compare ? "Close compare ✕" : "⇄ Compare"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
-      <select value={state.pinnedStationId ?? ""} onChange={e => dispatch({ type: "pin", id: e.target.value })}>
-        {state.pinnedStationId === null && <option value="">Choose B…</option>}
-        {list.filter(s => s.station_id !== state.selectedStationId || s.station_id === state.pinnedStationId)
+      <select aria-label="Pinned reference B" value={params.compare ? state.pinnedStationId ?? "" : ""}
+        onChange={e => dispatch(e.target.value ? { type: "pin", id: e.target.value, compare: true } : { type: "unpin" })}>
+        <option value="">{params.compare ? "Unpin B" : "Choose B…"}</option>
+        {list.filter(s => s.station_id !== state.selectedStationId)
           .map(s => <option key={s.station_id} value={s.station_id}>{s.name}</option>)}
       </select></label>
-    <p className="story-small">{canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.</p></>}
+    {b && <p className="story-small">{canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.</p>}</>}
   </section>;
   const bar = <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;
-  // Station lens: A's and B's compact cards in the side arms (full detail in each card's disclosure; a card that still overflows scrolls in its arm,
-  // its identity held at the top), the caveat below.
-  const cursorMs = Date.parse(origin) + t * 3_600_000, armMax = (top: number) => wide ? { maxHeight: L.armBottom - top } : {};
-  const card = { windowId: state.windowId, productKey: state.productKey, cursorMs, onOpenEvidence: props.onOpenEvidence, onRetryStation: props.onRetryStation,
-    compact: true };
   const file = shownArrivals(props.arrivals);
-  const clocks = (s: AnySelection) => file && <ThreeClocks arrivals={file} t={t} stations={[{ id: s.station.station_id, name: s.station.name }]}/>;
-  const cards = lens && <>
-    <div className="story-arm story-arm--card" style={{ ...L.record, ...armMax(L.record.top) }}>
-      {/* DemoApp opens Station lens only for an event with records, so A exists */}
-      <StationCard selection={selected!} role="selected" {...card} clocks={clocks(selected!)}/></div>
-    <div className="story-arm story-arm--card" style={{ ...L.support, ...armMax(L.support.top) }}>
-      {props.pinned ? <StationCard selection={props.pinned} role="pinned" {...card} clocks={clocks(props.pinned)}/> : <NoReference/>}</div>
-    <section className="story-arm story-arm--read" style={L.read} aria-label="How to read this"><h2 className="story-arm__h">Read this as</h2>
-      <p>The white line on each record is the shared clock ({utcAt(origin, t)}); no time is picked from the records.{listed && <> {CAVEAT}</>}</p></section>
-  </>;
   const armBox = (box: typeof L.record, bottom = L.armBottom) => wide ? { ...box, maxHeight: bottom - box.top } : box;
   const leadY = (box: typeof L.record, h: number) => Math.min(Math.max(L.cy, box.top + 14), box.top + Math.max(h, 28) - 14);
-  const arms = lens ? cards : <Arms listed={listed} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
+  const arms = <Arms listed={listed} clockOff={clockOff} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
     a={aSel} b={b} arrivals={file}
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
     onSwap={canSwap ? swapLenses : undefined}
@@ -538,8 +510,8 @@ export function StoryView(props: StoryViewProps) {
         avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - 80 * L.ui, bottom: L.titleBottom }]}
         bId={b?.station.station_id ?? null} marks={reported && reported !== "rejected" ? reported.marks : undefined} origin={originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">
-        {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={lens ? L.record.top + 36 : leadY(L.record, armH[0])}/>
-          {!bStation && <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={lens ? L.support.top + 36 : leadY(L.support, armH[1])}/>}
+        {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={leadY(L.record, armH[0])}/>
+          {!bStation && <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={leadY(L.support, armH[1])}/>}
           <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/></>}
         {bScreen && bPlace?.mode === "linked" && <path className="story-lead-b" d={`M${bSlot.join(" ")}L${bScreen.join(" ")}`}/>}
       </g>
@@ -565,13 +537,12 @@ export function StoryView(props: StoryViewProps) {
             {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{!lead && views}</div>
         {lead}
         {lead && views}
-        {!lens && stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
+        {stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
-        {/* Records come straight after the clock: Station lens's compact cards, then its column (strip, keys, station tools) and the event select. */}
         {bar}
         {replay && <StationReplay display={replay} t={t}/>}
         {arms}
-        {lens ? <>{column}{compare}</> : <>{compare}{column}</>}
+        {compare}{tour}{column}
       </div>}
     {bPlace && <p className="story-sr" id="story-b-location">{bStation?.name}. {bNote}</p>}
     <p className="story-sr" aria-live="polite">{said}</p>
@@ -594,21 +565,3 @@ export const RepairNote = ({ issues, onDismissIssues }: Pick<NotesProps, "issues
   <div role="status" className="story-alert"><p>This link was repaired:</p>
     <ul>{issues.map((issue, i) => <li key={i}>{issue}</li>)}</ul>
     <button type="button" onClick={onDismissIssues}>Dismiss</button></div>;
-
-type ChipsProps = { stations: MapStation[]; lensStation: string | null; onPick: (id: string) => void };
-/** Chips up to 12 stations; beyond that a native select, so the column keeps every control on screen. */
-function StationChips({ stations, lensStation, onPick }: ChipsProps) {
-  if (stations.length > 12) return <><h2 className="story-h">Station records</h2>
-    <label className="story-event"><span>Station</span><select aria-label="Station" value={lensStation ?? ""} onChange={e => { if (e.target.value) onPick(e.target.value); }}>
-      {lensStation === null && <option value="">No station under the lens</option>}
-      {stations.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label></>;
-  return <>
-    <h2 className="story-h">Station records</h2>
-    {/* Records schema 2 gives no station type: one unheaded list */}
-    {(stations.some(s => s.type === "record") ? ["record"] as const : ["dart", "coastal"] as const).map(kind => <div key={kind}>
-      {kind !== "record" && <p className="story-small">{kind === "dart" ? "◆ Deep-ocean DART" : "● Coastal gauges"}</p>}
-      {stations.filter(s => s.type === kind).map(s => <button key={s.id} type="button"
-        className={`story-chip${s.id === lensStation ? " story-chip--on" : ""}`} aria-pressed={s.id === lensStation} onClick={() => onPick(s.id)}>
-        {s.name}</button>)}</div>)}
-  </>;
-}

@@ -218,7 +218,7 @@ describe("links: default exploration and explicit tour steps", () => {
     expect(routeSearch("?view=story&step=0", index)).toEqual({ search: "?view=events&step=0", issues: ["Invalid view for story step 1: All events restored."] });
     expect(routeSearch("?event=us20003k7a&view=paired&step=9", index)).toEqual({ search: "?event=us20003k7a&view=events&step=9",
       issues: ["Invalid view for story step 10: All events restored."] });
-    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Story restored."] });
+    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Explore restored."] });
     expect(routeSearch("?view=events&step=7", index).search).toBe("?view=times&step=7");
   });
   it("opens Explore with a note when the step's own event is not listed", () => {

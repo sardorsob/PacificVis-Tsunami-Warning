@@ -21,7 +21,7 @@ export function parseState(search: string, manifest: ViewManifest): {state:DemoS
   for(const key of params.keys()) if(EVENTS_ONLY.includes(key))issues.push(`URL field “${key}” applies only to All events and was ignored.`);
     else if(!fields.includes(key))issues.push(`Unknown URL field “${key}” was ignored.`);
   const get=(key:string)=>{if(params.getAll(key).length>1)issues.push(`Repeated URL field “${key}”: first value used.`);return params.get(key);};
-  const view=get("view");if(view!==null){if(view==="paired"||view==="times")state.view=view;else if(view!=="story"&&view!=="explore"&&view!=="radial")issues.push("Invalid view: story restored.");}
+  const view=get("view");if(view!==null){if(view==="paired"||view==="times")state.view=view;else if(view!=="story"&&view!=="explore"&&view!=="radial")issues.push("Invalid view: Explore restored.");}
   // An event without a records bundle has no stations: any station field in its URL is left out, visibly.
   if(!stations.length)for(const key of ["selected","pinned","window","product"])if(params.has(key))issues.push(`No station records are published for this event: URL field “${key}” was ignored.`);
   const selected=stations.length?get("selected"):null;if(selected!==null){if(stations.some(s=>s.station_id===selected))state.selectedStationId=selected;else issues.push(`Invalid selected station: ${name(state.selectedStationId)} restored.`);}
@@ -86,7 +86,7 @@ export function stepSearch(id: StepId, index: EventsIndex, current: EventEntry):
   return serializeState({view:s.view,selectedStationId:"",pinnedStationId:null,windowId:"",productKey:"raw_value",sort:"time"},
     {t:s.play?s.play[0]:s.t,compare:s.compare,step:id,at:null,z:1,from:null},event,false);
 }
-const VIEW_LABEL={events:"All events",story:"Story",times:"Reported times"} as const;
+const VIEW_LABEL={events:"All events",story:"Explore",times:"Reported times"} as const;
 /** The first screen's link, before anything parses it: a plain link opens All events; a step named on the wrong side of All events, or on another
  * event than its own, is repaired to its own view or event with a note (an unlisted event cannot be: parseStoryParams then opens free exploration). A step
  * link with no view takes its step's. Within one event, other views carry the step as before (Paired, or Story showing step 7). */
