@@ -4,9 +4,14 @@
 .station-replay dl,.station-replay dd{margin:0}
 .station-replay__row{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:.35em}
 .station-replay dd{color:var(--story-ink);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.station-replay summary{cursor:pointer}
+.station-replay summary,.directory-replay summary{cursor:pointer}
+.directory-replay{border-top:1px solid var(--story-line);padding-top:6px;margin-top:6px;color:var(--story-muted);font-size:var(--story-fs-min);line-height:1.35;overflow-wrap:anywhere}
+.directory-replay svg{display:block;width:100%;max-width:300px;margin:6px auto;font:13px sans-serif;fill:#163956}
+.directory-replay b{color:var(--story-ink)}
+.directory-replay ul{padding-left:1.3em}
 .station-replay ul{margin:0;padding-inline-start:1.35em}
 .story-latest{filter:drop-shadow(0 0 1px #02182f) drop-shadow(0 0 2px #02182f);pointer-events:none}
 /* A phone lens can hide most of a coast. Reveal the map while reports play. */
 .story:not(.story--wide)[data-replaying] .story-lens,
 .story:not(.story--wide)[data-replaying] .story-lens-title {opacity:0;pointer-events:none}
+.directory-replay a{color:inherit}

@@ -102,7 +102,8 @@ export type MarkKind = "estimate" | "ntwc" | "tide" | "deep";
 /** One drawn mark: its place (SVG space), the minutes that light it, and its report's slot among the reports drawn at that place. */
 export type ArrivalMark = { key: string; label: string; kind: MarkKind; xy: Pt; minutes: number; slot: number; of: number; doubtful?: boolean };
 /** What the map and the column show: the drawn marks, the accounting, and listed reports not drawn (no place, before the origin, after 30 h). */
-export type ArrivalDisplay = { marks: ArrivalMark[]; accounting: Accounting; unplaced: number; beforeOrigin: number; afterClock: number };
+export type OffMap = {key:string;label:string;minutes:number};
+export type ArrivalDisplay = { eventId?:string; offMap?:OffMap[]; marks: ArrivalMark[]; accounting: Accounting; unplaced: number; beforeOrigin: number; afterClock: number };
 const CLOCK_END = T_MAX * 60;
 /** On the app's clock ("Listed but not drawn"): 0 ≤ minutes < 30 h. */
 export const onClock = (m: number | null): m is number => m !== null && m >= 0 && m < CLOCK_END;
@@ -160,10 +161,15 @@ export function ladderRows(a: StoryArrivals, sort: "time" | "distance"): { ntwc:
 }
 /** "Listed but not drawn": only a listed place and 0 ≤ minutes < 30 h, and only under both display permissions. */
 export function arrivalDisplay(a: StoryArrivals): ArrivalDisplay {
-  const allowed=displayAllowed(a);
+  const allowed=displayAllowed(a), offMap:OffMap[]=[];
   const xy=new Map(a.places.map(p=>[p.site_id,toSvg([p.x,p.y])])),at=new Map<string,Omit<ArrivalMark,"slot"|"of">[][]>();let unplaced=0,beforeOrigin=0,afterClock=0;
   for(const r of a.reports){
-    if(r.site_id===null){unplaced++;continue;}
+    if(r.site_id===null){
+      unplaced++;
+      if(allowed&&r.source==="ntwc"&&onClock(r.reported_minutes))
+        offMap.push({key:r.report_id,label:r.place_text,minutes:r.reported_minutes});
+      continue;
+    }
     const times=[r.estimate_minutes,r.reported_minutes].filter(m=>m!==null);if(times.some(m=>m<0))beforeOrigin++;if(times.some(m=>m>=CLOCK_END))afterClock++;
     const dot=markKind(r),site=r.site_id;
     const own=([["estimate",r.estimate_minutes],[dot,r.reported_minutes]] as [MarkKind,number|null][]).filter(([,m])=>onClock(m))
@@ -171,5 +177,6 @@ export function arrivalDisplay(a: StoryArrivals): ArrivalDisplay {
     if(allowed&&own.length)at.set(site,[...(at.get(site)??[]),own]);
   }
   const marks=[...at.values()].flatMap(group=>group.flatMap((own,slot)=>own.map(m=>({...m,slot,of:group.length}))));
-  return {marks,accounting:a.accounting,unplaced,beforeOrigin,afterClock};
+  return {marks,accounting:a.accounting,unplaced,beforeOrigin,afterClock,
+    ...(allowed?{eventId:a.event_id,offMap:offMap.sort((u,v)=>u.minutes-v.minutes)}:{})};
 }

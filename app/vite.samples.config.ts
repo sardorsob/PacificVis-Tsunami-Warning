@@ -9,10 +9,11 @@ export default defineConfig({
     name: "reviewed-archive-summary",
     enforce: "pre",
     async load(id) {
-      if (!id.endsWith("/artifacts/releases/story-recovered-evidence-v1.json")) return;
+      const jma = id.endsWith("/artifacts/releases/story-jma-replay-v1.json");
+      if (!jma && !id.endsWith("/artifacts/releases/story-recovered-evidence-v1.json")) return;
       const data = await readFile(id);
       if (createHash("sha256").update(data).digest("hex") !==
-          "f3916aefc79edf7607d6514c42a09501b54a9583a390d45e12af40fa5f8aa30a")
+          (jma ? "a207e1da7ffde6ec5682da7e435a382329d4556b008f760c222aa517fd365277" : "f3916aefc79edf7607d6514c42a09501b54a9583a390d45e12af40fa5f8aa30a"))
         throw new Error("Archive summary differs from the reviewed release");
       return data.toString("utf8");
     },

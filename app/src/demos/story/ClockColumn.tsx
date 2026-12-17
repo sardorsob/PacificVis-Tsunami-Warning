@@ -6,6 +6,7 @@ import { clockLabel, hoursMinutes, T_MAX, utcAt, utcDate, utcDayAt } from "./clo
 import { contourColour } from "./palette";
 import { placeName, ReportMark } from "./StoryMap";
 import "./station-replay.css";
+import { ReplayDetails } from "./ReplayDetails";
 
 /** Samples with a raw value in each hour after origin; null where the loaded window does not cover the whole hour. */
 // ponytail: one station's strip, from the record already loaded; an all-station strip would load every record (~33 MB).
@@ -87,6 +88,7 @@ export function StationReplay({ display, t }: { display: ArrivalDisplay; t: numb
       <p className="station-replay__origin">{source === "ntwc" ? "NTWC · USGS origin" : "NCEI · NCEI origin"}</p>
       <dl><ReplayRow label="Latest" marks={replay[source].latest}/><ReplayRow label="Next" marks={replay[source].next}/></dl>
     </div>)}
+    <ReplayDetails display={display} t={t}/>
   </section>;
 }
 /** Every view's kicker: "Pacific · {UTC date of the origin}". */
@@ -120,6 +122,7 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
         {sampleCounts && <p className="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock</p>}
       </>}
     {head && replay && <StationReplay display={replay} t={t}/>}
+    {listed && reported && reported !== "rejected" && <ReplayDetails display={reported} t={t}/> }
     {reported === "rejected"
       ? <p className="story-legend">The reported-times file was rejected, so no published estimates or reported times are shown.</p>
       : reported && <ReportedKey d={reported} open={keyOpen}/>}
