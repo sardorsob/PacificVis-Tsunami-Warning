@@ -1,0 +1,8 @@
+{
+  "clock_hours": "[0,30)",
+  "grid_projection": "Equal Earth / -160, nearest valid cell location; missing cells remain missing",
+  "pixel_size_m": 20000,
+  "roundtrip_m": 1,
+  "minimum_coastal_coverage": 0.8,
+  "minimum_continuous_minutes": 60
+}
