@@ -14,6 +14,32 @@ source-reported times are labelled separately. The app does not validate
 physical arrivals or calculate warning lead time. The continuous NCTR field
 remains unavailable; no contour or image is used as a substitute for it.
 
+## Two ways to read the map
+
+- **Published estimates (8 events).** In Tōhoku, seek to 3 h. The new
+  3 h line is pale blue, while the 1 h and 2 h lines have deepened. Each
+  line stays on its published path. Read the numbers for elapsed hours;
+  the changing blue is not wave height. Lines after 24 h are dashed.
+- **Station reports (41 events).** In Chiniak, seek to 4 h. Amber brackets
+  mark the latest positioned reports, including ties. The panel shows the
+  next reports separately. NTWC uses elapsed time from the USGS origin;
+  NCEI uses its own origin. The UTC clock follows USGS, not NCEI. A point
+  marks a reported time, not a validated onset. An open estimate ring
+  never advances the report list. No path connects stations.
+
+Of the 41, **34** have multiple report times within at least one source.
+The other seven have at most one positioned time per source in the 30-hour
+window. See the [event census](../../../artifacts/eda/story/replay-coverage-v1/report.md)
+and [five-chart comparison](../../../artifacts/eda/story/chart-registration-v1/report.md)
+for coverage and why the atlas does not trace fronts from images.
+
+The white land is a visual mask, not a depth or inundation model. To
+rebuild it, obtain the two Natural Earth land ZIPs pinned in
+[the builder](../../../scripts/story/build_atlas_land.py), place them in
+`data/raw/natural-earth/` and run `python -m scripts.story.build_atlas_land`.
+The 1:110 million land is shared; contour views request 1:50 million detail.
+The map uses Equal Earth centered on 160° W.
+
 ## Explore the recovered records
 
 In **Reported times**, select Ishigaki (3 May 1998). Seven JMA instrument
@@ -142,7 +168,7 @@ is absent. It never silently skips or creates replacement scientific data.
 ## Story view: lens and published clock
 
 `demos.html?view=story` is a full-screen guided view over the same records. A
-Night map of the Pacific shows NOAA/NCEI's published hourly travel-time
+map of the Pacific shows NOAA/NCEI's published hourly travel-time
 contours for 11 March 2011. A fixed lens magnifies the map; the station under it
 opens three panels: its record at the story clock, what supports that record,
 and how to read it. The guided sequence opens with All events (step 0),
@@ -185,8 +211,8 @@ How to read it:
 
 - Contours are **published estimates**: hours after the earthquake, computed by
   NCEI from a point at the epicentre (not the full rupture), first arrival
-  only, no wave height. They are not a station's arrival and not warning time.
-  Hour 0 is equated with the USGS origin, 05:46:24 UTC.
+  wave only, no wave height. They are not a station's arrival and not warning time.
+  Hour 0 is the event's USGS origin (05:46:24 UTC for Tōhoku).
 - The white line on a record is the clock: a time, not an arrival pick. Points
   after it are dimmed, never removed. Records keep station-local heights.
 - Over open ocean the lens names the two nearest published contour hours; it
@@ -198,9 +224,10 @@ Controls: drag or arrow keys move the map under the lens; `[` / `]` change
 station; `+` / `−` zoom; Space plays; the slider seeks. **⇄ Compare** adds a
 pinned second lens (B) and stacks both records on one UTC axis. URL fields
 `t`, `cmp` and `step` (0–9 or `explore`) restore the view on reload and Back.
-While playing, the map tilts into an oblique view and the panels fade; it
-settles flat on pause. With reduced motion there is no tilt, pulse, glide or
-autoplay, and the play button steps one published hour.
+On a wide screen with one lens, the map tilts during playback and settles
+flat on pause. On small screens the lens fades during station replay to
+uncover the coast. With reduced motion there is no tilt, glide or autoplay,
+and the play button steps to the next whole hour.
 
 If the contour layer is missing or fails its checks, the view retains the
 available evidence and labels the layer unavailable. Internal use only: the

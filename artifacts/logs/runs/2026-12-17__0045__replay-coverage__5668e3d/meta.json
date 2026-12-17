@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-17__0045__replay-coverage__5668e3d",
+  "git_sha": "5668e3d2ca565ae137ac4f010f2dc7378a279c54",
+  "selection": "Use existing authorized station reports only. Archived charts passed printed-grid checks, not native-line equivalence. No new contours or model release.",
+  "python": "3.12.13"
+}

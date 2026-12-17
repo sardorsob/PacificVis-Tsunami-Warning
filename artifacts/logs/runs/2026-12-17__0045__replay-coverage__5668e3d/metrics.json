@@ -1,0 +1,10 @@
+{
+  "events": 41,
+  "multi_time_events": 34,
+  "inventory_layers": 21,
+  "charts": 5,
+  "control_picks": 10,
+  "max_symbol_residual_px": 0.5637196909510577,
+  "max_control_distance_px": 12.987270152107294,
+  "new_native_layers": 0
+}
