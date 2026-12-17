@@ -4,7 +4,7 @@ import type { AnyStation, EventEntry, StageGeometry, ViewManifest } from "../typ
 import type { ArrivalMark, MarkKind } from "./arrivals";
 import { hourPaths, labelAnchors, linePath, toSvg, type StoryLayers, type Coastline, type ContourFeature, type Pt } from "./layers";
 import { contourColour } from "./palette";
-import { contourStyle, nextHaloOpacity, pulseWidth } from "./reveal";
+import { contourStyle } from "./reveal";
 import land110 from "./land-110m.svgpath?raw";
 import "./marine.css";
 
@@ -36,7 +36,7 @@ export function pinchView(v: View, from: [Pt, Pt], to: [Pt, Pt], limits: KLimits
 }
 
 export const WORLD_ID = "story-world";
-/** `paths` is hourPaths(contours), computed once by the caller (it also drives the halos). */
+/** `paths` is hourPaths(contours), computed once by the caller. */
 type WorldProps = { coastline: Coastline; contours: ContourFeature[]; paths: Map<number, string>; initialT: number };
 /** The map drawn once in <defs>; the stage and every lens <use> it. Contour styling is updated imperatively by paintContours. */
 export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, initialT }: WorldProps) {
@@ -56,29 +56,33 @@ export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, i
       <stop stopColor="#fffefa"/><stop offset=".65" stopColor="#f3f7f9"/><stop offset="1" stopColor="#e1edf3"/>
     </linearGradient>
     <g id={WORLD_ID}>
-      <path className="story-halo story-halo--next" d="" fill="none" strokeWidth="7" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-      <path className="story-halo story-halo--front" d="" fill="none" strokeWidth="9" strokeOpacity="0.22" strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"/>
       {[...paths].map(([h, d]) => { const s = contourStyle(h, initialT, index.has(h));
-        return <path key={h} className="story-contour" data-h={h} data-index={index.has(h) ? "1" : "0"} d={d} fill="none" stroke={contourColour(h)}
+        return <path key={h} id={`story-hour-${h}`} className="story-contour" data-h={h} data-index={index.has(h) ? "1" : "0"}
+          d={d} fill="none" stroke={s.colour} strokeDasharray={s.late ? "5 3" : undefined}
           strokeOpacity={s.opacity} strokeWidth={s.width} vectorEffect="non-scaling-stroke"/>; })}
+      <path className="story-halo" data-hour={Math.floor(initialT)} d={paths.get(Math.floor(initialT)) ?? ""}
+        strokeDasharray={Math.floor(initialT) > 24 ? "5 3" : undefined} stroke="#60ceff" strokeOpacity=".24" strokeWidth="10" fill="none" vectorEffect="non-scaling-stroke"/>
       <path className="story-land" d={land} data-land={land === land110 ? "110m" : coastline.landScale} fillRule="evenodd" filter="url(#story-land-shadow)"/>
       <path className="story-coast" d={coast} vectorEffect="non-scaling-stroke"/>
     </g>
   </defs>;
 }, (a, b) => a.coastline === b.coastline && a.contours === b.contours && a.paths === b.paths);
 
-/** Per-frame contour styling without React: opacity/width by clock, pulses, front and next halos. */
-export function paintContours(root: ParentNode, t: number, pulses: Map<number, number>, now: number, paths: Map<number, string>): void {
-  root.querySelectorAll<SVGPathElement>(".story-contour").forEach(p => {
-    const h = Number(p.dataset.h), s = contourStyle(h, t, p.dataset.index === "1"), start = pulses.get(h);
-    p.setAttribute("stroke-opacity", start === undefined ? s.opacity.toFixed(3) : "1");
-    p.setAttribute("stroke-width", (start === undefined ? s.width : pulseWidth(s.width, now - start)).toFixed(2));
+/** A soft stroke follows the exact published line. Only change geometry at a clock boundary. */
+export function paintContours(root: ParentNode, t: number): void {
+  const hour = Math.floor(t), halo = root.querySelector<SVGPathElement>(".story-halo");
+  const changed = halo?.dataset.hour !== String(hour);
+  if (changed && halo) {
+    halo.dataset.hour = String(hour);
+    if (hour > 24) halo.setAttribute("stroke-dasharray", "5 3"); else halo.removeAttribute("stroke-dasharray");
+    halo.setAttribute("d", root.querySelector(`#story-hour-${hour}`)?.getAttribute("d") ?? "");
+  }
+  root.querySelectorAll<SVGPathElement>(changed ? ".story-contour" : `#story-hour-${hour}`).forEach(p => {
+    const s = contourStyle(Number(p.dataset.h), t, p.dataset.index === "1");
+    p.setAttribute("stroke", s.colour);
+    p.setAttribute("stroke-opacity", String(s.opacity));
+    p.setAttribute("stroke-width", String(s.width));
   });
-  const front = Math.floor(t), next = front + 1;
-  const f = root.querySelector(".story-halo--front"), n = root.querySelector(".story-halo--next");
-  f?.setAttribute("d", front >= 1 ? paths.get(front) ?? "" : ""); f?.setAttribute("stroke", contourColour(Math.max(1, front)));
-  n?.setAttribute("d", paths.get(next) ?? ""); n?.setAttribute("stroke", contourColour(next)); n?.setAttribute("stroke-opacity", nextHaloOpacity(t).toFixed(3));
 }
 
 /** "record": a records-schema-2 station, which has no station type. */
@@ -106,7 +110,7 @@ export function useStage(manifest: ViewManifest, geometry: StageGeometry | null,
   }, [layers, basemap, geometry]);
   const contours = useMemo(() => layers?.contours ?? [], [layers]);
   const paths = useMemo(() => hourPaths(contours), [contours]);
-  const anchors = useMemo(() => labelAnchors(contours, epicentre), [contours, epicentre]);
+  const anchors = useMemo(() => labelAnchors(contours, epicentre, 400_000, true), [contours, epicentre]);
   return { stationIds, stations, epicentre, coastline, contours, paths, anchors };
 }
 export function star(cx: number, cy: number, outer: number, inner: number): string {
@@ -184,8 +188,8 @@ export function Overlay(props: OverlayProps) {
   return <g className="story-overlay">
     <path d={star(ex, ey, 7, 3)} className="story-epicentre"/>
     {origin && label(ex, ey - 8, origin, true)}
-    {[...anchors].filter(([h]) => h <= t).map(([h, p]) => {
-      const [x, y] = toScreen(view, p); return <g key={h}>{label(x, y, `${h} h`, false, "middle")}</g>; })}
+    {[...anchors].filter(([h]) => h <= t && (h === Math.floor(t) || (h % 3 === 0 && t - h >= 2))).map(([h, p]) => {
+      const [x, y] = toScreen(view, p); return <g key={h}>{label(x, y, `${h} h`, h === Math.floor(t), "middle")}</g>; })}
     {stations.map(s => { const [x, y] = toScreen(view, s.xy), isA = s.id === aId, isB = s.id === bId;
       return <g key={s.id}><Marker s={s} x={x} y={y} size={isA || isB ? 5 : 4} filled={isA || isB} ring={isB ? "var(--story-b)" : undefined}/>
         {(isB || (labelA && isA)) && label(x, y + 4, `${isB ? "B" : "A"} · ${s.name}`, true)}</g>; })}

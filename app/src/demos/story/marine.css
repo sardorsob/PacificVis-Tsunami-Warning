@@ -22,3 +22,7 @@
 .story .story-label--strong {fill:white}
 .story .story-epicentre {stroke:#442e15;stroke-width:1.4}
 .story .story-marker {filter:drop-shadow(0 0 1px #06182a)}
+.story .story-ramp { background:linear-gradient(90deg,#ccf5ff,#5cb7ff); }
+.story--cine .story-overlay .story-label { font-size:15px; font-weight:600; }
+.story .story-report--on:not(.story-report--estimate) { stroke:#041a35; stroke-width:1.5 }
+.story .story-report--estimate.story-report--on { filter:drop-shadow(0 0 1px #03172c) }

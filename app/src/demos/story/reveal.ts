@@ -1,19 +1,10 @@
-/** How a published contour looks at a clock time. Only opacity and width change; no line moves. */
-type Style = { opacity: number; width: number };
-const HIDDEN_OPACITY = 0.055;
-export const PULSE_MS = 900;
-
-const baseOpacity = (hour: number) => (hour <= 24 ? 0.95 : Math.max(0.15, 0.6 - (hour - 24) * 0.03));
-export function contourStyle(hour: number, t: number, isIndex: boolean): Style {
-  const width = isIndex ? 1.7 : 0.8, base = baseOpacity(hour), next = Math.floor(t) + 1;
-  if (hour <= t) return { opacity: base, width };
-  if (hour === next) { const f = t - Math.floor(t); return { opacity: HIDDEN_OPACITY + (base - HIDDEN_OPACITY) * f * f, width }; }
-  return { opacity: HIDDEN_OPACITY, width };
+/** The colour changes with time since a published line was reached, never its location. */
+export function contourStyle(hour: number, t: number, isIndex: boolean) {
+  const age = t - hour, active = age >= 0 && age < 1;
+  const light = active ? 1 - age : 0;
+  const colour = `rgb(${92 + Math.round(112 * light)}, ${183 + Math.round(62 * light)}, 255)`;
+  return {
+    colour, opacity: age < 0 ? 0 : 1, late: hour > 24,
+    width: active ? 2 + 1.25 * light : isIndex ? 1.8 : 1.1,
+  };
 }
-/** Stroke width while an hour pulses after the clock crosses it (ease-out over 0.9 s). */
-export function pulseWidth(base: number, elapsedMs: number): number {
-  const p = Math.min(1, Math.max(0, elapsedMs / PULSE_MS)), e = 1 - (1 - p) ** 2;
-  return base + 4.5 * (1 - e);
-}
-/** Halo on the next hour, proportional to the fraction of the hour elapsed. */
-export const nextHaloOpacity = (t: number) => 0.16 * (t - Math.floor(t));

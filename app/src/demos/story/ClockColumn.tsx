@@ -3,7 +3,7 @@ import type { SliceRecords } from "../slices";
 import type { EventEntry, StationRecords } from "../types";
 import type { ArrivalDisplay } from "./arrivals";
 import { clockLabel, T_MAX, utcAt, utcDate, utcDayAt } from "./clock";
-import { contourColour, RAMP_GRADIENT } from "./palette";
+import { contourColour } from "./palette";
 import { placeName, ReportMark } from "./StoryMap";
 
 /** Samples with a raw value in each hour after origin; null where the loaded window does not cover the whole hour. */
@@ -41,6 +41,7 @@ type ClockColumnProps = {
   lead?: ReactNode; children: ReactNode; alert: ReactNode; className?: string; title?: string; label?: string; head: boolean;
   /** The reported-times file's marks and counts, "rejected", or null while it loads (or when the event has none). */
   reported?: ArrivalDisplay | "rejected" | null;
+  paths?: ReadonlyMap<number, string>;
   /** The key starts open (Station lens folds it, so its station tools fit the column). */
   keyOpen?: boolean;
   /** Who supplied the records (recordProviders), credited at the foot. */
@@ -71,15 +72,14 @@ export const ColumnHead = ({ originUtc, title = "How the published tsunami clock
   <p className="story-kicker">{kicker(originUtc)}</p><h1 className="story-title">{title}</h1></>;
 /** Editorial column: what this is, the clock, a strip tied to the lens, the legend, then step or station controls. */
 export function ClockColumn({ t, entry, stationName, counts, lead, children, alert, className = "", title, label = "Story",
-  head, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
+  head, paths, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
   const sampleCounts = stationName && counts?.some(c => c !== null) ? counts : null;
   const max = sampleCounts ? Math.max(0, ...sampleCounts.map(c => c ?? 0)) : 0, originUtc = entry.origin_time_utc, listed = !!entry.layers;
   return <aside className={`story-column ${className}`} aria-label={label}>
     {head && <ColumnHead originUtc={originUtc} title={title}/>}
     {/* Without listed contours, Notes (in `alert`) says so instead. */}
     {listed && <p className="story-small">NOAA/NCEI travel-time contours, one line per hour after the {utcAt(originUtc, 0)} {placeName(entry.label)} origin.</p>}
-    {/* The colour key sits with the contour map's line, on the ramp the slider's track uses, so it never reads as the samples strip's key. */}
-    {listed && <p className="story-legend"><span className="story-ramp" style={{ background: RAMP_GRADIENT }} aria-hidden="true"/><b>Colour shows the published hour</b>: not wave height, not a reported time, and not when a warning was issued.</p>}
+    {listed && <p className="story-legend"><span className="story-ramp" aria-hidden="true"/><b>Estimated travel time</b>: not wave height, not a reported time, and not when a warning was issued. {t < 1 ? "Blue lines appear at whole hours." : paths?.has(Math.floor(t)) ? `The ${Math.floor(t)} h line starts pale, then deepens. Dashed after 24 h.` : "No line shown for this hour."}</p>}
     {alert}
     {lead}
     <p className="story-bigclock">{clockLabel(t)}</p>
@@ -87,11 +87,11 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
     {stationName && !sampleCounts
       ? <p className="story-small">Sample counts unavailable for {stationName} in this window.</p>
       : <>
-        <p className="story-small"><b>{sampleCounts ? `Samples per hour in ${stationName}'s record` : listed ? "Published hours on the map" : "Hours after the earthquake"}</b>
+        <p className="story-small"><b>{sampleCounts ? `Samples per hour in ${stationName}'s record` : "Hours after the earthquake"}</b>
           {sampleCounts ? ` (busiest hour: ${max})` : ""}</p>
         <Strip counts={sampleCounts} t={t} label={sampleCounts
           ? `Samples per hour after the earthquake in ${stationName}'s record; dashed where the selected window does not cover the full hour`
-          : listed ? "Published contour hours lit up to the clock" : "Hours after the earthquake, lit up to the clock"}/>
+          : "Hours after the earthquake, lit up to the clock"}/>
         {sampleCounts && <p className="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock</p>}
       </>}
     {reported === "rejected"

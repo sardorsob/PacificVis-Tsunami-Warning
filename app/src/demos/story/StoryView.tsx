@@ -477,7 +477,7 @@ export function StoryView(props: StoryViewProps) {
     {resumeTo !== null && <ResumeLink step={resumeTo} onResume={() => dispatch({ type: "resumeStory" })}/>}
     {stations.length > 0 && <StationChips stations={stations} lensStation={lensStation} onPick={id => focusStation(id, id !== lensStation)}/>}
   </>;
-  const column = <ClockColumn t={t} entry={entry} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
+  const column = <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
     lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={lens ? "Station lens" : undefined} head={wide}
     label={lens ? "Station lens" : "Story"} reported={reported} keyOpen={!lens} providers={recordProviders(manifest)}>{extra}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;

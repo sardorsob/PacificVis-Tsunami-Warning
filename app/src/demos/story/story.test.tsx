@@ -218,10 +218,10 @@ describe("story view — clock, legend and compare", () => {
   it("keys the colour with the contour line and its ramp, and the samples strip with its own key (L16)", () => {
     for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
       const html = renderToStaticMarkup(<StoryView {...input({ size })}/>);
-      // The colour key follows the contour map's line, on the ramp the slider's track uses; the strip's key follows the strip.
-      expect(html).toMatch(/one line per hour after the [^<]* origin\.<\/p><p class="story-legend"><span class="story-ramp"[^>]*><\/span><b>Colour shows the published hour<\/b>/);
+      // The colour key follows the contour map's line, using its own blue ramp; the strip's key follows the strip.
+      expect(html).toMatch(/one line per hour after the [^<]* origin\.<\/p><p class="story-legend"><span class="story-ramp"[^>]*><\/span><b>Estimated travel time<\/b>/);
       expect(html).toMatch(/<svg class="story-strip"((?!<\/svg>).)*<\/svg><p class="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock<\/p>/);
-      expect(html.indexOf("Colour shows the published hour")).toBeLessThan(html.indexOf('class="story-strip"'));
+      expect(html.indexOf("Estimated travel time")).toBeLessThan(html.indexOf('class="story-strip"'));
     }
     // Over open ocean the strip shows published hours, not samples: no samples key.
     expect(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>)).not.toContain("Bar height");
@@ -664,7 +664,7 @@ describe("copy sweep v2 (STORYBOARD, 2026-11-14) in every view", () => {
     const record = text(renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })} arrivals={arrivals}/>));
     for (const s of ["The white line is the clock (13:16 UTC); no time is picked from the record.",
       "The published contours near Test station 1617760 are model estimates, not a time reported there.",
-      "Colour shows the published hour: not wave height, not a reported time, and not when a warning was issued.",
+      "Estimated travel time: not wave height, not a reported time, and not when a warning was issued.",
       "computed by NCEI from a point at the epicentre (not the full rupture), for the first wave only, with no wave height.",
       "Reported times are what the sources reported, not validated arrival times; a difference does not say which side is off."]) expect(record).toContain(s);
     expect(text(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>))).toContain(CAVEAT_V2);
@@ -739,7 +739,7 @@ describe("an event with no published contours keeps the clock; a contour bundle 
   });
   it("words the stage without contours: no published clock, contour line, legend or contour credit, and the 1:110m basemap", () => {
     const html = renderToStaticMarkup(<StoryView {...none({ size: { w: 1440, h: 900 } })}/>);
-    for (const text of ["one line per hour", "Colour shows the published hour", "NOAA/NCEI travel-time contours:", "1:50m"]) expect(html).not.toContain(text);
+    for (const text of ["one line per hour", "Estimated travel time", "NOAA/NCEI travel-time contours:", "1:50m"]) expect(html).not.toContain(text);
     expect(html).toContain("Natural Earth 1:110m");
     const origin = renderToStaticMarkup(<StoryView {...none({ at: [-6000, 0] })}/>);
     expect(origin).toContain("USGS origin 05:46:24 UTC · M9.1<"); expect(origin).not.toMatch(/published clock|NOAA\/NCEI/);

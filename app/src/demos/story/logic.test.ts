@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clockLabel, seek, tick, toggle, utcAt, T_MAX } from "./clock";
-import { contourStyle, pulseWidth } from "./reveal";
+import { contourStyle } from "./reveal";
 import { capture, slot } from "./lensMath";
 import type { Pt } from "./layers";
 import { pinchView, placeLabel, toMap, toScreen, type KLimits } from "./StoryMap";
@@ -39,19 +39,22 @@ describe("story clock", () => {
   });
 });
 
-describe("reveal", () => {
-  it("shows passed hours fully and fades in only the next hour", () => {
-    expect(contourStyle(7, 7.5, false).opacity).toBeCloseTo(0.95);
-    expect(contourStyle(8, 7.5, false).opacity).toBeCloseTo(0.055 + (0.95 - 0.055) * 0.25);
-    expect(contourStyle(9, 7.5, false).opacity).toBeCloseTo(0.055);
-    expect(contourStyle(30, 31, false).opacity).toBeCloseTo(0.42);
-    expect(contourStyle(10, 12, true).width).toBe(1.7);
-    expect(contourStyle(11, 12, false).width).toBe(0.8);
+describe("hourly blue reveal", () => {
+  it("never previews the next line or fills a missing hour", () => {
+    expect(contourStyle(1, 0, false).opacity).toBe(0);
+    expect(contourStyle(8, 7.999, false).opacity).toBe(0);
+    expect(contourStyle(7, 8.5, false)).toEqual(contourStyle(7, 15, false));
+    expect(contourStyle(10, 12, true).width).toBeGreaterThan(contourStyle(11, 12, false).width);
+    expect(contourStyle(30, 31, false).late).toBe(true);
+    expect(contourStyle(24, 25, false).late).toBe(false);
   });
-  it("pulses for 0.9 s then settles", () => {
-    expect(pulseWidth(0.8, 0)).toBeCloseTo(5.3);
-    expect(pulseWidth(0.8, 900)).toBeCloseTo(0.8);
-    expect(pulseWidth(0.8, 5000)).toBeCloseTo(0.8);
+  it("resets only the new line, independent of seek order and playback speed", () => {
+    const style = (h: number, t: number) => contourStyle(h, t, false);
+    expect(style(3, 3).colour).toEqual(style(2, 2).colour);
+    expect(style(3, 3).colour).not.toEqual(style(2, 3).colour);
+    expect(style(3, 3.5).colour).not.toEqual(style(3, 3).colour);
+    expect(style(3, 3.5).colour).not.toEqual(style(3, 4).colour);
+    expect(style(3, 3).width).toBeGreaterThan(style(3, 4).width);
   });
 });
 
