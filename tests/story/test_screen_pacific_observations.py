@@ -2,7 +2,23 @@
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from scripts.story import screen_pacific_observations as screen
+
+
+def test_joined_archive_requires_the_complete_pinned_source_group() -> None:
+    a = {"source_id": "a", "sha256": "aa"}
+    b = {"source_id": "b", "sha256": "bb"}
+    entries: dict[str, screen.Record] = {"a": {"source_sha256": "aa"}, "b": {"source_sha256": "bb"}}
+    site: screen.Record = {"source": a, "product": "archive_window"}
+    assert screen.served_ids(site, entries, ["b", "a"]) == {"a"}
+    site["sources"] = [a, b]
+    assert screen.served_ids(site, entries, ["b", "a"]) == {"a", "b"}
+    for invalid in ([a], [a, a], [b, a], [a, dict(b, sha256="other")]):
+        site["sources"] = invalid
+        with pytest.raises(ValueError):
+            screen.served_ids(site, entries, ["a", "b"])
 
 
 def test_duplicate_invalid_and_missing_samples_do_not_fill_support() -> None:

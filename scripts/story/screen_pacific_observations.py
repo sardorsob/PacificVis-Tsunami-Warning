@@ -193,6 +193,23 @@ def raw_receipt(root: Path, raw: Record) -> str:
         return "not_found"
 
 
+def served_ids(site: Record, sources: dict[str, Record], expected: list[str]) -> set[str]:
+    """Older slices expose only their anchor; joined archives must pin the entire group."""
+    anchor = site["source"]
+    if "sources" not in site:
+        return {anchor["source_id"]}
+    members: list[Record] = site["sources"]
+    if (
+        site["product"] != "archive_window"
+        or len(set(expected)) < 2
+        or [m["source_id"] for m in members] != sorted(set(expected))
+        or members[0] != anchor
+        or any(sources[m["source_id"]]["source_sha256"] != m["sha256"] for m in members)
+    ):
+        raise ValueError("Archive provenance differs from the catalog group")
+    return set(expected)
+
+
 def inspect_bundle(
     app_root: Path,
     normalized_root: Path,
@@ -243,23 +260,24 @@ def inspect_bundle(
         actual = list(csv.DictReader(StringIO(gzip.decompress(payload).decode("utf-8"))))
         source_id = site["source"]["source_id"]
         source = source_by_id[source_id]
+        grouped = coverage_by_source[source_id]
+        allowed = served_ids(site, source_by_id, grouped["source_ids"])
         if source["event_id"] != event_id or source["source_sha256"] != site["source"]["sha256"]:
             raise ValueError(f"Station source identity mismatch: {event_id}/{key}")
         if len(actual) != site["rows"] or any(
-            (
+            sample["source_id"] not in allowed
+            or (
                 sample["event_id"],
-                sample["source_id"],
                 sample["station_key"],
                 sample["units"],
                 sample["vertical_datum"],
             )
-            != (event_id, source_id, source["station_key"], site["units"], site["vertical_datum"])
+            != (event_id, source["station_key"], site["units"], site["vertical_datum"])
             for sample in actual
         ):
             raise ValueError(f"Station asset schema/identity mismatch: {event_id}/{key}")
         cadence = int(source["declared_cadence_seconds"])
         qc = record_qc(actual, start, stop, cadence)
-        grouped = coverage_by_source[source_id]
         quality_fields = ("coverage_fraction", "longest_supported_minutes")
         metrics_match = all(
             isclose(float(str(qc[field])), float(site[field]), rel_tol=0, abs_tol=1e-9)
@@ -270,7 +288,7 @@ def inspect_bundle(
             for field in quality_fields
         )
         group_size = len(grouped["source_ids"])
-        # A group may span multiple daily files whereas the app serves one slice.
+        # Recompute full support independently for both old and reconstructed slices.
         pooled = qc
         if group_size > 1:
             combined: list[dict[str, str]] = []
