@@ -75,7 +75,7 @@ export function Arms(props: ArmsProps) {
   const timing = { cursorMs, windowId, productKey };
   const clocks = (s: AnySelection) => arrivals && <ThreeClocks arrivals={arrivals} t={t}
     stations={[{ id: s.station.station_id, name: s.station.name }]}/>;
-  const missing = nearestName === null ? <p className="story-arm__big">No station records are published for this event.</p>
+  const missing = nearestName === null ? <p className="story-arm__big">No station time series are loaded for this event.</p>
     : <><p className="story-arm__big">No station record here</p><p>No instrument measured this water. Nearest record: <b>{nearestName}</b>.</p></>;
   const point = !listed ? <><h2 className="story-arm__h">The clock here</h2>
         <p>{atOrigin ? <>The clock starts here, at the epicentre, at <b>0 h</b> ({utcAt(originUtc, 0)}).</> : "No published travel-time contours are listed for this event."}</p></>

@@ -167,7 +167,7 @@ export function NoRecordsPage(props: StoryViewProps) {
         onAll={() => props.onAllEvents(live())}/></div>
     </header>
     <Notes {...props}/>
-    <div className="story-alert"><p>No station records are published for this event. {name} shows station records; Story and Reported times show
+    <div className="story-alert"><p>No station time series are loaded for this event. {name} shows station records; Story and Reported times show
       this event's reported times.</p>
       <p className="story-step__links"><button type="button" onClick={() => go("story")}>Story</button>
         <button type="button" onClick={() => go("times")}>Reported times</button></p></div>

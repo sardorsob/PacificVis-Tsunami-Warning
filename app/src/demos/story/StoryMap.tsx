@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { isSliceStation } from "../slices";
 import type { AnyStation, EventEntry, StageGeometry, ViewManifest } from "../types";
-import type { ArrivalMark, MarkKind } from "./arrivals";
+import { markReached, stationReplay, type ArrivalMark, type MarkKind } from "./arrivals";
 import { hourPaths, labelAnchors, linePath, toSvg, type StoryLayers, type Coastline, type ContourFeature, type Pt } from "./layers";
 import { contourColour } from "./palette";
 import { contourStyle } from "./reveal";
@@ -170,6 +170,7 @@ type OverlayProps = {
   lenses?: Circle[]; avoid?: Rect[]; width: number; height?: number; labelA?: boolean;
   /** Reported-times marks (arrivalDisplay), over the station markers; reports sharing a place sit side by side, 12 px apart. */
   marks?: ArrivalMark[];
+  reportReplay?: boolean;
   /** The epicentre's label, e.g. "Illapel origin · 22:54 UTC" (originLabel). */
   origin?: string;
 };
@@ -180,6 +181,8 @@ export const originLabel = (label: string, originUtc: string) => `${placeName(la
 /** Screen-space marks: constant size at any zoom. */
 export function Overlay(props: OverlayProps) {
   const { view, stations, epicentre, anchors, t, aId, bId, lenses = [], avoid = [], width, height, labelA = false, marks = [], origin } = props;
+  const replay = props.reportReplay && stationReplay(marks, t);
+  const latest = replay ? [...replay.ntwc.latest, ...replay.ncei.latest] : [];
   const [ex, ey] = toScreen(view, epicentre);
   const label = (x: number, y: number, text: string, strong: boolean, align: "side" | "middle" = "side") => {
     const p = placeLabel(x, y, text, width, lenses, align, avoid, height, strong);
@@ -194,6 +197,12 @@ export function Overlay(props: OverlayProps) {
       return <g key={s.id}><Marker s={s} x={x} y={y} size={isA || isB ? 5 : 4} filled={isA || isB} ring={isB ? "var(--story-b)" : undefined}/>
         {(isB || (labelA && isA)) && label(x, y + 4, `${isB ? "B" : "A"} · ${s.name}`, true)}</g>; })}
     {marks.length > 0 && <g className="story-reports" aria-hidden="true">{marks.map(m => { const [x, y] = toScreen(view, m.xy);
-      return <ReportMark key={m.key} kind={m.kind} minutes={m.minutes} x={x + (m.slot - (m.of - 1) / 2) * 12} y={y} on={t * 60 >= m.minutes}/>; })}</g>}
+      return <ReportMark key={m.key} kind={m.kind} minutes={m.minutes} x={x + (m.slot - (m.of - 1) / 2) * 12} y={y} on={markReached(m, t)}/>; })}</g>}
+    {latest.map(m => {
+      const [x, y] = toScreen(view, m.xy);
+      return <path key={m.key} className="story-latest" aria-hidden="true" fill="none" stroke="#ffce74" strokeWidth="2.5"
+        transform={`translate(${x + (m.slot - (m.of - 1) / 2) * 12} ${y})`}
+        d="M-4 -9H-9V-4M4 -9H9V-4M9 4V9H4M-9 4V9H-4"/>;
+    })}
   </g>;
 }

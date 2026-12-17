@@ -303,7 +303,7 @@ describe("every listed event opens", () => {
     const entry = byId("usp0007jcu"), o = await open(entry), html = stage(entry, o);
     expect([entry.records, entry.layers, o.manifest.stations.length]).toEqual([null, null, 0]);
     expect(html).toContain('story-lens-title__name">Adak epicentre<');
-    expect(html).toContain("No station records are published for this event.");
+    expect(html).toContain("No station time series are loaded for this event.");
     const map = html.slice(html.indexOf('class="story-reports"'));
     expect((map.slice(0, map.indexOf("</g>")).match(/class="story-report /g) ?? []).length).toBeGreaterThan(0);
     expect(html).not.toMatch(playOff);

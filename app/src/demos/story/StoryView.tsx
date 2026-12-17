@@ -6,7 +6,7 @@ import { recordProviders } from "../slices";
 import { arrivalDisplay, shownArrivals, type StoryArrivals } from "./arrivals";
 import { Arms, CAVEAT, kindLabel } from "./Arms";
 import { ClockBar } from "./ClockBar";
-import { ClockColumn, ColumnHead, hourlySamples } from "./ClockColumn";
+import { ClockColumn, ColumnHead, hourlySamples, StationReplay } from "./ClockColumn";
 import { clockLabel, utcAt } from "./clock";
 import { nearestHours, pointBetween, type Coastline, type Pt, type StoryLayers } from "./layers";
 import { B_LENS_MAG, capture, LENS_MAG, placeBLens, type MapCover } from "./lensMath";
@@ -477,8 +477,10 @@ export function StoryView(props: StoryViewProps) {
     {resumeTo !== null && <ResumeLink step={resumeTo} onResume={() => dispatch({ type: "resumeStory" })}/>}
     {stations.length > 0 && <StationChips stations={stations} lensStation={lensStation} onPick={id => focusStation(id, id !== lensStation)}/>}
   </>;
+  const replay = !listed && reported && reported !== "rejected" ? reported : null;
+  const pageTitle = lens ? "Station lens" : replay ? "Reported times at stations" : undefined;
   const column = <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
-    lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={lens ? "Station lens" : undefined} head={wide}
+    lead={wide ? lead : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
     label={lens ? "Station lens" : "Story"} reported={reported} keyOpen={!lens} providers={recordProviders(manifest)}>{extra}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
@@ -521,7 +523,7 @@ export function StoryView(props: StoryViewProps) {
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
     onSwap={canSwap ? swapLenses : undefined}
     styles={{ record: armBox(L.record), support: armBox(L.support, L.bArmBottom), read: L.read }}/>;
-  return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-ocean={ocean ? "1" : "0"}
+  return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-replaying={replay && clock.playing ? "true" : undefined} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={`Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `
@@ -531,7 +533,7 @@ export function StoryView(props: StoryViewProps) {
       onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
       <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
-      <Overlay view={view} stations={stations} epicentre={epicentre} anchors={anchors} t={t} aId={lensStation} width={size.w} height={size.h}
+      <Overlay reportReplay={!listed} view={view} stations={stations} epicentre={epicentre} anchors={anchors} t={t} aId={lensStation} width={size.w} height={size.h}
         lenses={[{ cx: L.cx, cy: L.cy, r: L.r }, ...(bStation ? [{ cx: bSlot[0], cy: bSlot[1], r: L.bR }] : [])]}
         avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - 80 * L.ui, bottom: L.titleBottom }]}
         bId={b?.station.station_id ?? null} marks={reported && reported !== "rejected" ? reported.marks : undefined} origin={originLabel(entry.label, origin)}/>
@@ -558,7 +560,7 @@ export function StoryView(props: StoryViewProps) {
     {wide ? <>{arms}{column}{compare}{bar}</>
       : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}
         onFocusCapture={keepSheetFocusVisible}>
-        <div className="story-sheet__top"><div className="story-sheet__head"><ColumnHead originUtc={origin} title={lens ? "Station lens" : undefined}/></div>
+        <div className="story-sheet__top"><div className="story-sheet__head"><ColumnHead originUtc={origin} title={pageTitle}/></div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
             {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{!lead && views}</div>
         {lead}
@@ -566,7 +568,10 @@ export function StoryView(props: StoryViewProps) {
         {!lens && stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
         {/* Records come straight after the clock: Station lens's compact cards, then its column (strip, keys, station tools) and the event select. */}
-        {lens ? <>{bar}{arms}{column}{compare}</> : <>{bar}{arms}{compare}{column}</>}
+        {bar}
+        {replay && <StationReplay display={replay} t={t}/>}
+        {arms}
+        {lens ? <>{column}{compare}</> : <>{compare}{column}</>}
       </div>}
     {bPlace && <p className="story-sr" id="story-b-location">{bStation?.name}. {bNote}</p>}
     <p className="story-sr" aria-live="polite">{said}</p>

@@ -766,7 +766,7 @@ describe("an event with no records bundle opens on the stage", () => {
   const stage = (extra: Parameters<typeof input>[0] = {}): StoryViewProps => ({ ...input(extra), entry: adak, manifest: none, layers: null, selected: null, pinned: null,
     geometry: { points: [{ id: adak.event_id, x: adak.x!, y: adak.y! }], coastline: [] }, basemap: { parts: [[[0, 0], [1000, 0], [0, 1000], [0, 0]]], closed: [true] },
     state: { ...input(extra).state, ...none.default_state }, params: { ...input(extra).params, at: null }, arrivals, events: [adak, tohoku, illapel] });
-  const NOTE = "No station records are published for this event.";
+  const NOTE = "No station time series are loaded for this event.";
   it("shows the basemap, the epicentre under the lens, the reported marks, the clock and the key, and says it has no records", () => {
     for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
       const html = renderToStaticMarkup(<StoryView {...stage({ size, t: 30 })}/>), map = html.slice(html.indexOf('class="story-reports"'));

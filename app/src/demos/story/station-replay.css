@@ -1,0 +1,12 @@
+.station-replay{border-block-start:1px solid var(--story-line);margin-block:6px 0;padding-block-start:5px;font-size:var(--story-fs-min);line-height:1.3;color:var(--story-muted)}
+.station-replay b,.station-replay__origin{color:var(--story-ink)}
+.station-replay__origin{margin-block-start:4px!important;font-weight:600}
+.station-replay dl,.station-replay dd{margin:0}
+.station-replay__row{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:.35em}
+.station-replay dd{color:var(--story-ink);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.station-replay summary{cursor:pointer}
+.station-replay ul{margin:0;padding-inline-start:1.35em}
+.story-latest{filter:drop-shadow(0 0 1px #02182f) drop-shadow(0 0 2px #02182f);pointer-events:none}
+/* A phone lens can hide most of a coast. Reveal the map while reports play. */
+.story:not(.story--wide)[data-replaying] .story-lens,
+.story:not(.story--wide)[data-replaying] .story-lens-title {opacity:0;pointer-events:none}

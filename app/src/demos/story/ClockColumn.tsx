@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { SliceRecords } from "../slices";
 import type { EventEntry, StationRecords } from "../types";
-import type { ArrivalDisplay } from "./arrivals";
-import { clockLabel, T_MAX, utcAt, utcDate, utcDayAt } from "./clock";
+import { stationReplay, type ArrivalDisplay, type ArrivalMark } from "./arrivals";
+import { clockLabel, hoursMinutes, T_MAX, utcAt, utcDate, utcDayAt } from "./clock";
 import { contourColour } from "./palette";
 import { placeName, ReportMark } from "./StoryMap";
+import "./station-replay.css";
 
 /** Samples with a raw value in each hour after origin; null where the loaded window does not cover the whole hour. */
 // ponytail: one station's strip, from the record already loaded; an all-station strip would load every record (~33 MB).
@@ -40,8 +41,8 @@ type ClockColumnProps = {
   t: number; entry: EventEntry; stationName: string | null; counts: (number | null)[] | null;
   lead?: ReactNode; children: ReactNode; alert: ReactNode; className?: string; title?: string; label?: string; head: boolean;
   /** The reported-times file's marks and counts, "rejected", or null while it loads (or when the event has none). */
-  reported?: ArrivalDisplay | "rejected" | null;
   paths?: ReadonlyMap<number, string>;
+  reported?: ArrivalDisplay | "rejected" | null;
   /** The key starts open (Station lens folds it, so its station tools fit the column). */
   keyOpen?: boolean;
   /** Who supplied the records (recordProviders), credited at the foot. */
@@ -65,6 +66,29 @@ function ReportedKey({ d, open }: { d: ArrivalDisplay; open: boolean }) {
     {hidden.some(Boolean) && <p>{`Listed reports not drawn on the map: ${hidden.filter(Boolean).join(" · ")}.`}</p>}
   </details>;
 }
+const replayName = (m: ArrivalMark) => `${m.label}${m.doubtful ? " (source flags doubtful)" : ""}`;
+function ReplayRow({ label, marks }: { label: "Latest" | "Next"; marks: ArrivalMark[] }) {
+  const [first, ...others] = marks;
+  return <div className="station-replay__row"><dt>{label}</dt><dd>
+    {!first ? (label === "Latest" ? "None yet" : "None left on clock") : others.length === 0 ?
+      <>{hoursMinutes(first.minutes)} · {replayName(first)}</> :
+      <details><summary>{hoursMinutes(first.minutes)} · {marks.length} tied reports</summary>
+        <ul>{marks.map(mark => <li key={mark.key}>{replayName(mark)}</li>)}</ul>
+      </details>}
+  </dd></div>;
+}
+export function StationReplay({ display, t }: { display: ArrivalDisplay; t: number }) {
+  const replay = stationReplay(display.marks, t);
+  const sources = (["ntwc", "ncei"] as const).filter(source => replay[source].latest.length || replay[source].next.length);
+  return <section className="station-replay" aria-label="Station report replay">
+    <p><b>Station report replay</b> · reported times at stations, not a wavefront. Amber brackets mark the latest reports.</p>
+    {sources.length === 0 && <p>No positioned reports on this clock.</p>}
+    {sources.map(source => <div key={source} className="station-replay__source">
+      <p className="station-replay__origin">{source === "ntwc" ? "NTWC · USGS origin" : "NCEI · NCEI origin"}</p>
+      <dl><ReplayRow label="Latest" marks={replay[source].latest}/><ReplayRow label="Next" marks={replay[source].next}/></dl>
+    </div>)}
+  </section>;
+}
 /** Every view's kicker: "Pacific · {UTC date of the origin}". */
 export const kicker = (originUtc: string) => `Pacific · ${utcDate(originUtc)}`;
 /** The page kicker and title: top of the column when wide, top of the sheet otherwise. */
@@ -75,6 +99,7 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
   head, paths, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
   const sampleCounts = stationName && counts?.some(c => c !== null) ? counts : null;
   const max = sampleCounts ? Math.max(0, ...sampleCounts.map(c => c ?? 0)) : 0, originUtc = entry.origin_time_utc, listed = !!entry.layers;
+  const replay = !listed && reported && reported !== "rejected" ? reported : null;
   return <aside className={`story-column ${className}`} aria-label={label}>
     {head && <ColumnHead originUtc={originUtc} title={title}/>}
     {/* Without listed contours, Notes (in `alert`) says so instead. */}
@@ -86,7 +111,7 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
     <p className="story-utc">{utcAt(originUtc, t)} · {utcDayAt(originUtc, t)}</p>
     {stationName && !sampleCounts
       ? <p className="story-small">Sample counts unavailable for {stationName} in this window.</p>
-      : <>
+      : (sampleCounts || !replay) && <>
         <p className="story-small"><b>{sampleCounts ? `Samples per hour in ${stationName}'s record` : "Hours after the earthquake"}</b>
           {sampleCounts ? ` (busiest hour: ${max})` : ""}</p>
         <Strip counts={sampleCounts} t={t} label={sampleCounts
@@ -94,6 +119,7 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
           : "Hours after the earthquake, lit up to the clock"}/>
         {sampleCounts && <p className="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock</p>}
       </>}
+    {head && replay && <StationReplay display={replay} t={t}/>}
     {reported === "rejected"
       ? <p className="story-legend">The reported-times file was rejected, so no published estimates or reported times are shown.</p>
       : reported && <ReportedKey d={reported} open={keyOpen}/>}

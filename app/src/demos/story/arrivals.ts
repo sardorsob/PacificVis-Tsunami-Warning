@@ -100,12 +100,27 @@ export async function loadArrivals(entry: EventEntry, signal?: AbortSignal, requ
 
 export type MarkKind = "estimate" | "ntwc" | "tide" | "deep";
 /** One drawn mark: its place (SVG space), the minutes that light it, and its report's slot among the reports drawn at that place. */
-export type ArrivalMark = { key: string; kind: MarkKind; xy: Pt; minutes: number; slot: number; of: number };
+export type ArrivalMark = { key: string; label: string; kind: MarkKind; xy: Pt; minutes: number; slot: number; of: number; doubtful?: boolean };
 /** What the map and the column show: the drawn marks, the accounting, and listed reports not drawn (no place, before the origin, after 30 h). */
 export type ArrivalDisplay = { marks: ArrivalMark[]; accounting: Accounting; unplaced: number; beforeOrigin: number; afterClock: number };
 const CLOCK_END = T_MAX * 60;
 /** On the app's clock ("Listed but not drawn"): 0 ≤ minutes < 30 h. */
 export const onClock = (m: number | null): m is number => m !== null && m >= 0 && m < CLOCK_END;
+/** Compare in playback hours so a seek to minutes / 60 lands on the report exactly. */
+export const markReached = (mark: ArrivalMark, t: number) => mark.minutes / 60 <= t;
+type ReplayGroup = { latest: ArrivalMark[]; next: ArrivalMark[] };
+/** Bracket the playback cursor separately on each source's elapsed scale. Never convert NCEI to USGS UTC. */
+export function stationReplay(marks: readonly ArrivalMark[], t: number): { ntwc: ReplayGroup; ncei: ReplayGroup } {
+  const replay: ReturnType<typeof stationReplay> = { ntwc: { latest: [], next: [] }, ncei: { latest: [], next: [] } };
+  for (const mark of marks) {
+    if (mark.kind === "estimate" || !onClock(mark.minutes)) continue;
+    const group = replay[mark.kind === "ntwc" ? "ntwc" : "ncei"], reached = markReached(mark, t);
+    const key = reached ? "latest" : "next", current = group[key][0];
+    if (!current || (reached ? mark.minutes > current.minutes : mark.minutes < current.minutes)) group[key] = [mark];
+    else if (mark.minutes === current.minutes) group[key].push(mark);
+  }
+  return replay;
+}
 /** A reported time's mark: NTWC dot, NCEI tide-gauge square or deep-ocean triangle. */
 export const markKind = (r: Report): MarkKind => r.source === "ntwc" ? "ntwc" : r.gauge_kind === "deep_ocean_gauge" ? "deep" : "tide";
 /** Both display permissions; without them nothing from the file is shown. */
@@ -152,7 +167,7 @@ export function arrivalDisplay(a: StoryArrivals): ArrivalDisplay {
     const times=[r.estimate_minutes,r.reported_minutes].filter(m=>m!==null);if(times.some(m=>m<0))beforeOrigin++;if(times.some(m=>m>=CLOCK_END))afterClock++;
     const dot=markKind(r),site=r.site_id;
     const own=([["estimate",r.estimate_minutes],[dot,r.reported_minutes]] as [MarkKind,number|null][]).filter(([,m])=>onClock(m))
-      .map(([kind,m])=>({key:`${r.report_id}:${kind}`,kind,xy:xy.get(site)!,minutes:m!}));
+      .map(([kind,m])=>({key:`${r.report_id}:${kind}`,label:r.place_text,kind,xy:xy.get(site)!,minutes:m!,doubtful:r.source_flags.includes("doubtful")}));
     if(allowed&&own.length)at.set(site,[...(at.get(site)??[]),own]);
   }
   const marks=[...at.values()].flatMap(group=>group.flatMap((own,slot)=>own.map(m=>({...m,slot,of:group.length}))));
