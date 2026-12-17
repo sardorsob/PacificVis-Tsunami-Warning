@@ -6,8 +6,8 @@ import type { MapStation } from "./StoryMap";
 
 const west: MapStation = { id: "w", name: "West Harbor, Region", xy: [-945_000, 90_000], type: "record" };
 const east: MapStation = { id: "e", name: "East Harbor, Region", xy: [-840_000, 125_000], type: "record" };
-const render = (primary: MapStation, secondary: MapStation, zoom = 1, contours: ContourFeature[] = []) => renderToStaticMarkup(<PairMap
-  primary={primary} secondary={secondary} zoom={zoom} t={2} svgRef={{ current: null }} onSwap={() => {}}
+const render = (primary: MapStation, secondary: MapStation, zoom = 1, contours: ContourFeature[] = [], t = 2) => renderToStaticMarkup(<PairMap
+  primary={primary} secondary={secondary} zoom={zoom} t={t} svgRef={{ current: null }} onSwap={() => {}}
   stage={{ stations: [primary, secondary], stationIds: [primary.id, secondary.id], epicentre: [0, 0],
     coastline: { parts: [], closed: [] }, contours, paths: hourPaths(contours), anchors: new Map() }}
 />);
@@ -49,7 +49,9 @@ describe("paired station insets", () => {
   });
 
   it("labels only real published contour crossings and shares the clock-linked world", () => {
-    const html = render(west, east, 1, [{ hours: 7, index: false, parts: [[[-900_000, -900_000], [-900_000, 900_000]]] }]);
+    const contours: ContourFeature[] = [{ hours: 7, index: false, parts: [[[-900_000, -900_000], [-900_000, 900_000]]] }];
+    expect(render(west, east, 1, contours)).not.toContain("pair-map__hour");
+    const html = render(west, east, 1, contours, 7);
     expect(html).toMatch(/class="pair-map__hour".*>7 h<\/text>/);
     expect(html).toContain('class="story-contour" data-h="7"');
     expect(html.match(/href="#story-world"/g)).toHaveLength(3);

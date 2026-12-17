@@ -62,11 +62,12 @@ export function PairMap({ stage, svgRef, t, primary, secondary, zoom, onSwap }: 
   const angle = Math.atan2(dy, dx) * 180 / Math.PI;
 
   // Each hour label belongs to an actual contour crossing; never infer an hour between paths.
+  const elapsed = Math.floor(t);
   const labels = useMemo(() => {
     const y = compact ? 47 : h * .2, my = (y - view.ty) / k, seen = new Set<number>();
     const result: { hour: number; x: number; y: number }[] = [];
     for (const { hours, parts } of stage.contours) for (const part of parts) {
-      if (seen.has(hours)) continue;
+      if (hours > elapsed || seen.has(hours)) continue;
       for (let i = 1; i < part.length; i++) {
         const [ax, ay] = part[i - 1], [bx, by] = part[i];
         if ((ay <= my) === (by <= my)) continue;
@@ -80,7 +81,7 @@ export function PairMap({ stage, svgRef, t, primary, secondary, zoom, onSwap }: 
       }
     }
     return result;
-  }, [compact, h, insets, k, stage.contours, thickness, view.tx, view.ty, w]);
+  }, [compact, elapsed, h, insets, k, stage.contours, thickness, view.tx, view.ty, w]);
 
   // Keyboard/AT clicks work natively, but a pointer drag or cancellation must not swap.
   const press = useRef<{ id: number; x: number; y: number; cancelled: boolean } | null>(null);
