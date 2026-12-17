@@ -1,10 +1,10 @@
 # Descriptive station demos
 
-The demo opens on **All events**. Choose an event to explore **Reported
-times**, **Paired** station records or the **Station lens**, depending on
-what the sources provide. **Story** follows Tōhoku and ends with Illapel and
-the event list. This is an internal research demo, not an operational
-warning interface.
+The demo opens on **All events**. Choose an earthquake and select **Open this
+event** to explore the Pacific map. **Explore** brings the clock, lenses and
+station records together. **Paired** gives two records more room, and
+**Reported times** lists the source reports. **Take the tour** is optional.
+This is an internal research demo, not an operational warning interface.
 
 The local index has 49 events with reported-times files, 14 with station
 records and eight with published travel-time contours. The Tōhoku records
@@ -123,9 +123,10 @@ python -m http.server 4177 --bind 127.0.0.1 --directory app/dist/samples
 ```
 
 Open [All events](http://127.0.0.1:4177/demos.html),
-[the guided map](http://127.0.0.1:4177/demos.html?view=story),
-[paired records](http://127.0.0.1:4177/demos.html?view=paired) or
-[the station lens](http://127.0.0.1:4177/demos.html?view=radial).
+[Explore](http://127.0.0.1:4177/demos.html?view=explore),
+[Paired](http://127.0.0.1:4177/demos.html?view=paired),
+[Reported times](http://127.0.0.1:4177/demos.html?view=times) or
+[the tour](http://127.0.0.1:4177/demos.html?view=events&step=0).
 Only the built sample/demo directory is served. Do not serve the repository,
 raw cache or processed-data root. Stop the server with Ctrl+C.
 
@@ -147,8 +148,9 @@ is absent. It never silently skips or creates replacement scientific data.
   their state (`view`, `event`, `selected`, `pinned`, `window`, `product`, `t`,
   `cmp`, `step`, `at`, `z`, `from`) and restores it on reload and Back at any
   screen size. Switching views keeps the moment: Back returns to it.
-- The station lens always rests on a station; a move over open ocean glides on
-  to the nearest one. It never estimates values over empty ocean.
+- Move the lens over open water to inspect the map without a station A trace.
+  A pinned B stays visible during comparison. The map never fills open water
+  with measurements from the nearest instrument.
 - Traces use actual points, UTC x-axes and station-local y-scales. Coastal level,
   DART water column and retrospective publisher residual/fitted products are
   not interchangeable amplitudes. Unavailable products are not substituted.
@@ -165,15 +167,18 @@ is absent. It never silently skips or creates replacement scientific data.
   and returns focus to its invoking control. No hover, drag, sound or animation
   is required to read the evidence.
 
-## Story view: lens and published clock
+## Explore: lenses and the published clock
 
-`demos.html?view=story` is a full-screen guided view over the same records. A
-map of the Pacific shows NOAA/NCEI's published hourly travel-time
-contours for 11 March 2011. A fixed lens magnifies the map; the station under it
-opens three panels: its record at the story clock, what supports that record,
-and how to read it. The guided sequence opens with All events (step 0),
-follows Tōhoku (steps 1–7), visits Illapel (step 8), and returns to All events
-(step 9). Free exploration opens all controls.
+The Tōhoku map shows NOAA/NCEI's published hourly travel-time contours for
+11 March 2011. Select a station or move the map under the lens to see the
+station's record, coverage and sources. Where available, nearby contour labels
+give context for the location, not a station measurement.
+
+**Take the tour** starts from the full event list (step 0), follows Tōhoku
+(steps 1–7), visits Illapel (step 8) and returns to All events (step 9).
+Use Back to return to the previous selection or filter. Old `view=story` and
+`view=radial` links still work. A saved Station lens link with a pinned
+reference opens both cards; explicit guided Story links retain their step.
 
 Build the companion map-layers bundle once (it does not change the records
 bundle), then build and serve as above:
@@ -185,7 +190,7 @@ uv run python scripts/story/build_map_layers.py \
   --config config/story-map-layers.toml
 ```
 
-Open [the story](http://127.0.0.1:4177/demos.html?view=story). The layers
+Open [Explore](http://127.0.0.1:4177/demos.html?view=explore). The layers
 contract is in [story-map-layers.md](../../../docs/data/story-map-layers.md).
 
 ### Events index
@@ -205,7 +210,7 @@ Paired and Reported times) pushes one history entry and opens the new event on
 its own defaults, keeping the view where it can and the clock. An event with
 `layers: null` keeps the clock and says no contours are listed; one with
 `records: null` opens on the stage at its epicentre with its reported times,
-and Paired and Station lens say it has no station records.
+and Paired explains that no station series is loaded.
 
 How to read it:
 
@@ -215,14 +220,16 @@ How to read it:
   Hour 0 is the event's USGS origin (05:46:24 UTC for Tōhoku).
 - The white line on a record is the clock: a time, not an arrival pick. Points
   after it are dimmed, never removed. Records keep station-local heights.
-- Over open ocean the lens names the two nearest published contour hours; it
+- The lens names the nearest published contour hour and its closer adjacent hour when available. It
   never interpolates a time or substitutes the nearest station.
-- The loaded records cover 11 March UTC (to about +18 h). Later clock times
-  say "No record loaded for this time" (backlog DEF-01).
+- The Tōhoku common-day window covers 11 March UTC (to about +18 h).
+  Later clock times say "No record loaded for this time".
 
 Controls: drag or arrow keys move the map under the lens; `[` / `]` change
-station; `+` / `−` zoom; Space plays; the slider seeks. **⇄ Compare** adds a
-pinned second lens (B) and stacks both records on one UTC axis. URL fields
+station; `+` / `−` zoom; Space plays; the slider seeks. Choose **B** or select **⇄ Compare** to
+open a second lens and record card. Tap B or choose **Make primary** to
+swap the stations without changing the clock. A labeled inset indicates
+when B cannot sit over its station. Heights keep separate scales. URL fields
 `t`, `cmp` and `step` (0–9 or `explore`) restore the view on reload and Back.
 On a wide screen with one lens, the map tilts during playback and settles
 flat on pause. On small screens the lens fades during station replay to
@@ -248,10 +255,8 @@ uncompressed export is about 33.7 MB; DART 46411 alone is about 24.7 MB. Its ful
 109,422-row record is retained, not downsampled. Desktop rendering was checked,
 but real-phone memory, network and rendering performance are unmeasured.
 
-Layouts are unit-tested for the Story and Station lens at 360×640, 390×844,
-568×320, 667×375, 768×1024, 1024×768, 1280×800 and 1440×900, and checked in a
-browser at the six main sizes; Paired is a responsive page checked at 1440×900
-and 390×844. Station controls, keyboard map/target activation, pin/clear,
+Explore was checked in a desktop browser at 1440×900 and 1280×720 and
+with a 390×844 phone viewport. Station controls, keyboard map/target activation, pin/clear,
 product/window changes, history, retries, paging, zero/blank/off-grid/QC rows and
 focus return were exercised. These checks are not a participant usability study
 or screen-reader certification. Native dialog boundary traversal into browser
