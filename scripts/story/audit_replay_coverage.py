@@ -10,7 +10,7 @@ from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[2]
 STORY = ROOT / "artifacts/eda/story"
-INDEX_SHA256 = "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc"
+INDEX_SHA256 = "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986"
 INPUTS = {
     "contour-coverage/2026-12-16__1704__contour-coverage__84125d5/recovery.csv":
         "2aa6582ee4730d22a092953e51b0299245313ac70c833a53cd0bb93bbc9e41ce",

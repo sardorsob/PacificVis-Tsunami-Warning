@@ -133,7 +133,7 @@ export function SliceEvidencePanel({ manifest, station, records, onClose }: Slic
   const { dialog, close } = useModal();
   const titleId = useId(), descriptionId = useId(), identity = station.station_id, w = manifest.window;
   const [position, setPosition] = useState({ identity, page: 1 });
-  const page = evidencePage(records.rows, position.page, position.identity, identity), url = safeSourceUrl(station.source.url);
+  const page = evidencePage(records.rows, position.page, position.identity, identity);
   const label = `${SLICE_PRODUCT_LABEL[station.product]} (${station.units})`, offset = page.start + 1;
   useEffect(() => setPosition({ identity, page: 1 }), [identity]);
   return <dialog ref={dialog} className="evidence-panel" aria-labelledby={titleId} aria-describedby={descriptionId} onCancel={event => { event.preventDefault(); onClose(); }}>
@@ -163,9 +163,15 @@ export function SliceEvidencePanel({ manifest, station, records, onClose }: Slic
           ["Product", SLICE_PRODUCT_LABEL[station.product]], ["Units", station.units], ["Vertical datum", station.vertical_datum],
           ["Coverage of the display window", `${(station.coverage_fraction * 100).toFixed(1)}% (fraction ${station.coverage_fraction})`], ["Coverage rule", station.coverage_rule_id],
           ["Longest supported stretch (minutes)", station.longest_supported_minutes.toLocaleString("en-US")], ["Rows", station.rows.toLocaleString("en-US")],
-          ["Source ID", station.source.source_id], ["Source SHA256", station.source.sha256], ["Bundle", manifest.bundle_id], ["Evidence state", manifest.evidence_state],
+          ["Bundle", manifest.bundle_id], ["Evidence state", manifest.evidence_state],
         ]} />
-        <p>{url ? <a href={url} target="_blank" rel="noopener noreferrer">Open the source file (new tab)</a> : "Source link unavailable"}.</p>
+        {(station.sources ?? [station.source]).map(file => {
+          const link = file.url && safeSourceUrl(file.url);
+          return <div key={file.source_id}>
+            <Metadata entries={[["Source ID", file.source_id], ["Source SHA256", file.sha256]]} />
+            <p>{link ? <a href={link} target="_blank" rel="noopener noreferrer">Open the source file (new tab)</a> : "Source link unavailable"}.</p>
+          </div>;
+        })}
         <p>The source hash is a provenance fingerprint, not proof of scientific validity. Bundle integrity is relative to its local manifest, not a signature against whole-manifest replacement.</p>
       </section>
     </div>

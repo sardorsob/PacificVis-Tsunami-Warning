@@ -14,9 +14,10 @@ const SAFE_ID = /^[a-zA-Z0-9_-]+$/;
 const DECIMAL = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 const HOUR = 3_600_000_000n; // microseconds, as utcMicros returns
 
+type SliceSource = { source_id: string; sha256: string; url: string | null };
 export type SliceStation = {
   station_id: string; display_station_key: string; name: string; product: (typeof SLICE_PRODUCTS)[number]; latitude: number; longitude: number;
-  units: "m"; vertical_datum: "STND" | "MLLW" | "unknown"; source: { source_id: string; sha256: string; url: string | null };
+  units: "m"; vertical_datum: "STND" | "MLLW" | "unknown"; source: SliceSource; sources?: SliceSource[];
   coverage_fraction: number; longest_supported_minutes: number; coverage_rule_id: string; rows: number;
 };
 export type SliceManifest = Pick<DemoManifest,"bundle_id" | "event" | "release" | "input_fingerprints" | "config_sha256"> & {
@@ -53,7 +54,7 @@ export function validateSliceManifest(input: unknown, entry: EventEntry): SliceM
   requireValue(w.id==="display"&&w.label==="6 hours before to 30 hours after the origin"&&utcMicros(w.start_utc)===origin-6n*HOUR&&utcMicros(w.end_utc_exclusive)===origin+30n*HOUR,"display window mismatch");
   const stations=array(m.stations).map(object); requireValue(stations.length>0,"station cohort mismatch");
   stations.forEach((s,i)=>{
-    keys(s,["station_id","display_station_key","name","product","latitude","longitude","units","vertical_datum","source","coverage_fraction","longest_supported_minutes","coverage_rule_id","rows"]);
+    keys(s,["station_id","display_station_key","name","product","latitude","longitude","units","vertical_datum","source",...("sources" in s ? ["sources"] : []),"coverage_fraction","longest_supported_minutes","coverage_rule_id","rows"]);
     // Strictly ascending (unique) ASCII ids, so string order is code-point order.
     text(s.station_id); requireValue(SAFE_ID.test(s.station_id)&&(i===0||String(stations[i-1].station_id)<s.station_id),"station order or duplicate station");
     requireValue(s.display_station_key===`coops:${s.station_id}`,"display station key mismatch");
@@ -61,6 +62,16 @@ export function validateSliceManifest(input: unknown, entry: EventEntry): SliceM
     requireValue(s.units==="m","station units mismatch"); oneOf(s.vertical_datum,["STND","MLLW","unknown"]);
     const source=object(s.source); keys(source,["source_id","sha256","url"]); text(source.source_id); hash(source.sha256);
     requireValue(source.url===null||typeof source.url==="string"&&safeSourceUrl(source.url)!==null,"unsafe source URL");
+    if ("sources" in s) {
+      const members=array(s.sources).map(object);
+      requireValue(s.product==="archive_window"&&members.length>=2,"invalid archive group");
+      members.forEach((m,j)=>{
+        keys(m,["source_id","sha256","url"]); text(m.source_id); hash(m.sha256);
+        requireValue(m.url===null||typeof m.url==="string"&&safeSourceUrl(m.url)!==null,"unsafe source URL");
+        requireValue(j===0 ? m.source_id===source.source_id&&m.sha256===source.sha256&&m.url===source.url
+          : String(members[j-1].source_id)<m.source_id,"archive source mismatch");
+      });
+    }
     finite(s.coverage_fraction); finite(s.longest_supported_minutes); text(s.coverage_rule_id); count(s.rows);
     requireValue(s.coverage_fraction>=0&&s.coverage_fraction<=1&&s.longest_supported_minutes>=0,"invalid coverage");
   });
@@ -101,14 +112,20 @@ export async function decodeSliceStation(bytes: ArrayBuffer, station: SliceStati
   const start=utcMicros(manifest.window.start_utc), end=utcMicros(manifest.window.end_utc_exclusive);
   const counts={rows:lines.length,blank:0,duplicates_dropped:0,outside_window:0,backward_steps:0}, segments: SlicePoint[][]=[], seen=new Set<bigint>();
   let segment: SlicePoint[] | null=null, previous: bigint | null=null;
+  const members=new Set((station.sources??[station.source]).map(m=>m.source_id));
+  let priorSource="", identity: string|undefined;
   const rows=lines.map(cells=>{
     requireValue(cells.length===SLICE_COLUMNS.length,"station row width mismatch");
     const [event_id,source_id,station_key,sensor,timestamp_utc,value,value_state,timestamp_state,duplicate,units,vertical_datum,qc_state,qc_text]=cells;
     requireValue(event_id===manifest.event.event_id,"row event identity mismatch");
-    requireValue(source_id===station.source.source_id,"row source identity mismatch");
+    requireValue(members.has(source_id),"row source identity mismatch");
     // CO-OPS files name the station; archived NTWC day files carry the NTWC code instead.
     requireValue(coops?station_key===`coops-${station.station_id}`:/^ntwc-[a-z0-9]+$/.test(station_key),"row station key mismatch");
     requireValue(units===station.units&&datums.includes(vertical_datum),"row units or datum mismatch");
+    if (station.sources) {
+      identity??=JSON.stringify([station_key,sensor]);
+      requireValue(identity===JSON.stringify([station_key,sensor]),"archive identity mismatch");
+    }
     text(sensor); const stamp=utcMicros(timestamp_utc);
     oneOf(value_state,["finite_numeric","blank"]); oneOf(timestamp_state,TIMESTAMP_STATES); oneOf(duplicate,["True","False"]); oneOf(qc_state,["provided","not_provided"]);
     const blank=value_state==="blank", numeric_value=blank?null:Number(value);
@@ -123,6 +140,8 @@ export async function decodeSliceStation(bytes: ArrayBuffer, station: SliceStati
     else if (stamp<start||stamp>=end) counts.outside_window++;
     else {
       if (previous!==null&&stamp<previous) { counts.backward_steps++; segment=null; }
+      if (!coops&&(priorSource!==source_id||previous!==null&&stamp-previous>60000000n)) segment=null;
+      priorSource=source_id;
       if (!segment) segments.push(segment=[]);
       segment.push({t:Number(stamp)/1000,v:numeric_value!}); previous=stamp;
     }

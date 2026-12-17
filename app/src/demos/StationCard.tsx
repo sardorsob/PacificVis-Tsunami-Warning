@@ -32,7 +32,7 @@ export function StationCard({ selection, role, windowId, productKey, cursorMs, c
     {cursorMs !== undefined && <ClockNote s={selection} windowId={windowId} cursorMs={cursorMs}/>}
     <SupportView station={selection.station} records={selection.records!} windowId={windowId} productKey={productKey} cursorMs={cursorMs} compact={compact}/>
   </>;
-  const source = isSlice(selection) ? <p>{selection.station.units} · vertical datum {selection.station.vertical_datum} · source {selection.station.source.source_id}.
+  const source = isSlice(selection) ? <p>{selection.station.units} · vertical datum {selection.station.vertical_datum} · {selection.station.sources ? `${selection.station.sources.length} archive files (see Rows & sources)` : `source ${selection.station.source.source_id}`}.
     Plotted in UTC; source QC retained and never used to filter.</p> : <>
     <p>Source: {selection.station.source.publisher} · {selection.station.source.title}</p>
     <p>Source time basis: {selection.station.time_basis}; verified observations plotted in UTC. Vertical datum: {selection.station.vertical_reference}; horizontal datum:
@@ -54,7 +54,7 @@ export function StationCard({ selection, role, windowId, productKey, cursorMs, c
       : <p className="story-card__loading" role="status">Loading and verifying {station.name} records…</p>}
     <footer className="story-card__source">
       {!compact && source}
-      <div>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{isSlice(selection) ? "Source file ↗" : "Publisher record ↗"}</a> : <span>Source link unavailable; provenance retained.</span>}
+      <div>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{isSlice(selection) ? selection.station.sources ? "First file ↗" : "Source file ↗" : "Publisher record ↗"}</a> : <span>Source link unavailable; provenance retained.</span>}
         <button type="button" aria-label={`Rows & sources: ${station.name}`} disabled={!ready} onClick={() => onOpenEvidence(station.station_id)}>
           Rows &amp; sources</button>{more}</div>
     </footer>

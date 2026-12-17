@@ -41,7 +41,7 @@ from scripts.story.benchmark_bathymetry import (  # noqa: E402
 EVENT_DIR = Path("data/raw/arrival-recovery/ncei-event-metadata-v1")
 CONTOUR_DIR = Path("data/raw/ncei/contours-v1")
 USGS_DIR = Path("data/raw/usgs/screen-v1")
-APP_SHA = "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc"
+APP_SHA = "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986"
 NOAA_SERVICE = "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/events"
 LAYER_SERVICE = "https://gis.ngdc.noaa.gov/arcgis/rest/services/ttt_contours/MapServer"
 
