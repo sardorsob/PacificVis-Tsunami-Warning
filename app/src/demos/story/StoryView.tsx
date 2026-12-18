@@ -106,7 +106,11 @@ export function StoryView(props: StoryViewProps) {
   const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = useStage(manifest, geometry, layers, props.basemap, props.entry);
   const b = params.compare ? props.pinned : null;
   const bStation = b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
-  const L = layoutFor(size.w, size.h, 420, panelBottom, !!bStation), motionOK = !reducedMotion();
+  const simulationAvailable = params.step === "explore" && availableSimulation(eventId);
+  const simulating = simulationAvailable && (props.simulationMode ?? true);
+  const layout = layoutFor(size.w, size.h, 420, panelBottom, !!bStation), motionOK = !reducedMotion();
+  // Keep more of the modeled front visible around the phone lens; the title stays at its normal height.
+  const L = simulating && layout.mode === "narrow" ? { ...layout, r: Math.min(layout.r, 53) } : layout;
   const [mapCovers, setMapCovers] = useState<MapCover[]>([]);
   const between = useMemo(() => { const a = anchors.get(10); return a ? pointBetween(contours, a, 11) : null; }, [anchors, contours]);
   const reported = useMemo(() => props.arrivals && props.arrivals !== "rejected" ? arrivalDisplay(props.arrivals) : props.arrivals ?? null, [props.arrivals]);
@@ -120,8 +124,6 @@ export function StoryView(props: StoryViewProps) {
   const navRef = useRef(nav); navRef.current = nav;
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
   const stepNow = stepOn(params.step, eventId, "story");
-  const simulationAvailable = params.step === "explore" && availableSimulation(eventId);
-  const simulating = simulationAvailable && (props.simulationMode ?? true);
   const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK);
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
   const stepTarget = ({ lens }: StoryStep): Pt | null => "station" in lens ? stations.find(x => x.id === lens.station)?.xy ?? null
@@ -438,7 +440,7 @@ export function StoryView(props: StoryViewProps) {
     [ocean, aSel?.records, state.windowId, origin]);
   const title = simulating ? {
     name: atOrigin ? `${placeName(entry.label)} epicentre` : ocean ? "Open ocean" : lensMeta!.name,
-    sub: atOrigin ? `USGS location · M${magnitudeText(entry.magnitude)}` : ocean ? "Zoomed map view" : kindLabel(lensMeta!),
+    sub: atOrigin ? `USGS location · M${magnitudeText(entry.magnitude)}` : ocean ? "Zoomed map view" : "Station location",
   } : atOrigin ? { name: `${placeName(entry.label)} epicentre`, sub: `USGS origin ${origin.slice(11, 19)} UTC · M${magnitudeText(entry.magnitude)}${listed ? " · the published clock starts here" : ""}` }
     : ocean ? { name: "Open Pacific", sub: reading ? `nearest published contours: ${reading.a} h and ${reading.b} h`
       : clockOff ? "contour layer unavailable" : listed ? "no published contour nearby" : "no published contours for this event" }

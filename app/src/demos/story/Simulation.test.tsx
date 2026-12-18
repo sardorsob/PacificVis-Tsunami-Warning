@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
-import { noRecordsView } from "../slices";
+import { noRecordsView, sliceView, type SliceStation } from "../slices";
 import type { EventEntry } from "../types";
 import { afterSimulationFrame, availableSimulation, SimulationControls, simulationFromEntry, simulationHistory, stationLink } from "./Simulation";
 import { StoryView, type StoryViewProps } from "./StoryView";
@@ -67,6 +67,7 @@ it("opens only one clock and keeps both map modes reachable on desktop and mobil
     evidenceOpen: false, issues: [], onDismissIssues: noop, onState: noop, entry, events: [entry], onEvent: noop, onAllEvents: noop,
   };
   vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [entry.event_id]);
+  const lensRadius = (html: string) => Number(html.match(/id="story-lens-a"><circle [^>]* r="([^"]+)"/)?.[1]);
   for (const initialSize of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
     const model = renderToStaticMarkup(<StoryView {...props} initialSize={initialSize}/>);
     expect(model).toContain('aria-pressed="true">Simulation');
@@ -79,5 +80,24 @@ it("opens only one clock and keeps both map modes reachable on desktop and mobil
     expect(linked).toContain('aria-pressed="true">Station reports');
     expect(linked).toContain('aria-label="Story clock"');
     expect(linked).not.toContain('aria-label="Simulation playback"');
+    expect(lensRadius(model)).toBe(initialSize.w === 390 ? 53 : lensRadius(linked));
+    expect(lensRadius(linked)).toBeCloseTo(initialSize.w === 390 ? 81.9 : 108);
+    expect(model.match(/class="story-lens-title" style="[^"]+"/)?.[0]).toBe(linked.match(/class="story-lens-title" style="[^"]+"/)?.[0]);
   }
+
+  const station: SliceStation = { station_id: "1", display_station_key: "coops:1", name: "Test pier", product: "one_minute_water_level",
+    latitude: -3, longitude: 142, units: "m", vertical_datum: "unknown", source: { source_id: "test", sha256: "0".repeat(64), url: null },
+    coverage_fraction: 1, longest_supported_minutes: 60, coverage_rule_id: "test", rows: 60 };
+  const withStation = sliceView({ event: manifest.event, bundle_id: "test", schema_version: "2", exporter_version: "1",
+    evidence_state: "internal_descriptive_only", release: { release_id: "test", arrival_comparison_allowed: false, physical_arrival_records_released: 0,
+      continuous_nctr_field: "blocked_no_proxy", allowed_uses: [], prohibited_uses: [] },
+    window: { id: "display", label: "Test window", start_utc: entry.origin_time_utc, end_utc_exclusive: "1998-07-18T11:00:00Z" },
+    default_station_id: station.station_id, stations: [station], assets: [], geometry_path: "geometry.json", input_fingerprints: [],
+    config_sha256: "0".repeat(64), accounting: { station_count: 1, rows: 60 } });
+  const stationModel = renderToStaticMarkup(<StoryView {...props} manifest={withStation} state={{ view: "story", ...withStation.default_state }}
+    geometry={{ points: [{ id: entry.event_id, x: 0, y: 0 }, { id: station.station_id, x: 1e6, y: 0 }], coastline: [] }}
+    initialSize={{ w: 390, h: 844 }}/>);
+  expect(stationModel).toContain('class="story-lens-title__name">Test pier');
+  expect(stationModel).toContain('class="story-label story-label--strong">Test pier</text>');
+  expect(stationModel).toContain('class="story-lens-title__sub">Station location');
 });
