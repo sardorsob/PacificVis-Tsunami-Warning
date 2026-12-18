@@ -19,6 +19,7 @@ import { Z_MAX, Z_MIN, type StoryParams } from "./url";
 import { reducedMotion, useStoryClock } from "./useStoryClock";
 import { StationTools } from "./StationTools";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
+import { availableSimulation, SimulationControls, SimulationLegend, SimulationSwitch, useSimulationPlayback } from "./Simulation";
 import "./style.css";
 
 export type StoryViewProps = ViewProps & {
@@ -42,6 +43,9 @@ export type StoryViewProps = ViewProps & {
   onEvent: (eventId: string, live: StoryNav) => void;
   /** The All events button beside the event select: DemoApp keeps this moment in the entry being left, then pushes All events for this event. */
   onAllEvents: (live: StoryNav) => void;
+  /** Local preference on this browser history entry, independent of the shareable station URL. */
+  simulationMode?: boolean;
+  onSimulationMode?: (active: boolean) => void;
   /** Test seam: the first-render viewport (the browser measures window size). */
   initialSize?: { w: number; h: number };
 };
@@ -116,6 +120,9 @@ export function StoryView(props: StoryViewProps) {
   const navRef = useRef(nav); navRef.current = nav;
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
   const stepNow = stepOn(params.step, eventId, "story");
+  const simulationAvailable = params.step === "explore" && availableSimulation(eventId);
+  const simulating = simulationAvailable && (props.simulationMode ?? true);
+  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK);
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
   const stepTarget = ({ lens }: StoryStep): Pt | null => "station" in lens ? stations.find(x => x.id === lens.station)?.xy ?? null
     : lens.point === "epicentre" ? epicentre : between ?? epicentre;
@@ -137,7 +144,7 @@ export function StoryView(props: StoryViewProps) {
   useLayoutEffect(() => {
     if (!bStation || !root.current || !svgRef.current) return;
     const svg = svgRef.current;
-    const panels = [...root.current.querySelectorAll(".story-column,.story-compare,.story-arm,.story-clockbar,.story-sheet,.story-zoom,.story-lens-title")]
+    const panels = [...root.current.querySelectorAll(".story-column,.story-compare,.story-arm,.story-clockbar,.story-sim-bar,.story-sheet,.story-zoom,.story-lens-title")]
       .filter(el => !el.closest(".story-sheet") || el.classList.contains("story-sheet"));
     const measure = () => {
       const { left: x, top: y } = svg.getBoundingClientRect();
@@ -155,11 +162,17 @@ export function StoryView(props: StoryViewProps) {
     const observer = new ResizeObserver(measure);
     panels.forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  }, [bStation?.id, size, sheetExpanded, L.titleBottom, !!geometry]);
+  }, [bStation?.id, size, sheetExpanded, L.titleBottom, !!geometry, simulating]);
   /** Polite announcements: lens settle/swap, pause and the one-hour step. A step change moves focus instead. */
   const [said, setSaid] = useState("");
   const clock = useStoryClock({ initialT: params.t, svgRef, paths, motionOK, onCommit: (kind, t) => dispatch({ type: kind, t }),
-    onPause: t => setSaid(`Clock paused at ${clockLabel(t)}.`) });
+    onPause: t => { if (!simulating) setSaid(`Clock paused at ${clockLabel(t)}.`); } });
+  const changeSimulation = (active: boolean) => {
+    if (active === simulating) return;
+    if (active) { clock.stop(false); clock.cancelSeek(); setSaid(""); }
+    else simulation.stop();
+    props.onSimulationMode?.(active);
+  };
   const anim = useRef(0), userMoved = useRef(false), settleTimer = useRef(0), moving = useRef(false);
   /** Cancel a pending settle; settleTimer is 0 exactly when none is pending. */
   const dropSettle = () => { window.clearTimeout(settleTimer.current); settleTimer.current = 0; };
@@ -187,7 +200,7 @@ export function StoryView(props: StoryViewProps) {
   const run = (r: NavResult) => {
     for (const e of r.effects) {
       if (e.kind === "stopPlay") clock.stop(false);
-      else if (e.kind === "play") clock.play(e.from, e.until);
+      else if (e.kind === "play") { simulation.stop(); clock.play(e.from, e.until); }
       else if (e.kind === "aim") {
         dropSettle();
         discardPointers();
@@ -219,7 +232,7 @@ export function StoryView(props: StoryViewProps) {
   const restoreSeen = useRef(props.restoreKey);
   useEffect(() => {
     if (props.restoreKey === restoreSeen.current) return;
-    restoreSeen.current = props.restoreKey; run(reduce(nav, { type: "popstate", nav }, ctx()));
+    restoreSeen.current = props.restoreKey; simulation.stop(); run(reduce(nav, { type: "popstate", nav }, ctx()));
   }, [props.restoreKey]);
   // Geometry or contours can arrive after the first render: aim once each, unless the reader has moved the map.
   const placed = useRef(stations.length > 0);
@@ -354,13 +367,14 @@ export function StoryView(props: StoryViewProps) {
     else if (e.key === "[" || e.key === "]") cycle(e.key === "]" ? 1 : -1);
     else if (e.key === "+" || e.key === "=" || e.key === "-") { e.preventDefault(); zoom(e.key === "-" ? 1 / 1.25 : 1.25); }
   };
-  const toggleRef = useRef(() => {}), escapeRef = useRef(() => {});
-  toggleRef.current = () => { if (clockOff) return; const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`); };
+  const toggleRef = useRef(() => {}), escapeRef = useRef(() => {}), simulatingRef = useRef(simulating);
+  simulatingRef.current = simulating;
+  toggleRef.current = () => { if (clockOff || simulating) return; const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`); };
   escapeRef.current = () => dispatch({ type: "escape" });
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") escapeRef.current();
-      else if (e.key === " " && !e.repeat && (e.target === document.body || e.target === svgRef.current)) { e.preventDefault(); toggleRef.current(); }
+      else if (e.key === " " && !simulatingRef.current && !e.repeat && (e.target === document.body || e.target === svgRef.current)) { e.preventDefault(); toggleRef.current(); }
     };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, []);
@@ -422,7 +436,10 @@ export function StoryView(props: StoryViewProps) {
     : { station: lensMeta, status: "loading", records: null, error: null } as AnySelection;
   const counts = useMemo(() => !ocean && aSel?.records ? hourlySamples(aSel.records, state.windowId, origin) : null,
     [ocean, aSel?.records, state.windowId, origin]);
-  const title = atOrigin ? { name: `${placeName(entry.label)} epicentre`, sub: `USGS origin ${origin.slice(11, 19)} UTC · M${magnitudeText(entry.magnitude)}${listed ? " · the published clock starts here" : ""}` }
+  const title = simulating ? {
+    name: atOrigin ? `${placeName(entry.label)} epicentre` : ocean ? "Open ocean" : lensMeta!.name,
+    sub: atOrigin ? `USGS location · M${magnitudeText(entry.magnitude)}` : ocean ? "Zoomed map view" : kindLabel(lensMeta!),
+  } : atOrigin ? { name: `${placeName(entry.label)} epicentre`, sub: `USGS origin ${origin.slice(11, 19)} UTC · M${magnitudeText(entry.magnitude)}${listed ? " · the published clock starts here" : ""}` }
     : ocean ? { name: "Open Pacific", sub: reading ? `nearest published contours: ${reading.a} h and ${reading.b} h`
       : clockOff ? "contour layer unavailable" : listed ? "no published contour nearby" : "no published contours for this event" }
     : { name: lensMeta!.name, sub: `${kindLabel(lensMeta!)} · clock ${clockLabel(t)} · ${utcAt(origin, t)}` };
@@ -430,7 +447,7 @@ export function StoryView(props: StoryViewProps) {
     : bPlace?.mode === "linked" ? "Lens B is a zoomed inset. The dashed line points to the station on the map."
     : bPlace?.mode === "offscreen" ? "Station B is off-screen. Its zoomed inset has an arrow pointing towards it."
     : "Station B is behind part of the display. Its zoomed inset has an arrow pointing towards it.";
-  const wide = L.mode === "wide", cine = clock.playing && motionOK && wide && !bStation;
+  const wide = L.mode === "wide", cine = !simulating && clock.playing && motionOK && wide && !bStation;
 
   if (!geometry) return <main className="story story--loading" ref={root}>{props.geometryError
     ? <div role="alert"><p>{props.geometryError}</p><button type="button" onClick={props.onRetryGeometry}>Retry map</button>
@@ -464,16 +481,21 @@ export function StoryView(props: StoryViewProps) {
     pinnedStationId={state.pinnedStationId} windowId={state.windowId} productKey={state.productKey} onSelect={pick}
     onPin={id => dispatch(id ? { type: "pin", id } : { type: "unpin" })} onWindow={windowId => props.onState({ windowId }, live())}
     onProduct={productKey => props.onState({ productKey }, live())}/>;
-  const replay = !listed && reported && reported !== "rejected" ? reported : null;
+  const replay = !simulating && !listed && reported && reported !== "rejected" ? reported : null;
   const pageTitle = replay ? "Reported times at stations" : undefined;
-  const column = <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
+  const simHead = <h1 className="story-title">Modeled tsunami spread</h1>;
+  const simLegend = <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>;
+  const column = simulating ? wide && <aside className="story-column" aria-label="Explore simulation">
+    {simHead}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{tour}
+  </aside> : <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
     lead={wide ? lead ?? tour : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
     label="Explore" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view="story" onView={switchView}/>;
+  const simulationSwitch = simulationAvailable && <SimulationSwitch active={simulating} onChange={changeSimulation}/>;
   const compare = <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
-    {wide && views}{events}
+    {wide && <>{views}{simulationSwitch}</>}{events}
     {list.length > 1 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
       {params.compare ? "Close compare ✕" : "⇄ Compare"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
@@ -483,14 +505,17 @@ export function StoryView(props: StoryViewProps) {
         {list.filter(s => s.station_id !== state.selectedStationId)
           .map(s => <option key={s.station_id} value={s.station_id}>{s.name}</option>)}
       </select></label>
-    {b && <p className="story-small">{canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.</p>}</>}
+    {b && <p className="story-small">{simulating ? "Lens B shows the same simulation at the pinned station."
+      : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
-  const bar = <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
+  const bar = simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
+    status={simulation.status} reduced={!motionOK} onToggle={simulation.toggle} onSeek={simulation.seek} onRetry={simulation.retry}/>
+    : <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;
   const file = shownArrivals(props.arrivals);
   const armBox = (box: typeof L.record, bottom = L.armBottom) => wide ? { ...box, maxHeight: bottom - box.top } : box;
   const leadY = (box: typeof L.record, h: number) => Math.min(Math.max(L.cy, box.top + 14), box.top + Math.max(h, 28) - 14);
-  const arms = <Arms listed={listed} clockOff={clockOff} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
+  const arms = !simulating && <Arms listed={listed} clockOff={clockOff} ocean={ocean} atOrigin={atOrigin} nearestName={nearest?.name ?? null} reading={reading} t={t} originUtc={origin}
     a={aSel} b={b} arrivals={file}
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
     onSwap={canSwap ? swapLenses : undefined}
@@ -498,19 +523,19 @@ export function StoryView(props: StoryViewProps) {
   return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-replaying={replay && clock.playing ? "true" : undefined} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
-      aria-label={`Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `
-        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station; Space plays the clock."}
+      aria-label={(simulating ? "Map of modeled tsunami spread. " : `Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `)
+        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;" + (simulating ? " use the simulation controls to play the model." : " Space plays the clock.")}
       aria-describedby={bPlace ? "story-b-location" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
-      <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t}/>
+      <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t} simulation={simulating} image={simulation.image}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
-      <Overlay reportReplay={!listed} view={view} stations={stations} epicentre={epicentre} anchors={anchors} t={t} aId={lensStation} width={size.w} height={size.h}
+      <Overlay reportReplay={!simulating && !listed} view={view} stations={stations} epicentre={epicentre} anchors={simulating ? new Map() : anchors} t={t} aId={lensStation} width={size.w} height={size.h}
         lenses={[{ cx: L.cx, cy: L.cy, r: L.r }, ...(bStation ? [{ cx: bSlot[0], cy: bSlot[1], r: L.bR }] : [])]}
         avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - 80 * L.ui, bottom: L.titleBottom }]}
-        bId={b?.station.station_id ?? null} marks={reported && reported !== "rejected" ? reported.marks : undefined} origin={originLabel(entry.label, origin)}/>
+        bId={b?.station.station_id ?? null} marks={!simulating && reported && reported !== "rejected" ? reported.marks : undefined} origin={simulating ? undefined : originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">
-        {wide && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={leadY(L.record, armH[0])}/>
+        {wide && !simulating && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={leadY(L.record, armH[0])}/>
           {!bStation && <line x1={L.cx + L.r} y1={L.cy} x2={L.support.left} y2={leadY(L.support, armH[1])}/>}
           <line x1={L.cx} y1={L.cy + L.r} x2={L.cx} y2={Number(L.read.top)}/></>}
         {bScreen && bPlace?.mode === "linked" && <path className="story-lead-b" d={`M${bSlot.join(" ")}L${bScreen.join(" ")}`}/>}
@@ -532,14 +557,15 @@ export function StoryView(props: StoryViewProps) {
     {wide ? <>{arms}{column}{compare}{bar}</>
       : <div className={`story-sheet story-sheet--${L.mode}${sheetExpanded ? " story-sheet--expanded" : ""}`} style={L.sheet ?? undefined}
         onFocusCapture={keepSheetFocusVisible}>
-        <div className="story-sheet__top"><div className="story-sheet__head"><ColumnHead originUtc={origin} title={pageTitle}/></div>
+        <div className="story-sheet__top"><div className="story-sheet__head">{simulating ? simHead : <ColumnHead originUtc={origin} title={pageTitle}/>}</div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
-            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{!lead && views}</div>
+            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{simulationSwitch}{!lead && views}</div>
         {lead}
         {lead && views}
-        {stations.length > 0 && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
+        {stations.length > 0 && !simulating && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
         {bar}
+        {simulating && <>{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/></>}
         {replay && <StationReplay display={replay} t={t}/>}
         {arms}
         {compare}{tour}{column}

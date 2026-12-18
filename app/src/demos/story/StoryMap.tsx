@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import { isSliceStation } from "../slices";
 import type { AnyStation, EventEntry, StageGeometry, ViewManifest } from "../types";
 import { markReached, stationReplay, type ArrivalMark, type MarkKind } from "./arrivals";
@@ -37,9 +37,9 @@ export function pinchView(v: View, from: [Pt, Pt], to: [Pt, Pt], limits: KLimits
 
 export const WORLD_ID = "story-world";
 /** `paths` is hourPaths(contours), computed once by the caller. */
-type WorldProps = { coastline: Coastline; contours: ContourFeature[]; paths: Map<number, string>; initialT: number };
+type WorldProps = { coastline: Coastline; contours: ContourFeature[]; paths: Map<number, string>; initialT: number; simulation?: boolean; image?: ReactNode };
 /** The map drawn once in <defs>; the stage and every lens <use> it. Contour styling is updated imperatively by paintContours. */
-export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, initialT }: WorldProps) {
+export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, initialT, simulation, image }: WorldProps) {
   const index = useMemo(() => new Set(contours.filter(f => f.index).map(f => f.hours)), [contours]);
   // A coastline is not a polygon: never join the ends of an open mainland path.
   const land = useMemo(() => {
@@ -56,17 +56,17 @@ export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, i
       <stop stopColor="#fffefa"/><stop offset=".65" stopColor="#f3f7f9"/><stop offset="1" stopColor="#e1edf3"/>
     </linearGradient>
     <g id={WORLD_ID}>
-      {[...paths].map(([h, d]) => { const s = contourStyle(h, initialT, index.has(h));
+      {simulation ? image : <>{[...paths].map(([h, d]) => { const s = contourStyle(h, initialT, index.has(h));
         return <path key={h} id={`story-hour-${h}`} className="story-contour" data-h={h} data-index={index.has(h) ? "1" : "0"}
           d={d} fill="none" stroke={s.colour} strokeDasharray={s.late ? "5 3" : undefined}
           strokeOpacity={s.opacity} strokeWidth={s.width} vectorEffect="non-scaling-stroke"/>; })}
       <path className="story-halo" data-hour={Math.floor(initialT)} d={paths.get(Math.floor(initialT)) ?? ""}
-        strokeDasharray={Math.floor(initialT) > 24 ? "5 3" : undefined} stroke="#60ceff" strokeOpacity=".24" strokeWidth="10" fill="none" vectorEffect="non-scaling-stroke"/>
+        strokeDasharray={Math.floor(initialT) > 24 ? "5 3" : undefined} stroke="#60ceff" strokeOpacity=".24" strokeWidth="10" fill="none" vectorEffect="non-scaling-stroke"/></>}
       <path className="story-land" d={land} data-land={land === land110 ? "110m" : coastline.landScale} fillRule="evenodd" filter="url(#story-land-shadow)"/>
       <path className="story-coast" d={coast} vectorEffect="non-scaling-stroke"/>
     </g>
   </defs>;
-}, (a, b) => a.coastline === b.coastline && a.contours === b.contours && a.paths === b.paths);
+}, (a, b) => a.coastline === b.coastline && a.contours === b.contours && a.paths === b.paths && a.simulation === b.simulation && a.image === b.image);
 
 /** A soft stroke follows the exact published line. Only change geometry at a clock boundary. */
 export function paintContours(root: ParentNode, t: number): void {

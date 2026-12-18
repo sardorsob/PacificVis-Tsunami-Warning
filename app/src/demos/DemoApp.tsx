@@ -11,10 +11,17 @@ import { NoRecordsPage,PairedView } from "./story/PairedView";
 import { EventsView,type EventsViewProps } from "./story/EventsView";
 import { STEPS } from "./story/steps";
 import { focusSoon,StoryView,type StoryViewProps } from "./story/StoryView";
+import { availableSimulation,simulationFromEntry,simulationHistory } from "./story/Simulation";
 import { parseStoryParams,stepId,type StoryParams } from "./story/url";
 import type { AnySelection,AnyStation,DemoState,EventEntry,EventsIndex,StageGeometry,StationRecords,ViewManifest } from "./types";
 
 const message=(error:unknown)=>error instanceof Error?error.message:"Unexpected data failure.";
+/** A local simulation starts with its own progression, not with another event's station clock. */
+const localOpen=(search:string,eventId:string)=>{
+  if(!availableSimulation(eventId))return search;
+  const q=new URLSearchParams(search);if(q.get("view")!=="explore")return search;
+  q.delete("t");return `?${q}`;
+};
 type Loaded={index:EventsIndex;entry:EventEntry;issues:string[];search:string}&({manifest:ViewManifest}|{manifest:null;basemap:Coastline});
 /** The first screen's files: the events index, then the URL's event and the records manifest the index pins (verified before parsing, then read by
  * its schema; none for an event without records). All events (?view=events) loads only the index's shared basemap instead. The link is routed first
@@ -92,10 +99,18 @@ export function EventsDemo({index,entry,basemap,issues:eventIssues,onLeave}:{ind
   return <EventsView events={index.events} selected={screen.entry} order={screen.order} has={screen.has} step={screen.step} from={screen.from} basemap={basemap} issues={issues}
     onDismissIssues={()=>setIssues([])} restoreKey={restoreKey} onSelect={(id,history)=>{const e=index.events.find(x=>x.event_id===id);if(e&&e!==screen.entry)write({...screen,entry:e},history);}}
     onOrder={order=>write({...screen,order},"push")} onHas={has=>write({...screen,has},"push")} onStep={onStep}
-    onOpen={()=>{go("push",`${window.location.pathname}${openSearch(screen.entry,index)}${window.location.hash}`);onLeave();}}/>;
+    onOpen={()=>{go("push",`${window.location.pathname}${localOpen(openSearch(screen.entry,index),screen.entry.event_id)}${window.location.hash}`);onLeave();}}/>;
 }
 export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChange}:{index:EventsIndex;entry:EventEntry;manifest:ViewManifest;issues:string[];onEventChange:()=>void}) {
   const [initial]=useState(()=>parseState(window.location.search,manifest));
+  const canSimulate=availableSimulation(entry.event_id);
+  const readSimulation=()=>canSimulate&&simulationFromEntry(window.location.search,entry.event_id,window.history.state);
+  const [simulationMode,setSimulationMode]=useState(readSimulation);
+  const localHistory=canSimulate?simulationHistory(entry.event_id,simulationMode):{};
+  const onSimulationMode=(active:boolean)=>{
+    setSimulationMode(active);
+    window.history.replaceState({...window.history.state,...simulationHistory(entry.event_id,active)},"");
+  };
   // The guided steps belong to their event; the URL omits the default event.
   const event=entry.event_id===index.default_event_id?null:entry.event_id;
   const [story,setStory]=useState<StoryParams>(()=>parseStoryParams(window.location.search,entry.event_id).params);const storyRef=useRef(story);storyRef.current=story;
@@ -153,14 +168,15 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
     // A view change remounts the view: a restored step takes focus as its panel mounts.
     if(parsed.state.view!==stateRef.current.view&&typeof storyParsed.params.step==="number")stepFocus.step=storyParsed.params.step;
     setState(parsed.state);setStory(storyParsed.params);setIssues([...eventParsed,...parsed.issues,...storyParsed.issues]);
+    setSimulationMode(readSimulation());
     setEvidenceId(null);setRestoreKey(k=>k+1);};
     window.addEventListener("popstate",restore);return()=>window.removeEventListener("popstate",restore);},[manifest]);
   // A reload keeps history.state: keep the previous step it records so story Back can still go back, not duplicate.
-  useEffect(()=>{window.history.replaceState({step:story.step,prev:keptPrev(window.history.state,story.step)},"",href(initial.state,story));},[initial]);
+  useEffect(()=>{window.history.replaceState({step:story.step,prev:keptPrev(window.history.state,story.step),...localHistory},"",href(initial.state,story));},[initial]);
   /** The one history writer: state + story fields → URL and entry ({step, prev} lets story Back use history.back()). */
   const write=(next:DemoState,params:StoryParams,history:"push"|"replace")=>{
     stateRef.current=next;storyRef.current=params;setState(next);setStory(params);
-    window.history[history==="push"?"pushState":"replaceState"](entryFor(window.history.state,params.step,history),"",href(next,params));
+    window.history[history==="push"?"pushState":"replaceState"]({...entryFor(window.history.state,params.step,history),...localHistory},"",href(next,params));
   };
   /** A change made from a view's live screen: on a view switch the entry left keeps that moment (replace), then push. */
   const onState=(patch:Partial<DemoState>,live:StoryNav)=>{const {a,b,...params}=live;const here={...stateRef.current,selectedStationId:a,pinnedStationId:b};
@@ -172,7 +188,7 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
   const leave=(search:string,live:StoryNav)=>{const {a,b,...params}=live;write({...stateRef.current,selectedStationId:a,pinnedStationId:b},params,"replace");
     window.history.pushState(entryFor(window.history.state,"explore","push"),"",`${window.location.pathname}${search}${window.location.hash}`);onEventChange();};
   /** Another event, on its own defaults. */
-  const onEvent=(id:string,live:StoryNav)=>{const next=index.events.find(e=>e.event_id===id);if(next&&next!==entry)leave(eventSearch(stateRef.current,live,next,index),live);};
+  const onEvent=(id:string,live:StoryNav)=>{const next=index.events.find(e=>e.event_id===id);if(next&&next!==entry)leave(localOpen(eventSearch(stateRef.current,live,next,index),id),live);};
   /** All events, with this event under the lens, in date order, unfiltered. */
   const onAllEvents=(live:StoryNav)=>leave(eventsSearch(event,{order:"date",has:null}),live);
   /** Applies a navigation result (push/replace/back/none) from story/nav.ts. A step entered in another view of this event is written there (its view,
@@ -201,7 +217,7 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
   const props:StoryViewProps={manifest,geometry,geometryError,basemap,state,selected:selection(state.selectedStationId),
     pinned:state.pinnedStationId?selection(state.pinnedStationId):null,onOpenEvidence:openEvidence,onRetryStation:()=>setStationAttempt(v=>v+1),
     onRetryGeometry:()=>setGeometryAttempt(v=>v+1),layers,layersError,layersPending,onRetryLayers:()=>setLayersAttempt(v=>v+1),arrivals,params:story,onNav:writeNav,
-    restoreKey,evidenceOpen:evidenceId!==null,issues,onDismissIssues:()=>setIssues([]),onState,entry,events:index.events,onEvent,onAllEvents};
+    restoreKey,evidenceOpen:evidenceId!==null,issues,onDismissIssues:()=>setIssues([]),onState,entry,events:index.events,onEvent,onAllEvents,simulationMode,onSimulationMode};
   // Paired needs a station: an event without records gets a plain note there. Explore and Reported times still open.
   const recordsOnly=!stations.length&&state.view==="paired";
   return <>{recordsOnly?<NoRecordsPage key={`none-${state.view}`} {...props}/>:state.view==="paired"?<PairedView key="paired" {...props}/>:state.view==="times"?<ArrivalsView key="times" {...props}/>

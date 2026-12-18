@@ -1,0 +1,83 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, expect, it, vi } from "vitest";
+import { noRecordsView } from "../slices";
+import type { EventEntry } from "../types";
+import { afterSimulationFrame, availableSimulation, SimulationControls, simulationFromEntry, simulationHistory, stationLink } from "./Simulation";
+import { StoryView, type StoryViewProps } from "./StoryView";
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("waits for a slow raster to display the selected level before advancing", () => {
+  vi.useFakeTimers();
+  try {
+    const advance = vi.fn();
+    afterSimulationFrame(44, 45, advance);
+    vi.advanceTimersByTime(500);
+    expect(advance).not.toHaveBeenCalled();
+    afterSimulationFrame(45, 45, advance);
+    vi.advanceTimersByTime(500);
+    expect(advance).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("only offers the simulation for an event in the local catalog", () => {
+  vi.stubGlobal("__LOCAL_SIMULATION_IDS__", ["usp0008rpa"]);
+  expect(availableSimulation("usp0008rpa")).toBe(true);
+  expect(availableSimulation("unlisted-event")).toBe(false);
+});
+
+it("scrubs model levels, not hours, and offers a step when reduced motion is requested", () => {
+  const html = renderToStaticMarkup(<SimulationControls level={45} max={180} status="ready" playing={false} reduced
+    onToggle={() => {}} onSeek={() => {}} onRetry={() => {}}/>);
+  expect(html).toContain('aria-valuetext="25% of model progression"');
+  expect(html).toContain('aria-label="Advance one model level"');
+  expect(html).not.toContain("UTC");
+});
+
+it("distinguishes a fresh Explore opening from explicit station and time links", () => {
+  expect(stationLink("?view=explore&event=usp0008rpa")).toBe(false);
+  expect(stationLink("?view=explore&selected=1617760")).toBe(true);
+  expect(stationLink("?view=explore&t=0")).toBe(true);
+});
+
+it("restores the entry's mode on refresh and Back, without changing a shared station link", () => {
+  const id = "usp0008rpa";
+  const explore = `?event=${id}&view=explore&selected=1&pinned=&window=day&product=raw_value&t=0&cmp=0&step=explore`;
+  const initial = `?event=${id}&view=explore&cmp=0&step=explore`;
+  const simulation = { step: "explore", prev: null, ...simulationHistory(id, true) };
+  const reports = { ...simulation, ...simulationHistory(id, false) };
+  expect(simulationFromEntry(initial, id, null)).toBe(true);
+  expect(simulationFromEntry(explore, id, simulation)).toBe(true);
+  expect(simulationFromEntry(explore, id, reports)).toBe(false);
+  expect(simulationFromEntry(explore, id, null)).toBe(false);
+  expect(simulationFromEntry(explore, "another-event", simulation)).toBe(false);
+});
+
+it("opens only one clock and keeps both map modes reachable on desktop and mobile", () => {
+  const entry: EventEntry = { event_id: "usp0008rpa", label: "Aitape, Papua New Guinea", origin_time_utc: "1998-07-17T08:49:13.280Z",
+    magnitude: 7, magnitude_type: "mw", latitude: -2.961, longitude: 141.926, records: null, layers: null, arrivals: null };
+  const manifest = noRecordsView(entry), noop = () => {};
+  const props: StoryViewProps = {
+    manifest, geometry: { points: [{ id: entry.event_id, x: 0, y: 0 }], coastline: [] }, geometryError: null, layers: null,
+    layersError: null, layersPending: null, state: { view: "story", ...manifest.default_state }, selected: null, pinned: null,
+    onRetryLayers: noop, onOpenEvidence: noop, onRetryStation: noop, onRetryGeometry: noop,
+    params: { step: "explore", t: 0, at: null, compare: false, z: 1, from: null }, onNav: noop, restoreKey: 0,
+    evidenceOpen: false, issues: [], onDismissIssues: noop, onState: noop, entry, events: [entry], onEvent: noop, onAllEvents: noop,
+  };
+  vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [entry.event_id]);
+  for (const initialSize of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
+    const model = renderToStaticMarkup(<StoryView {...props} initialSize={initialSize}/>);
+    expect(model).toContain('aria-pressed="true">Simulation');
+    expect(model).toContain('aria-pressed="false">Station reports');
+    expect(model).toContain("Independent of station time");
+    expect(model).toContain("possible delayed submarine slump");
+    expect(model).not.toMatch(/UTC|Story clock|No published travel-time contours|Station report replay/);
+    const linked = renderToStaticMarkup(<StoryView {...props} initialSize={initialSize} simulationMode={false}/>);
+    expect(linked).toContain('aria-pressed="false">Simulation');
+    expect(linked).toContain('aria-pressed="true">Station reports');
+    expect(linked).toContain('aria-label="Story clock"');
+    expect(linked).not.toContain('aria-label="Simulation playback"');
+  }
+});
