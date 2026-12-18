@@ -46,6 +46,13 @@ const many=(n:number,one:string)=>`${n.toLocaleString("en-US")} ${one}${n===1?""
 export const sliceCoverage=(s:SliceStation)=>`Covers ${(s.coverage_fraction*100).toFixed(1)}% of the display window (rule ${s.coverage_rule_id}) · longest supported stretch ${s.longest_supported_minutes.toLocaleString("en-US")} min · ${many(s.rows,"row")}`;
 /** What the decoder left out of the drawing, in plain words (slices.ts decodeSliceStation). */
 export const sliceCounts=(c:SliceRecords["counts"])=>`${many(c.blank,"blank row")} drawn as gaps · ${many(c.duplicates_dropped,"repeated timestamp")} not drawn twice · ${many(c.backward_steps,"backward time step")}, where the line breaks`;
+/** Paired graphs may be zoomed, but coverage always describes the full display window. */
+export function PairedCoverage({station,records}:{station:SliceStation;records:SliceRecords}) {
+  return <section className="support-view" aria-label={`${station.name} source support`}>
+    <p><strong>{(station.coverage_fraction*100).toFixed(1)}% of the display window</strong> · {many(station.rows,"row")} · {many(records.counts.blank,"blank row")} drawn as gaps</p>
+    <p>Gaps are missing samples, not zeros. Nothing is interpolated.</p>
+  </section>;
+}
 /** What supports a schema-2 record: the coverage fields and the decoder's counts. No grid or gap blocks exist in schema 2. */
 export function SliceSupport({station,records,compact=false}:{station:SliceStation;records:SliceRecords;compact?:boolean}) {
   return <section className={`support-view${compact?" support-view--compact":""}`} aria-label={`${station.name} source support`}>

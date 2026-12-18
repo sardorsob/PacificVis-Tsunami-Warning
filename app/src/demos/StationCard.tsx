@@ -1,5 +1,5 @@
 import { RecordChart, RecordValues, SliceChart, SliceWindow } from "./RecordChart";
-import { SliceSupport, SupportView } from "./SupportView";
+import { PairedCoverage, SliceSupport, SupportView, sliceCounts } from "./SupportView";
 import { safeSourceUrl } from "./loader";
 import { isSlice } from "./slices";
 import { ClockNote, kindLabel } from "./story/StationNote";
@@ -26,7 +26,8 @@ export function StationCard({ selection, role, windowId, productKey, cursorMs, c
   // A schema-2 bundle has no publisher, title, time basis or horizontal datum: those lines are left out, not filled in.
   const body = !ready ? null : isSlice(selection) ? <>
     <SliceChart station={selection.station} records={selection.records!} role={role} cursorMs={cursorMs} closeUp={closeUp} {...small}/>
-    <SliceSupport station={selection.station} records={selection.records!} compact={compact}/>
+    {compact ? <SliceSupport station={selection.station} records={selection.records!} compact/>
+      : <PairedCoverage station={selection.station} records={selection.records!}/>}
   </> : <>
     <RecordChart station={selection.station} records={selection.records!} windowId={windowId} productKey={productKey} role={role} cursorMs={cursorMs} {...small}/>
     {cursorMs !== undefined && <ClockNote s={selection} windowId={windowId} cursorMs={cursorMs}/>}
@@ -47,13 +48,18 @@ export function StationCard({ selection, role, windowId, productKey, cursorMs, c
       <h2>{station.name} <span>{station.station_id}</span></h2>
       {onSwap && <button type="button" className="story-lens-focus" aria-label={`Make ${station.name} primary`}
         aria-describedby="story-b-location" onClick={onSwap}>Make primary</button>}
-      <p>{kindLabel(station)}</p></header>
+      {(compact || !ready || !isSlice(selection)) && <p>{kindLabel(station)}</p>}</header>
     {clocks}
     {ready ? body : status === "error" ? <div className="story-card__error" role="alert"><p>{station.name}: {error}</p>
       <button type="button" aria-label={`Retry ${station.name}`} onClick={() => onRetryStation(station.station_id)}>Retry {station.name}</button></div>
       : <p className="story-card__loading" role="status">Loading and verifying {station.name} records…</p>}
     <footer className="story-card__source">
-      {!compact && source}
+      {!compact && (ready && isSlice(selection) ? <details className="story-card__more">
+        <summary>Coverage &amp; source details</summary>
+        <p>Coverage rule {selection.station.coverage_rule_id} · longest supported stretch {selection.station.longest_supported_minutes.toLocaleString("en-US")} min</p>
+        <p>{sliceCounts(selection.records!.counts)}</p>
+        {source}
+      </details> : source)}
       <div>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{isSlice(selection) ? selection.station.sources ? "First file ↗" : "Source file ↗" : "Publisher record ↗"}</a> : <span>Source link unavailable; provenance retained.</span>}
         <button type="button" aria-label={`Rows & sources: ${station.name}`} disabled={!ready} onClick={() => onOpenEvidence(station.station_id)}>
           Rows &amp; sources</button>{more}</div>

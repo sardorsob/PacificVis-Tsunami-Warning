@@ -11,6 +11,20 @@ function useWidth() {
   return [container,width] as const;
 }
 
+const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+/** Clock times alone read backwards across midnight. Keep the second line within the axis margin. */
+function timeTicks(start: number, end: number, x: (t: number) => number, height: number) {
+  const dated = Math.floor(start / 86400000) !== Math.floor(end / 86400000);
+  const span = x(end) - x(start);
+  const count = span < 150 ? 2 : span < 420 ? 3 : 5;
+  return Array.from({ length: count }, (_, i) => {
+    const t = start + i * (end - start) / (count - 1), d = new Date(t);
+    return <text key={i} x={x(t)} y={height - (dated ? 21 : 16)} textAnchor={i === 0 ? "start" : i === count - 1 ? "end" : "middle"}>
+      {d.toISOString().slice(11,16)}{dated && <tspan x={x(t)} dy={16}>{d.getUTCDate()} {month.format(d)}</tspan>}
+    </text>;
+  });
+}
+
 export type RecordChartProps={station:StationMetadata;records:StationRecords;windowId:string;productKey:ProductKey;role:"selected"|"pinned";cursorMs?:number;height?:number;compact?:boolean};
 /** cursorMs marks the story clock: a time on the record, never an arrival. Points after it are dimmed, never removed. */
 export function RecordChart({station,records,windowId,productKey,role,cursorMs,height=210,compact=false}:RecordChartProps) {
@@ -26,13 +40,12 @@ export function RecordChart({station,records,windowId,productKey,role,cursorMs,h
   const [path,after]=useMemo(()=>{if(cursor===null)return [pointPath(selected.rows,productKey,x,y),""];const at=(r:{observed_at_utc:string})=>Date.parse(r.observed_at_utc)<=cursor;
     return [pointPath(selected.rows.filter(at),productKey,x,y),pointPath(selected.rows.filter(r=>!at(r)),productKey,x,y)];},[selected,productKey,width,domain,height,cursor]);
   const valid=selected.rows.filter(r=>r[productKey]!==null);
-  const xTicks=width<480?[0,0.5,1]:[0,0.25,0.5,0.75,1];
   return <div className="record-chart" ref={container}>
     <h3>{product.label} <span>({product.units})</span></h3>
     <p className="chart-context">Datum: {station.vertical_reference} · UTC · station-local y-scale<span className="chart-date"> · {plotDateContext(selected.support.start_utc,selected.support.end_utc_exclusive)}</span></p>
     {domain&&product.available?<svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${station.name}: ${valid.length} actual ${product.label} measurements; independent station-local vertical scale. Points only; no interpolation.`}>
       {axis!.ticks.map(({v,label})=><g key={label}><line className="chart-grid" x1={left} x2={width-right} y1={y(v)} y2={y(v)}/><text x={left-8} y={y(v)+4} textAnchor="end">{label}</text></g>)}
-      {xTicks.map(f=>{const t=start+f*(end-start);const iso=new Date(t).toISOString();return <text key={f} x={x(t)} y={height-16} textAnchor={f===0?"start":f===1?"end":"middle"}>{end-start>86400000?iso.slice(5,10):iso.slice(11,16)}</text>;})}
+      {timeTicks(start,end,x,height)}
       <path d={path} className={`record-points record-points--${role}`} fill="none" strokeWidth="2.6" strokeLinecap="round"/>
       {cursor!==null&&<><path d={after} className={`record-points record-points--${role} record-points--after`} fill="none" strokeWidth="2.6" strokeLinecap="round"/><line className="clock-cursor" x1={x(cursor)} x2={x(cursor)} y1={top} y2={height-bottom}/></>}
     </svg>:<div className="chart-empty" role="status">{!product.available?`${product.label} is not available in this station’s source.`:`No non-null ${product.label} values in this reviewed window.`} No other product substituted.</div>}
@@ -92,7 +105,7 @@ export function SliceChart({station,records,role,cursorMs,height=210,compact=fal
     {records.rows.length===0?<div className="chart-empty" role="status">This record has no rows in the display window.</div>
       :domain?<svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${station.name}: ${n} ${label} values in ${segments.length} line${segments.length===1?"":"s"}; a line breaks at every blank row and backward time step; independent station-local vertical scale. No interpolation.`}>
         {axis!.ticks.map(({v,label})=><g key={label}><line className="chart-grid" x1={left} x2={width-right} y1={y(v)} y2={y(v)}/><text x={left-8} y={y(v)+4} textAnchor="end">{label}</text></g>)}
-        {(width<480?[0,0.5,1]:[0,0.25,0.5,0.75,1]).map(f=>{const t=start+f*(end-start);return <text key={f} x={x(t)} y={height-16} textAnchor={f===0?"start":f===1?"end":"middle"}>{new Date(t).toISOString().slice(11,16)}</text>;})}
+        {timeTicks(start,end,x,height)}
         <path d={path} className={`record-points record-points--${role}`} fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
         {cursor!==null&&<><path d={after} className={`record-points record-points--${role} record-points--after`} fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/><line className="clock-cursor" x1={x(cursor)} x2={x(cursor)} y1={top} y2={height-bottom}/></>}
       </svg>:<div className="chart-empty" role="status">{closeUp ? "No measurements in this close-up." : "No row of this record has a value in the display window; blank rows are gaps."}</div>}

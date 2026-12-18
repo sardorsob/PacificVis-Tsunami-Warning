@@ -36,3 +36,17 @@
 @media (pointer: coarse) {
   .report-ruler details > summary { min-height: 44px; padding-block: 12px; }
 }
+.paired-cards .report-ruler__row {
+  position: relative;
+}
+/* Anchor just the toggle. The expanded source text stays in flow below the axis. */
+.paired-cards .report-ruler__summary { padding: 5px 7em 5px 0; }
+.paired-cards .report-ruler__row summary { position: absolute; right: 0; top: 0; }
+.paired-cards .report-ruler__row + .report-ruler__row summary { top: 6px; }
+@media (pointer: coarse) {
+  .paired-cards .report-ruler__summary { min-height: 44px; padding-block: 12px; }
+}
+.paired-cards .report-ruler__ends:has(.report-ruler__date) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}

@@ -414,6 +414,11 @@ describe("story view — exits, cancels and repairs", () => {
     expect(bar(30)).toMatch(/<button[^>]*disabled=""[^>]*>\+1 h</);
     expect(bar(29)).not.toMatch(/<button[^>]*disabled=""[^>]*>\+1 h</);
   });
+  it("announces the correct UTC date when seeking through midnight", () => {
+    const bar = renderToStaticMarkup(<ClockBar t={2} playing={false} disabled={false} originUtc="2015-09-16T22:54:32.860Z" reduced={false}
+      onToggle={noop} onSeek={noop}/>);
+    expect(bar).toMatch(/aria-valuetext="[^"]*00:54 UTC[^"]*17 September 2015"/);
+  });
   it("says when the contour layer is loading or retrying", () => {
     expect(renderToStaticMarkup(<StoryView {...input()} layers={null} layersPending="loading"/>)).toContain("Loading the published contour layer…");
     expect(renderToStaticMarkup(<StoryView {...input()} layers={null} layersPending="retrying"/>)).toContain("Retrying the published contour layer…");
@@ -604,6 +609,17 @@ describe("Paired — records first, on the shared clock", () => {
     expect(html).toContain('aria-label="Selected A: Test station 1617760 (1617760)"');
     expect(html).not.toContain('aria-label="Zoom in"');
     expect(html).toContain('aria-label="Make Test station 21418 (21418) A"');
+  });
+  it("keeps the clock next to the map and the station picker in the same native disclosure with or without B", () => {
+    for (const extra of [{}, { pinned: null }]) {
+      const html = renderToStaticMarkup(<PairedView {...paired(extra)}/>);
+      const controls = html.slice(html.indexOf('aria-label="Station map"'), html.indexOf('aria-label="Selected:'));
+      expect(controls).toContain('aria-label="Story clock"');
+      const summary = extra.pinned === null ? "Station settings / Pin B" : "Station &amp; record settings";
+      expect(controls).toContain(`<summary>${summary}</summary>`);
+      expect(controls).toMatch(/<details[^>]*><summary>[^<]*<\/summary>.*aria-label="Pinned reference B".*<\/details>/s);
+      expect(html.match(/aria-label="Story clock"/g)).toHaveLength(1);
+    }
   });
   it("keeps the records when the map fails, with Retry map", () => {
     const props = paired(), html = renderToStaticMarkup(<PairedView {...props} geometry={null} geometryError="test locator mismatch"/>);

@@ -47,7 +47,7 @@ describe("stylesheet rules", () => {
 // Slider width left inside the clock control after the play button, readout, gaps and padding.
 // Lens title worst cases: phones and side sheets wrap the epicentre subtitle to 3 lines under a 20 px name
 // (22 + 3 × 18.2); wide wraps it to 2 lines under a 26 px name (28.6 + 2 × 18.2).
-const PLAY = 42, READOUT = 170, GAPS = 24, PAD = 24, TITLE_H = { narrow: 77, side: 77, wide: 65 };
+const PLAY = 44, READOUT = 170, GAPS = 24, PAD = 24, TITLE_H = { narrow: 77, side: 77, wide: 65 };
 const VIEWPORTS: [number, number, "wide" | "side" | "narrow"][] = [
   [360, 640, "narrow"], [390, 844, "narrow"], [568, 320, "side"], [667, 375, "side"], [768, 1024, "side"], [1024, 768, "side"],
   [1280, 700, "wide"], [1280, 720, "wide"], [1280, 800, "wide"], [1440, 900, "wide"], [1920, 1080, "wide"],

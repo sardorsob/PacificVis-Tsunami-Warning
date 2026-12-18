@@ -280,7 +280,12 @@ describe("every listed event opens", () => {
     expect(html.includes("Full record")).toBe(true);
     expect(html.includes("61 Six-minute water level values")).toBe(true);
     expect(html.includes("361 One-minute water level values")).toBe(true);
+    expect(html.match(/<svg[^>]*height="210"[^>]*aria-label="[^"<>]*: (?:61|361) /g)).toHaveLength(2);
     expect(html.match(/class="clock-cursor"/g)).toHaveLength(2);
+    const b = html.slice(html.indexOf(`aria-label="Pinned reference: ${kawaihae.station.name}"`));
+    for (const label of ["No estimate listed", "13:40 UTC", "Full record coverage below:", "2,160 rows", "5 blank rows drawn as gaps", "Rows &amp; sources"]) {
+      expect(b.includes(label), label).toBe(true);
+    }
     const swapped = render(kawaihae, hilo, 0);
     expect(swapped.includes("361 One-minute water level values")).toBe(true);
     expect(swapped.includes("clock-cursor")).toBe(false);

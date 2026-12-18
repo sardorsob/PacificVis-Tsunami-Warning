@@ -543,7 +543,7 @@ export function StoryView(props: StoryViewProps) {
         {bScreen && bPlace?.mode === "linked" && <path className="story-lead-b" d={`M${bSlot.join(" ")}L${bScreen.join(" ")}`}/>}
       </g>
       <Lens id="story-lens-a" view={view} cx={L.cx} cy={L.cy} centre={centre} r={L.r} mag={LENS_MAG} stations={stations} epicentre={epicentre}
-        variant="a" activeRim={!!bStation}/>
+        variant="a" stationId={lensStation ?? undefined} activeRim={!!bStation}/>
       {bStation && <Lens id="story-lens-b" view={view} cx={bSlot[0]} cy={bSlot[1]} centre={bStation.xy} r={L.bR} mag={B_LENS_MAG} stations={stations}
         epicentre={epicentre} variant="b" stationId={bStation.id} inset={bPlace?.mode !== "anchored"} caption={bPlace?.mode === "anchored" ? "B" : "B · Zoomed inset"}
         bearing={bScreen && (bPlace?.mode === "hidden" || bPlace?.mode === "offscreen")
