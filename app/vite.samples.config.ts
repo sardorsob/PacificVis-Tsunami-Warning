@@ -3,9 +3,10 @@ import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
+import { localSimulations } from "./local-simulations.ts";
 
 export default defineConfig({
-  plugins: [react(), {
+  plugins: [react(), localSimulations(), {
     name: "reviewed-archive-summary",
     enforce: "pre",
     async load(id) {
@@ -36,7 +37,15 @@ export default defineConfig({
     },
   }],
   publicDir: "demo-public",
-  server: { host: "127.0.0.1", open: "/samples.html?sample=paired-atlas" },
+  server: {
+    host: "127.0.0.1",
+    open: "/samples.html?sample=paired-atlas",
+    fs: {
+      // Keep Vite's defaults and prevent its generic file middleware from bypassing the local route.
+      deny: [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml",
+        "**/.git/**", "**/data/{raw,interim,processed}/**"],
+    },
+  },
   build: {
     outDir: "dist/samples",
     rollupOptions: { input: ["samples.html", "demos.html"] },
