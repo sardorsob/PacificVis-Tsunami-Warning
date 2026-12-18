@@ -1,0 +1,78 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadSimulationRaster, useSimulationField } from "./SimulationField";
+
+const eventId = "usp0007jcu";
+
+// The Node test environment has no Canvas API. Capture the real rendered pixel
+// bytes at the putImageData boundary instead of mocking the threshold logic.
+function browserPixels(values: number[][], size = { width: 1720, height: 850 }) {
+  const input = new Uint8ClampedArray(1720 * 850 * 4).fill(255);
+  values.forEach((rgba, index) => input.set(rgba, index * 4));
+  const bitmap = { ...size, close: vi.fn() };
+  const fetchPNG = vi.fn(async () => new Response(new Blob(["png"], { type: "image/png" })));
+  vi.stubGlobal("fetch", fetchPNG);
+  vi.stubGlobal("createImageBitmap", async () => bitmap);
+  let rendered: Uint8ClampedArray<ArrayBuffer>;
+  vi.stubGlobal("document", { createElement: () => ({
+    getContext: () => ({
+      drawImage: () => {},
+      getImageData: () => ({ data: input }),
+      createImageData: () => ({ data: new Uint8ClampedArray(input.length) }),
+      putImageData: ({ data }: ImageData) => { rendered = data.slice(0, values.length * 4); },
+    }),
+    toBlob: (write: BlobCallback) => write(new Blob([rendered])),
+  }) });
+  return { fetchPNG, bitmap };
+}
+
+const gray = (value: number) => [value, value, value, 255];
+const pixels = async (blob: Blob) => Array.from(new Uint8Array(await blob.arrayBuffer()));
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("local simulation raster", () => {
+  it("paints integer thresholds without treating missing data or level zero as one another", async () => {
+    const { fetchPNG, bitmap } = browserPixels([0, 5, 6, 10, 11, 255].map(gray));
+    const signal = new AbortController().signal;
+    const raster = await loadSimulationRaster(eventId, signal);
+    expect(fetchPNG).toHaveBeenCalledExactlyOnceWith("/__local-simulations/usp0007jcu.png", { signal, redirect: "error" });
+    expect(bitmap.close).toHaveBeenCalledOnce();
+    expect(raster.max).toBe(11);
+    expect(await pixels(await raster.paint(10.9))).toEqual([
+      36, 141, 218, 255, 36, 141, 218, 255, 182, 244, 255, 255, 182, 244, 255, 255,
+      0, 0, 0, 0, 0, 0, 0, 0,
+    ]);
+    expect(await pixels(await raster.paint(0))).toEqual([
+      182, 244, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ]);
+  });
+
+  it.each(["../usp0007jcu", "usp0007jcu?", "usp0007jcu\n", ""])("does not request an invalid ID %j", async id => {
+    const { fetchPNG } = browserPixels([gray(0)]);
+    await expect(loadSimulationRaster(id, new AbortController().signal)).rejects.toThrow();
+    expect(fetchPNG).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { cell: gray(251), size: { width: 1720, height: 850 } },
+    { cell: [2, 1, 2, 255], size: { width: 1720, height: 850 } },
+    { cell: [2, 2, 2, 0], size: { width: 1720, height: 850 } },
+    { cell: gray(0), size: { width: 850, height: 1720 } },
+    { cell: gray(255), size: { width: 1720, height: 850 } },
+  ])("rejects an invalid or empty raster ($cell, $size)", async ({ cell, size }) => {
+    const { bitmap } = browserPixels([cell], size);
+    await expect(loadSimulationRaster(eventId, new AbortController().signal)).rejects.toThrow();
+    expect(bitmap.close).toHaveBeenCalledOnce();
+  });
+
+  it("is idle with no event selected", () => {
+    const { fetchPNG } = browserPixels([gray(0)]);
+    function Example() {
+      const field = useSimulationField(null, 0);
+      return <svg data-status={field.status} data-max={field.max}>{field.image}</svg>;
+    }
+    expect(renderToStaticMarkup(<Example/>)).toBe('<svg data-status="idle" data-max="0"></svg>');
+    expect(fetchPNG).not.toHaveBeenCalled();
+  });
+});
