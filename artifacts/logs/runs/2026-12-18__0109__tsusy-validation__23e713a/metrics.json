@@ -1,0 +1,17 @@
+{
+  "native_events": 33,
+  "paired_events": 24,
+  "compound_hold": 4,
+  "slump_hold": 1,
+  "dry_or_missing": 4,
+  "paired_points": 456548,
+  "reference_points": 616991,
+  "median_signed_min": 15.56445,
+  "median_absolute_min": 15.58,
+  "median_event_p90_min": 36.54,
+  "isolated_zeros": 152,
+  "partly_covered_isolated_pixels": 2,
+  "matched_tensor_and_plane_events": 33,
+  "finite_fault_events": 26,
+  "admitted_events": 0
+}

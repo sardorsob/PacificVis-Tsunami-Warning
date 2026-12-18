@@ -1,0 +1,10 @@
+{
+  "artifacts/eda/story/tsusy-validation-v1/admission.csv": "783bc196feb16c2e2fba6ab4e96c46579b30488c3ed2809a7f415c67120ea22c",
+  "artifacts/eda/story/tsusy-validation-v1/encoding.csv": "a51a63e533eead1eee231b5b9dc81e479f587ca456aed9f7fae8fe4fbadce2a9",
+  "artifacts/eda/story/tsusy-validation-v1/mechanisms.csv": "930e712e19ab3199beb80e2f5af5eb30fde8ae3d0f468a66ebb3a4111c78786e",
+  "artifacts/eda/story/tsusy-validation-v1/pixels.csv": "7fd96d137463ed7d1a4fe4e9be393ac7648b9e9a4c97a99ea2c7c4756bd7cdc2",
+  "artifacts/eda/story/tsusy-validation-v1/sources.csv": "e5404d0462f2224f7fe638ed8d3f94646089c111d862bcbd6f2d9f8b7bb48a5c",
+  "artifacts/eda/story/tsusy-validation-v1/timing.csv": "25eeb3dfe4f30fb380be9ebe924442891927b9b6b6090c2b9896165b69d9e311",
+  "artifacts/eda/story/tsusy-validation-v1/report.md": "7a232184530c87817e7987c396ad1b6868fe5649965abfdc2078089e0a64e98e",
+  "artifacts/eda/story/tsusy-validation-v1/lineage.md": "906ac057704382d94c4b4d07907fd7194ef6956ccbdd6440e0ec46a6feee7d41"
+}

@@ -1,0 +1,14 @@
+{
+  "reference_arcmin": "6,10",
+  "reference_cutoff_hours": 24,
+  "source_policy": "no relocation; compound and slump exclusions",
+  "ruler_depth_m": 4000,
+  "lattice_degrees": 1,
+  "latitude_limit_deg": 60,
+  "near_km": 500,
+  "shallow_m": 200,
+  "deep_m": 2000,
+  "conditional_unit": "hours from earthquake; unverified",
+  "encoding_tol_ns": 1,
+  "aggregation": "medians of unweighted event statistics"
+}
