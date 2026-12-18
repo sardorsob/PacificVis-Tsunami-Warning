@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-18__0109__tsusy-validation__23e713a",
+  "git_sha": "23e713a7e10770a974674994b2218a95e91bdf40",
+  "selection": "Hold all 33. Unconfirmed arrival definition, mask, historical fidelity and reuse; D-032 excludes model output.",
+  "python": "3.12.13"
+}

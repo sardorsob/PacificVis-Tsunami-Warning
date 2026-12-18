@@ -10,6 +10,12 @@ const at = (step: StoryNav["step"], extra: Partial<StoryNav> = {}): StoryNav =>
 const kinds = (r: ReturnType<typeof reduce>) => r.effects.map(e => e.kind);
 
 describe("navigation contract — explicit actions push", () => {
+  it("starts the tour at step 0 without animating the map it leaves", () => {
+    const nav = at("explore", { t: 12, compare: true, at: [1, 2], z: 2 });
+    const r = reduce(nav, { type: "startTour" }, ctx);
+    expect(r).toMatchObject({ history: "push", entered: true, before: nav, nav: { step: 0, t: 0 } });
+    expect(kinds(r)).toEqual(["stopPlay"]);
+  });
   it("Next enters the following step with its authored state", () => {
     const r = reduce(at(3, { t: 4, at: [100, 200], z: 2 }), { type: "next" }, ctx);
     expect(r.history).toBe("push");
@@ -45,6 +51,12 @@ describe("navigation contract — explicit actions push", () => {
     expect(reduce(at("explore", { b: "1617760" }), { type: "compareOn" }, ctx).nav.b).toBe("1770000");
     expect(reduce(at("explore"), { type: "compareOn" }, ctx)).toMatchObject({ history: "push", nav: { compare: true, b: "saip" } });
     expect(reduce(at("explore", { compare: true }), { type: "compareOff" }, ctx)).toMatchObject({ history: "push", nav: { compare: false, b: "saip" } });
+  });
+  it("pinning can open Explore comparison without changing the behavior of a Paired pin", () => {
+    const nav = at("explore");
+    expect(reduce(nav, { type: "pin", id: "21418", compare: true }, ctx)).toMatchObject({ history: "push", nav: { b: "21418", compare: true } });
+    expect(reduce(nav, { type: "pin", id: "21418" }, ctx)).toMatchObject({ history: "push", nav: { b: "21418", compare: false } });
+    expect(reduce(nav, { type: "pin", id: nav.a, compare: true }, ctx)).toMatchObject({ history: "none", nav });
   });
   it("swaps exactly A and B without entering the step or touching playback", () => {
     const nav = at(5, { compare: true, t: 8.12345 });

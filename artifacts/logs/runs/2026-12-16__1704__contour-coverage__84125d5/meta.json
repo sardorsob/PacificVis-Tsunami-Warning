@@ -1,0 +1,12 @@
+{
+  "run_id": "2026-12-16__1704__contour-coverage__84125d5",
+  "git_sha": "84125d5911d1fa7accc619ac2d76b008551c606f",
+  "tree": "dirty; exact script fingerprints in inputs.json",
+  "python": "3.12.13",
+  "packages": {
+    "mlflow-skinny": "3.16.0",
+    "Pillow": "12.3.0",
+    "pyproj": "3.8.0"
+  },
+  "selection": "retain candidates only; no promotion; reject circular proxy"
+}

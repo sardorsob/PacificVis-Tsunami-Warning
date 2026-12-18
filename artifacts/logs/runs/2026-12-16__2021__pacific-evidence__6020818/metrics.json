@@ -1,0 +1,14 @@
+{
+  "events": 41,
+  "series_beyond_reference": 40,
+  "ndbc_events": 35,
+  "ndbc_numeric_windows": 840,
+  "legacy_dated_files": 23,
+  "coastal_queries": 177,
+  "coastal_post_removal": 13,
+  "strict_backgrounds": 13,
+  "jma_minute": 201,
+  "agency_matched_events": 21,
+  "validated_onsets": 0,
+  "release_ready_layers": 0
+}

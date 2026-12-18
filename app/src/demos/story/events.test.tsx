@@ -77,14 +77,14 @@ describe("All events in the URL — view=events, order and has", () => {
   it("says that order and has belong to All events when another view's link carries them", () => {
     expect(parseState("?view=story&order=magnitude&has=records", manifest).issues).toEqual(["order", "has"].map(k => `URL field “${k}” applies only to All events and was ignored.`));
   });
-  it("keeps every link today's views write byte-identical, and none of them opens All events", () => {
+  it("preserves view state while canonicalizing old Station lens links, and none of them opens All events", () => {
     const old = ["?view=story&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=0&cmp=0&step=1",
       "?view=times&selected=21418&pinned=&window=common_day&product=raw_value&sort=distance&t=7.25&cmp=0&step=explore&at=1,2&z=2&from=4",
       "?event=us20003k7a&view=radial&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=4.5&cmp=1&step=explore"];
     for (const url of old) {
       const { state, issues } = parseState(url, manifest), event = parseEvent(url, index).entry;
       expect([isEventsView(url), issues]).toEqual([false, []]);
-      expect(serializeState(state, parseStoryParams(url).params, event === tohoku ? null : event.event_id)).toBe(url);
+      expect(serializeState(state, parseStoryParams(url).params, event === tohoku ? null : event.event_id)).toBe(url.replace("view=radial", "view=explore"));
     }
   });
 });
@@ -178,6 +178,17 @@ describe("the event list", () => {
     expect(list({ has: "contours" }).html).toContain(">3 of 5 events<");
     expect(list({ has: "contours" }).html.match(/class="events-row"/g)).toHaveLength(3);
   });
+  it("marks a local simulation in its event row without counting it as a published contour", () => {
+    expect(list().html).not.toContain(" · Simulation");
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
+    try {
+      const { html } = list();
+      expect(html).toContain("10 June 1996 · M7.9 · Simulation</span>");
+      expect(html.match(/ · Simulation/g)).toHaveLength(1);
+      expect(list({ has: "contours" }).html).toContain(">3 of 5 events<");
+      expect(list({ has: "contours" }).html).not.toContain(" · Simulation");
+    } finally { vi.unstubAllGlobals(); }
+  });
   it("pressing a row (a native button: click, Enter or Space) selects it with one push; pressing the selected row does nothing", () => {
     const { nodes, onSelect } = list();
     row(nodes, illapel).props.onClick!();
@@ -238,6 +249,16 @@ describe("the All events stage", () => {
     expect(html).toContain('aria-label="NTWC: 16 reported times by clock hour, 0 to 30 h"');
     expect(view({ selected: adak })).toContain(">No published contours listed<");
   });
+  it("shows simulation availability in the selected event's details, separately from published contours", () => {
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
+    try {
+      for (const initialSize of sizes) {
+        const local = view({ selected: adak, initialSize });
+        expect(local).toMatch(/aria-label="Listed for this earthquake"[^>]*>.*No published contours listed<\/p><p>Simulation available in this local preview<\/p><\/section>/);
+        expect(view({ selected: tohoku, initialSize })).not.toContain("Simulation available in this local preview");
+      }
+    } finally { vi.unstubAllGlobals(); }
+  });
   it("replaces the view switch with Open this event, keeps the event select, and has no clock", () => {
     for (const initialSize of sizes) {
       const html = view({ initialSize }), panel = html.slice(html.indexOf("story-panel story-compare"));
@@ -246,6 +267,16 @@ describe("the All events stage", () => {
       expect(panel).toContain('<option value="official20110311054624120_30" selected="">Tōhoku, Japan · 11 March 2011 · M9.1</option>');
       expect(html).not.toMatch(/story-clockbar|type="range"|All events<\/button>/);
     }
+  });
+  it("marks simulation options in the event select only when the local catalogue is available", () => {
+    const plain = `<option value="${adak.event_id}" selected="">Adak, Alaska · 10 June 1996 · M7.9`;
+    expect(view({ selected: adak })).toContain(plain + "</option>");
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
+    try {
+      const local = view({ selected: adak });
+      expect(local).toContain(plain + " · Simulation</option>");
+      expect(local).toContain(`<option value="${tohoku.event_id}">Tōhoku, Japan · 11 March 2011 · M9.1</option>`);
+    } finally { vi.unstubAllGlobals(); }
   });
   it("lists the events in the column when wide and in the phone sheet under the map at 390×844", () => {
     const wide = view(), phone = view({ initialSize: { w: 390, h: 844 } });
@@ -299,15 +330,15 @@ describe("DemoApp's All events writer", () => {
     expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=events&order=magnitude", "/demos.html?view=events&order=reports",
       "/demos.html?view=events&order=magnitude&has=records"]);
   });
-  it("Open this event pushes the selected event's Story view in free exploration, then hands over to DemoApp", () => {
+  it("Open this event pushes the selected event's Explore view, then hands over to DemoApp", () => {
     const { p, onLeave } = open("?event=us20003k7a&view=events&has=pairs");
     p.onOpen();
-    expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=story&t=0&cmp=0&step=explore"]);
+    expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=explore&t=0&cmp=0&step=explore"]);
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
-  it("builds the Story link through the event-change path: the event's defaults, free exploration, the default event omitted", () => {
-    expect(openSearch(tohoku, index)).toBe("?view=story&t=0&cmp=0&step=explore");
-    expect(openSearch(adak, index)).toBe("?event=usp0007jcu&view=story&t=0&cmp=0&step=explore");
+  it("builds the Explore link through the event-change path: the event's defaults, the default event omitted", () => {
+    expect(openSearch(tohoku, index)).toBe("?view=explore&t=0&cmp=0&step=explore");
+    expect(openSearch(adak, index)).toBe("?event=usp0007jcu&view=explore&t=0&cmp=0&step=explore");
     expect(parseStoryParams(openSearch(tohoku, index)).params.step).toBe("explore");
     expect(parseEvent(openSearch(adak, index), index)).toEqual({ entry: adak, issues: [] });
   });

@@ -21,7 +21,7 @@ CONFIG = ROOT / "config/story-events.toml"
 NAMES = ROOT / "config/story-event-names.csv"
 EXAMPLE = ROOT / "docs/data/examples/story-events.example.json"
 ARRIVALS_EXAMPLE = ROOT / "docs/data/examples/story-arrivals.example.json"
-GOLDEN_SHA256 = "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc"
+GOLDEN_SHA256 = "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986"
 TOHOKU = "official20110311054624120_30"
 ORIGIN = "2011-03-11T05:46:24.120Z"
 REASON = "no_records_and_no_drawable_reported_time"
@@ -68,6 +68,15 @@ def _copy_real_bundles(root: Path) -> None:
         pytest.skip("local story bundles unavailable")
     for name in sorted(names):
         shutil.copytree(REAL_BUNDLES / name, root / name)
+    # A serving bundle omits the rejected events. Replay their exclusion from the
+    # full export, never substituting a staged file for a listed event.
+    listed = _labels(NAMES)
+    for entry in settings["events"]:
+        if "arrivals" not in entry or entry["event_id"] in listed:
+            continue
+        destination = root / entry["arrivals"]
+        if not destination.exists():
+            shutil.copyfile(ROOT / "data/interim/story-index" / entry["arrivals"], destination)
 
 
 def test_builds_the_pinned_real_index_and_report(tmp_path: Path) -> None:

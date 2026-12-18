@@ -60,15 +60,15 @@ describe("asset-independent chart and exact-time invariants",()=>{
 describe("asset-independent shared URL and request ownership",()=>{
   it("round trips selected/pinned/view/window/product including deliberately cleared pin",()=>{
     const parsed=parseState("?view=radial&selected=21418&pinned=&window=source_full&product=residual_value",manifest);
-    expect(parsed.issues).toEqual([]);expect(parsed.state.pinnedStationId).toBe(null);
+    expect(parsed.issues).toEqual([]);expect(parsed.state).toMatchObject({view:"story",pinnedStationId:null});
     // Every view carries the shared clock and lens fields, so switching views keeps the moment.
     const story:StoryParams={t:4.5,compare:false,step:"explore",at:[1,2],z:2,from:4};
     const url=serializeState(parsed.state,story);
-    expect(url).toBe("?view=radial&selected=21418&pinned=&window=source_full&product=residual_value&t=4.5&cmp=0&step=explore&at=1,2&z=2&from=4");
+    expect(url).toBe("?view=explore&selected=21418&pinned=&window=source_full&product=residual_value&t=4.5&cmp=0&step=explore&at=1,2&z=2&from=4");
     expect(parseState(url,manifest)).toEqual({state:parsed.state,issues:[]});
     expect(parseStoryParams(url)).toEqual({params:story,issues:[]});
     expect(parseState("",manifest).state.pinnedStationId).toBe("saip");
-    expect(parseState("",manifest).state.view).toBe("story"); // a plain link opens the story
+    expect(parseState("",manifest).state.view).toBe("story"); // default for an event-specific route
   });
   it("opens the Reported times view (view=times) and its sort from the URL, writes sort only when it is not the default, and repairs a bad value",()=>{
     const story:StoryParams={t:0,compare:false,step:1,at:null,z:1,from:null},plain=parseState("",manifest).state;
@@ -81,7 +81,7 @@ describe("asset-independent shared URL and request ownership",()=>{
     expect(serializeState({...parsed.state,sort:"time"},story)).toBe("?view=times&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=0&cmp=0&step=1");
     expect(parseState("?view=times&sort=size",manifest)).toEqual({state:{...plain,view:"times"},issues:["Invalid sort: reported time restored."]});
     expect(parseState("?sort=time&sort=distance",manifest).issues).toEqual(["Repeated URL field “sort”: first value used."]);
-    expect(parseState("?view=arrivals",manifest)).toEqual({state:plain,issues:["Invalid view: story restored."]});
+    expect(parseState("?view=arrivals",manifest)).toEqual({state:plain,issues:["Invalid view: Explore restored."]});
   });
   it("repairs each invalid URL value visibly and reports repeated/unknown fields",()=>{
     const invalid=parseState("?selected=evil&window=missing&product=no&view=other&pinned=missing",manifest);
@@ -145,16 +145,14 @@ describe("asset-independent event field in the URL",()=>{
     expect(parseState(url,manifest)).toEqual({state:{...parseState("",manifest).state,view:"times",sort:"distance"},issues:[]});
     expect(parseStoryParams(url,other.event_id).params).toEqual({t:7.25,compare:false,step:"explore",at:null,z:1,from:null});
     // Back to the default event drops the event field; a guided event opens in Explore too
-    expect(eventSearch({...here,view:"story"},live,index.events[0],index)).toBe("?view=story&sort=distance&t=7.25&cmp=0&step=explore");
+    expect(eventSearch({...here,view:"story"},live,index.events[0],index)).toBe("?view=explore&sort=distance&t=7.25&cmp=0&step=explore");
     expect(parseStoryParams(eventSearch(here,live,index.events[0],index)).params.step).toBe("explore");
   });
-  it("keeps the view only when it can show the new event: Paired and Station lens need records",()=>{
+  it("keeps Paired for events with records and otherwise opens Explore",()=>{
     const here=parseState("",manifest).state,live:StoryParams={t:2,compare:false,step:"explore",at:null,z:1,from:null};
     const withRecords={...index.events[1],records:{bundle_id:"r",manifest_sha256:"0".repeat(64),manifest_bytes:1}};
-    for(const view of ["paired","radial"] as const){
-      expect(eventSearch({...here,view},live,index.events[1],index)).toBe("?event=other&view=story&t=2&cmp=0&step=explore");
-      expect(eventSearch({...here,view},live,withRecords,index)).toBe(`?event=other&view=${view}&t=2&cmp=0&step=explore`);
-    }
+    expect(eventSearch({...here,view:"paired"},live,index.events[1],index)).toBe("?event=other&view=explore&t=2&cmp=0&step=explore");
+    expect(eventSearch({...here,view:"paired"},live,withRecords,index)).toBe("?event=other&view=paired&t=2&cmp=0&step=explore");
   });
   it("Back restores the entry left: its event and its screen, written before the push",()=>{
     const left=serializeState({...parseState("",manifest).state,selectedStationId:"21418"},story,"other");

@@ -1,0 +1,35 @@
+/* Keep the water continuous across the tilted stage, static map and both optics. */
+.story:has(.story-map), .story .paired-band, .story .pair-map {
+  background: radial-gradient(ellipse at 54% 43%, #104879 0%, #0a3264 48%, #061e45 100%);
+  --story-panel: rgba(5, 23, 43, .94);
+}
+.story-land[data-land] { fill:url(#story-porcelain) }
+.story-coast[vector-effect] { stroke:#a4bdce; stroke-width:.58 }
+.story--cine .story-map { overflow:visible }
+.story .story-lens__bg, .story .pair-map__inset-bg { fill:#0b396b }
+.story .story-lens__ring, .story .story-leads line, .story .pair-map__rim {
+  filter:drop-shadow(0 1px 1.5px #03162e);
+}
+.story .story-lens-title {
+  text-shadow:0 1px 2px #02162c, 0 0 4px #02162c, 0 0 9px #02162c;
+}
+.story .story-label {
+  fill:#e3f4ff;
+  stroke:#06234a;
+  stroke-linejoin:round;
+  font-size:12px;
+}
+.story .story-label--strong {fill:white}
+.story .story-epicentre {stroke:#442e15;stroke-width:1.4}
+.story .story-marker {filter:drop-shadow(0 0 1px #06182a)}
+.story .story-ramp { background:linear-gradient(90deg,#ccf5ff,#5cb7ff); }
+.story--cine .story-overlay .story-label { font-size:15px; font-weight:600; }
+.story .story-report--on:not(.story-report--estimate) { stroke:#041a35; stroke-width:1.5 }
+.story .story-report--estimate.story-report--on { filter:drop-shadow(0 0 1px #03172c) }
+.story--side .story-lens-title {
+  background:var(--story-panel); box-shadow:0 0 6px 3px var(--story-panel); border-radius:6px;
+}
+/* Align the two station headers without displacing B's record for the swap control. */
+.story--compare .story-arm--card .story-card__head { align-items:center }
+.story--compare .story-arm--card .story-card__head h2 { min-height:36px; display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.story .story-lens-focus { margin-left:auto }

@@ -1,0 +1,11 @@
+{
+  "cohort": "41 development events",
+  "window_hours": "[-6,30)",
+  "pre_hours": 168,
+  "pre_gate": "24/28 with >=54/60 matches",
+  "reported_clock": "JMA JST observed field only, no imputation",
+  "origin_match": "60 s and 100 km",
+  "offshore": "unique finite values excluding conflicting heights",
+  "clock_shift_days": "-1,0,1 diagnostic only",
+  "allow_promotion": false
+}

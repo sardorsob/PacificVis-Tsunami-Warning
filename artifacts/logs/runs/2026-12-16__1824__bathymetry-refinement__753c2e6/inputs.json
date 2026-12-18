@@ -1,0 +1,23 @@
+{
+  "analysis/story/bathymetry.py": "4a020c98edc7688d5ecad4348e6ec6a94061b897c947f1d9149760707d41d1dc",
+  "tests/story/test_bathymetry.py": "4bed35f36b3626da91bdb27db534681bb2d4b104fc45331f363312f0a1a51b39",
+  "analysis/story/fast_marching.py": "1f0d3ca01ceb1807df8bbb81a056fc90ef2321c2bc802994a4814d341207910d",
+  "tests/story/test_fast_marching.py": "78a154f32567088abf5f808fa3ef2f3eb1580ff44f8274529a8dbc5949d17dc3",
+  "scripts/story/audit_torres_strait.py": "7d10f210ad8c8239b68225fe6df5dfd0d84b71c235216f35f5757b9dca700de3",
+  "tests/story/test_audit_torres_strait.py": "c2bece736226a49c386adb2b97b0b0ecd4e3027f1e4022137f78880052327af5",
+  "scripts/story/benchmark_refinement.py": "db07d0fd508e347584f79e0ed20e498c15ad2d0273cdd790b875fed7f7048cac",
+  "tests/story/test_benchmark_refinement.py": "857cb4e2a681f8336a79ad32e88496e52fa9f01b37e886f4a4a100d0032ba3d6",
+  "scripts/story/nested_australia.py": "9155340dcb03f474ab3d4cc2e39567df29da16c2b416b14d7f7162aafe3de407",
+  "tests/story/test_nested_australia.py": "35af59c8cd6e88ff1b98bb678555876eb1f766fb3a6502e94f0af32349cd266c",
+  "pyproject.toml": "9b9af320f02534097c8654b3d954eced6db4c72535292b366338d967aaf1ba39",
+  "uv.lock": "0a3f132695b75719a2f93ca5e7e63cdcbc74b0dd6735ca52760fb673b13c467f",
+  "scripts/story/benchmark_bathymetry.py": "6da55ef226692e86a230267f273e6ca3cc2e6a31afb2be264c445d3caeaa36b1",
+  "app/demo-public/data/events.json": "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc",
+  "data/raw/gebco/earth_gebco_10m_p.grd": "904cfa2d3571b6225262bc0b698eb2cb5ee3004dbb51fc3c421f9aa082143158",
+  "data/raw/gebco/earth_gebco_06m_p.grd": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+  "data/raw/gebco/S30E120.earth_gebco_01m_p.jp2": "cb4d2e454260c675b861d62fe2a4b108af10b8014bc9bbfe648831a7b0abe6ed",
+  "artifacts/eda/story/coverage-expansion-v1/debug/event-hour.csv": "743dd3d613e76d2991423b75362b083fa193bfdeaff5c975049bec4f9202776d",
+  "artifacts/eda/story/coverage-expansion-v1/debug/event-summary.csv": "4aef74790352f883afa638e6ac4ade9559a0eeab3c08ba6818a71a3d04ca678e",
+  "artifacts/eda/story/coverage-expansion-v1/evaluation/event-hour.csv": "6c44d55f28f1a6f9b13c3da9699f10488164c55a855b714fa3f06772d1e77392",
+  "artifacts/eda/story/coverage-expansion-v1/evaluation/event-summary.csv": "198e7c63985ad2e34e2eaff68aa73f32fa88f7694d2001067d29b242c5558ccd"
+}

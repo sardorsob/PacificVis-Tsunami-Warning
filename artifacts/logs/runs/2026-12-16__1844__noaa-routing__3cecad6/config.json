@@ -1,0 +1,12 @@
+{
+  "grid": "GMT GEBCO 2025 6 arcmin and NOAA ETOPO2v2c 2 arcmin",
+  "gravity_m_per_s2": 9.81,
+  "radius_m": 6371000,
+  "method": "global spherical first-order fast marching",
+  "quadrature_max_m": 5000,
+  "reference": "foundation-v2 NOAA 1-30 h",
+  "events": "Samoa 2009, Santa Cruz 2013",
+  "closure": "first column east of 142.5 between 12 and 8 S; 1e-5 s tolerance",
+  "source": "USGS vs NCEI 4440 and 5476",
+  "depth": "GEBCO depths on ETOPO wet intersection [140,144) E x [-11,-9) deg, unchanged mask"
+}

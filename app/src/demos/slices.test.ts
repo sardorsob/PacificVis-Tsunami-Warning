@@ -264,7 +264,7 @@ describe("loading a schema-2 bundle", () => {
     const index = (bytes: Uint8Array): EventsIndex => ({ schema_version: "2", evidence_state: "internal_descriptive_only", default_event_id: "test-event", events: [entry],
       basemap: { path: "basemap-v1/coastline.json", bytes: bytes.byteLength, sha256: sha(bytes) } });
     const good = coast("natural-earth-110m-coastline"); let url = "";
-    expect(await loadBasemap(index(good), undefined, async u => { url = String(u); return new Response(good); })).toEqual({ parts: [[[0, -10], [5, -20]]], closed: [false] });
+    expect(await loadBasemap(index(good), undefined, async u => { url = String(u); return new Response(good); })).toEqual({ parts: [[[0, -10], [5, -20]]], closed: [false], landScale: "110m" });
     expect(url).toBe("/data/basemap-v1/coastline.json");
     for (const bad of [coast("natural-earth-50m-coastline"), coast("natural-earth-110m-coastline", [])])
       await expect(loadBasemap(index(bad), undefined, async () => new Response(bad))).rejects.toThrow(/coastline/);
@@ -337,5 +337,19 @@ describe("record providers, from the bundle itself", () => {
     expect(recordProviders(sliceView({ ...manifest, stations: [a1, { ...a1, station_id: "a2" }] }))).toEqual(["NOAA CO-OPS"]);
     expect(recordProviders(sliceView({ ...manifest, stations: [b2] }))).toEqual(["archived NTWC day files"]);
     expect(recordProviders(noRecordsView({ ...entry, records: null }))).toEqual([]);
+  });
+  it("accepts only distinct, pinned archive members and separates traces at day and cadence gaps", async () => {
+    const other = { ...b2.source, source_id: "src-c3", sha256: "1".repeat(64) };
+    const group = { ...b2, sources: [b2.source, other] };
+    const check = (s: SliceStation) => validateSliceManifest(patched({ stations: [a1, s] }), entry);
+    expect(check(group).stations[1].sources).toEqual(group.sources);
+    for (const sources of [[b2.source], [b2.source, b2.source], [other, b2.source], [b2.source, {...other, url:"javascript:void(0)"}]]) {
+      expect(() => check({ ...group, sources })).toThrow();
+    }
+    const row = { source_id:"src-b2", station_key:"ntwc-test", sensor:"A", vertical_datum:"Unknown" };
+    const next = { ...row, source_id:other.source_id, timestamp_utc:at(1) };
+    expect(series(await decode([row, next, {...next, timestamp_utc:at(4)}],group))).toEqual([[ms(0)],[ms(1)],[ms(4)]]);
+    await expect(decode([row, {...next, sensor:"B"}],group)).rejects.toThrow(/identity/);
+    await expect(decode([row, {...next, source_id:"other"}],group)).rejects.toThrow(/source/);
   });
 });

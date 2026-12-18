@@ -8,6 +8,7 @@ import { toSvg, type Coastline, type Pt } from "./layers";
 import { Lens } from "./Lens";
 import { capture, LENS_MAG } from "./lensMath";
 import { contourColour } from "./palette";
+import { availableSimulation } from "./Simulation";
 import { centreOn, fitView, PACIFIC_CROP, pinchView, star, toMap, toScreen, WorldDefs, zoomAt, type KLimits, type View } from "./StoryMap";
 import { STEPS, stepBody, type StepId } from "./steps";
 import { keepSheetFocusVisible, RepairNote, ResumeLink, StepPanel } from "./StoryView";
@@ -80,7 +81,7 @@ export function EventList({ events, selected, order, has, onSelect, onOrder, onH
       <button type="button" disabled={alone} onClick={() => step(1)}>Next event ›</button></div>
     <ol className="events-list">{rows.map(e => <li key={e.event_id}>
       <button type="button" className="events-row" aria-current={e === selected ? "true" : undefined} onClick={() => pick(e)}>
-        <span className="events-row__name"><b>{e.label}</b></span><span className="events-row__meta">{`${utcDate(e.origin_time_utc)} · M${magnitudeText(e.magnitude)}`}</span>
+        <span className="events-row__name"><b>{e.label}</b></span><span className="events-row__meta">{`${utcDate(e.origin_time_utc)} · M${magnitudeText(e.magnitude)}${availableSimulation(e.event_id) ? " · Simulation" : ""}`}</span>
         <span className="events-row__counts">{shortCounts(e)}</span><HourStrip perHour={e.counts!.reported_per_hour}/></button></li>)}</ol>
   </>;
 }
@@ -88,7 +89,7 @@ export function EventList({ events, selected, order, has, onSelect, onOrder, onH
 export type EventsViewProps = EventListProps & {
   basemap: Coastline; issues: string[]; onDismissIssues: () => void; onOpen: () => void;
   /** The guided step shown here (0 or 9), or after Skip the step to resume; onStep is the step panel's and the way back's. */
-  step?: StepId; from?: StepId; onStep: (type: "back" | "next" | "returnToStep" | "explore" | "resumeStory") => void;
+  step?: StepId; from?: StepId; onStep: (type: "back" | "next" | "returnToStep" | "explore" | "resumeStory" | "startTour") => void;
   /** Bumped on Back/Forward: the lens jumps to the restored event instead of gliding. */
   restoreKey: number;
   /** Test seam: the first-render viewport (the browser measures window size). */
@@ -212,14 +213,16 @@ export function EventsView(props: EventsViewProps) {
   const armBox = (box: typeof L.record) => wide ? { ...box, maxHeight: L.armBottom - box.top } : undefined;
   const arms = <>
     <section className="story-arm" style={armBox(L.record)} aria-label="Listed for this earthquake"><h2 className="story-arm__h">Listed for this earthquake</h2>
-      <p>{countsLine(c)}</p><p>{selected.layers ? "Published contours listed" : "No published contours listed"}</p></section>
+      <p>{countsLine(c)}</p><p>{selected.layers ? "Published contours listed" : "No published contours listed"}</p>
+      {availableSimulation(selected.event_id) && <p>Simulation available in this local preview</p>}</section>
     <section className="story-arm" style={armBox(L.support)} aria-label="Reported times by clock hour"><h2 className="story-arm__h">Reported times by clock hour</h2>
       <HourStrip perHour={c.reported_per_hour} big/><p>{GUIDE}</p></section>
   </>;
-  // The guided step (All events has no "Return to this step": nothing here is authored but the selection the reader moves), else the way back to it.
+  // The guided step, the way back to it after Skip, or the invitation to start a tour.
   const stepNow = props.step === undefined ? null : STEPS[props.step];
   const lead = stepNow ? <StepPanel step={stepNow} compact={!wide} body={stepBody(stepNow, { events, entry: selected, arrivals: null })} onNav={props.onStep} canReturn={false}/>
-    : props.from !== undefined && <ResumeLink step={props.from} onResume={() => props.onStep("resumeStory")}/>;
+    : props.from !== undefined ? <ResumeLink step={props.from} onResume={() => props.onStep("resumeStory")}/>
+      : <p className="story-step__links"><button type="button" className="story-link" onClick={() => props.onStep("startTour")}>Take the tour</button></p>;
   // "Open this event" takes the view switch's place.
   const panel = <section className="story-panel story-compare" style={wide ? { width: L.panel } : undefined} aria-label="Selected event">
     <button type="button" className="events-open" onClick={props.onOpen}>Open this event</button>

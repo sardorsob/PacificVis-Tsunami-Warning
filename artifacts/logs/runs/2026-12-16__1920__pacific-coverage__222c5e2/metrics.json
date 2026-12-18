@@ -1,0 +1,21 @@
+{
+  "events": 41,
+  "ntwc_pages_matched": 41,
+  "pmel_same_day": 17,
+  "pmel_adjacent_day": 1,
+  "paired_events": 33,
+  "dry_events": 4,
+  "compound_holds": 4,
+  "common_probes": 42401,
+  "mean_abs_minutes": 7.830399422664956,
+  "median_abs_minutes": 8.038974303511248,
+  "mean_signed_minutes": -6.81513298982087,
+  "source_references": 542,
+  "matched_source_hashes": 541,
+  "app_records": 63,
+  "app_coverage_mismatches": 7,
+  "passing_exports": 56,
+  "dart_date_events": 39,
+  "strict_deployment_pairs": 891,
+  "verified_new_contours": 0
+}

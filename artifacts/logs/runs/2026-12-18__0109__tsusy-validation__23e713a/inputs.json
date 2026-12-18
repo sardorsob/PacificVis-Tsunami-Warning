@@ -1,0 +1,11 @@
+{
+  "artifacts/eda/story/tsusy-validation-v1/protocol.md": "b6b9563407c378a3a3680b64a9fe01768f3283966cdd440a8a4e110b74d50080",
+  "artifacts/eda/story/animation-recovery-v1/native-grids.csv": "f2cda572d3a7faa475b53ca61be90997f3ad381d57bca57b70e84d63b45e5ce3",
+  "artifacts/eda/story/replay-coverage-v1/events.csv": "5d87bfa501e0040ba78e7f2c08e2f90d9a83a24f4294d0f388d215e60ea0b834",
+  "artifacts/releases/story-reported-times-v1.json": "98039d41d8274dd30683da9da5c2593a48b02d798f6aec2aa25307f799f651df",
+  "app/demo-public/data/events.json": "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986",
+  "app/src/demos/story/land-110m.svgpath": "79ef8b74db6bb094104ec68720fa4b71fb0a852876699e37058ef1bc3fa50cbb",
+  "data/interim/tsusy-player/index.html": "91fac0fc5ab0ac48338ead47c4fba9ba8112b5e99e2b0af70e09d1da545e319c",
+  "data/raw/gebco/earth_gebco_06m_p.grd": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+  "data/raw/gebco/earth_gebco_10m_p.grd": "904cfa2d3571b6225262bc0b698eb2cb5ee3004dbb51fc3c421f9aa082143158"
+}

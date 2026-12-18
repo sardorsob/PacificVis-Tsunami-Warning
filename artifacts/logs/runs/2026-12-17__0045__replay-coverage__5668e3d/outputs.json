@@ -1,0 +1,10 @@
+{
+  "artifacts/eda/story/replay-coverage-v1/report.md": "72f159de4da792fa351bf432fba7e9f3671a96ad69ad5c867782e80c73be79d3",
+  "artifacts/eda/story/replay-coverage-v1/events.csv": "5d87bfa501e0040ba78e7f2c08e2f90d9a83a24f4294d0f388d215e60ea0b834",
+  "artifacts/eda/story/replay-coverage-v1/inventory.csv": "cb21ff51b3ce19638e400f4aafc9681e4f7eb6fcc4997c0c69a72341d028d212",
+  "artifacts/eda/story/chart-registration-v1/report.md": "38539139b5f6f4aa390792c5b8ff5892b94965daf321924c167bc9b8ffc18c7c",
+  "artifacts/eda/story/chart-registration-v1/registration.csv": "b4566cc5a5537f921b587150855bd0942afbfef5c64f4ec0e3a6c6a264a6f552",
+  "artifacts/eda/story/chart-registration-v1/control-picks.csv": "c915b5b47f6a3d8580d5cf8258183bb8b93ff0d79659b5e2bc7b6a37568e5ea5",
+  "app/src/demos/story/land-110m.svgpath": "79ef8b74db6bb094104ec68720fa4b71fb0a852876699e37058ef1bc3fa50cbb",
+  "app/src/demos/story/land-50m.svgpath": "4a95a1198c4f4296416d6780311311558ca6c6d0096fb14064271ceafae22f50"
+}

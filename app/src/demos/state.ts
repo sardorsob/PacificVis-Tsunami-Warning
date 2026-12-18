@@ -21,7 +21,7 @@ export function parseState(search: string, manifest: ViewManifest): {state:DemoS
   for(const key of params.keys()) if(EVENTS_ONLY.includes(key))issues.push(`URL field “${key}” applies only to All events and was ignored.`);
     else if(!fields.includes(key))issues.push(`Unknown URL field “${key}” was ignored.`);
   const get=(key:string)=>{if(params.getAll(key).length>1)issues.push(`Repeated URL field “${key}”: first value used.`);return params.get(key);};
-  const view=get("view");if(view!==null){if(view==="paired"||view==="radial"||view==="story"||view==="times")state.view=view;else issues.push("Invalid view: story restored.");}
+  const view=get("view");if(view!==null){if(view==="paired"||view==="times")state.view=view;else if(view!=="story"&&view!=="explore"&&view!=="radial")issues.push("Invalid view: Explore restored.");}
   // An event without a records bundle has no stations: any station field in its URL is left out, visibly.
   if(!stations.length)for(const key of ["selected","pinned","window","product"])if(params.has(key))issues.push(`No station records are published for this event: URL field “${key}” was ignored.`);
   const selected=stations.length?get("selected"):null;if(selected!==null){if(stations.some(s=>s.station_id===selected))state.selectedStationId=selected;else issues.push(`Invalid selected station: ${name(state.selectedStationId)} restored.`);}
@@ -33,21 +33,22 @@ export function parseState(search: string, manifest: ViewManifest): {state:DemoS
   const sort=get("sort");if(sort!==null){if(sort==="time"||sort==="distance")state.sort=sort;else issues.push("Invalid sort: reported time restored.");}
   return {state,issues};
 }
-/** The whole screen as a URL: station/window/product state plus the shared clock and lens fields, for every view. A non-default event leads;
- * a non-default Reported times sort follows the product, so every existing link stays byte-identical. `stations` false (an event without
+/** The whole screen as a URL: use Explore for free exploration on the map, and keep the Story link for explicit guided steps. A non-default
+ * event leads; a non-default Reported times sort follows the product. `stations` false (an event without
  * stations, or a link to another event's defaults) leaves out selected, pinned, window and product. */
 export function serializeState(state: DemoState, story: StoryParams, event: string | null = null, stations = true): string {
-  return `?${new URLSearchParams({...(event===null?{}:{event}),view:state.view,
+  const view=state.view==="story"&&story.step==="explore"?"explore":state.view;
+  return `?${new URLSearchParams({...(event===null?{}:{event}),view,
     ...(stations?{selected:state.selectedStationId,pinned:state.pinnedStationId??"",window:state.windowId,product:state.productKey}:{}),
     ...(state.sort==="distance"?{sort:state.sort}:{})})}&${storyQuery(story)}`;
 }
-/** The link an event change pushes: that event, the same view when it can show it (Paired and Station lens need records), the live clock, free
+/** The link an event change pushes: that event, the same view when it can show it (Paired needs records), the live clock, free
  * exploration (the guided steps belong to one event), and no station, pin, window or product, so the event opens on its own defaults. */
 export function eventSearch(state: DemoState, story: StoryParams, next: EventEntry, index: EventsIndex): string {
-  const view=next.records||(state.view!=="paired"&&state.view!=="radial")?state.view:"story";
+  const view=next.records||state.view!=="paired"?state.view:"story";
   return serializeState({...state,view},{t:story.t,compare:false,step:"explore",at:null,z:1,from:null},next.event_id===index.default_event_id?null:next.event_id,false);
 }
-/** "Open this event" from All events: the event change above, into the Story view at the clock's start. */
+/** "Open this event" from All events: the event change above, into Explore at the clock's start. */
 export const openSearch=(next: EventEntry, index: EventsIndex)=>
   eventSearch({view:"story",selectedStationId:"",pinnedStationId:null,windowId:"",productKey:"raw_value"},{t:0,compare:false,step:"explore",at:null,z:1,from:null},next,index);
 
@@ -85,15 +86,15 @@ export function stepSearch(id: StepId, index: EventsIndex, current: EventEntry):
   return serializeState({view:s.view,selectedStationId:"",pinnedStationId:null,windowId:"",productKey:"raw_value",sort:"time"},
     {t:s.play?s.play[0]:s.t,compare:s.compare,step:id,at:null,z:1,from:null},event,false);
 }
-const VIEW_LABEL={events:"All events",story:"Story",times:"Reported times"} as const;
-/** The first screen's link, before anything parses it: a plain link opens step 0 on All events; a step named on the wrong side of All events, or on another
+const VIEW_LABEL={events:"All events",story:"Explore",times:"Reported times"} as const;
+/** The first screen's link, before anything parses it: a plain link opens All events; a step named on the wrong side of All events, or on another
  * event than its own, is repaired to its own view or event with a note (an unlisted event cannot be: parseStoryParams then opens free exploration). A step
  * link with no view takes its step's. Within one event, other views carry the step as before (Paired, or Story showing step 7). */
 export function routeSearch(search: string, index: EventsIndex): {search:string;issues:string[]} {
   const q=new URLSearchParams(search),issues:string[]=[];
-  if(![...q.keys()].length)return {search:stepSearch(0,index,index.events.find(e=>e.event_id===index.default_event_id)!),issues};
-  const id=stepId(q.get("step"));if(id===null)return {search,issues};
-  const s=STEPS[id],view=q.get("view"),n=id+1;let changed=false;
+  if(![...q.keys()].length)return {search:eventsSearch(null,{order:"date",has:null}),issues};
+  const view=q.get("view"),id=stepId(q.get("step"));if(id===null||view==="radial"||view==="explore")return {search,issues};
+  const s=STEPS[id],n=id+1;let changed=false;
   if(view===null?s.view!=="story":(view==="events")!==(s.view==="events")){
     if(view!==null)issues.push(`Invalid view for story step ${n}: ${VIEW_LABEL[s.view]} restored.`);
     q.set("view",s.view);changed=true;}

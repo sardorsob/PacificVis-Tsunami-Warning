@@ -1,0 +1,19 @@
+{
+  "artifacts/eda/story/noaa-routing-v1/baseline/event-hour.csv": "86fd87dc0d4905f4861ff138eac8f3a1b6f935a61a858a37f3826570c5eea121",
+  "artifacts/eda/story/noaa-routing-v1/baseline/manifest.json": "d07026f6f70edfc4a769123aeb51be5fc928d6afade24793f5562047a3d67b93",
+  "artifacts/eda/story/noaa-routing-v1/baseline/paired.csv": "7e5cd7e45c4421a7f0bcb9019461cd1a9f730a78f57d3dd90c8c292463b6f841",
+  "artifacts/eda/story/noaa-routing-v1/baseline/slices.csv": "5361e9b1f5e3c6024ed762a69fce067ba13c97daa92f5fea16b5d4df9522ccfc",
+  "artifacts/eda/story/noaa-routing-v1/baseline/sources.csv": "2e726650e96015d3dd051f0a690122614a5b3a40f8851973ac5d2bf00ecd11c0",
+  "artifacts/eda/story/noaa-routing-v1/closure/event-hour.csv": "a939eb98e4fcd7a3b241a66d5110d916491bfc9dba014f51be2dc2a6eb2a0a4c",
+  "artifacts/eda/story/noaa-routing-v1/closure/manifest.json": "55a6dfb0283dfd70e424514e48ce55efadb39133bead5d2f67838d81b0a10e8d",
+  "artifacts/eda/story/noaa-routing-v1/closure/paired.csv": "4937077106113ff5ac1bed59879f79d9f7dd57097297e8292e564f998747c21b",
+  "artifacts/eda/story/noaa-routing-v1/closure/slices.csv": "9c77dae58ececd6c3eff83ead3ef7fbe29484215bcda28fe60f6d36cf1d4bda1",
+  "artifacts/eda/story/noaa-routing-v1/closure/sources.csv": "dcb363e55cec0e02f9d1f34b5eb3d534a10106883df89144a337e833eee4da1f",
+  "artifacts/eda/story/noaa-routing-v1/depth/footprint.csv": "5828205ee3582b1f8e5967a6f7e7b335c59b251ebb7d250255a74fbc969caf33",
+  "artifacts/eda/story/noaa-routing-v1/depth/regional-hour.csv": "5c8c9aa8dcf5b925735ab8828fd07ff5daa7e4716c4f088e4685757315b1b3c9",
+  "artifacts/eda/story/noaa-routing-v1/depth/sources.csv": "d503b91c6b150ac6bc44fafe6430538071f3ce2d2d48146d8035e1ce9f90b7c6",
+  "artifacts/eda/story/noaa-routing-v1/protocol.md": "c4b1466f58507169f83e476441fd25a241bc0f04266d927a6f65e6af7339a034",
+  "artifacts/eda/story/noaa-routing-v1/report.md": "0ee493056cbaed446e4bd2844601f76b805a2bfa2209b5339dbd7bfaf9245fc2",
+  "artifacts/eda/story/noaa-routing-v1/sources.csv": "6ed90b9f17b5ca33476d87bcb395df1f58ee261c38b4a774e3c5539d97b16a15",
+  "artifacts/eda/story/noaa-routing-v1/transects.csv": "a833ad2be35e600041b6845f389912f54a44d67ee81afbb48327276263681e71"
+}

@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-16__2108__pacific-validation__bae9ba5",
+  "git_sha": "bae9ba51c26657edaccf3673f61c0fdbe51ee8a7",
+  "selection": "Internal archive counts and JMA bins only. No independent wave picks, model promotion, public release or cross-catalog joins.",
+  "python": "3.12.13"
+}

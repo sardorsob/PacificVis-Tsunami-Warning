@@ -1,0 +1,26 @@
+event_id,station_year_filename,source,source_sha256,strict_inventory,usable_timestamps,role
+usp000h2g9,51425t2009.txt.gz,https://nctr.pmel.noaa.gov/vanuatu20091007/,3920dd42f540c0500bf5c0ee6aa69ab373b0306fb3a12c25b5086f83671b413d,True,517,page mention only; not a reviewed onset
+usp000h2g9,55012t2009.txt.gz,https://nctr.pmel.noaa.gov/vanuatu20091007/,3920dd42f540c0500bf5c0ee6aa69ab373b0306fb3a12c25b5086f83671b413d,False,89,page mention only; not a reviewed onset
+usp000h5np,55012t2010.txt.gz,https://nctr.pmel.noaa.gov/solomon20100103/,a518b55416426c05bcf5fa5f995de5047f3ba3e99f211a14df17d816f0aa3021,False,485,page mention only; not a reviewed onset
+usp000h5np,55023t2010.txt.gz,https://nctr.pmel.noaa.gov/solomon20100103/,a518b55416426c05bcf5fa5f995de5047f3ba3e99f211a14df17d816f0aa3021,False,422,page mention only; not a reviewed onset
+usp000hr97,21413t2010.txt.gz,https://nctr.pmel.noaa.gov/bonin20101221/,dcdff26d2648559b4c3f07f480667d94d77c648ba3e7dbe558165a5b1d65a909,True,484,page mention only; not a reviewed onset
+usp000j48h,54401t2011.txt.gz,https://nctr.pmel.noaa.gov/kermadec20110706/,1b9f7df9bfdbd03e7a3e89495ed37071c80faced4cc429c4907c8a670dfef311,True,423,page mention only; not a reviewed onset
+usp000jqvm,43413t2012.txt.gz,https://nctr.pmel.noaa.gov/elsalvador20120826/,c6fd1e2a9031214b39e617926bdf1e4f9cd08fc3a624071bfcb9e19e1aaa0874,True,425,page mention only; not a reviewed onset
+usp000jrsw,43413t2012.txt.gz,https://nctr.pmel.noaa.gov/costarica20120905/,90d3952d3045a26eb2941c33b47f1d8c058680e2ec5bfc0244dfdd53aa4bb812,True,374,page mention only; not a reviewed onset
+usp000juhz,46419t2012.txt.gz,https://nctr.pmel.noaa.gov/queencharlotte20121027/,494b650c3eb4ce3c361f0a662f5ac1547f177bba3ccfa4d851e98b0a0c38bdeb,True,482,page mention only; not a reviewed onset
+usc000phx5,52402t2014.txt.gz,https://nctr.pmel.noaa.gov/solomon20140412/index.html,6875922d6225b1e22cd4e74cb3200c9da7ddcf547674f8e7633a323d5cd07bc9,True,766,page mention only; not a reviewed onset
+usc000phx5,52403t2014.txt.gz,https://nctr.pmel.noaa.gov/solomon20140412/index.html,6875922d6225b1e22cd4e74cb3200c9da7ddcf547674f8e7633a323d5cd07bc9,True,431,page mention only; not a reviewed onset
+usc000phx5,52406t2014.txt.gz,https://nctr.pmel.noaa.gov/solomon20140412/index.html,6875922d6225b1e22cd4e74cb3200c9da7ddcf547674f8e7633a323d5cd07bc9,True,708,page mention only; not a reviewed onset
+usc000piqj,52406t2014.txt.gz,https://nctr.pmel.noaa.gov/solomon20140413/index.html,c8a0ec1664b0f168b535fac5e063656c01a4f02e26fd47895c90c5a96a77b153,True,426,page mention only; not a reviewed onset
+us20007z80,52406t2016.txt.gz,https://nctr.pmel.noaa.gov/solomon20161208/,ddd00d7393f65182fcdfd402f73bd04283d21001a295c459bb808390fb9d8364,True,427,page mention only; not a reviewed onset
+us20007z80,55012t2016.txt.gz,https://nctr.pmel.noaa.gov/solomon20161208/,ddd00d7393f65182fcdfd402f73bd04283d21001a295c459bb808390fb9d8364,False,821,page mention only; not a reviewed onset
+us20007z80,55023t2016.txt.gz,https://nctr.pmel.noaa.gov/solomon20161208/,ddd00d7393f65182fcdfd402f73bd04283d21001a295c459bb808390fb9d8364,False,1051,page mention only; not a reviewed onset
+us2000cmy3,46402t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,484,page mention only; not a reviewed onset
+us2000cmy3,46403t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,483,page mention only; not a reviewed onset
+us2000cmy3,46408t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,484,page mention only; not a reviewed onset
+us2000cmy3,46409t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,482,page mention only; not a reviewed onset
+us2000cmy3,46410t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,482,page mention only; not a reviewed onset
+us2000cmy3,46411t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,483,page mention only; not a reviewed onset
+us2000cmy3,46413t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,483,page mention only; not a reviewed onset
+us2000cmy3,46419t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,427,page mention only; not a reviewed onset
+us2000cmy3,51407t2018.txt.gz,https://nctr.pmel.noaa.gov/alaska20180123/,5df66c0ff74725d7b6f49d0c9afe1c73e3558c36fd48d9066934d517ee0ed915,True,679,page mention only; not a reviewed onset

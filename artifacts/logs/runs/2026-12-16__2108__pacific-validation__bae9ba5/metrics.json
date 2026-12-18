@@ -1,0 +1,15 @@
+{
+  "events": 41,
+  "jma_candidates": 21,
+  "charts": 16,
+  "reports": 401,
+  "binned": 201,
+  "excluded": 200,
+  "max_abs_residual_seconds": 50.65,
+  "offshore_numeric": 840,
+  "offshore_screened": 1132,
+  "coastal_numeric": 131,
+  "coastal_screened": 144,
+  "legacy_numeric": 23,
+  "legacy_screened": 24
+}

@@ -1,0 +1,42 @@
+event_id,origin_utc,label,model_status,strict_windows,strict_numeric,additional_windows,additional_numeric,coastal_numeric_excluding_reference_only,post_removal,eligible_backgrounds,legacy_numeric_files,series_found,ntwc_timed,jma_match,jma_minute,specific_holds,onset_validation,release_holds
+usp0007jcu,1996-06-10T04:03:35.480Z,"Adak, Alaska",compound_hold,0,0,0,0,5,0,0,7,True,0,outside_1997_2022,0,compound_hold;no_numeric_ndbc,blocked_no_independent_picks,native_geometry;reuse_review
+usp0008mdk,1998-05-03T23:30:21.910Z,"Ishigaki, Japan",complete,0,0,0,0,0,0,0,0,False,0,candidate,7,no_numeric_ndbc;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp0008rpa,1998-07-17T08:49:13.280Z,"Aitape, Papua New Guinea",complete,1,0,0,0,0,0,0,14,True,0,candidate,13,no_numeric_ndbc;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp0009j4n,1999-11-26T13:21:15.570Z,"Lakatoro, Vanuatu",complete,2,0,0,0,0,0,0,2,True,0,candidate,7,no_numeric_ndbc;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+official20010623203314130_33,2001-06-23T20:33:14.130Z,"Atico, Peru",dry_or_nodata_source,4,0,0,0,5,1,0,0,True,23,candidate,24,dry_or_nodata_source;no_numeric_ndbc,blocked_no_independent_picks,native_geometry;reuse_review
+usp000bbpf,2002-09-08T18:44:23.710Z,"Aitape, Papua New Guinea",complete,6,0,0,0,1,0,0,0,True,0,candidate,2,no_numeric_ndbc,blocked_no_independent_picks,native_geometry;reuse_review
+usp000bnvq,2003-01-20T08:43:06.070Z,"Kirakira, Solomon Islands",complete,6,4,1,1,0,0,0,0,True,0,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000bnyr,2003-01-22T02:06:34.610Z,"Cuyutlán, Mexico",complete,6,5,1,1,0,0,0,0,True,0,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+official20030925195006360_27,2003-09-25T19:50:06.360Z,"Tokachi-Oki, Japan",complete,7,6,0,0,9,0,0,0,True,15,candidate,32,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000cd1n,2003-11-17T06:43:06.800Z,"Rat Islands, Alaska",complete,7,5,0,0,8,0,0,0,True,16,candidate,4,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000d3ka,2004-09-05T10:07:07.820Z,"Shingū, Japan",complete,4,3,1,0,0,0,0,0,True,0,candidate,9,shared_origin_day;overlapping_windows;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000d3mb,2004-09-05T14:57:18.610Z,"Shingū, Japan",complete,4,3,1,0,0,0,0,0,True,1,candidate,22,shared_origin_day;overlapping_windows;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000d9h1,2004-11-28T18:32:14.130Z,"Nemuro, Japan",complete,5,4,0,0,0,0,0,0,True,1,candidate,2,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000db93,2004-12-23T14:59:04.410Z,Tasman Sea region,complete,4,3,1,0,0,0,0,0,True,1,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000dt25,2005-06-15T02:50:54.190Z,"Big Lagoon, California",complete,7,6,4,1,1,0,0,0,True,0,no_match,0,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000eg5g,2006-05-03T15:26:40.290Z,Tonga Islands region,complete,10,8,13,2,13,1,0,0,True,25,candidate,1,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000fshy,2007-11-14T15:40:50.530Z,"Tocopilla, Chile",dry_or_nodata_source,28,24,6,2,3,0,0,0,True,0,candidate,0,dry_or_nodata_source,blocked_no_independent_picks,native_geometry;reuse_review
+usp000g3eq,2008-04-09T12:46:12.720Z,"Isangel, Vanuatu",complete,34,28,4,2,0,0,0,0,True,0,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000gs2d,2009-01-03T19:43:50.650Z,"Manokwari, Indonesia",compound_hold,35,28,4,1,5,1,0,0,True,0,candidate,29,compound_hold,blocked_no_independent_picks,native_geometry;reuse_review
+usp000gsmz,2009-01-15T17:49:39.070Z,East of the Kuril Islands,complete,33,27,6,2,3,0,0,0,True,0,candidate,1,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000gtnc,2009-02-11T17:34:50.490Z,"Sarangani, Philippines",complete,33,24,6,2,0,0,0,0,True,0,candidate,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000gv5p,2009-03-19T18:17:40.470Z,"‘Ohonua, Tonga",complete,32,22,7,4,5,1,0,0,True,6,candidate,0,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000h2g9,2009-10-07T22:03:14.470Z,"Sola, Vanuatu",compound_hold,32,23,5,4,6,0,0,0,True,0,candidate,0,compound_hold,blocked_no_independent_picks,native_geometry;reuse_review
+usp000h5np,2010-01-03T22:36:25.640Z,"Gizo, Solomon Islands",compound_hold,32,26,8,4,0,0,0,0,True,0,no_match,0,compound_hold;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000hr97,2010-12-21T17:19:40.660Z,"Bonin Islands, Japan",complete,33,32,7,7,1,1,0,0,True,4,candidate,8,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000hrw0,2010-12-25T13:16:37.000Z,"Isangel, Vanuatu",complete,33,31,7,7,0,1,0,0,True,2,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000j3mq,2011-06-24T03:09:39.470Z,"Fox Islands, Alaska",complete,31,26,10,7,6,1,1,0,True,7,no_match,0,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000j48h,2011-07-06T19:03:18.260Z,Kermadec Islands region,complete,32,27,9,7,6,1,1,0,True,10,no_match,0,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000j9nm,2011-10-21T17:57:16.100Z,Kermadec Islands region,complete,33,29,8,6,0,0,0,0,True,2,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000jeag,2012-02-02T13:34:40.650Z,"Port-Vila, Vanuatu",complete,33,28,8,5,0,0,0,0,True,1,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000jqvm,2012-08-27T04:37:19.430Z,"Puerto El Triunfo, El Salvador",complete,33,27,8,4,0,1,0,0,True,9,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000jr83,2012-08-31T12:47:33.380Z,"Sulangan, Philippines",complete,33,27,8,4,1,1,0,0,True,7,candidate,31,,blocked_no_independent_picks,native_geometry;reuse_review
+usp000jrsw,2012-09-05T14:42:07.800Z,"Hojancha, Costa Rica",dry_or_nodata_source,33,26,8,4,0,0,0,0,True,2,no_match,0,dry_or_nodata_source;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usp000juhz,2012-10-28T03:04:08.820Z,"Haida Gwaii, Canada",dry_or_nodata_source,33,27,8,5,41,3,4,0,True,73,candidate,9,dry_or_nodata_source,blocked_no_independent_picks,native_geometry;reuse_review
+usc000f40j,2013-02-08T15:26:38.470Z,"Lata, Solomon Islands",complete,33,23,13,7,0,0,0,0,True,0,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usc000phx5,2014-04-12T20:14:39.300Z,"Kirakira, Solomon Islands",complete,33,25,13,8,0,0,0,0,True,0,no_match,0,overlapping_windows;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usc000piqj,2014-04-13T12:36:19.230Z,"Kirakira, Solomon Islands",complete,33,25,13,9,0,0,0,0,True,4,no_match,0,overlapping_windows;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+usb000sk6k,2014-10-09T02:14:31.440Z,Southern East Pacific Rise,complete,32,29,13,11,0,0,0,0,True,3,no_match,0,printed_date;no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+us10006jbi,2016-09-01T16:37:57.300Z,"Gisborne, New Zealand",complete,32,24,16,7,0,0,0,0,True,4,no_match,0,no_direct_or_registry_coastal,blocked_no_independent_picks,native_geometry;reuse_review
+us20007z80,2016-12-08T17:38:46.280Z,"Kirakira, Solomon Islands",complete,32,26,16,6,5,0,0,0,True,10,candidate,0,,blocked_no_independent_picks,native_geometry;reuse_review
+us2000cmy3,2018-01-23T09:31:40.890Z,"Chiniak, Alaska",complete,31,22,14,7,7,0,7,0,True,35,no_match,0,,blocked_no_independent_picks,native_geometry;reuse_review

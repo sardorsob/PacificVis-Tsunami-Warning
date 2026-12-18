@@ -1,0 +1,13 @@
+{
+  "artifacts/eda/story/animation-recovery-v1/clock-candidates.csv": "43adec7259c19270272b510c56fe9c719f51808c6cf9009ea9aa21958e6847d2",
+  "artifacts/eda/story/animation-recovery-v1/coastal-candidates.csv": "0e9c4592dab549f1dce549d37269e91b20cba85027bcc477fa5ab07cb3657264",
+  "artifacts/eda/story/animation-recovery-v1/coastal-events.csv": "7a900926a5c9bb06779106c263eb99d9f7ba474c7f1a5bbfdaccbf1f18bc62ce",
+  "artifacts/eda/story/animation-recovery-v1/native-grids.csv": "f2cda572d3a7faa475b53ca61be90997f3ad381d57bca57b70e84d63b45e5ce3",
+  "artifacts/eda/story/animation-recovery-v1/observations.csv": "2f19dccfa4dc05afa5ce15caab506270fc2c4fe344b483cfc80731f54bbbcf5a",
+  "artifacts/eda/story/animation-recovery-v1/offshore-46409.csv": "be4c430c8e3472177c3b3ede8c68879263cb64b751b08374b5ca446061ab13b4",
+  "artifacts/eda/story/animation-recovery-v1/offshore-events.csv": "7d09f7511b6ee6ba682fe4fb96a6e571e5285ccc226e798c2383f5812c9c74df",
+  "artifacts/eda/story/animation-recovery-v1/record-qc.csv": "f43a578d8bcc54fcf92c326a99e9353196f5e500e74482701e4d335e4175fda9",
+  "artifacts/eda/story/animation-recovery-v1/report.md": "bc794d6043a7b163afdd8c3d7bd075fd328d5f7a3fc04747bd048f2af3666186",
+  "artifacts/eda/story/animation-recovery-v1/unplaced.csv": "241a65c3021af97637d5deb26aeabb5c1c2d0e7a5b5a424a4f8083c1e6c12de7",
+  "artifacts/releases/story-jma-replay-v1.json": "a207e1da7ffde6ec5682da7e435a382329d4556b008f760c222aa517fd365277"
+}

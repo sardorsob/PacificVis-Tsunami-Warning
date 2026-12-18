@@ -1,0 +1,100 @@
+{
+  "mode": "baseline",
+  "events": [
+    "usp000h1ys",
+    "usc000f1s0"
+  ],
+  "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "comparison": "exploratory model concordance, not NOAA settings or operational validation",
+  "support": "common requires all four variants finite; pair requires both finite",
+  "regional_hour": 30,
+  "regional_bounds": [
+    130,
+    150,
+    -20,
+    -10
+  ],
+  "early_pacific_hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "early_pacific_bounds_lon360": [
+    170,
+    200,
+    -35,
+    5
+  ],
+  "geo_bounds": "west and south inclusive; east and north exclusive",
+  "sample_length_limit_m": 5000,
+  "ce12_hourly_parity": {
+    "sha256": "f61ea46845c38c2b37ce70521076e609dd2c8f1138bf5255c28f3742c9898f6f",
+    "passed": true,
+    "absolute_tolerance": 1e-06
+  },
+  "gebco_sha256": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+  "etopo_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+  "noaa_source_catalog_sha256": {
+    "usp000h1ys": "4b70352adda23a7a126ee0e53c8f0ad9d8d98162719d3e7797d0b10402a64c98",
+    "usc000f1s0": "9eb26242919ff0bba7b0b1bcf5a7bf4f543573984b6eb4e95902edda6b504f91"
+  },
+  "global_closure_tolerance_seconds": 1e-05,
+  "global_closure": [],
+  "corridor_topology": [],
+  "outputs": {
+    "event-hour.csv": {
+      "rows": 480,
+      "sha256": "86fd87dc0d4905f4861ff138eac8f3a1b6f935a61a858a37f3826570c5eea121"
+    },
+    "slices.csv": {
+      "rows": 48,
+      "sha256": "5361e9b1f5e3c6024ed762a69fce067ba13c97daa92f5fea16b5d4df9522ccfc"
+    },
+    "paired.csv": {
+      "rows": 264,
+      "sha256": "7e5cd7e45c4421a7f0bcb9019461cd1a9f730a78f57d3dd90c8c292463b6f841"
+    },
+    "sources.csv": {
+      "rows": 8,
+      "sha256": "2e726650e96015d3dd051f0a690122614a5b3a40f8851973ac5d2bf00ecd11c0"
+    }
+  }
+}

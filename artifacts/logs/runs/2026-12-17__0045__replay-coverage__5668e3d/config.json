@@ -1,0 +1,7 @@
+{
+  "source": "Served atlas, NOAA NCEI inventory and NOAA/NWS historical charts",
+  "window_hours": "[0,30)",
+  "inventory_utc_days_each_side": 1,
+  "projection_check": "spherical Mercator latitude, hold +/-30",
+  "clock": "each agency separately; no estimates in replay cues"
+}

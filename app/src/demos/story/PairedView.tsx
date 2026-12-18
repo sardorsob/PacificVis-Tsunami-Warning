@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { NoReference, StationCard } from "../StationCard";
 import { ClockBar } from "./ClockBar";
-import { clockLabel, utcDate } from "./clock";
+import { clockLabel } from "./clock";
 import { isSlice } from "../slices";
 import { compareStationPositions, PairMap } from "./PairMap";
 import { reportRulers } from "./ReportRuler";
@@ -28,7 +28,7 @@ export function PairedView(props: StoryViewProps) {
   const [fullRecord, setFullRecord] = useState(false);
   const pair = primary && secondary && !overview;
   const { ruler, closeUp } = useMemo(() => reportRulers(props.arrivals ?? null, A, B), [props.arrivals, A, B]);
-  const canFocus = pair && closeUp && selected && pinned && [selected, pinned].every(s =>
+  const canFocus = primary && secondary && closeUp && selected && pinned && [selected, pinned].every(s =>
     isSlice(s) && s.station.product !== "archive_window" && s.records &&
     Date.parse(s.records.window.start_utc) <= closeUp.start && Date.parse(s.records.window.end_utc_exclusive) > closeUp.end);
   const band = useRef<HTMLDivElement>(null), svgRef = useRef<SVGSVGElement>(null);
@@ -60,13 +60,13 @@ export function PairedView(props: StoryViewProps) {
   const tools = <StationTools stations={manifest.stations} windows={manifest.windows} selectedStationId={A} pinnedStationId={B} windowId={state.windowId}
     productKey={state.productKey} onSelect={pick} onPin={id => { setOverview(false); dispatch(id ? { type: "pin", id } : { type: "unpin" }); }}
     onWindow={windowId => props.onState({ windowId }, live())} onProduct={productKey => props.onState({ productKey }, live())}/>;
-  const bar = <ClockBar t={t} playing={clock.playing} disabled={clockOff} contours={!!props.entry.layers} originUtc={origin} reduced={!motionOK}
+  const bar = <ClockBar showDate t={t} playing={clock.playing} disabled={clockOff} contours={!!props.entry.layers} originUtc={origin} reduced={!motionOK}
     onToggle={toggle} onSeek={clock.seek}/>;
   return <main className="story story--paired" aria-label="Paired station records">
     <header className="paired-head">
       <div><p className="story-kicker">{kicker(origin)}</p><h1 className="story-title">Paired records</h1>
-        <p className="story-small">Two stations on one clock. Each keeps its own scale and datum; heights are not compared.{props.entry.layers && <> Contours are NOAA/NCEI
-          published travel-time estimates, not times reported at a station.</>} The white line on each record is the shared clock; no time is picked from the records.</p></div>
+        <p className="story-small">Each station keeps its own scale and datum; heights are not compared.
+          {props.entry.layers && " NOAA/NCEI contours are travel-time estimates, not station reports."}</p></div>
       <div className="paired-head__tools"><ViewSwitch view="paired" onView={v => props.onState({ view: v }, live())}/>
         <EventSelect events={props.events} value={props.entry.event_id} onEvent={id => props.onEvent(id, live())} onAll={() => props.onAllEvents(live())}/></div>
     </header>
@@ -90,29 +90,30 @@ export function PairedView(props: StoryViewProps) {
         <button type="button" onClick={props.onRetryGeometry}>Retry map</button><p className="story-small">The records below stay available.</p></div>
         : <p role="status" className="story-small">Loading the verified map…</p>}
     </section>
-    {pair && <div className="paired-strip">
-      <div><strong>A · In focus</strong><p className="story-small">Tap lens B to switch focus</p></div>
+    <div className="paired-strip">
       {bar}
-      <div className="paired-zoom" role="group" aria-label="Map zoom">
+      <p className="paired-clock-date">White line: shared clock
+        <strong>{pair ? "Select B to switch focus" : "Select a station to make it A"}</strong></p>
+    </div>
+    <div className="paired-controls">
+      {canFocus && <button type="button" onClick={() => setFullRecord(!fullRecord)}>{fullRecord ? "6 h close-up" : "Full record"}</button>}
+      {primary && secondary && <button type="button" onClick={() => setOverview(!overview)}>{pair ? "Pacific overview" : "Station insets"}</button>}
+      {pair && <div className="paired-zoom" role="group" aria-label="Map zoom">
         <button aria-label="Zoom out" disabled={zoom <= 70} onClick={() => setZoom(z => Math.max(70, z - 15))}>−</button>
         <button aria-label="Reset map zoom" onClick={() => setZoom(100)}>{zoom}%</button>
         <button aria-label="Zoom in" disabled={zoom >= 160} onClick={() => setZoom(z => Math.min(160, z + 15))}>+</button>
-      </div>
-    </div>}
-    <div className="paired-options">
-      {canFocus && <button onClick={() => setFullRecord(!fullRecord)}>{fullRecord ? "6 h close-up" : "Full record"}</button>}
-      {primary && secondary && <button onClick={() => setOverview(!overview)}>{pair ? "Pacific overview" : "Station insets"}</button>}
-      <p className="story-small">{pair ? utcDate(origin, t) + " UTC" : "Pacific locator"} · Equal Earth, 160° W{props.entry.layers && " · published hourly contours lit up to the clock"}.
-        {!pair && " Tap a station to make it A; where marks crowd, use Station A below."}</p>
+      </div>}
+      <details className="paired-settings"><summary>{B ? "Station & record settings" : "Station settings / Pin B"}</summary>{tools}</details>
     </div>
-    {pair ? <details className="paired-settings"><summary>Change stations, window or product</summary>{tools}</details> : tools}
     <div className={pair && compareStationPositions(primary, secondary) > 0 ? "paired-cards paired-cards--east" : "paired-cards"}>
       {/* DemoApp opens Paired only for an event with records, so A exists */}
       <StationCard key={A} selection={selected!} role="selected" {...card} clocks={ruler(A)}/>
       {pinned ? <StationCard key={B} selection={pinned} role="pinned" {...card} clocks={ruler(pinned.station.station_id)}/> : <NoReference/>}
     </div>
-    {!pair && bar}
-    <footer className="paired-foot"><p>{manifest.bundle_id} · internal descriptive evidence only. No validated arrival times, no claim about when a warning was
+    <footer className="paired-foot"><p>{props.entry.layers && <>Contours are NOAA/NCEI published travel-time estimates, not times reported at a station. </>}
+      The white line on each record is the shared clock; no time is picked from the records.</p>
+      <p>Pacific map: Equal Earth, 160° W{props.entry.layers && " · published hourly contours lit up to the clock"}.</p>
+      <p>{manifest.bundle_id} · internal descriptive evidence only. No validated arrival times, no claim about when a warning was
       issued, and no continuous ocean field.</p><p>Integrity is checked against this local manifest, not a signature against replacement of the whole bundle. Source terms and
       unknown datums remain in force.</p></footer>
     <p className="story-sr" aria-live="polite">{said}</p>
@@ -156,10 +157,10 @@ export function usePageClock(props: StoryViewProps, svgRef: RefObject<SVGSVGElem
   return { clock, navRef, live, dispatch, toggle, said, motionOK, clockOff };
 }
 
-/** Paired and Station lens for an event without a records bundle: a plain note, with a way to the views that can show it. Hook-free. */
+/** Paired for an event without a records bundle: a plain note, with a way to the views that can show it. Hook-free. */
 export function NoRecordsPage(props: StoryViewProps) {
   const { state, params } = props, live = (): StoryNav => ({ ...params, a: state.selectedStationId, b: state.pinnedStationId });
-  const go = (view: DemoState["view"]) => props.onState({ view }, live()), name = state.view === "paired" ? "Paired records" : "Station lens";
+  const go = (view: DemoState["view"]) => props.onState({ view }, live()), name = "Paired records";
   return <main className="story story--paired" aria-label={name}>
     <header className="paired-head">
       <div><p className="story-kicker">{kicker(props.manifest.event.origin_time_utc)}</p><h1 className="story-title">{name}</h1></div>
@@ -167,9 +168,9 @@ export function NoRecordsPage(props: StoryViewProps) {
         onAll={() => props.onAllEvents(live())}/></div>
     </header>
     <Notes {...props}/>
-    <div className="story-alert"><p>No station records are published for this event. {name} shows station records; Story and Reported times show
+    <div className="story-alert"><p>No station time series are loaded for this event. Paired shows station records; Explore and Reported times show
       this event's reported times.</p>
-      <p className="story-step__links"><button type="button" onClick={() => go("story")}>Story</button>
+      <p className="story-step__links"><button type="button" onClick={() => go("story")}>Explore</button>
         <button type="button" onClick={() => go("times")}>Reported times</button></p></div>
   </main>;
 }

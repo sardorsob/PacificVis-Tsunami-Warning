@@ -5,8 +5,8 @@ import type { StoryParams } from "./url";
 /** Everything the URL restores: story fields plus station A (selected) and B (pinned). */
 export type StoryNav = StoryParams & { a: string; b: string | null };
 export type NavEvent =
-  | { type: "next" } | { type: "back" } | { type: "returnToStep" } | { type: "explore" } | { type: "resumeStory" }
-  | { type: "compareOn" } | { type: "compareOff" } | { type: "pin"; id: string } | { type: "unpin" }
+  | { type: "next" } | { type: "back" } | { type: "returnToStep" } | { type: "explore" } | { type: "resumeStory" } | { type: "startTour" }
+  | { type: "compareOn" } | { type: "compareOff" } | { type: "pin"; id: string; compare?: true } | { type: "unpin" }
   /** Projected points in map metres, with the camera's live zoom relative to the fitted Pacific. */
   | { type: "swapLenses"; center: Pt; target: Pt; z: number }
   /** Paired can have a pinned reference even while Story compare is off. */
@@ -77,6 +77,8 @@ const LAST = STEPS.length - 1;
 export function reduce(nav: StoryNav, ev: NavEvent, ctx: NavContext): NavResult {
   const step = typeof nav.step === "number" ? nav.step : null;
   switch (ev.type) {
+    case "startTour": // Step 0 is on All events; no camera move or playback on the map being left.
+      return { ...enter(nav, 0, ctx, "push"), before: nav, effects: [{ kind: "stopPlay" }] };
     case "next": // the last step has no Next: the reader picks an event there
       return step === null || step === LAST ? stay(nav) : enter(nav, (step + 1) as StepId, ctx, "push");
     case "back":
@@ -95,7 +97,7 @@ export function reduce(nav: StoryNav, ev: NavEvent, ctx: NavContext): NavResult 
       return { nav: { ...nav, compare: false }, history: "push", effects: [] };
     case "pin":
       if (ev.id === nav.a || !ctx.stationIds.includes(ev.id)) return stay(nav);
-      return { nav: { ...nav, b: ev.id }, history: "push", effects: [] };
+      return { nav: { ...nav, b: ev.id, compare: ev.compare ?? nav.compare }, history: "push", effects: [] };
     case "unpin":
       return nav.b === null ? stay(nav) : { nav: { ...nav, b: null, compare: false }, history: "push", effects: [] };
     case "swapPair":

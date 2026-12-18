@@ -1,0 +1,13 @@
+{
+  "grid": "GMT GEBCO 2025 6 arcmin and NOAA ETOPO2v2c 2 arcmin",
+  "gravity_m_per_s2": 9.81,
+  "radius_m": 6371000,
+  "method": "global spherical first-order fast marching",
+  "sampling": "64800 geographic strata; offset 0.55 degrees; spherical area",
+  "support": "Common finite for paired means, all probes for horizon exclusives",
+  "source": "USGS frozen catalog, no relocation, compound holds",
+  "solver_start_budget_seconds": 550,
+  "window_hours": "[-6,30)",
+  "deployment_screen": "start < origin day < end, Pacific",
+  "index_date_radius_days": 1
+}

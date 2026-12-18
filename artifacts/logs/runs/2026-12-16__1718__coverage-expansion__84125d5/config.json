@@ -1,0 +1,15 @@
+{
+  "gravity_m_per_s2": 9.81,
+  "radius_m": 6371000,
+  "grid": "GMT GEBCO 2025, 10 and 20 arcmin",
+  "constant_depth_m": 4000,
+  "quadrature_max_m": 5000,
+  "contour_hours": "1-30",
+  "seeds": "none; deterministic",
+  "split": "2 Kuril debug, 6 fixed comparisons",
+  "reference": "foundation-v2 published contours vs 5 central methods",
+  "support": "common finite length, equal event weights",
+  "sensitivity": "one fine-grid cell north",
+  "coastal_proxy": "at least one dry 10-minute neighbor",
+  "cohort": "development only"
+}

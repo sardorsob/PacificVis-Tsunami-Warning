@@ -175,14 +175,14 @@ describe("ViewSwitch", () => {
     expect((button("Paired").props as { "aria-pressed"?: boolean })["aria-pressed"]).toBe(true);
     button("Paired").props.onClick!();
     expect(onView).not.toHaveBeenCalled();
-    button("Station lens").props.onClick!();
-    expect(onView).toHaveBeenCalledExactlyOnceWith("radial");
+    button("Explore").props.onClick!();
+    expect(onView).toHaveBeenCalledExactlyOnceWith("story");
   });
-  it("offers the Reported times view after the other three, and presses it when it is the view", () => {
+  it("offers the Reported times view after the other two, and presses it when it is the view", () => {
     const onView = vi.fn(), labels = (view: Parameters<typeof ViewSwitch>[0]["view"]) => nodes(ViewSwitch({ view, onView }))
       .filter(n => n.type === "button").map(n => `${n.props.children}${(n.props as { "aria-pressed"?: boolean })["aria-pressed"] ? " (on)" : ""}`);
-    expect(labels("story")).toEqual(["Story (on)", "Paired", "Station lens", "Reported times"]);
-    expect(labels("times")).toEqual(["Story", "Paired", "Station lens", "Reported times (on)"]);
+    expect(labels("story")).toEqual(["Explore (on)", "Paired", "Reported times"]);
+    expect(labels("times")).toEqual(["Explore", "Paired", "Reported times (on)"]);
     nodes(ViewSwitch({ view: "story", onView })).find(n => n.props.children === "Reported times")!.props.onClick!();
     expect(onView).toHaveBeenCalledExactlyOnceWith("times");
   });
@@ -205,6 +205,13 @@ export const sliceRecords: SliceRecords = { station_id: "9410230", window: DISPL
 const paths = (html: string) => [...html.matchAll(/<path d="([^"]*)" class="record-points[^"]*"/g)].map(m => m[1]);
 
 describe("SliceChart — a schema-2 record, one line per segment", () => {
+  it("distinguishes UTC days on a 36 h axis and leaves a same-day close-up uncluttered", () => {
+    const plot = (closeUp?: { start: number; end: number }) => renderToStaticMarkup(
+      <SliceChart station={sliceStation} records={sliceRecords} role="selected" compact closeUp={closeUp}/>).split("<svg")[1];
+    expect(plot()).toMatch(/16:54.*16 Sep.*10:54.*17 Sep.*04:54.*18 Sep/);
+    expect(plot({ start: at(0), end: at(6) })).toMatch(/22:54.*16 Sep.*01:54.*17 Sep/);
+    expect(plot({ start: at(2), end: at(8) })).not.toContain("17 Sep");
+  });
   it("never joins a line across a segment boundary: one move per segment, no sorting or filling", () => {
     const [d] = paths(renderToStaticMarkup(<SliceChart station={sliceStation} records={sliceRecords} role="selected"/>));
     expect(d.match(/M/g)).toHaveLength(2);
@@ -251,6 +258,19 @@ describe("SliceSupport and StationCard — what a schema-2 bundle has, and nothi
     const html = renderToStaticMarkup(<StationCard {...card({ station: sliceStation, status: "ready", records: sliceRecords, error: null })}/>);
     for (const text of ["Test La Jolla", "One-minute water level", "vertical datum STND", "test-src", "Rows &amp; sources", "80.3%"]) expect(html).toContain(text);
     for (const text of ["undefined", "time basis", "horizontal datum", "Coastal tide gauge", "Deep-ocean DART", "Source: "]) expect(html).not.toContain(text);
+  });
+  it("keeps full-window coverage and gaps visible, with technical rules and provenance one disclosure away", () => {
+    const html = renderToStaticMarkup(<StationCard {...card({ station: sliceStation, status: "ready", records: sliceRecords, error: null })}/>);
+    const [visible, details] = html.split("<details");
+    expect(visible).toContain("80.3% of the display window");
+    expect(visible).toContain("4 rows");
+    expect(visible).toContain("1 blank row");
+    expect(visible).toContain("not zeros");
+    expect(visible).not.toContain("test-rule");
+    expect(visible).not.toContain("<p>One-minute water level</p>");
+    for (const value of ["Coverage &amp; source details", "test-rule", "1 repeated timestamp", "1,067 min", "test-src"])
+      expect(details.split("</details>")[0]).toContain(value);
+    expect(details.split("</details>")[1]).toContain("Rows &amp; sources");
   });
 });
 

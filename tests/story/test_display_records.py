@@ -1,9 +1,11 @@
-"""Records schema 2: display slices copied byte for byte from the multi-event viewer export."""
+"""Records schema 2: display slices faithfully derived from the released viewer export."""
 
+import csv
 import gzip
 import hashlib
 import json
 import tomllib
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -27,25 +29,26 @@ WAVEFORMS: list[tuple[str, str, float, float, str, object, object, str]] = [
     # station, file name, coverage, longest supported minutes, datum, latitude, longitude, url
     ("1000002", "coops-window-ev-1-1000002-water_level-event_window", 1.0, 2160.0, "STND",
      "0.0", "-159.0", QUERY_URL),
-    ("1000002", "coops-window-ev-1-1000002-one_minute_water_level-event_window", 0.5, 10.0,
+    ("1000002", "coops-window-ev-1-1000002-one_minute_water_level-event_window", 2 / 2160, 1.0,
      "STND", "0.0", "-159.0", CLEAN_URL),
-    ("1000001", "ia-window-bbb", 0.9, 50.0, "Unknown", 0.0, -161.0, QUERY_URL),
-    ("1000001", "ia-window-aaa", 0.9, 50.0, "Unknown", 0.0, -161.0, QUERY_URL),
-    ("1000003", "coops-window-ev-1-1000003-water_level-event_window", 0.8, 30.0, "MLLW",
+    ("1000001", "ia-window-aaa", 2 / 2160, 1.0, "Unknown", 0.0, -161.0, QUERY_URL),
+    ("1000003", "coops-window-ev-1-1000003-water_level-event_window", 2 / 360, 6.0, "MLLW",
      0.0, -150.0, QUERY_URL),
-    ("1000003", "coops-ev-1-1000003-water_level-event_window", 0.8, 40.0, "MLLW",
+    ("1000003", "coops-ev-1-1000003-water_level-event_window", 2 / 360, 12.0, "MLLW",
      0.0, -150.0, QUERY_URL),
-    ("1000003", "coops-ev-1-1000003-water_level-other_window", 0.7, 2000.0, "MLLW",
+    ("1000003", "coops-ev-1-1000003-water_level-other_window", 1 / 360, 6.0, "MLLW",
      0.0, -150.0, QUERY_URL),
 ]  # fmt: skip
 CHOSEN = {
-    "1000001": "ia-window-aaa",  # archive windows tie on both measures: smaller source_id
+    "1000001": "ia-window-aaa",
     "1000002": "coops-window-ev-1-1000002-one_minute_water_level-event_window",
     "1000003": "coops-ev-1-1000003-water_level-event_window",  # coverage, then longest
 }
 
 
-def _station_csv(source_id: str, datum: str, times: tuple[str, ...] = TIMES, **row: str) -> bytes:
+def _station_csv(
+    default_source_id: str, datum: str, times: tuple[str, ...] = TIMES, **row: str
+) -> bytes:
     lines = [HEADER]
     for i, at in enumerate(times):
         value, state = ("unknown", "blank") if i == 1 else ("1.25", "finite_numeric")
@@ -56,7 +59,9 @@ def _station_csv(source_id: str, datum: str, times: tuple[str, ...] = TIMES, **r
             **row,
         }
         lines.append(
-            f"ev-1,{source_id},coops-x,unknown,{at},{value},{state},{cells['timestamp_state']},"
+            f"ev-1,{cells.get('source_id', default_source_id)},"
+            f"{cells.get('station_key', 'coops-x')},"
+            f"{cells.get('sensor', 'unknown')},{at},{value},{state},{cells['timestamp_state']},"
             f"{cells['duplicate_timestamp']},m,{datum},{cells['qc_state']},{{}}"
         )
     return gzip.compress(("\n".join(lines) + "\n").encode(), mtime=0)
@@ -71,7 +76,10 @@ def _source(
     root = tmp_path / "source"
     waveforms: list[dict[str, Any]] = []
     for station, name, coverage, longest, datum, latitude, longitude, url in WAVEFORMS:
-        data = (files or {}).get(name) or _station_csv(name, datum)
+        times = TIMES
+        if name == CHOSEN["1000003"]:
+            times = (TIMES[1], TIMES[2], "2001-01-01T00:07:00Z")
+        data = (files or {}).get(name) or _station_csv(name, datum, times)
         path = root / f"viewer/waveforms/ev-1/{name}.csv.gz"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
@@ -82,6 +90,8 @@ def _source(
                 "rows": len(TIMES),
                 "content_encoding": "gzip",
                 "display_station_key": f"coops:{station}",
+                "station_key": "coops-x",
+                "sensor": "unknown",
                 "station_name": f"Station {station}",
                 "latitude": latitude,
                 "longitude": longitude,
@@ -95,6 +105,20 @@ def _source(
                 "coverage_rule_id": "viewer_36h_80pct_60min_v1",
             }
         )
+    if files and "ia-window-bbb" in files:
+        anchor = next(w for w in waveforms if w["source_id"] == "ia-window-aaa")
+        anchor.update(coverage_fraction=4 / 2160)
+        waveforms.insert(
+            0,
+            {
+                **anchor,
+                "path": "waveforms/ev-1/ia-window-bbb.csv.gz",
+                "sha256": hashlib.sha256(files["ia-window-bbb"]).hexdigest(),
+                "source_id": "ia-window-bbb",
+                "source_url": CLEAN_URL,
+            },
+        )
+        (root / "viewer/waveforms/ev-1/ia-window-bbb.csv.gz").write_bytes(files["ia-window-bbb"])
     catalog: dict[str, Any] = {
         "events": [
             {
@@ -237,8 +261,8 @@ def test_one_product_per_station_with_source_metadata(bundle: Path) -> None:
             "sha256": "f" * 64,
             "url": CLEAN_URL,
         },
-        "coverage_fraction": 0.5,
-        "longest_supported_minutes": 10.0,
+        "coverage_fraction": 2 / 2160,
+        "longest_supported_minutes": 1.0,
         "coverage_rule_id": "viewer_36h_80pct_60min_v1",
         "rows": 3,
     }
@@ -264,6 +288,67 @@ def test_station_files_are_the_export_bytes(bundle: Path, tmp_path: Path) -> Non
     assert sorted(p.name for p in (bundle / "stations").iterdir()) == [
         f"{sid}.csv.gz" for sid in CHOSEN
     ]
+
+
+def test_archive_joins_daily_members_and_preserves_their_provenance(tmp_path: Path) -> None:
+    second_times = ("2001-01-02T00:00:00Z", "2001-01-02T00:01:00Z", "2001-01-02T00:02:00Z")
+    files = {"ia-window-bbb": _station_csv("ia-window-bbb", "Unknown", second_times)}
+    source = _source(tmp_path, files=files)
+    [out] = _export(source, tmp_path / "out")
+    [again] = _export(source, tmp_path / "again")
+    station = _manifest(out)["stations"][0]
+    assert station["rows"] == 6
+    assert station["sources"] == [
+        {"source_id": "ia-window-aaa", "sha256": "f" * 64, "url": None},
+        {"source_id": "ia-window-bbb", "sha256": "f" * 64, "url": CLEAN_URL},
+    ]
+    assert station["source"] == station["sources"][0]
+    path = "stations/1000001.csv.gz"
+    data = (out / path).read_bytes()
+    assert data == (again / path).read_bytes()
+    rows = gzip.decompress(data).decode().splitlines()[1:]
+    assert [(r.split(",")[1], r.split(",")[4]) for r in rows] == [
+        *(("ia-window-aaa", t) for t in TIMES),
+        *(("ia-window-bbb", t) for t in second_times),
+    ]
+
+
+def test_archive_keeps_repeated_rows_but_excludes_them_from_support(tmp_path: Path) -> None:
+    def edit(catalog: dict[str, Any]) -> None:
+        for name in ("ia-window-aaa", "ia-window-bbb"):
+            _waveform(catalog, name)["coverage_fraction"] = 2 / 2160
+
+    second_times = (TIMES[2], "2001-01-02T00:01:00Z", "2001-01-02T00:02:00Z")
+    files = {"ia-window-bbb": _station_csv("ia-window-bbb", "Unknown", second_times)}
+    [out] = _export(_source(tmp_path, edit, files), tmp_path / "out")
+    rows = gzip.decompress((out / "stations/1000001.csv.gz").read_bytes()).decode().splitlines()
+    assert [r.split(",")[8] for r in rows[1:]] == [
+        "False",
+        "False",
+        "True",
+        "True",
+        "False",
+        "False",
+    ]
+    assert _manifest(out)["stations"][0]["coverage_fraction"] == 2 / 2160
+
+
+@pytest.mark.parametrize("sid", ["1000001", "1000002", "1000003"])
+@pytest.mark.parametrize("field", ["coverage_fraction", "longest_supported_minutes"])
+def test_rejects_selected_records_whose_support_differs_from_catalog(
+    tmp_path: Path, sid: str, field: str
+) -> None:
+    def edit(catalog: dict[str, Any]) -> None:
+        _waveform(catalog, CHOSEN[sid])[field] += 0.01
+
+    with pytest.raises(ValueError, match="support differs"):
+        _export(_source(tmp_path, edit), tmp_path / "out")
+
+
+def test_refuses_missing_daily_support_even_if_metadata_agrees(tmp_path: Path) -> None:
+    files = {"ia-window-bbb": _station_csv("ia-window-bbb", "Unknown")}
+    with pytest.raises(ValueError, match="support differs"):
+        _export(_source(tmp_path, files=files), tmp_path / "out")
 
 
 def test_default_station_accounting_and_geometry(bundle: Path) -> None:
@@ -292,6 +377,39 @@ def test_rerun_is_byte_identical_and_never_overwrites(bundle: Path, tmp_path: Pa
 
 def _waveform(catalog: dict[str, Any], name: str) -> dict[str, Any]:
     return next(w for w in catalog["events"][0]["waveforms"] if w["source_id"] == name)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("station_key", "wrong-key"),
+        ("sensor", "B"),
+        ("station_name", "Other station"),
+        ("latitude", 0.01),
+        ("vertical_datum", "MLLW"),
+        ("coverage_rule_id", "different-rule"),
+        ("coverage_fraction", 0.85),
+        ("longest_supported_minutes", 51.0),
+    ],
+)
+def test_refuses_ambiguous_archive_group(tmp_path: Path, field: str, value: object) -> None:
+    def edit(catalog: dict[str, Any]) -> None:
+        _waveform(catalog, "ia-window-bbb")[field] = value
+
+    files = {"ia-window-bbb": _station_csv("ia-window-bbb", "Unknown")}
+    with pytest.raises(ValueError, match="ambiguous archive"):
+        _export(_source(tmp_path, edit, files), tmp_path / "out")
+
+
+@pytest.mark.parametrize("defect", ["checksum", "source_id", "station_key", "sensor"])
+def test_checks_each_archive_member_not_just_the_anchor(tmp_path: Path, defect: str) -> None:
+    row = {defect: "wrong"} if defect != "checksum" else {}
+    files = {"ia-window-bbb": _station_csv("ia-window-bbb", "Unknown", TIMES, **row)}
+    source = _source(tmp_path, files=files)
+    if defect == "checksum":
+        (source[0] / "viewer/waveforms/ev-1/ia-window-bbb.csv.gz").write_bytes(b"untrusted")
+    with pytest.raises(ValueError, match="checksum|row breaks"):
+        _export(source, tmp_path / "out")
 
 
 BAD: list[tuple[str, Callable[[dict[str, Any]], object] | None, dict[str, bytes]]] = [
@@ -368,7 +486,7 @@ def test_release_manifest_states_the_descriptive_scope() -> None:
 # Real export: every configured event, byte for byte against the published bundles.
 
 
-def test_real_export_matches_the_catalog_and_the_published_bundles(tmp_path: Path) -> None:
+def test_real_export_matches_the_released_catalog(tmp_path: Path) -> None:
     settings = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
     viewer = ROOT / settings["catalog"]
     if not viewer.is_file():
@@ -376,6 +494,7 @@ def test_real_export_matches_the_catalog_and_the_published_bundles(tmp_path: Pat
     outs = export_display_records(source_root=ROOT, output_root=tmp_path, config_path=CONFIG)
     assert [out.name for out in outs] == [f"records-{i}-v1" for i in settings["event_ids"]]
     catalog = {e["event_id"]: e for e in json.loads(viewer.read_bytes())["events"]}
+    groups = singletons = 0
     for out in outs:
         manifest = _manifest(out)
         event = catalog[manifest["event"]["event_id"]]
@@ -385,16 +504,47 @@ def test_real_export_matches_the_catalog_and_the_published_bundles(tmp_path: Pat
         for station in manifest["stations"]:
             export = viewer.parent / files[station["source"]["source_id"]]["path"]
             stored = out / f"stations/{station['station_id']}.csv.gz"
-            assert stored.read_bytes() == export.read_bytes()
+            if "sources" not in station:
+                singletons += 1
+                assert stored.read_bytes() == export.read_bytes()
+                published_asset = BUNDLES / out.name / stored.relative_to(out)
+                if published_asset.is_file():
+                    assert published_asset.read_bytes() == stored.read_bytes()
+                continue
+            groups += 1
+            assert station["product"] == "archive_window"
+            assert station["source"] == station["sources"][0]
+            ids = [source["source_id"] for source in station["sources"]]
+            assert ids == sorted(set(ids))
+            assert station["rows"] == sum(files[sid]["rows"] for sid in ids)
+            members = [viewer.parent / files[sid]["path"] for sid in ids]
+            expected = [row for member in members for row in _csv_rows(member)]
+            actual = _csv_rows(stored)
+            assert _without_duplicate_flags(actual) == _without_duplicate_flags(expected)
+            counts = Counter(row["timestamp_utc"] for row in actual)
+            assert all(
+                row["duplicate_timestamp"] == "True"
+                for row in actual
+                if counts[row["timestamp_utc"]] > 1
+            )
+            if (
+                out.name.startswith("records-official20100227063411530_30")
+                and station["station_id"] == "9413450"
+            ):
+                assert files[ids[0]]["rows"] == 0  # previously exported just the empty anchor
+                assert station["rows"] == 2160
         rows = sum(s["rows"] for s in manifest["stations"])
         assert manifest["accounting"] == {"station_count": len(keys), "rows": rows}
-        published = BUNDLES / out.name
-        if published.is_dir():
-            names = sorted(p.relative_to(out) for p in out.rglob("*") if p.is_file())
-            assert names == sorted(
-                p.relative_to(published) for p in published.rglob("*") if p.is_file()
-            )
-            assert all((out / n).read_bytes() == (published / n).read_bytes() for n in names)
+    assert (groups, singletons) == (22, 229)
+
+
+def _csv_rows(path: Path) -> list[dict[str, str]]:
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _without_duplicate_flags(rows: list[dict[str, str]]) -> Counter[tuple[str, ...]]:
+    return Counter(tuple(v for k, v in row.items() if k != "duplicate_timestamp") for row in rows)
 
 
 # Every configured ID is a development entry (a test, never a run-time read of the batch).

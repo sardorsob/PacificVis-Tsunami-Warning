@@ -156,6 +156,13 @@ describe("story view against the accepted local bundles", () => {
     expect(reading).not.toBeNull();
     expect(Number.isInteger(reading!.a) && Number.isInteger(reading!.b)).toBe(true);
   });
+  it("shows nearby published contour labels at Hilo without assigning an arrival time", async () => {
+    const o = await open(tohokuEntry);
+    expect(o.selected?.station.station_id).toBe("1617760");
+    const html = stage(tohokuEntry, o, 7.5);
+    expect(html.includes("Nearest published contours:")).toBe(true);
+    expect(html.includes("No published contour runs near this point.")).toBe(false);
+  });
   it("marks the story clock on Hilo's real record without dropping a point", () => {
     const station = manifest.stations.find(s => s.station_id === "1617760")!;
     const records = decodeStation(readDemoJson("stations/1617760.json"), station, manifest);
@@ -173,14 +180,14 @@ describe("story view against the accepted local bundles", () => {
     const geometry = validateGeometry(readDemoJson("geometry.json"), manifest), noop = () => undefined;
     const pick = (id: string): StationSelection => { const station = manifest.stations.find(s => s.station_id === id)!;
       return { station, status: "ready", error: null, records: decodeStation(readDemoJson(`stations/${id}.json`), station, manifest) }; };
-    const state = { ...manifest.default_state, view: "radial" as const, selectedStationId, windowId };
+    const state = { ...manifest.default_state, view: "story" as const, selectedStationId, windowId };
     const props = { manifest, geometry, geometryError: null, layers: null, layersError: null, layersPending: null, onRetryLayers: noop, state,
       selected: pick(selectedStationId), pinned: pick(state.pinnedStationId!), onOpenEvidence: noop, onRetryStation: noop,
-      onRetryGeometry: noop, params: { t: 7.5, compare: false, step: 1 as const, at: null, z: 1, from: null }, onNav: noop, restoreKey: 0,
+      onRetryGeometry: noop, params: { t: 7.5, compare: true, step: "explore" as const, at: null, z: 1, from: null }, onNav: noop, restoreKey: 0,
       evidenceOpen: false, issues: [], onDismissIssues: noop, onState: noop, initialSize: { w: 1440, h: 900 }, entry: tohokuEntry, events: eventsIndex.events,
       onEvent: noop, onAllEvents: noop };
     const cursorMs = Date.parse(manifest.event.origin_time_utc) + 7.5 * 3_600_000;
-    const card = (selection: StationSelection, role: "selected" | "pinned") => renderToStaticMarkup(<StationCard selection={selection} role={role}
+    const card = (selection: StationSelection, role: "selected" | "pinned") => renderToStaticMarkup(<StationCard selection={selection} role={role} onSwap={role === "pinned" ? noop : undefined}
       windowId={windowId} productKey={state.productKey} cursorMs={cursorMs} onOpenEvidence={noop} onRetryStation={noop} compact/>);   // compact in the arms (L11)
     return { html: renderToStaticMarkup(<StoryView {...props}/>), cards: [card(props.selected, "selected"), card(props.pinned, "pinned")] };
   };
@@ -212,7 +219,7 @@ async function open(entry: EventEntry) {
     ? { station, status: "ready", error: null, records: await loadStation(manifest, station.station_id, undefined, localFetch) } as AnySelection : null;
   return { manifest, geometry, basemap, layers, arrivals, state, issues, selected };
 }
-const stage = (entry: EventEntry, o: Awaited<ReturnType<typeof open>>, t = 30, view: "story" | "radial" = "story", size = { w: 1440, h: 900 },
+const stage = (entry: EventEntry, o: Awaited<ReturnType<typeof open>>, t = 30, view: "story" = "story", size = { w: 1440, h: 900 },
   pinned: AnySelection | null = null) =>
   renderToStaticMarkup(<StoryView manifest={o.manifest} geometry={o.geometry}
   geometryError={null} basemap={o.basemap} layers={o.layers} layersError={null} layersPending={null} onRetryLayers={noop}
@@ -231,7 +238,11 @@ describe("every listed event opens", () => {
       if (o.manifest.schema_version === null) kinds.none++; else { kinds.records++; expect(o.selected?.records, entry.event_id).toBeTruthy(); }
       if (o.manifest.schema_version === "2") kinds.schema2++;
       if (o.layers) kinds.layers++;
-      expect(stage(entry, o), entry.event_id).toContain(`<p class="story-kicker">${kicker(entry.origin_time_utc)}</p>`);
+      const markup = stage(entry, o);
+      expect(markup.includes('aria-pressed="true">Explore<'), entry.event_id).toBe(true);
+      expect(markup.includes('aria-label="Stations and record controls"'), entry.event_id).toBe(!!entry.records);
+      expect(markup.includes('aria-label="Station report replay"'), entry.event_id).toBe(!entry.layers);
+      expect(markup, entry.event_id).toContain(`<p class="story-kicker">${kicker(entry.origin_time_utc)}</p>`);
     }
     expect([eventsIndex.events.length, kinds]).toEqual([49, { records: 14, schema2: 13, layers: 8, none: 35 }]);
   }, 120_000);
@@ -269,7 +280,12 @@ describe("every listed event opens", () => {
     expect(html.includes("Full record")).toBe(true);
     expect(html.includes("61 Six-minute water level values")).toBe(true);
     expect(html.includes("361 One-minute water level values")).toBe(true);
+    expect(html.match(/<svg[^>]*height="210"[^>]*aria-label="[^"<>]*: (?:61|361) /g)).toHaveLength(2);
     expect(html.match(/class="clock-cursor"/g)).toHaveLength(2);
+    const b = html.slice(html.indexOf(`aria-label="Pinned reference: ${kawaihae.station.name}"`));
+    for (const label of ["No estimate listed", "13:40 UTC", "Full record coverage below:", "2,160 rows", "5 blank rows drawn as gaps", "Rows &amp; sources"]) {
+      expect(b.includes(label), label).toBe(true);
+    }
     const swapped = render(kawaihae, hilo, 0);
     expect(swapped.includes("361 One-minute water level values")).toBe(true);
     expect(swapped.includes("clock-cursor")).toBe(false);
@@ -303,7 +319,7 @@ describe("every listed event opens", () => {
     const entry = byId("usp0007jcu"), o = await open(entry), html = stage(entry, o);
     expect([entry.records, entry.layers, o.manifest.stations.length]).toEqual([null, null, 0]);
     expect(html).toContain('story-lens-title__name">Adak epicentre<');
-    expect(html).toContain("No station records are published for this event.");
+    expect(html).toContain("No station time series are loaded for this event.");
     const map = html.slice(html.indexOf('class="story-reports"'));
     expect((map.slice(0, map.indexOf("</g>")).match(/class="story-report /g) ?? []).length).toBeGreaterThan(0);
     expect(html).not.toMatch(playOff);
@@ -312,20 +328,20 @@ describe("every listed event opens", () => {
 
 describe("Checker round 1 on the real bundles", () => {
   const BIG = ["us20003k7a", "usp000juhz", "official20100227063411530_30"];
-  it("gives the large events a Station select instead of chips, and keeps Tōhoku's ten chips", async () => {
+  it("keeps all station choices in a single selector, including Tōhoku’s ten", async () => {
     for (const id of BIG) {
       const entry = byId(id), o = await open(entry), html = stage(entry, o, 7.5);
       expect(html, id).not.toContain("story-chip");
-      expect((html.match(/<select aria-label="Station">(.*?)<\/select>/)?.[1].match(/<option /g) ?? []).length, id).toBe(o.manifest.stations.length);
+      expect((html.match(/<select aria-label="Station A">(.*?)<\/select>/)?.[1].match(/<option /g) ?? []).length, id).toBe(o.manifest.stations.length);
     }
-    expect(stage(tohokuEntry, await open(tohokuEntry), 7.5).match(/class="story-chip/g)).toHaveLength(10);
+    expect(stage(tohokuEntry, await open(tohokuEntry), 7.5).match(/<select aria-label="Station A">(.*?)<\/select>/)?.[1].match(/<option /g)).toHaveLength(10);
   });
-  it("keeps every map label of the eastern events inside the screen, in Story and Station lens, at 1440×900", async () => {
-    for (const id of BIG) for (const view of ["story", "radial"] as const) {
-      const entry = byId(id), html = stage(entry, await open(entry), 7.5, view);
+  it("keeps every map label of the eastern events inside the screen, in Explore at 1440×900", async () => {
+    for (const id of BIG) {
+      const entry = byId(id), html = stage(entry, await open(entry), 7.5);
       for (const m of html.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="(\w+)" class="story-label[^"]*">([^<]*)<\/text>/g)) {
         const [x, y] = [Number(m[1]), Number(m[2])];
-        expect(y, `${id} ${view} ${m[4]}`).toBeLessThanOrEqual(900); expect(y).toBeGreaterThanOrEqual(0);
+        expect(y, `${id} ${m[4]}`).toBeLessThanOrEqual(900); expect(y).toBeGreaterThanOrEqual(0);
         expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1440);
       }
     }
@@ -453,7 +469,7 @@ describe("the guided story on the real bundles: a plain link, then Next from ste
     const write = (s: unknown, _title: string, _url: string) => { history.state = s; };
     const history = { state: null as unknown, pushState: vi.fn(write), replaceState: vi.fn(write), back: vi.fn() };
     const got: unknown[][] = [];
-    let search = "";   // a plain link
+    let search = "?view=events&step=0";   // explicit tour entry
     try {
       for (let id = 0; id < 10; id++) {
         const l = await loadFirst(search, undefined, localFetch);

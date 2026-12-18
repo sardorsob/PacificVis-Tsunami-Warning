@@ -1,0 +1,15 @@
+{
+  "gaps": 41,
+  "controls": 8,
+  "new_animation_layers": 0,
+  "decoded_unique_jpegs": 24,
+  "jpeg_bytes": 5223508,
+  "prior_source_ids": 542,
+  "local_verified": 541,
+  "wake_common": 358,
+  "wake_median_m": -0.335,
+  "unverified_codes": 22,
+  "nctr_leads": 18,
+  "spread_min_km": 387.814,
+  "spread_max_km": 2047.18
+}

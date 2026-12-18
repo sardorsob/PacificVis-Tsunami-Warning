@@ -1,0 +1,16 @@
+{
+  "evaluation_events": 6,
+  "debug_events": 2,
+  "macro_common_pct": 97.229,
+  "mae_d8_10_min": 40.198,
+  "mae_fmm_10_min": 18.14,
+  "mae_d8_6_min": 39.438,
+  "mae_fmm_6_min": 15.289,
+  "signed_fmm_6_min": 3.043,
+  "regional_30h_mae_fmm_6_min": 285.172,
+  "regional_30h_mae_fmm_10_min": 269.087,
+  "torres_fmm_1_h": 7.198786,
+  "samoa_nested_shift_min": -52.787693,
+  "santa_cruz_nested_shift_min": -62.412378,
+  "max_replay_s": 8.731149137020111e-11
+}

@@ -1,0 +1,14 @@
+{
+  "grid": "GMT GEBCO 2025 6 arcmin and NOAA ETOPO2v2c 2 arcmin",
+  "gravity_m_per_s2": 9.81,
+  "radius_m": 6371000,
+  "method": "global spherical first-order fast marching",
+  "sampling": "Native containing cells, no relocation",
+  "support": "Reviewed NTWC position; reported clock, paired wet and reachable only",
+  "source": "USGS frozen catalog; no physical validation",
+  "solver_start_budget_seconds": 480,
+  "window_hours": "[-6,30)",
+  "residual": "verified clear 6-minute MLLW minus prediction; 54/60 matched minimum",
+  "deployment_screen": "no prior ID + paired + strict date",
+  "coastal": "direct or unique first place label <=1km; Honolulu fixed reference"
+}

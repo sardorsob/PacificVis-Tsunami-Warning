@@ -1,10 +1,10 @@
 # Descriptive station demos
 
-The demo opens on **All events**. Choose an event to explore **Reported
-times**, **Paired** station records or the **Station lens**, depending on
-what the sources provide. **Story** follows Tōhoku and ends with Illapel and
-the event list. This is an internal research demo, not an operational
-warning interface.
+The demo opens on **All events**. Choose an earthquake and select **Open this
+event** to explore the Pacific map. **Explore** brings the clock, lenses and
+station records together. **Paired** gives two records more room, and
+**Reported times** lists the source reports. **Take the tour** is optional.
+This is an internal research demo, not an operational warning interface.
 
 The local index has 49 events with reported-times files, 14 with station
 records and eight with published travel-time contours. The Tōhoku records
@@ -14,6 +14,58 @@ source-reported times are labelled separately. The app does not validate
 physical arrivals or calculate warning lead time. The continuous NCTR field
 remains unavailable; no contour or image is used as a substitute for it.
 
+## Two ways to read the map
+
+- **Published estimates (8 events).** In Tōhoku, seek to 3 h. The new
+  3 h line is pale blue, while the 1 h and 2 h lines have deepened. Each
+  line stays on its published path. Read the numbers for elapsed hours;
+  the changing blue is not wave height. Lines after 24 h are dashed.
+- **Station reports (41 events).** In Chiniak, seek to 4 h. Amber brackets
+  mark the latest positioned reports, including ties. The panel shows the
+  next reports separately. NTWC uses elapsed time from the USGS origin;
+  NCEI uses its own origin. The UTC clock follows USGS, not NCEI. A point
+  marks a reported time, not a validated onset. An open estimate ring
+  never advances the report list. No path connects stations.
+
+Of the 41, **34** have multiple report times within at least one source.
+The other seven have at most one positioned time per source in the 30-hour
+window. See the [event census](../../../artifacts/eda/story/replay-coverage-v1/report.md)
+and [five-chart comparison](../../../artifacts/eda/story/chart-registration-v1/report.md)
+for coverage and why the atlas does not trace fronts from images.
+
+The white land is a visual mask, not a depth or inundation model. To
+rebuild it, obtain the two Natural Earth land ZIPs pinned in
+[the builder](../../../scripts/story/build_atlas_land.py), place them in
+`data/raw/natural-earth/` and run `python -m scripts.story.build_atlas_land`.
+The 1:110 million land is shared; contour views request 1:50 million detail.
+The map uses Equal Earth centered on 160° W.
+
+## Explore the recovered records
+
+In **Reported times**, select Ishigaki (3 May 1998). Seven JMA instrument
+reports have minute-level times, even though no sampled NOAA series
+qualified beyond the reference check. Move **Explore an hour** with the
+arrow keys or by touch, or open **Hour counts as text**. This changes the
+selected hour, not map playback.
+
+The panel covers the 41 events without published contours. NOAA counts
+describe [search results](../../../artifacts/eda/story/pacific-evidence-v1/report.md),
+not confirmed signals. A single qualifying number counts. The denominators
+include searches that returned an error or no file. Offshore counts refer
+to distinct event and station-year targets; coastal counts omit reference-only
+checks. Legacy files can include edited values.
+
+For 16 events the [JMA check](../../../artifacts/eda/story/pacific-validation-v1/report.md)
+supports a chart. Its hours start at JMA’s own origin. A report exactly
+one hour later belongs to the second bar. Dates without minutes are not
+plotted. These reports may overlap NTWC and NCEI records. The app neither
+combines them nor derives new wavefronts from them.
+
+The samples build checks the SHA-256 of the [internal summary](../../../artifacts/releases/story-recovered-evidence-v1.json).
+Reproduce it with `python -m scripts.story.release_recovered_evidence` from
+the repository root. It uses reviewed aggregate tables, not raw traces.
+Changed inputs or display permissions require review before changing the pin.
+
 ## Prepare the evidence
 
 The internal demo needs the schema-2 `events.json` and the bundle files it
@@ -21,6 +73,21 @@ references under `app/demo-public/data/`. If you already have a verified
 local export, use the checkout that contains it. A new Git checkout does
 not include these files. Do not point the demo at the raw archive or the
 paper's model outputs.
+
+To replay the index tests with a serving-only bundle, also build the
+complete reported-times export in **unserved** staging. The source checkout
+must contain the released foundation tables and the station bundles.
+From the repository root, with a fresh output directory:
+
+```sh
+python -m scripts.story.build_arrivals --source-root /absolute/path/to/source-checkout \
+  --output-root "$PWD/data/interim/story-index" --config config/story-arrivals.toml
+python -m pytest -q tests/story/test_events_index.py
+```
+
+Of 56 configured events, 54 have reported-times inputs. The index lists
+49 events. Its test can recover the five excluded inputs from staging but
+still requires every listed file in the serving bundle. Do not serve staging.
 
 To rebuild the Tōhoku station-record bundle, use the project environment and
 a checkout containing the accepted scientific cache and review receipts.
@@ -56,9 +123,10 @@ python -m http.server 4177 --bind 127.0.0.1 --directory app/dist/samples
 ```
 
 Open [All events](http://127.0.0.1:4177/demos.html),
-[the guided map](http://127.0.0.1:4177/demos.html?view=story),
-[paired records](http://127.0.0.1:4177/demos.html?view=paired) or
-[the station lens](http://127.0.0.1:4177/demos.html?view=radial).
+[Explore](http://127.0.0.1:4177/demos.html?view=explore),
+[Paired](http://127.0.0.1:4177/demos.html?view=paired),
+[Reported times](http://127.0.0.1:4177/demos.html?view=times) or
+[the tour](http://127.0.0.1:4177/demos.html?view=events&step=0).
 Only the built sample/demo directory is served. Do not serve the repository,
 raw cache or processed-data root. Stop the server with Ctrl+C.
 
@@ -80,8 +148,9 @@ is absent. It never silently skips or creates replacement scientific data.
   their state (`view`, `event`, `selected`, `pinned`, `window`, `product`, `t`,
   `cmp`, `step`, `at`, `z`, `from`) and restores it on reload and Back at any
   screen size. Switching views keeps the moment: Back returns to it.
-- The station lens always rests on a station; a move over open ocean glides on
-  to the nearest one. It never estimates values over empty ocean.
+- Move the lens over open water to inspect the map without a station A trace.
+  A pinned B stays visible during comparison. The map never fills open water
+  with measurements from the nearest instrument.
 - Traces use actual points, UTC x-axes and station-local y-scales. Coastal level,
   DART water column and retrospective publisher residual/fitted products are
   not interchangeable amplitudes. Unavailable products are not substituted.
@@ -98,15 +167,18 @@ is absent. It never silently skips or creates replacement scientific data.
   and returns focus to its invoking control. No hover, drag, sound or animation
   is required to read the evidence.
 
-## Story view: lens and published clock
+## Explore: lenses and the published clock
 
-`demos.html?view=story` is a full-screen guided view over the same records. A
-Night map of the Pacific shows NOAA/NCEI's published hourly travel-time
-contours for 11 March 2011. A fixed lens magnifies the map; the station under it
-opens three panels: its record at the story clock, what supports that record,
-and how to read it. The guided sequence opens with All events (step 0),
-follows Tōhoku (steps 1–7), visits Illapel (step 8), and returns to All events
-(step 9). Free exploration opens all controls.
+The Tōhoku map shows NOAA/NCEI's published hourly travel-time contours for
+11 March 2011. Select a station or move the map under the lens to see the
+station's record, coverage and sources. Where available, nearby contour labels
+give context for the location, not a station measurement.
+
+**Take the tour** starts from the full event list (step 0), follows Tōhoku
+(steps 1–7), visits Illapel (step 8) and returns to All events (step 9).
+Use Back to return to the previous selection or filter. Old `view=story` and
+`view=radial` links still work. A saved Station lens link with a pinned
+reference opens both cards; explicit guided Story links retain their step.
 
 Build the companion map-layers bundle once (it does not change the records
 bundle), then build and serve as above:
@@ -118,7 +190,7 @@ uv run python scripts/story/build_map_layers.py \
   --config config/story-map-layers.toml
 ```
 
-Open [the story](http://127.0.0.1:4177/demos.html?view=story). The layers
+Open [Explore](http://127.0.0.1:4177/demos.html?view=explore). The layers
 contract is in [story-map-layers.md](../../../docs/data/story-map-layers.md).
 
 ### Events index
@@ -138,28 +210,31 @@ Paired and Reported times) pushes one history entry and opens the new event on
 its own defaults, keeping the view where it can and the clock. An event with
 `layers: null` keeps the clock and says no contours are listed; one with
 `records: null` opens on the stage at its epicentre with its reported times,
-and Paired and Station lens say it has no station records.
+and Paired explains that no station series is loaded.
 
 How to read it:
 
 - Contours are **published estimates**: hours after the earthquake, computed by
   NCEI from a point at the epicentre (not the full rupture), first arrival
-  only, no wave height. They are not a station's arrival and not warning time.
-  Hour 0 is equated with the USGS origin, 05:46:24 UTC.
+  wave only, no wave height. They are not a station's arrival and not warning time.
+  Hour 0 is the event's USGS origin (05:46:24 UTC for Tōhoku).
 - The white line on a record is the clock: a time, not an arrival pick. Points
   after it are dimmed, never removed. Records keep station-local heights.
-- Over open ocean the lens names the two nearest published contour hours; it
+- The lens names the nearest published contour hour and its closer adjacent hour when available. It
   never interpolates a time or substitutes the nearest station.
-- The loaded records cover 11 March UTC (to about +18 h). Later clock times
-  say "No record loaded for this time" (backlog DEF-01).
+- The Tōhoku common-day window covers 11 March UTC (to about +18 h).
+  Later clock times say "No record loaded for this time".
 
 Controls: drag or arrow keys move the map under the lens; `[` / `]` change
-station; `+` / `−` zoom; Space plays; the slider seeks. **⇄ Compare** adds a
-pinned second lens (B) and stacks both records on one UTC axis. URL fields
+station; `+` / `−` zoom; Space plays; the slider seeks. Choose **B** or select **⇄ Compare** to
+open a second lens and record card. Tap B or choose **Make primary** to
+swap the stations without changing the clock. A labeled inset indicates
+when B cannot sit over its station. Heights keep separate scales. URL fields
 `t`, `cmp` and `step` (0–9 or `explore`) restore the view on reload and Back.
-While playing, the map tilts into an oblique view and the panels fade; it
-settles flat on pause. With reduced motion there is no tilt, pulse, glide or
-autoplay, and the play button steps one published hour.
+On a wide screen with one lens, the map tilts during playback and settles
+flat on pause. On small screens the lens fades during station replay to
+uncover the coast. With reduced motion there is no tilt, glide or autoplay,
+and the play button steps to the next whole hour.
 
 If the contour layer is missing or fails its checks, the view retains the
 available evidence and labels the layer unavailable. Internal use only: the
@@ -180,10 +255,8 @@ uncompressed export is about 33.7 MB; DART 46411 alone is about 24.7 MB. Its ful
 109,422-row record is retained, not downsampled. Desktop rendering was checked,
 but real-phone memory, network and rendering performance are unmeasured.
 
-Layouts are unit-tested for the Story and Station lens at 360×640, 390×844,
-568×320, 667×375, 768×1024, 1024×768, 1280×800 and 1440×900, and checked in a
-browser at the six main sizes; Paired is a responsive page checked at 1440×900
-and 390×844. Station controls, keyboard map/target activation, pin/clear,
+Explore was checked in a desktop browser at 1440×900 and 1280×720 and
+with a 390×844 phone viewport. Station controls, keyboard map/target activation, pin/clear,
 product/window changes, history, retries, paging, zero/blank/off-grid/QC rows and
 focus return were exercised. These checks are not a participant usability study
 or screen-reader certification. Native dialog boundary traversal into browser

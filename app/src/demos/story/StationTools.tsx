@@ -2,6 +2,7 @@ import { productsOf } from "../slices";
 import type { AnyStation, DemoWindow, ProductKey } from "../types";
 
 export type StationToolsProps = {
+  overOcean?: boolean; hidePin?: boolean;
   stations: readonly AnyStation[]; windows: readonly DemoWindow[];
   selectedStationId: string; pinnedStationId: string | null; windowId: string; productKey: ProductKey;
   onSelect: (id: string) => void; onPin: (id: string | null) => void; onWindow: (id: string) => void; onProduct: (key: ProductKey) => void;
@@ -11,7 +12,8 @@ export function StationTools(p: StationToolsProps) {
   const i = p.stations.findIndex(s => s.station_id === p.selectedStationId), prev = p.stations[i - 1], next = p.stations[i + 1];
   const products = p.stations[i] ? productsOf(p.stations[i]) : [];
   return <section className="story-tools" aria-label="Stations and record controls">
-    <label>Station A<select value={p.selectedStationId} onChange={e => p.onSelect(e.target.value)}>
+    <label>Station A<select aria-label="Station A" value={p.overOcean ? "" : p.selectedStationId} onChange={e => e.target.value && p.onSelect(e.target.value)}>
+      {p.overOcean && <option value="">No station under the lens</option>}
       {p.stations.map(s => <option key={s.station_id} value={s.station_id}>{s.name} · {s.station_id}</option>)}</select></label>
     <div className="story-tools__targets">
       <button type="button" aria-label={`Previous station target: ${prev ? prev.name : "Start of station list"}`}
@@ -21,11 +23,11 @@ export function StationTools(p: StationToolsProps) {
         disabled={!next} onClick={() => next && p.onSelect(next.station_id)}>
         <small>Next →</small><span>{next ? next.name : "End of station list"}</span></button>
     </div>
-    <label>Pinned reference B<select aria-label="Pinned reference B" value={p.pinnedStationId ?? ""} onChange={e => p.onPin(e.target.value || null)}>
+    {!p.hidePin && <label>Pinned reference B<select aria-label="Pinned reference B" value={p.pinnedStationId ?? ""} onChange={e => p.onPin(e.target.value || null)}>
       <option value="">No reference pinned</option>
       {p.stations.filter(s => s.station_id !== p.selectedStationId)
         .map(s => <option key={s.station_id} value={s.station_id}>{s.name} · {s.station_id}</option>)}
-    </select></label>
+    </select></label>}
     <label>UTC window<select value={p.windowId} onChange={e => p.onWindow(e.target.value)}>
       {p.windows.map(w => <option key={w.id} value={w.id}>{w.label}</option>)}</select></label>
     {p.windowId === "source_full" && <p className="story-small">Full source record — station-specific bounds; not a common comparison period.

@@ -398,7 +398,7 @@ other ID.
 
 Events other than Tōhoku get records bundles built from the multi-event
 foundation's viewer export (`data/processed/multi-event/foundation-v2/viewer/`).
-Its station files are reused byte for byte.
+Single-file traces retain the original bytes. Multi-day archive traces combine the verified daily slices described below.
 
 `<bundle_id>` is `records-<event_id>-v1`. `manifest.json`:
 
@@ -430,20 +430,24 @@ input_fingerprints, config_sha256, accounting}`
 | `units`, `vertical_datum` | from the export: `units` is `m`; `vertical_datum` is `STND`, `MLLW` or `unknown` (the export's `Unknown` is written as `unknown`) |
 | `source` | `{source_id, sha256, url}`: the export's `source_id`, `source_sha256` and `source_url` (null unless it passes the schema-1 URL rule) |
 | `coverage_fraction`, `longest_supported_minutes`, `coverage_rule_id` | as in the export; describe the display slice only |
-| `rows` | the number of data rows in the file, which is the export's `rows` |
+| `sources` | Only for joined archives: all member sources in ascending source ID order. `source` is the first, even when that member contains no samples. |
+| `rows` | Number of data rows in the served file, including any repeated times. |
 
 - One product per station: one-minute if the export has it, even when another
   product covers more; else six-minute; else the archive window. Among files of
   the chosen product the highest `coverage_fraction` wins, then the highest
   `longest_supported_minutes`, then the smaller `source_id` in code-point order.
-  The others are not copied.
+  For an archive window the selection is an anchor: files for its reviewed
+  group form one trace, ordered by UTC then source ID. Each row retains its
+  source ID. Repeated times remain in the export and are flagged; coverage and
+  longest run are checked against unambiguous samples before export.
+  See the [recovery audit](../../artifacts/eda/story/animation-recovery-v1/report.md).
 - `assets`, `geometry.json` first, then stations by path: `geometry.json` and
-  one `stations/<station_id>.csv.gz` per station (the bytes are the export's;
-  only the name changes),
+  one `stations/<station_id>.csv.gz` per station,
   each `{path, sha256, bytes, content_encoding}` with `content_encoding`
   `"gzip"` for station files and `"identity"` for geometry. `sha256` and `bytes`
-  describe the stored bytes, which are the export's file unchanged.
-- Each station file is the export's gzip CSV with its 13 columns
+  describe the stored bytes. Single-file selections are copied unchanged.
+- Each station file is a gzip CSV with the export's 13 columns
   `event_id, source_id, station_key, sensor, timestamp_utc, numeric_value,
   value_state, timestamp_state, duplicate_timestamp, units, vertical_datum,
   qc_state, qc_json`. The browser decompresses it with the native
@@ -467,7 +471,8 @@ input_fingerprints, config_sha256, accounting}`
   the display window is not drawn (none are expected); a drawn row whose timestamp
   is earlier than the previous drawn row's starts a new line, so lines never join
   across a backward time step, and it is still drawn in file order (never sorted,
-  interpolated or filled). QC is shown, never used to
+  interpolated or filled by the browser). Archive lines also break at member
+  boundaries and gaps longer than a minute. QC is shown, never used to
   filter, and a flagged zero stays zero.
 - `geometry.json`: the schema-1 format (Natural Earth 1:110m, event and station
   points), built with the existing helper.

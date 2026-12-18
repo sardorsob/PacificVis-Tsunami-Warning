@@ -1,0 +1,1912 @@
+{
+  "arrival_comparison_allowed": false,
+  "decision": "D-032",
+  "events": {
+    "official20010623203314130_33": {
+      "originUtc": "2001-06-23T20:33:14.100000+00:00",
+      "reports": [
+        {
+          "code": "21002",
+          "latMin": 2341,
+          "line": 194,
+          "lonMin": 8505,
+          "name": "OFUNATO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 77565.9
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 199,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 77685.9
+        },
+        {
+          "code": "21001",
+          "latMin": 2379,
+          "line": 193,
+          "lonMin": 8519,
+          "name": "MIYAKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 77865.9
+        },
+        {
+          "code": "20101",
+          "latMin": 2432,
+          "line": 191,
+          "lonMin": 8492,
+          "name": "HACHINOHE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 78285.9
+        },
+        {
+          "code": "10001",
+          "latMin": 2579,
+          "line": 188,
+          "lonMin": 8662,
+          "name": "KUSHIRO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 78405.9
+        },
+        {
+          "code": "25002",
+          "latMin": 2216,
+          "line": 196,
+          "lonMin": 8454,
+          "name": "IWAKISHI ONAHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 79005.9
+        },
+        {
+          "code": "10002",
+          "latMin": 2597,
+          "line": 189,
+          "lonMin": 8734,
+          "name": "NEMUROSHI HANASAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 79185.9
+        },
+        {
+          "code": "10202",
+          "latMin": 2507,
+          "line": 190,
+          "lonMin": 8443,
+          "name": "HAKODATE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 79245.9
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 198,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 79425.9
+        },
+        {
+          "code": "38001",
+          "latMin": 2101,
+          "line": 200,
+          "lonMin": 8333,
+          "name": "NUMAZUSHI UCHIURA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 80565.9
+        },
+        {
+          "code": "38002",
+          "latMin": 2101,
+          "line": 201,
+          "lonMin": 8311,
+          "name": "SHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 80625.9
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 208,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 80985.9
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 206,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 82185.9
+        },
+        {
+          "code": "40001",
+          "latMin": 2069,
+          "line": 205,
+          "lonMin": 8209,
+          "name": "TOBA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 83385.9
+        },
+        {
+          "code": "76002",
+          "latMin": 1895,
+          "line": 216,
+          "lonMin": 7885,
+          "name": "NICHINANSHI ABURATSU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 83805.9
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 215,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 84585.9
+        },
+        {
+          "code": "77101",
+          "latMin": 1842,
+          "line": 217,
+          "lonMin": 7864,
+          "name": "TANEGASHIMA TANOWAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 84825.9
+        },
+        {
+          "code": "53003",
+          "latMin": 2021,
+          "line": 209,
+          "lonMin": 8123,
+          "name": "SHIRAHAMACHO HOSONO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 85845.9
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 213,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 86745.9
+        },
+        {
+          "code": "61002",
+          "latMin": 2010,
+          "line": 214,
+          "lonMin": 8014,
+          "name": "KOCHI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 87945.9
+        },
+        {
+          "code": "77201",
+          "latMin": 1699,
+          "line": 218,
+          "lonMin": 7772,
+          "name": "NAZESHI KOMINATO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 88545.9
+        },
+        {
+          "code": "80202",
+          "latMin": 1460,
+          "line": 220,
+          "lonMin": 7449,
+          "name": "ISHIGAKIJIMA ISHIGAKIKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 90105.9
+        },
+        {
+          "code": "60001",
+          "latMin": 1994,
+          "line": 212,
+          "lonMin": 7953,
+          "name": "UWAJIMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 90225.9
+        },
+        {
+          "code": "80001",
+          "latMin": 1573,
+          "line": 219,
+          "lonMin": 7660,
+          "name": "NAHA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 91065.9
+        }
+      ]
+    },
+    "official20030925195006360_27": {
+      "originUtc": "2003-09-25T19:50:07.420000+00:00",
+      "reports": [
+        {
+          "code": "10034",
+          "latMin": 2583,
+          "line": 322,
+          "lonMin": 8691,
+          "name": "AKKESHI",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 892.58
+        },
+        {
+          "code": "10001",
+          "latMin": 2579,
+          "line": 318,
+          "lonMin": 8662,
+          "name": "KUSHIRO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 952.58
+        },
+        {
+          "code": "10102",
+          "latMin": 2538,
+          "line": 324,
+          "lonMin": 8599,
+          "name": "TOKACHIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 952.58
+        },
+        {
+          "code": "10100",
+          "latMin": 2530,
+          "line": 323,
+          "lonMin": 8566,
+          "name": "URAKAWA",
+          "owner": "Japan Coast Guard",
+          "seconds": 1072.58
+        },
+        {
+          "code": "10002",
+          "latMin": 2597,
+          "line": 319,
+          "lonMin": 8734,
+          "name": "NEMUROSHI HANASAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2212.58
+        },
+        {
+          "code": "21001",
+          "latMin": 2379,
+          "line": 337,
+          "lonMin": 8519,
+          "name": "MIYAKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2692.58
+        },
+        {
+          "code": "20102",
+          "latMin": 2482,
+          "line": 335,
+          "lonMin": 8474,
+          "name": "MUTSUSHI SEKINEHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2872.58
+        },
+        {
+          "code": "10239",
+          "latMin": 2507,
+          "line": 330,
+          "lonMin": 8467,
+          "name": "YAMASEDOMARIGYOKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 3112.58
+        },
+        {
+          "code": "21003",
+          "latMin": 2356,
+          "line": 339,
+          "lonMin": 8513,
+          "name": "KAMAISHI",
+          "owner": "Japan Coast Guard",
+          "seconds": 3172.58
+        },
+        {
+          "code": "21002",
+          "latMin": 2341,
+          "line": 338,
+          "lonMin": 8505,
+          "name": "OFUNATO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 3232.58
+        },
+        {
+          "code": "10221",
+          "latMin": 2556,
+          "line": 328,
+          "lonMin": 8509,
+          "name": "TOMAKOMAIHIGASHIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 3292.58
+        },
+        {
+          "code": "20101",
+          "latMin": 2432,
+          "line": 334,
+          "lonMin": 8492,
+          "name": "HACHINOHE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 3292.58
+        },
+        {
+          "code": "10203",
+          "latMin": 2558,
+          "line": 327,
+          "lonMin": 8497,
+          "name": "TOMAKOMAINISHIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 3532.58
+        },
+        {
+          "code": "10020",
+          "latMin": 2601,
+          "line": 321,
+          "lonMin": 8735,
+          "name": "NEMUROKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 3832.58
+        },
+        {
+          "code": "22001",
+          "latMin": 2298,
+          "line": 340,
+          "lonMin": 8490,
+          "name": "OSHIKACHO AYUKAWA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 4192.58
+        },
+        {
+          "code": "10201",
+          "latMin": 2541,
+          "line": 325,
+          "lonMin": 8457,
+          "name": "MURORAN",
+          "owner": "Japan Coast Guard",
+          "seconds": 4372.58
+        },
+        {
+          "code": "10202",
+          "latMin": 2507,
+          "line": 326,
+          "lonMin": 8443,
+          "name": "HAKODATE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 4492.58
+        },
+        {
+          "code": "10223",
+          "latMin": 2527,
+          "line": 329,
+          "lonMin": 8436,
+          "name": "OSHIMA MORIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 4552.58
+        },
+        {
+          "code": "31001",
+          "latMin": 2145,
+          "line": 342,
+          "lonMin": 8452,
+          "name": "CHOSHI",
+          "owner": "local government",
+          "seconds": 4612.58
+        },
+        {
+          "code": "20002",
+          "latMin": 2475,
+          "line": 333,
+          "lonMin": 8423,
+          "name": "TAPPI",
+          "owner": "Japan Coast Guard",
+          "seconds": 4792.58
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 343,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 4972.58
+        },
+        {
+          "code": "25002",
+          "latMin": 2216,
+          "line": 341,
+          "lonMin": 8454,
+          "name": "IWAKISHI ONAHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 5032.58
+        },
+        {
+          "code": "38002",
+          "latMin": 2101,
+          "line": 347,
+          "lonMin": 8311,
+          "name": "SHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 7072.58
+        },
+        {
+          "code": "38001",
+          "latMin": 2101,
+          "line": 346,
+          "lonMin": 8333,
+          "name": "NUMAZUSHI UCHIURA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 7372.58
+        },
+        {
+          "code": "38006",
+          "latMin": 2081,
+          "line": 349,
+          "lonMin": 8257,
+          "name": "MAISAKA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 7912.58
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 345,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 7972.58
+        },
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 353,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8452.58
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 354,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8512.58
+        },
+        {
+          "code": "31202",
+          "latMin": 2139,
+          "line": 344,
+          "lonMin": 8386,
+          "name": "TOKYO HARUMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8872.58
+        },
+        {
+          "code": "53003",
+          "latMin": 2021,
+          "line": 355,
+          "lonMin": 8123,
+          "name": "SHIRAHAMACHO HOSONO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8992.58
+        },
+        {
+          "code": "39101",
+          "latMin": 2105,
+          "line": 350,
+          "lonMin": 8213,
+          "name": "NAGOYA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 12412.58
+        },
+        {
+          "code": "11003",
+          "latMin": 2592,
+          "line": 331,
+          "lonMin": 8460,
+          "name": "OTARU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 35392.58
+        }
+      ]
+    },
+    "usp0008mdk": {
+      "originUtc": "1998-05-03T23:30:18.630000+00:00",
+      "reports": [
+        {
+          "code": "77302",
+          "latMin": 1876,
+          "line": 72,
+          "lonMin": 7818,
+          "name": "MAKURAZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 9701.37
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 68,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 9881.37
+        },
+        {
+          "code": "76002",
+          "latMin": 1895,
+          "line": 70,
+          "lonMin": 7885,
+          "name": "NICHINANSHI ABURATSU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 10361.37
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 69,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 10961.37
+        },
+        {
+          "code": "32002",
+          "latMin": 2043,
+          "line": 67,
+          "lonMin": 8373,
+          "name": "MIYAKEJIMA TSUBOTA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13301.37
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 65,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14801.37
+        },
+        {
+          "code": "32001",
+          "latMin": 2087,
+          "line": 66,
+          "lonMin": 8363,
+          "name": "IZUOSHIMA OKADA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14801.37
+        }
+      ]
+    },
+    "usp0008rpa": {
+      "originUtc": "1998-07-17T08:49:13.200000+00:00",
+      "reports": [
+        {
+          "code": "77201",
+          "latMin": 1699,
+          "line": 102,
+          "lonMin": 7772,
+          "name": "NAZESHI KOMINATO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 20866.8
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 96,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 21046.8
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 90,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 21706.8
+        },
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 95,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 21826.8
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 98,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 22126.8
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 94,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 22246.8
+        },
+        {
+          "code": "32002",
+          "latMin": 2043,
+          "line": 89,
+          "lonMin": 8373,
+          "name": "MIYAKEJIMA TSUBOTA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 23386.8
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 99,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 23626.8
+        },
+        {
+          "code": "38004",
+          "latMin": 2077,
+          "line": 91,
+          "lonMin": 8331,
+          "name": "MINAMIIZUCHO IROZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 24046.8
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 87,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 26386.8
+        },
+        {
+          "code": "22001",
+          "latMin": 2298,
+          "line": 84,
+          "lonMin": 8490,
+          "name": "OSHIKACHO AYUKAWA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 26926.8
+        },
+        {
+          "code": "20101",
+          "latMin": 2432,
+          "line": 80,
+          "lonMin": 8492,
+          "name": "HACHINOHE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 28666.8
+        },
+        {
+          "code": "20102",
+          "latMin": 2482,
+          "line": 81,
+          "lonMin": 8474,
+          "name": "MUTSUSHI SEKINEHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 30466.8
+        }
+      ]
+    },
+    "usp0009j4n": {
+      "originUtc": "1999-11-26T13:21:15.500000+00:00",
+      "reports": [
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 140,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 32144.5
+        },
+        {
+          "code": "25002",
+          "latMin": 2216,
+          "line": 127,
+          "lonMin": 8454,
+          "name": "IWAKISHI ONAHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 33944.5
+        },
+        {
+          "code": "21001",
+          "latMin": 2379,
+          "line": 125,
+          "lonMin": 8519,
+          "name": "MIYAKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 34364.5
+        },
+        {
+          "code": "38001",
+          "latMin": 2101,
+          "line": 129,
+          "lonMin": 8333,
+          "name": "NUMAZUSHI UCHIURA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 34904.5
+        },
+        {
+          "code": "10002",
+          "latMin": 2597,
+          "line": 122,
+          "lonMin": 8734,
+          "name": "NEMUROSHI HANASAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 35444.5
+        },
+        {
+          "code": "40001",
+          "latMin": 2069,
+          "line": 133,
+          "lonMin": 8209,
+          "name": "TOBA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 37484.5
+        },
+        {
+          "code": "38006",
+          "latMin": 2081,
+          "line": 132,
+          "lonMin": 8257,
+          "name": "MAISAKA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 37544.5
+        }
+      ]
+    },
+    "usp000bbpf": {
+      "originUtc": "2002-09-08T18:44:23.710000+00:00",
+      "reports": [
+        {
+          "code": "76002",
+          "latMin": 1895,
+          "line": 288,
+          "lonMin": 7885,
+          "name": "NICHINANSHI ABURATSU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 20856.29
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 283,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 22296.29
+        }
+      ]
+    },
+    "usp000cd1n": {
+      "originUtc": "2003-11-17T06:43:06.800000+00:00",
+      "reports": [
+        {
+          "code": "21001",
+          "latMin": 2379,
+          "line": 592,
+          "lonMin": 8519,
+          "name": "MIYAKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14633.2
+        },
+        {
+          "code": "25002",
+          "latMin": 2216,
+          "line": 595,
+          "lonMin": 8454,
+          "name": "IWAKISHI ONAHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 16373.2
+        },
+        {
+          "code": "22001",
+          "latMin": 2298,
+          "line": 594,
+          "lonMin": 8490,
+          "name": "OSHIKACHO AYUKAWA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 17033.2
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 600,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18713.2
+        }
+      ]
+    },
+    "usp000d3ka": {
+      "originUtc": "2004-09-05T10:07:07.500000+00:00",
+      "reports": [
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 645,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1132.5
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 644,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1192.5
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 646,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1192.5
+        },
+        {
+          "code": "38002",
+          "latMin": 2101,
+          "line": 638,
+          "lonMin": 8311,
+          "name": "SHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1972.5
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 648,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2272.5
+        },
+        {
+          "code": "40001",
+          "latMin": 2069,
+          "line": 643,
+          "lonMin": 8209,
+          "name": "TOBA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2992.5
+        },
+        {
+          "code": "53003",
+          "latMin": 2021,
+          "line": 647,
+          "lonMin": 8123,
+          "name": "SHIRAHAMACHO HOSONO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 3472.5
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 631,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 4732.5
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 636,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 5092.5
+        }
+      ]
+    },
+    "usp000d3mb": {
+      "originUtc": "2004-09-05T14:57:16.810000+00:00",
+      "reports": [
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 694,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1243.19
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 695,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1303.19
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 690,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1363.19
+        },
+        {
+          "code": "32002",
+          "latMin": 2043,
+          "line": 679,
+          "lonMin": 8373,
+          "name": "MIYAKEJIMA TSUBOTA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1543.19
+        },
+        {
+          "code": "38004",
+          "latMin": 2077,
+          "line": 685,
+          "lonMin": 8331,
+          "name": "MINAMIIZUCHO IROZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1543.19
+        },
+        {
+          "code": "38002",
+          "latMin": 2101,
+          "line": 684,
+          "lonMin": 8311,
+          "name": "SHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1723.19
+        },
+        {
+          "code": "38005",
+          "latMin": 2077,
+          "line": 686,
+          "lonMin": 8293,
+          "name": "OMAEZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1903.19
+        },
+        {
+          "code": "38001",
+          "latMin": 2101,
+          "line": 683,
+          "lonMin": 8333,
+          "name": "NUMAZUSHI UCHIURA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2023.19
+        },
+        {
+          "code": "38006",
+          "latMin": 2081,
+          "line": 687,
+          "lonMin": 8257,
+          "name": "MAISAKA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2143.19
+        },
+        {
+          "code": "53003",
+          "latMin": 2021,
+          "line": 696,
+          "lonMin": 8123,
+          "name": "SHIRAHAMACHO HOSONO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2143.19
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 699,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2383.19
+        },
+        {
+          "code": "32001",
+          "latMin": 2087,
+          "line": 678,
+          "lonMin": 8363,
+          "name": "IZUOSHIMA OKADA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2803.19
+        },
+        {
+          "code": "40001",
+          "latMin": 2069,
+          "line": 689,
+          "lonMin": 8209,
+          "name": "TOBA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 2923.19
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 701,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 3403.19
+        },
+        {
+          "code": "53004",
+          "latMin": 2053,
+          "line": 697,
+          "lonMin": 8109,
+          "name": "WAKAYAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 3943.19
+        },
+        {
+          "code": "58001",
+          "latMin": 2041,
+          "line": 698,
+          "lonMin": 8075,
+          "name": "KOMATSUSHIMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 4003.19
+        },
+        {
+          "code": "76002",
+          "latMin": 1895,
+          "line": 702,
+          "lonMin": 7885,
+          "name": "NICHINANSHI ABURATSU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 4723.19
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 682,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 5083.19
+        },
+        {
+          "code": "51002",
+          "latMin": 2060,
+          "line": 692,
+          "lonMin": 8111,
+          "name": "MISAKICH0 TANNOWA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 5203.19
+        },
+        {
+          "code": "31001",
+          "latMin": 2145,
+          "line": 676,
+          "lonMin": 8452,
+          "name": "CHOSHI",
+          "owner": "local government",
+          "seconds": 6163.19
+        },
+        {
+          "code": "52101",
+          "latMin": 2081,
+          "line": 693,
+          "lonMin": 8111,
+          "name": "KOBE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 6343.19
+        },
+        {
+          "code": "22001",
+          "latMin": 2298,
+          "line": 675,
+          "lonMin": 8490,
+          "name": "OSHIKACHO AYUKAWA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8143.19
+        }
+      ]
+    },
+    "usp000d9h1": {
+      "originUtc": "2004-11-28T18:32:14.530000+00:00",
+      "reports": [
+        {
+          "code": "10002",
+          "latMin": 2597,
+          "line": 748,
+          "lonMin": 8734,
+          "name": "NEMUROSHI HANASAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1305.47
+        },
+        {
+          "code": "10001",
+          "latMin": 2579,
+          "line": 747,
+          "lonMin": 8662,
+          "name": "KUSHIRO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1425.47
+        }
+      ]
+    },
+    "usp000eg5g": {
+      "originUtc": "2006-05-03T15:26:40.290000+00:00",
+      "reports": [
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 817,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 37999.71
+        }
+      ]
+    },
+    "usp000gs2d": {
+      "originUtc": "2009-01-03T19:43:50.650000+00:00",
+      "reports": [
+        {
+          "code": "80205",
+          "latMin": 1460,
+          "line": 1211,
+          "lonMin": 7450,
+          "name": "ISHIGAKIJIMA ISHIGAKIKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13869.35
+        },
+        {
+          "code": "80102",
+          "latMin": 1552,
+          "line": 1210,
+          "lonMin": 7874,
+          "name": "MINAMIDAITO GYOKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13929.35
+        },
+        {
+          "code": "80204",
+          "latMin": 1467,
+          "line": 1212,
+          "lonMin": 7377,
+          "name": "YONAGUNIJIMA KUBURA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14049.35
+        },
+        {
+          "code": "80030",
+          "latMin": 1571,
+          "line": 1209,
+          "lonMin": 7669,
+          "name": "NANJOSHI AZAMA",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 14469.35
+        },
+        {
+          "code": "80001",
+          "latMin": 1573,
+          "line": 1208,
+          "lonMin": 7660,
+          "name": "NAHA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14829.35
+        },
+        {
+          "code": "77204",
+          "latMin": 1699,
+          "line": 1206,
+          "lonMin": 7772,
+          "name": "AMAMISHI KOMINATO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14889.35
+        },
+        {
+          "code": "80206",
+          "latMin": 1489,
+          "line": 1213,
+          "lonMin": 7517,
+          "name": "MIYAKOJIMA HIRARA",
+          "owner": "Cabinet Office",
+          "seconds": 14889.35
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 1172,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 16389.35
+        },
+        {
+          "code": "76002",
+          "latMin": 1895,
+          "line": 1198,
+          "lonMin": 7885,
+          "name": "NICHINANSHI ABURATSU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18069.35
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 1185,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18309.35
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 1195,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18429.35
+        },
+        {
+          "code": "76001",
+          "latMin": 1947,
+          "line": 1199,
+          "lonMin": 7900,
+          "name": "HYUGASHI HOSOSHIMA",
+          "owner": "local government",
+          "seconds": 18429.35
+        },
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 1184,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18489.35
+        },
+        {
+          "code": "40003",
+          "latMin": 2036,
+          "line": 1183,
+          "lonMin": 8170,
+          "name": "KUMANOSHI YUKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18549.35
+        },
+        {
+          "code": "53007",
+          "latMin": 2021,
+          "line": 1186,
+          "lonMin": 8123,
+          "name": "SHIRAHAMACHO KATATA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 18969.35
+        },
+        {
+          "code": "58002",
+          "latMin": 2026,
+          "line": 1192,
+          "lonMin": 8076,
+          "name": "TOKUSHIMA YUKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 19149.35
+        },
+        {
+          "code": "61020",
+          "latMin": 2003,
+          "line": 1196,
+          "lonMin": 7998,
+          "name": "SUSAKIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 19149.35
+        },
+        {
+          "code": "61002",
+          "latMin": 2010,
+          "line": 1194,
+          "lonMin": 8014,
+          "name": "KOCHI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 19209.35
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 1182,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 19569.35
+        },
+        {
+          "code": "77002",
+          "latMin": 1861,
+          "line": 1202,
+          "lonMin": 7841,
+          "name": "MINAMIOSUMICHO ODOMARI",
+          "owner": "Japan Coast Guard",
+          "seconds": 19569.35
+        },
+        {
+          "code": "53006",
+          "latMin": 2031,
+          "line": 1187,
+          "lonMin": 8110,
+          "name": "GOBOSHI HARAIDO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 19989.35
+        },
+        {
+          "code": "32006",
+          "latMin": 1988,
+          "line": 1171,
+          "lonMin": 8388,
+          "name": "HACHIJOJIMA KAMINATO",
+          "owner": "Japan Coast Guard",
+          "seconds": 21009.35
+        },
+        {
+          "code": "38001",
+          "latMin": 2101,
+          "line": 1175,
+          "lonMin": 8333,
+          "name": "NUMAZUSHI UCHIURA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 21489.35
+        },
+        {
+          "code": "38032",
+          "latMin": 2092,
+          "line": 1179,
+          "lonMin": 8300,
+          "name": "YAIZU",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 21609.35
+        },
+        {
+          "code": "60001",
+          "latMin": 1994,
+          "line": 1197,
+          "lonMin": 7953,
+          "name": "UWAJIMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 22029.35
+        },
+        {
+          "code": "32005",
+          "latMin": 2044,
+          "line": 1170,
+          "lonMin": 8369,
+          "name": "MIYAKEJIMA AKO",
+          "owner": "Japan Coast Guard",
+          "seconds": 22089.35
+        },
+        {
+          "code": "38005",
+          "latMin": 2077,
+          "line": 1177,
+          "lonMin": 8293,
+          "name": "OMAEZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 22989.35
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 1166,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 23169.35
+        },
+        {
+          "code": "40001",
+          "latMin": 2069,
+          "line": 1181,
+          "lonMin": 8209,
+          "name": "TOBA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 24429.35
+        }
+      ]
+    },
+    "usp000gsmz": {
+      "originUtc": "2009-01-15T17:49:37.180000+00:00",
+      "reports": [
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 1220,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 11242.82
+        }
+      ]
+    },
+    "usp000hr97": {
+      "originUtc": "2010-12-21T17:19:37.230000+00:00",
+      "reports": [
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 1702,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 1402.77
+        },
+        {
+          "code": "40003",
+          "latMin": 2036,
+          "line": 1711,
+          "lonMin": 8170,
+          "name": "KUMANOSHI YUKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 6202.77
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 1713,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 6262.77
+        },
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 1712,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 6442.77
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 1710,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 6742.77
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 1715,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 7162.77
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 1716,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8662.77
+        },
+        {
+          "code": "77205",
+          "latMin": 1704,
+          "line": 1721,
+          "lonMin": 7770,
+          "name": "AMAMISHI NAZE",
+          "owner": "Japan Coast Guard",
+          "seconds": 8902.77
+        }
+      ]
+    },
+    "usp000jr83": {
+      "originUtc": "2012-08-31T12:47:33.380000+00:00",
+      "reports": [
+        {
+          "code": "80205",
+          "latMin": 1460,
+          "line": 2434,
+          "lonMin": 7450,
+          "name": "ISHIGAKIJIMA ISHIGAKIKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 7286.62
+        },
+        {
+          "code": "77205",
+          "latMin": 1704,
+          "line": 2449,
+          "lonMin": 7770,
+          "name": "AMAMISHI NAZE",
+          "owner": "Japan Coast Guard",
+          "seconds": 7946.62
+        },
+        {
+          "code": "80030",
+          "latMin": 1571,
+          "line": 2451,
+          "lonMin": 7669,
+          "name": "NANJOSHI AZAMA",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 7946.62
+        },
+        {
+          "code": "80001",
+          "latMin": 1573,
+          "line": 2433,
+          "lonMin": 7660,
+          "name": "NAHA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 8486.62
+        },
+        {
+          "code": "77204",
+          "latMin": 1699,
+          "line": 2432,
+          "lonMin": 7772,
+          "name": "AMAMISHI KOMINATO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 9866.62
+        },
+        {
+          "code": "32101",
+          "latMin": 1626,
+          "line": 2413,
+          "lonMin": 8532,
+          "name": "CHICHIJIMA FUTAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 11366.62
+        },
+        {
+          "code": "77103",
+          "latMin": 1828,
+          "line": 2431,
+          "lonMin": 7858,
+          "name": "TANEGASHIMA KUMANO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 11606.62
+        },
+        {
+          "code": "77203",
+          "latMin": 1791,
+          "line": 2448,
+          "lonMin": 7791,
+          "name": "NAKANOSHIMA",
+          "owner": "Japan Coast Guard",
+          "seconds": 12026.62
+        },
+        {
+          "code": "61001",
+          "latMin": 1996,
+          "line": 2426,
+          "lonMin": 8050,
+          "name": "MUROTOSHI MUROTOMISAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 12626.62
+        },
+        {
+          "code": "61003",
+          "latMin": 1967,
+          "line": 2428,
+          "lonMin": 7978,
+          "name": "TOSASHIMIZU",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 12626.62
+        },
+        {
+          "code": "76020",
+          "latMin": 1914,
+          "line": 2444,
+          "lonMin": 7887,
+          "name": "MIYAZAKIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 12746.62
+        },
+        {
+          "code": "53001",
+          "latMin": 2014,
+          "line": 2421,
+          "lonMin": 8154,
+          "name": "NACHIKATSUURACHO URAGAMI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 12806.62
+        },
+        {
+          "code": "76001",
+          "latMin": 1947,
+          "line": 2443,
+          "lonMin": 7900,
+          "name": "HYUGASHI HOSOSHIMA",
+          "owner": "local government",
+          "seconds": 12806.62
+        },
+        {
+          "code": "40003",
+          "latMin": 2036,
+          "line": 2420,
+          "lonMin": 8170,
+          "name": "KUMANOSHI YUKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 12926.62
+        },
+        {
+          "code": "53002",
+          "latMin": 2009,
+          "line": 2422,
+          "lonMin": 8146,
+          "name": "KUSHIMOTOCHO FUKUROKO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13226.62
+        },
+        {
+          "code": "58002",
+          "latMin": 2026,
+          "line": 2425,
+          "lonMin": 8076,
+          "name": "TOKUSHIMA YUKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13226.62
+        },
+        {
+          "code": "40002",
+          "latMin": 2045,
+          "line": 2419,
+          "lonMin": 8172,
+          "name": "OWASE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13526.62
+        },
+        {
+          "code": "32004",
+          "latMin": 2053,
+          "line": 2436,
+          "lonMin": 8348,
+          "name": "KOZUSHIMA KOZUSHIMAKO",
+          "owner": "Japan Coast Guard",
+          "seconds": 13586.62
+        },
+        {
+          "code": "77002",
+          "latMin": 1861,
+          "line": 2446,
+          "lonMin": 7841,
+          "name": "MINAMIOSUMICHO ODOMARI",
+          "owner": "Japan Coast Guard",
+          "seconds": 13706.62
+        },
+        {
+          "code": "61002",
+          "latMin": 2010,
+          "line": 2427,
+          "lonMin": 8014,
+          "name": "KOCHI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 13766.62
+        },
+        {
+          "code": "77020",
+          "latMin": 1889,
+          "line": 2445,
+          "lonMin": 7867,
+          "name": "SHIBUSHIKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 14006.62
+        },
+        {
+          "code": "38004",
+          "latMin": 2077,
+          "line": 2414,
+          "lonMin": 8331,
+          "name": "MINAMIIZUCHO IROZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14126.62
+        },
+        {
+          "code": "32005",
+          "latMin": 2044,
+          "line": 2437,
+          "lonMin": 8369,
+          "name": "MIYAKEJIMA AKO",
+          "owner": "Japan Coast Guard",
+          "seconds": 14186.62
+        },
+        {
+          "code": "32003",
+          "latMin": 1986,
+          "line": 2435,
+          "lonMin": 8387,
+          "name": "HACHIJOJIMA YAENE",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14246.62
+        },
+        {
+          "code": "32006",
+          "latMin": 1988,
+          "line": 2438,
+          "lonMin": 8388,
+          "name": "HACHIJOJIMA KAMINATO",
+          "owner": "Japan Coast Guard",
+          "seconds": 14246.62
+        },
+        {
+          "code": "38032",
+          "latMin": 2092,
+          "line": 2441,
+          "lonMin": 8300,
+          "name": "YAIZU",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 14306.62
+        },
+        {
+          "code": "53006",
+          "latMin": 2031,
+          "line": 2424,
+          "lonMin": 8110,
+          "name": "GOBOSHI HARAIDO",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 14546.62
+        },
+        {
+          "code": "38020",
+          "latMin": 2081,
+          "line": 2440,
+          "lonMin": 8338,
+          "name": "SHIMODAKO",
+          "owner": "Ports and Harbours Bureau",
+          "seconds": 14726.62
+        },
+        {
+          "code": "38005",
+          "latMin": 2077,
+          "line": 2416,
+          "lonMin": 8293,
+          "name": "OMAEZAKI",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 15506.62
+        },
+        {
+          "code": "31101",
+          "latMin": 2095,
+          "line": 2410,
+          "lonMin": 8390,
+          "name": "TATEYAMASHI MERA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 16346.62
+        },
+        {
+          "code": "33030",
+          "latMin": 2110,
+          "line": 2439,
+          "lonMin": 8377,
+          "name": "MIURASHI ABURATSUBO",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 17906.62
+        }
+      ]
+    },
+    "usp000juhz": {
+      "originUtc": "2012-10-28T03:04:08.820000+00:00",
+      "reports": [
+        {
+          "code": "32005",
+          "latMin": 2044,
+          "line": 2490,
+          "lonMin": 8369,
+          "name": "MIYAKEJIMA AKO",
+          "owner": "Japan Coast Guard",
+          "seconds": 36171.18
+        },
+        {
+          "code": "25002",
+          "latMin": 2216,
+          "line": 2466,
+          "lonMin": 8454,
+          "name": "IWAKISHI ONAHAMA",
+          "owner": "Japan Meteorological Agency",
+          "seconds": 37011.18
+        },
+        {
+          "code": "32004",
+          "latMin": 2053,
+          "line": 2489,
+          "lonMin": 8348,
+          "name": "KOZUSHIMA KOZUSHIMAKO",
+          "owner": "Japan Coast Guard",
+          "seconds": 39231.18
+        },
+        {
+          "code": "31001",
+          "latMin": 2145,
+          "line": 2468,
+          "lonMin": 8452,
+          "name": "CHOSHI",
+          "owner": "local government",
+          "seconds": 39951.18
+        },
+        {
+          "code": "38031",
+          "latMin": 2088,
+          "line": 2495,
+          "lonMin": 8326,
+          "name": "NISHIIZUCHO TAGO",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 42831.18
+        },
+        {
+          "code": "77205",
+          "latMin": 1704,
+          "line": 2503,
+          "lonMin": 7770,
+          "name": "AMAMISHI NAZE",
+          "owner": "Japan Coast Guard",
+          "seconds": 42951.18
+        },
+        {
+          "code": "38032",
+          "latMin": 2092,
+          "line": 2496,
+          "lonMin": 8300,
+          "name": "YAIZU",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 43131.18
+        },
+        {
+          "code": "77002",
+          "latMin": 1861,
+          "line": 2500,
+          "lonMin": 7841,
+          "name": "MINAMIOSUMICHO ODOMARI",
+          "owner": "Japan Coast Guard",
+          "seconds": 43671.18
+        },
+        {
+          "code": "33030",
+          "latMin": 2110,
+          "line": 2492,
+          "lonMin": 8377,
+          "name": "MIURASHI ABURATSUBO",
+          "owner": "Geospatial Information Authority of Japan",
+          "seconds": 44271.18
+        }
+      ]
+    }
+  },
+  "physical_arrival_records_released": 0,
+  "provenance": {
+    "bulletin_url": "https://www.data.jma.go.jp/eqev/data/bulletin/data/tsunami/dat97_22.zip",
+    "directory_coordinates": "Nominal angular minutes; horizontal datum unspecified",
+    "directory_url": "https://www.data.jma.go.jp/eqev/data/bulletin/data/tsunami/stat_e.txt",
+    "inputs": {
+      "artifacts/eda/story/pacific-validation-v1/clocks.csv": "6f18b5b51cc2dcfb8560e6d8c2795dbb58344ff94c276a1678133a12fe5ab5e4",
+      "artifacts/releases/story-recovered-evidence-v1.json": "f3916aefc79edf7607d6514c42a09501b54a9583a390d45e12af40fa5f8aa30a",
+      "data/raw/pacific-evidence-v1/jma/dat97_22.zip": "709d6b41641e6dfaa76e4cd0d4f354e4b4676393b553161072d9e61312efb8cf",
+      "data/raw/pacific-evidence-v1/jma/stat_e.txt": "b6814649361bd6b29d08e714fec2c1919b6503857c3230f144c0d813bcb72201"
+    },
+    "time_basis": "Complete JMA reports, seconds since the bulletin's own origin"
+  },
+  "public_release_allowed": false,
+  "release_id": "story-jma-replay-v1",
+  "schema_version": 1,
+  "scope": "internal_directory_replay_only"
+}

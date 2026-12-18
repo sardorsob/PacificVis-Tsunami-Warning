@@ -1,6 +1,6 @@
 """Records schema 2 (`records-<event_id>-v1`): display slices from the multi-event viewer export.
 
-Each station's chosen gzip CSV is copied byte for byte; nothing is filled, resampled or picked.
+Single source files are copied byte for byte; daily archives can be joined without resampling.
 The rows are descriptive source records, not validated arrivals or warning times.
 """
 
@@ -15,6 +15,7 @@ import math
 import re
 import tempfile
 import tomllib
+from collections import Counter
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,22 @@ RELEASE: dict[str, Any] = {
 }
 PRODUCTS = ("one_minute_water_level", "water_level", "archive_window")  # preference order
 DATUMS = {"STND": "STND", "MLLW": "MLLW", "Unknown": "unknown"}
+ARCHIVE_IDENTITY = (
+    "display_station_key",
+    "station_key",
+    "sensor",
+    "station_name",
+    "latitude",
+    "longitude",
+    "coordinate_crs",
+    "deployment_id",
+    "physical_site_id",
+    "units",
+    "vertical_datum",
+    "coverage_rule_id",
+    "coverage_fraction",
+    "longest_supported_minutes",
+)
 COLUMNS = [
     "event_id",
     "source_id",
@@ -111,6 +128,14 @@ def _coordinate(value: object, limit: float, what: str) -> float:
     return number
 
 
+def _source(file: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "source_id": file["source_id"],
+        "sha256": file["source_sha256"],
+        "url": _safe_url(file["source_url"]),
+    }
+
+
 def _station(file: dict[str, Any], station_id: str) -> dict[str, Any]:
     if file["units"] != "m" or file["vertical_datum"] not in DATUMS:
         raise ValueError(f"unexpected units or datum: {file['source_id']}")
@@ -123,11 +148,7 @@ def _station(file: dict[str, Any], station_id: str) -> dict[str, Any]:
         "longitude": _coordinate(file["longitude"], 180, "longitude"),
         "units": file["units"],
         "vertical_datum": DATUMS[file["vertical_datum"]],
-        "source": {
-            "source_id": file["source_id"],
-            "sha256": file["source_sha256"],
-            "url": _safe_url(file["source_url"]),
-        },
+        "source": _source(file),
         "coverage_fraction": file["coverage_fraction"],
         "longest_supported_minutes": file["longest_supported_minutes"],
         "coverage_rule_id": file["coverage_rule_id"],
@@ -135,8 +156,13 @@ def _station(file: dict[str, Any], station_id: str) -> dict[str, Any]:
     }
 
 
-def _check_rows(data: bytes, file: dict[str, Any], event_id: str, window: dict[str, str]) -> None:
-    """The copied file must hold the catalog's rows with the contract's columns and states."""
+def _read_member(
+    viewer: Path, file: dict[str, Any], event_id: str, window: dict[str, str]
+) -> tuple[bytes, list[dict[str, str]]]:
+    """Check that the file holds the catalog's rows with the contract's columns and states."""
+    data = _path(viewer, file["path"]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != file["sha256"]:
+        raise ValueError(f"checksum mismatch: {file['path']}")
     reader = csv.DictReader(io.StringIO(gzip.decompress(data).decode("utf-8")))
     rows = list(reader)
     if reader.fieldnames != COLUMNS or len(rows) != file["rows"]:
@@ -144,12 +170,86 @@ def _check_rows(data: bytes, file: dict[str, Any], event_id: str, window: dict[s
     start, end = _utc(window["start_utc"]), _utc(window["end_utc_exclusive"])
     for row in rows:
         if (
-            any(row[key] not in allowed for key, allowed in STATES.items())
-            or (row["event_id"], row["units"], row["vertical_datum"])
-            != (event_id, file["units"], file["vertical_datum"])
+            None in row
+            or any(value is None for value in row.values())
+            or any(row[key] not in allowed for key, allowed in STATES.items())
+            or row["event_id"] != event_id
+            or any(
+                row[key] != file[key]
+                for key in ("source_id", "station_key", "sensor", "units", "vertical_datum")
+            )
             or not start <= _utc(row["timestamp_utc"]) < end
         ):
             raise ValueError(f"row breaks the display-slice contract: {file['source_id']}")
+    return data, rows
+
+
+def _check_support(
+    rows: list[dict[str, str]], station: dict[str, Any], window: dict[str, str]
+) -> None:
+    """Verify the released display support against actual, unambiguous samples."""
+    start, end = _utc(window["start_utc"]), _utc(window["end_utc_exclusive"])
+    cadence = 360 if station["product"] == "water_level" else 60
+    expected = math.ceil((end - start).total_seconds() / cadence)
+    times = [_utc(row["timestamp_utc"]) for row in rows]
+    counts = Counter(times)
+    bins: set[int] = set()
+    for at, row in zip(times, rows, strict=True):
+        if counts[at] > 1:
+            # These flags are serialized only for a joined archive, never a copied singleton.
+            row["duplicate_timestamp"] = "True"
+        elif row["value_state"] == "finite_numeric" and math.isfinite(float(row["numeric_value"])):
+            bins.add(int((at - start).total_seconds() // cadence))
+    longest = streak = 0
+    previous = -2
+    for occupied in sorted(bins):
+        streak = streak + 1 if occupied == previous + 1 else 1
+        longest = max(longest, streak)
+        previous = occupied
+    if (
+        len(bins) / expected != station["coverage_fraction"]
+        or longest * cadence / 60 != station["longest_supported_minutes"]
+    ):
+        raise ValueError(f"row support differs from the catalog: {station['source']['source_id']}")
+
+
+def _station_data(
+    candidates: list[dict[str, Any]],
+    station_id: str,
+    viewer: Path,
+    event_id: str,
+    window: dict[str, str],
+) -> tuple[dict[str, Any], bytes]:
+    """Keep product precedence and reconstruct the selected archive's daily display slices."""
+    chosen = _choose(candidates)
+    station = _station(chosen, station_id)
+    members = [chosen]
+    if station["product"] == "archive_window":
+        members = sorted(
+            (f for f in candidates if _product(f["path"]) == "archive_window"),
+            key=lambda f: f["source_id"],
+        )
+        if len({f["source_id"] for f in members}) != len(members) or any(
+            f.get(key) != chosen.get(key) for f in members for key in ARCHIVE_IDENTITY
+        ):
+            raise ValueError(f"ambiguous archive members for {event_id}/{station_id}")
+    data, rows = _read_member(viewer, chosen, event_id, window)
+    for member in members[1:]:
+        _, more = _read_member(viewer, member, event_id, window)
+        rows.extend(more)
+    _check_support(rows, station, window)
+    if len(members) > 1:
+        rows.sort(key=lambda r: (_utc(r["timestamp_utc"]), r["source_id"]))
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        compressed = io.BytesIO()
+        with gzip.GzipFile(fileobj=compressed, mode="wb", mtime=0) as stream:
+            stream.write(output.getvalue().encode("utf-8"))
+        data = compressed.getvalue()
+        station.update(rows=len(rows), sources=[_source(member) for member in members])
+    return station, data
 
 
 def _window(origin: str) -> dict[str, str]:
@@ -187,12 +287,10 @@ def _bundle(
     stations: list[dict[str, Any]] = []
     files: dict[str, bytes] = {}
     for station_id in sorted(by_station):
-        chosen = _choose(by_station[station_id])
-        data = _path(viewer, chosen["path"]).read_bytes()
-        if hashlib.sha256(data).hexdigest() != chosen["sha256"]:
-            raise ValueError(f"checksum mismatch: {chosen['path']}")
-        _check_rows(data, chosen, identity["event_id"], window)
-        stations.append(_station(chosen, station_id))
+        station, data = _station_data(
+            by_station[station_id], station_id, viewer, identity["event_id"], window
+        )
+        stations.append(station)
         files[f"stations/{station_id}.csv.gz"] = data
     geod = Geod(ellps="WGS84")
     lon, lat = identity["longitude"], identity["latitude"]
@@ -217,7 +315,7 @@ def export_display_records(
 
     Each bundle is staged completely and published by its own rename; an existing bundle is
     never overwritten. Raises ValueError for unsafe, changed or contract-breaking input and
-    FileExistsError for an existing bundle. Linear in the chosen station rows.
+    FileExistsError for an existing bundle.
     """
     if not source_root.is_absolute() or not source_root.is_dir():
         raise ValueError("explicit absolute source root is required")

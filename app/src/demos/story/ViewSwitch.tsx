@@ -1,11 +1,12 @@
 import type { DemoState, EventEntry } from "../types";
 import { utcDate } from "./clock";
+import { availableSimulation } from "./Simulation";
 
-const LABEL: Record<DemoState["view"], string> = { story: "Story", paired: "Paired", radial: "Station lens", times: "Reported times" };
-/** The four views; the current one is pressed and inert. */
+const LABEL = { story: "Explore", paired: "Paired", times: "Reported times" } as const;
+/** The three views; the current one is pressed and inert. */
 export function ViewSwitch({ view, onView }: { view: DemoState["view"]; onView: (view: DemoState["view"]) => void }) {
   return <nav className="story-views" aria-label="Views">
-    {(Object.keys(LABEL) as DemoState["view"][]).map(v =>
+    {(Object.keys(LABEL) as (keyof typeof LABEL)[]).map(v =>
       <button key={v} type="button" aria-pressed={view === v} onClick={() => { if (v !== view) onView(v); }}>{LABEL[v]}</button>)}
   </nav>;
 }
@@ -18,6 +19,6 @@ export const eventOption = (e: EventEntry) => `${e.label} · ${utcDate(e.origin_
  * sits beside it (every view but All events itself). */
 export function EventSelect({ events, value, onEvent, onAll }: { events: readonly EventEntry[]; value: string; onEvent: (id: string) => void; onAll?: () => void }) {
   const select = <label className="story-event"><span>Event</span><select aria-label="Event" value={value} onChange={e => { if (e.target.value !== value) onEvent(e.target.value); }}>
-    {events.map(e => <option key={e.event_id} value={e.event_id}>{eventOption(e)}</option>)}</select></label>;
+    {events.map(e => <option key={e.event_id} value={e.event_id}>{`${eventOption(e)}${availableSimulation(e.event_id) ? " · Simulation" : ""}`}</option>)}</select></label>;
   return onAll ? <div className="story-event-row">{select}<button type="button" onClick={onAll}>All events</button></div> : select;
 }

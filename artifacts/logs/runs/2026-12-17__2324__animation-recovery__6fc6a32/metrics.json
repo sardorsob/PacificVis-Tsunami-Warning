@@ -1,0 +1,17 @@
+{
+  "events": 49,
+  "published": 8,
+  "screened": 41,
+  "research_grids": 33,
+  "unavailable": 2,
+  "no_path": 6,
+  "added_published_contours": 0,
+  "repaired_station_records": 22,
+  "added_rows": 22251,
+  "added_supported_minutes": 22206,
+  "jma_reports": 201,
+  "unplaced_replayed": 308,
+  "coastal_windows": 104,
+  "offshore_numeric_windows": 840,
+  "clock_changes": 0
+}

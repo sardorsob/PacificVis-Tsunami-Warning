@@ -134,6 +134,12 @@ describe("story view — clock, legend and compare", () => {
   });
   it("keeps waveform, coverage and sources together for each station in A then B order", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
+    expect(html.includes('aria-label="Selected: Test station 1617760"')).toBe(true);
+    expect(html.includes('aria-label="Pinned reference: Test station saip"')).toBe(true);
+    expect(html.includes('id="story-lens-b"')).toBe(true);
+    expect(html.match(/aria-label="Pinned reference B"/g)).toHaveLength(1);
+    expect(html.includes(">Take the tour<")).toBe(true);
+    expect(html.includes(">Station lens<")).toBe(false);
     const a = stationRegion(html, "A: Test station 1617760");
     const b = stationRegion(html, "B: Test station saip");
     expect(html.indexOf('aria-label="Station A:')).toBeGreaterThan(-1);
@@ -163,8 +169,8 @@ describe("story view — clock, legend and compare", () => {
     const html = renderToStaticMarkup(<StoryView {...props} pinned={{ station: ready("saip").station, status: "error", records: null, error: "B record unavailable" }}/>);
     const b = stationRegion(html, "B: Test station saip");
     expect(b).toContain("B record unavailable");
-    expect(b).toContain("Retry record");
-    expect(b).not.toContain("Rows &amp; sources");
+    expect(b).toContain("Retry Test station saip");
+    expect(b).toMatch(/<button[^>]*disabled[^>]*>Rows &amp; sources<\/button>/);
   });
   it("offers a native swap button only in B's card, separately from its evidence", () => {
     const props = input({ compare: true });
@@ -175,7 +181,7 @@ describe("story view — clock, legend and compare", () => {
     expect(b).toMatch(/<button[^>]*>Rows &amp; sources<\/button>/);
     expect(renderToStaticMarkup(<StoryView {...input()}/>)).not.toContain("Make primary");
     expect(renderToStaticMarkup(<StoryView {...props} geometry={null}/>)).not.toContain("Make primary");
-    expect(renderToStaticMarkup(<StoryView {...input({ compare: true, view: "radial" })}/>)).not.toContain("Make primary");
+    expect(renderToStaticMarkup(<StoryView {...input({ compare: true, pinned: null })}/>)).not.toContain("Make primary");
   });
   it("anchors B when only its displayed aperture fits under the map's top edge", () => {
     const props = input({ compare: true, size: { w: 1440, h: 900 } });
@@ -218,10 +224,10 @@ describe("story view — clock, legend and compare", () => {
   it("keys the colour with the contour line and its ramp, and the samples strip with its own key (L16)", () => {
     for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
       const html = renderToStaticMarkup(<StoryView {...input({ size })}/>);
-      // The colour key follows the contour map's line, on the ramp the slider's track uses; the strip's key follows the strip.
-      expect(html).toMatch(/one line per hour after the [^<]* origin\.<\/p><p class="story-legend"><span class="story-ramp"[^>]*><\/span><b>Colour shows the published hour<\/b>/);
+      // The colour key follows the contour map's line, using its own blue ramp; the strip's key follows the strip.
+      expect(html).toMatch(/one line per hour after the [^<]* origin\.<\/p><p class="story-legend"><span class="story-ramp"[^>]*><\/span><b>Estimated travel time<\/b>/);
       expect(html).toMatch(/<svg class="story-strip"((?!<\/svg>).)*<\/svg><p class="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock<\/p>/);
-      expect(html.indexOf("Colour shows the published hour")).toBeLessThan(html.indexOf('class="story-strip"'));
+      expect(html.indexOf("Estimated travel time")).toBeLessThan(html.indexOf('class="story-strip"'));
     }
     // Over open ocean the strip shows published hours, not samples: no samples key.
     expect(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>)).not.toContain("Bar height");
@@ -239,12 +245,12 @@ describe("story view — guided steps and narrow layout", () => {
     expect(html).toMatch(/<button[^>]*aria-disabled="false"[^>]*>Back</);   // Back from step 1 leads to step 0
     expect(html).toMatch(/>Next</);
     expect(html).toContain("Skip to free exploration");
-    expect(html).not.toContain("Station records");
+    expect(html).not.toContain("Stations and record controls");
   });
-  it("offers free exploration with chips and a way back to the story", () => {
+  it("offers station controls and an optional tour", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: "explore" })}/>);
-    expect(html).toContain("Station records");
-    expect(html).toContain("Back to the guided story");
+    expect(html).toContain("Stations and record controls");
+    expect(html).toContain("Take the tour");
   });
   it("guides only the story's own event: any other event opens in free exploration, without step checks", () => {
     const base = input({ step: 4 }), other = { ...manifest, event: { ...manifest.event, event_id: "other-event" },
@@ -252,7 +258,7 @@ describe("story view — guided steps and narrow layout", () => {
     const props = { ...base, manifest: other, geometry: { ...geometry, points: geometry.points.map(p => p.id === STORY_EVENT_ID ? { ...p, id: "other-event" } : p) } };
     const html = renderToStaticMarkup(<StoryView {...props}/>);
     expect(html).not.toContain("5 of 10"); expect(html).not.toContain("Back to the guided story"); expect(html).not.toContain("unknown station");
-    expect(html).toContain("Station records");
+    expect(html).toContain("Stations and record controls");
     expect(renderToStaticMarkup(<StoryView {...base}/>)).toContain("5 of 10");
   });
   it("parses a step link as free exploration for an unguided event", () => {
@@ -281,7 +287,7 @@ describe("story view — guided steps and narrow layout", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: 6, t: 12, lensOverOcean: true })}/>);
     expect(html).toContain("7 of 10");
     expect(html).toMatch(/>Next</);
-    expect(html).not.toMatch(/>Explore</);
+    expect(html).not.toContain(">Take the tour<");
   });
   it("shows a step carried in from another view (step 7, from Reported times) as free exploration with the way back to it", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: 7, t: 30 })}/>);
@@ -297,19 +303,19 @@ describe("story view — guided steps and narrow layout", () => {
     expect(html).toContain('<g class="story-leads" aria-hidden="true"></g>');
   });
   it("wires the wide layout into the stage: lens cards, scale, capped arms and lens leads", () => {
-    const lens = renderToStaticMarkup(<StoryView {...input({ view: "radial", size: { w: 1440, h: 900 } })}/>);
+    const lens = renderToStaticMarkup(<StoryView {...input({ view: "story", size: { w: 1440, h: 900 } })}/>);
     expect(lens.match(/width:402px/g)).toHaveLength(2);         // Station lens cards widen into the room at 1440
-    expect(lens.match(/<line[^>]*y2="258"/g)).toHaveLength(2);   // leads end in the card headers (cy − r + 6), not below a short card
+    expect(lens.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g)).toHaveLength(3);
     expect(renderToStaticMarkup(<StoryView {...input({ size: { w: 1920, h: 1080 } })}/>)).toContain("--ui:1.25");
     const short = renderToStaticMarkup(<StoryView {...input({ size: { w: 1280, h: 700 } })}/>);
     expect(short.match(/max-height:338px/g)).toHaveLength(2);    // side arms stop above the zoom buttons, then scroll
     expect(short).toContain("max-height:130px");                 // the read arm stops above the clock bar
   });
   it("keeps view navigation separate from phone scene navigation without duplicating the switch", () => {
-    for (const view of ["story", "radial"] as const) for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
-      const html = renderToStaticMarkup(<StoryView {...input({ view, step: view === "story" ? 4 : "explore", size })}/>), label = `${view} ${size.w}×${size.h}`;
+    for (const step of [4, "explore"] as const) for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
+      const html = renderToStaticMarkup(<StoryView {...input({ step, size })}/>), label = `${step} ${size.w}×${size.h}`;
       const at = (s: string) => { const i = html.indexOf(s); expect(i, `${label}: ${s}`).toBeGreaterThan(-1); return i; };
-      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', ...(view === "story"
+      const order = ['class="story-sheet__top"', "<h1", 'class="story-sheet__handle"', ...(step === 4
         ? ['class="story-step"', '>Next</button>', 'class="story-step__body"', 'class="story-views"']
         : ['class="story-views"', 'class="story-panel story-clockbar"'])];
       expect(order.map(at), label).toEqual([...order.map(at)].sort((x, y) => x - y));
@@ -328,12 +334,12 @@ describe("story view — guided steps and narrow layout", () => {
     expect(html.match(/<g class="story-leads"[^>]*>(.*?)<\/g>/)?.[1].match(/<line /g)).toHaveLength(2);
   });
   it("opens the sheet on the page title, once, before the step or the clock", () => {
-    for (const view of ["story", "radial"] as const) {
-      const html = renderToStaticMarkup(<StoryView {...input({ step: view === "story" ? 4 : "explore", size: { w: 390, h: 844 }, view })}/>);
+    for (const step of [4, "explore"] as const) {
+      const html = renderToStaticMarkup(<StoryView {...input({ step, size: { w: 390, h: 844 } })}/>);
       const sheet = html.slice(html.indexOf("story-sheet story-sheet--narrow"));
       expect(html.match(/<h1/g)).toHaveLength(1);
       expect(sheet.indexOf("<h1")).toBeGreaterThan(-1);
-      expect(sheet.indexOf("<h1")).toBeLessThan(sheet.indexOf(view === "story" ? "5 of 10" : "story-clockbar"));
+      expect(sheet.indexOf("<h1")).toBeLessThan(sheet.indexOf(step === 4 ? "5 of 10" : "story-clockbar"));
     }
   });
 });
@@ -357,13 +363,13 @@ describe("story view — exits, cancels and repairs", () => {
   it("labels Compare as closable when on, and never offers A as B", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
     expect(html).toContain("Close compare ✕");
-    expect(html).not.toMatch(/<option value="1617760"/);
+    expect(html.split('aria-label="Pinned reference B"')[1].split("</select>")[0]).not.toMatch(/<option value="1617760"/);
     expect(renderToStaticMarkup(<StoryView {...input({ pinned: null })}/>)).toContain("Choose B…");
   });
   it("lets the reader leave the story view and resume the step they left", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ step: "explore", from: 4 })}/>);
     expect(html).toContain(">Paired<");
-    expect(html).toContain(">Station lens<");
+    expect(html).toContain(">Explore<");
     expect(html).toContain("Back to the guided story (step 5)");   // step 4 is the fifth of ten
   });
   it("the lens subject depends on the lens point and zoom, not the screen size", () => {
@@ -408,6 +414,11 @@ describe("story view — exits, cancels and repairs", () => {
     expect(bar(30)).toMatch(/<button[^>]*disabled=""[^>]*>\+1 h</);
     expect(bar(29)).not.toMatch(/<button[^>]*disabled=""[^>]*>\+1 h</);
   });
+  it("announces the correct UTC date when seeking through midnight", () => {
+    const bar = renderToStaticMarkup(<ClockBar t={2} playing={false} disabled={false} originUtc="2015-09-16T22:54:32.860Z" reduced={false}
+      onToggle={noop} onSeek={noop}/>);
+    expect(bar).toMatch(/aria-valuetext="[^"]*00:54 UTC[^"]*17 September 2015"/);
+  });
   it("says when the contour layer is loading or retrying", () => {
     expect(renderToStaticMarkup(<StoryView {...input()} layers={null} layersPending="loading"/>)).toContain("Loading the published contour layer…");
     expect(renderToStaticMarkup(<StoryView {...input()} layers={null} layersPending="retrying"/>)).toContain("Retrying the published contour layer…");
@@ -430,15 +441,15 @@ describe("map labels around the lens", () => {
   });
 });
 
-describe("Station lens — the story stage around one station", () => {
-  const lens = (extra: Parameters<typeof input>[0] = {}) => input({ view: "radial", t: 7.5, ...extra });
+describe("Explore — cards on the map", () => {
+  const lens = (extra: Parameters<typeof input>[0] = {}) => input({ compare: true, t: 7.5, ...extra });
   // The arms hold compact cards (L11): the full detail sits in each card's disclosure.
   const common = (props: StoryViewProps) => ({ windowId: props.state.windowId, productKey: props.state.productKey, onOpenEvidence: noop,
     onRetryStation: noop, cursorMs: Date.parse(props.manifest.event.origin_time_utc) + 7.5 * 3_600_000, compact: true });
   it("shows A's and B's compact cards on the shared clock", () => {
     const props = lens(), html = renderToStaticMarkup(<StoryView {...props}/>);
     expect(html).toContain(renderToStaticMarkup(<StationCard selection={props.selected!} role="selected" {...common(props)}/>));
-    expect(html).toContain(renderToStaticMarkup(<StationCard selection={props.pinned!} role="pinned" {...common(props)}/>));
+    expect(html).toContain(renderToStaticMarkup(<StationCard selection={props.pinned!} role="pinned" onSwap={noop} {...common(props)}/>));
   });
   it("opens the phone sheet on the clock and A's compact record, before the column and the station tools (L03)", () => {
     for (const size of [{ w: 390, h: 844 }, { w: 667, h: 375 }]) {
@@ -449,20 +460,22 @@ describe("Station lens — the story stage around one station", () => {
       expect(order.map(at), `${size.w}×${size.h}`).toEqual([...order.map(at)].sort((x, y) => x - y));
     }
   });
-  it("clears B without substitution: one chart, one support, and the no-reference card", () => {
+  it("clears B without substitution: one chart, one support, and no B aperture", () => {
     const html = renderToStaticMarkup(<StoryView {...lens({ pinned: null })}/>);
-    expect(html).toContain(renderToStaticMarkup(<NoReference/>));
+    expect(html).not.toContain('id="story-lens-b"');
     expect(html.match(/class="record-chart"/g)).toHaveLength(1);
-    expect(html.match(/class="support-view"/g)).toHaveLength(1);
+    expect(html.match(/class="support-view support-view--compact"/g)).toHaveLength(1);
   });
   it("has station tools and the view switch, and none of the guided story's controls", () => {
     const html = renderToStaticMarkup(<StoryView {...lens()}/>);
     for (const text of ["Previous station target", "Pinned reference B", "UTC window"]) expect(html).toContain(text);
-    expect(html).toMatch(/aria-pressed="true">Station lens</);
+    expect(html).toMatch(/aria-pressed="true">Explore</);
     for (const text of [" of 10<", "Skip to free exploration", "Back to the guided story", "⇄ Compare", "Play this step"]) expect(html).not.toContain(text);
   });
-  it("keeps the lens on station A even when the URL's lens point is open ocean", () => {
-    expect(renderToStaticMarkup(<StoryView {...lens({ lensOverOcean: true })}/>)).toContain('story-lens-title__name">Test station 1617760<');
+  it("never shows the last station record under an open-ocean lens", () => {
+    const html = renderToStaticMarkup(<StoryView {...lens({ lensOverOcean: true })}/>);
+    expect(html).toContain('story-lens-title__name">Open Pacific<');
+    expect(html).not.toContain('aria-label="Selected: Test station 1617760"');
   });
   it("keeps a failed map recoverable, with a way to another view", () => {
     const html = renderToStaticMarkup(<StoryView {...lens()} geometry={null} geometryError="test locator mismatch"/>);
@@ -476,10 +489,10 @@ describe("Station lens — the story stage around one station", () => {
 // The contract's synthetic example, unvalidated here: these tests check the wiring, arrivals.test.tsx the file.
 const arrivals = JSON.parse(readFileSync(new URL("../../../../docs/data/examples/story-arrivals.example.json", import.meta.url), "utf8")) as StoryArrivals;
 describe("story view — reported times", () => {
-  it("draws the reported-times marks on the map and their key in the column, in the story and the Station lens", () => {
-    for (const view of ["story", "radial"] as const) {
-      const html = renderToStaticMarkup(<StoryView {...input({ view })} arrivals={arrivals}/>), map = html.slice(html.indexOf('class="story-reports"'));
-      expect(map.slice(0, map.indexOf("</g>")).match(/class="story-report /g), view).toHaveLength(5);   // the key's glyphs are not map marks
+  it("draws the reported-times marks on the map and their key in the column, during the tour and free exploration", () => {
+    for (const step of [4, "explore"] as const) {
+      const html = renderToStaticMarkup(<StoryView {...input({ step })} arrivals={arrivals}/>), map = html.slice(html.indexOf('class="story-reports"'));
+      expect(map.slice(0, map.indexOf("</g>")).match(/class="story-report /g), String(step)).toHaveLength(5);   // the key's glyphs are not map marks
       expect(html).toContain("NTWC published estimate");
     }
   });
@@ -507,22 +520,22 @@ describe("story view — reported times", () => {
       expect(renderToStaticMarkup(<StoryView {...input()} selected={selected} arrivals={linked}/>)).toContain("NTWC: reported 15 min after the published estimate · this station&#x27;s record.");
     expect(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })} arrivals={linked}/>)).not.toContain("Reported times linked to");
   });
-  it("in Compare leads each station's evidence with its waveform, before its own report lane", () => {
+  it("in Compare leads each station's evidence with its own report lane before its waveform", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ compare: true })} arrivals={linked}/>);
     const a = html.indexOf(group("Test station 1617760"));
     const b = html.indexOf(group("Test station saip"));
     const charts = [...html.matchAll(/class="record-chart"/g)].map(match => match.index);
     expect(a).toBeGreaterThan(-1);
     expect(charts).toHaveLength(2);
-    expect(charts[0]).toBeLessThan(a);
-    expect(a).toBeLessThan(charts[1]);
-    expect(charts[1]).toBeLessThan(b);
+    expect(a).toBeLessThan(charts[0]);
+    expect(charts[0]).toBeLessThan(b);
+    expect(b).toBeLessThan(charts[1]);
     expect(html.slice(a, charts[1])).toContain("1,113.2 km in a straight line from the epicentre");
     expect(html.slice(b)).toContain("1,565.1 km in a straight line from the epicentre");
     expect(html).toContain("record from a station within 1 km, not verified as the same instrument.");
   });
   it("gives each Station lens card its own station's strip", () => {
-    const html = renderToStaticMarkup(<StoryView {...input({ view: "radial" })} arrivals={linked}/>);
+    const html = renderToStaticMarkup(<StoryView {...input({ compare: true })} arrivals={linked}/>);
     for (const name of ["Test station 1617760", "Test station saip"]) expect(html).toContain(group(name));
   });
 });
@@ -597,6 +610,17 @@ describe("Paired — records first, on the shared clock", () => {
     expect(html).not.toContain('aria-label="Zoom in"');
     expect(html).toContain('aria-label="Make Test station 21418 (21418) A"');
   });
+  it("keeps the clock next to the map and the station picker in the same native disclosure with or without B", () => {
+    for (const extra of [{}, { pinned: null }]) {
+      const html = renderToStaticMarkup(<PairedView {...paired(extra)}/>);
+      const controls = html.slice(html.indexOf('aria-label="Station map"'), html.indexOf('aria-label="Selected:'));
+      expect(controls).toContain('aria-label="Story clock"');
+      const summary = extra.pinned === null ? "Station settings / Pin B" : "Station &amp; record settings";
+      expect(controls).toContain(`<summary>${summary}</summary>`);
+      expect(controls).toMatch(/<details[^>]*><summary>[^<]*<\/summary>.*aria-label="Pinned reference B".*<\/details>/s);
+      expect(html.match(/aria-label="Story clock"/g)).toHaveLength(1);
+    }
+  });
   it("keeps the records when the map fails, with Retry map", () => {
     const props = paired(), html = renderToStaticMarkup(<PairedView {...props} geometry={null} geometryError="test locator mismatch"/>);
     for (const text of [cardOf(props, "selected"), "test locator mismatch", "Retry map"]) expect(html).toContain(text);
@@ -625,14 +649,14 @@ describe("Paired — records first, on the shared clock", () => {
 
 describe("the event select — beside the view switch on the stage, in the page header elsewhere", () => {
   const select = (html: string) => html.match(/<label class="story-event"><span>Event<\/span><select aria-label="Event">(.*?)<\/select><\/label>/)?.[1] ?? null;
-  it("sits in the top-right panel with the view switch, in the story and the Station lens, on the open event", () => {
-    for (const view of ["story", "radial"] as const) for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
-      const html = renderToStaticMarkup(<StoryView {...input({ view, size })}/>), panel = html.slice(html.indexOf("story-panel story-compare"));
-      expect(select(panel), `${view} ${size.w}`).toContain('<option value="official20110311054624120_30" selected="">Tōhoku, Japan · 11 March 2011 · M9.1</option>');
+  it("sits in the top-right panel with the view switch, during the tour and free exploration, on the open event", () => {
+    for (const step of [4, "explore"] as const) for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
+      const html = renderToStaticMarkup(<StoryView {...input({ step, size })}/>), panel = html.slice(html.indexOf("story-panel story-compare"));
+      expect(select(panel), `${step} ${size.w}`).toContain('<option value="official20110311054624120_30" selected="">Tōhoku, Japan · 11 March 2011 · M9.1</option>');
       expect(panel.indexOf('class="story-event"')).toBeGreaterThan(panel.indexOf('class="story-views"'));
     }
   });
-  it("gives the wide panel the room the layout sets, so the four views keep one row", () => {
+  it("gives the wide panel the room the layout sets, so the three views keep one row", () => {
     expect(renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })}/>)).toMatch(/class="story-panel story-compare"[^>]*style="width:348px"/);
   });
   it("sits in the page header beside the view switch in Paired and Reported times", () => {
@@ -644,8 +668,8 @@ describe("the event select — beside the view switch on the stage, in the page 
   });
   it("puts an All events button beside the event select in every view; it hands over the live screen", () => {
     const row = /<div class="story-event-row"><label class="story-event"><span>Event<\/span><select aria-label="Event">.*?<\/select><\/label><button type="button">All events<\/button><\/div>/;
-    for (const view of ["story", "radial"] as const) for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }])
-      expect(renderToStaticMarkup(<StoryView {...input({ view, size })}/>), `${view} ${size.w}`).toMatch(row);
+    for (const step of [4, "explore"] as const) for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }])
+      expect(renderToStaticMarkup(<StoryView {...input({ step, size })}/>), `${step} ${size.w}`).toMatch(row);
     expect(renderToStaticMarkup(<PairedView {...input({ view: "paired" })}/>)).toMatch(row);
     expect(renderToStaticMarkup(<ArrivalsView {...input({ view: "times" })} arrivals={arrivals}/>)).toMatch(row);
     const onAllEvents = vi.fn(), props = { ...input({ view: "paired", t: 4 }), onAllEvents };
@@ -664,12 +688,13 @@ describe("copy sweep v2 (STORYBOARD, 2026-11-14) in every view", () => {
     const record = text(renderToStaticMarkup(<StoryView {...input({ size: { w: 1440, h: 900 } })} arrivals={arrivals}/>));
     for (const s of ["The white line is the clock (13:16 UTC); no time is picked from the record.",
       "The published contours near Test station 1617760 are model estimates, not a time reported there.",
-      "Colour shows the published hour: not wave height, not a reported time, and not when a warning was issued.",
+      "Estimated travel time: not wave height, not a reported time, and not when a warning was issued.",
       "computed by NCEI from a point at the epicentre (not the full rupture), for the first wave only, with no wave height.",
       "Reported times are what the sources reported, not validated arrival times; a difference does not say which side is off."]) expect(record).toContain(s);
     expect(text(renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>))).toContain(CAVEAT_V2);
-    const lens = text(renderToStaticMarkup(<StoryView {...input({ view: "radial" })}/>));
-    expect(lens).toContain(`The white line on each record is the shared clock (13:16 UTC); no time is picked from the records. ${CAVEAT_V2}`);
+    const lens = text(renderToStaticMarkup(<StoryView {...input({ compare: true })}/>));
+    expect(lens).toContain("The white line is the clock (13:16 UTC); no time is picked from the record.");
+    expect(lens).toContain("model estimates, not times reported at either station.");
   });
   it("words the Paired header and footer", () => {
     const paired = text(renderToStaticMarkup(<PairedView {...input({ view: "paired" })}/>));
@@ -682,7 +707,7 @@ describe("copy sweep v2 (STORYBOARD, 2026-11-14) in every view", () => {
   });
   it("keeps none of the old strings", () => {
     const pages = [renderToStaticMarkup(<StoryView {...input()} arrivals={arrivals}/>), renderToStaticMarkup(<StoryView {...input({ lensOverOcean: true })}/>),
-      renderToStaticMarkup(<StoryView {...input({ view: "radial" })}/>), renderToStaticMarkup(<PairedView {...input({ view: "paired" })}/>),
+      renderToStaticMarkup(<StoryView {...input({ compare: true })}/>), renderToStaticMarkup(<PairedView {...input({ view: "paired" })}/>),
       renderToStaticMarkup(<DemoApp/>)].map(text).join(" ");
     for (const old of ["first arrival only", "not an arrival", "not its arrival", "not arrivals", "validated arrivals", "warning time"]) expect(pages).not.toContain(old);
   });
@@ -694,7 +719,7 @@ describe("copy from the index entry and the manifest — no Tōhoku literals out
   const asIllapel = (props: StoryViewProps): StoryViewProps => ({ ...props, entry: illapel,
     manifest: { ...manifest, event: { ...manifest.event, event_id: illapel.event_id, origin_time_utc: ILLAPEL_ORIGIN } },
     geometry: { ...geometry, points: geometry.points.map(p => p.id === STORY_EVENT_ID ? { ...p, id: illapel.event_id } : p) } });
-  const views = (props: StoryViewProps) => [renderToStaticMarkup(<StoryView {...props}/>), renderToStaticMarkup(<StoryView {...props} state={{ ...props.state, view: "radial" }}/>),
+  const views = (props: StoryViewProps) => [renderToStaticMarkup(<StoryView {...props}/>), renderToStaticMarkup(<StoryView {...props} params={{ ...props.params, compare: true }}/>),
     renderToStaticMarkup(<PairedView {...props}/>), renderToStaticMarkup(<ArrivalsView {...props} arrivals={arrivals}/>)];
   const visible = (html: string) => html.replace(/<option[^>]*>[^<]*<\/option>/g, "").replace(/<[^>]*>/g, " ");
   it("keeps Tōhoku's copy as it was", () => {
@@ -728,7 +753,7 @@ describe("an event with no published contours keeps the clock; a contour bundle 
   const playOff = /<button[^>]*class="story-play"[^>]*disabled/, sliderOff = /<input type="range"[^>]*disabled/;
   const NOTE = "No published travel-time contours are listed for this event.";
   it("plays and seeks with no contours listed, drops the contour source from the clock bar and says so calmly once", () => {
-    for (const html of [renderToStaticMarkup(<StoryView {...none()}/>), renderToStaticMarkup(<StoryView {...none({ view: "radial" })}/>),
+    for (const html of [renderToStaticMarkup(<StoryView {...none()}/>), renderToStaticMarkup(<StoryView {...none({ compare: true })}/>),
       renderToStaticMarkup(<PairedView {...none({ view: "paired" })}/>), renderToStaticMarkup(<ArrivalsView {...none({ view: "times" })} arrivals={arrivals}/>)]) {
       expect(html).not.toMatch(playOff); expect(html).not.toMatch(sliderOff);
       expect(html).toContain('aria-label="Play the clock"');
@@ -739,7 +764,7 @@ describe("an event with no published contours keeps the clock; a contour bundle 
   });
   it("words the stage without contours: no published clock, contour line, legend or contour credit, and the 1:110m basemap", () => {
     const html = renderToStaticMarkup(<StoryView {...none({ size: { w: 1440, h: 900 } })}/>);
-    for (const text of ["one line per hour", "Colour shows the published hour", "NOAA/NCEI travel-time contours:", "1:50m"]) expect(html).not.toContain(text);
+    for (const text of ["one line per hour", "Estimated travel time", "NOAA/NCEI travel-time contours:", "1:50m"]) expect(html).not.toContain(text);
     expect(html).toContain("Natural Earth 1:110m");
     const origin = renderToStaticMarkup(<StoryView {...none({ at: [-6000, 0] })}/>);
     expect(origin).toContain("USGS origin 05:46:24 UTC · M9.1<"); expect(origin).not.toMatch(/published clock|NOAA\/NCEI/);
@@ -766,7 +791,7 @@ describe("an event with no records bundle opens on the stage", () => {
   const stage = (extra: Parameters<typeof input>[0] = {}): StoryViewProps => ({ ...input(extra), entry: adak, manifest: none, layers: null, selected: null, pinned: null,
     geometry: { points: [{ id: adak.event_id, x: adak.x!, y: adak.y! }], coastline: [] }, basemap: { parts: [[[0, 0], [1000, 0], [0, 1000], [0, 0]]], closed: [true] },
     state: { ...input(extra).state, ...none.default_state }, params: { ...input(extra).params, at: null }, arrivals, events: [adak, tohoku, illapel] });
-  const NOTE = "No station records are published for this event.";
+  const NOTE = "No station time series are loaded for this event.";
   it("shows the basemap, the epicentre under the lens, the reported marks, the clock and the key, and says it has no records", () => {
     for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
       const html = renderToStaticMarkup(<StoryView {...stage({ size, t: 30 })}/>), map = html.slice(html.indexOf('class="story-reports"'));
@@ -779,7 +804,7 @@ describe("an event with no records bundle opens on the stage", () => {
       expect(html).toContain("2 estimate–reported pairs in the NTWC table");
       expect(html).toContain('class="story-land" d="M0 0L1000 0L0 1000L0 0Z"');
       expect(html).not.toMatch(/<button[^>]*class="story-play"[^>]*disabled/);
-      for (const text of ["⇄ Compare", "Choose B", "Station records", "Previous station", "Rows &amp; sources", "Back to the guided story"]) expect(html).not.toContain(text);
+      for (const text of ["⇄ Compare", "Choose B", "Stations and record controls", "Previous station", "Rows &amp; sources", "Back to the guided story"]) expect(html).not.toContain(text);
       expect(html).toContain("with no station records.");
     }
   });
@@ -789,36 +814,36 @@ describe("an event with no records bundle opens on the stage", () => {
     expect(html).toContain("internal descriptive evidence only");
     expect(html).not.toContain("null ·");
   });
-  it("gives Paired and Station lens a plain note with a way to Story and to Reported times", () => {
-    for (const view of ["paired", "radial"] as const) {
+  it("gives Paired a plain note with a way to Explore and to Reported times", () => {
+    { const view = "paired";
       const onState = vi.fn(), props = { ...stage({ view, t: 4 }), onState }, html = renderToStaticMarkup(<NoRecordsPage {...props}/>);
-      expect(html).toContain(`${NOTE} ${view === "paired" ? "Paired records" : "Station lens"} shows station records; Story and Reported times show this event&#x27;s reported times.`);
+      expect(html).toContain(`${NOTE} Paired shows station records; Explore and Reported times show this event&#x27;s reported times.`);
       expect(html).toContain("Adak, Alaska · 10 June 1996 · M7.9");
       expect(html).toContain("Pacific · 10 June 1996");
       const buttons = tree(NoRecordsPage(props)).filter(n => n.type === "button");
-      buttons.find(b => b.props.children === "Story")!.props.onClick!();
+      buttons.find(b => b.props.children === "Explore")!.props.onClick!();
       buttons.find(b => b.props.children === "Reported times")!.props.onClick!();
       expect(onState.mock.calls.map(([patch, live]) => [patch, live.t, live.a])).toEqual([[{ view: "story" }, 4, ""], [{ view: "times" }, 4, ""]]);
     }
   });
 });
 
-describe("Station lens keeps every control in view: the reported-times key starts closed there", () => {
-  it("folds the key into a closed <details> in Station lens and leaves it open in the story, its marks and counts inside either way", () => {
-    const keyOf = (view: DemoState["view"], size = { w: 1440, h: 900 }) => {
-      const html = renderToStaticMarkup(<StoryView {...input({ view, size })} arrivals={arrivals}/>), at = html.indexOf('class="story-legend story-key"');
+describe("Explore legend", () => {
+  it("folds the key in free exploration and leaves it open on tour, its marks and counts inside either way", () => {
+    const keyOf = (step: 1 | "explore", size = { w: 1440, h: 900 }) => {
+      const html = renderToStaticMarkup(<StoryView {...input({ step, size })} arrivals={arrivals}/>), at = html.indexOf('class="story-legend story-key"');
       return html.slice(html.lastIndexOf("<details", at), html.indexOf("</details>", at));
     };
     for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
-      expect(keyOf("radial", size)).toMatch(/^<details class="story-legend story-key"><summary>Reported times and published estimates<\/summary>/);
-      expect(keyOf("story", size)).toMatch(/^<details class="story-legend story-key" open=""><summary>/);
+      expect(keyOf("explore", size)).toMatch(/^<details class="story-legend story-key"><summary>Reported times and published estimates<\/summary>/);
+      expect(keyOf(1, size)).toMatch(/^<details class="story-legend story-key" open=""><summary>/);
     }
-    for (const text of ["NTWC published estimate", "2 estimate–reported pairs in the NTWC table"]) expect(keyOf("radial")).toContain(text);
+    for (const text of ["NTWC published estimate", "2 estimate–reported pairs in the NTWC table"]) expect(keyOf("explore")).toContain(text);
   });
 });
 
 describe("Checker round 1 — station picker, epicentre aim, provider credit", () => {
-  // Thirteen stations: one more than the chips are kept for.
+  // An event with more stations than Tōhoku.
   const ids = Array.from({ length: 13 }, (_, i) => `s${String(i + 1).padStart(2, "0")}`);
   const many: DemoManifest = { ...manifest, stations: ids.map(station_id => ({ ...stations[0], station_id, name: `Many ${station_id}` })),
     default_state: { ...manifest.default_state, selectedStationId: "s01", pinnedStationId: "s02" } };
@@ -826,15 +851,15 @@ describe("Checker round 1 — station picker, epicentre aim, provider credit", (
     geometry: { ...geometry, points: [geometry.points[0], ...ids.map((id, i) => ({ id, x: i * 2e6, y: 0 }))] },
     state: { ...input(extra).state, selectedStationId: "s01", pinnedStationId: "s02" },
     selected: { station: many.stations[0], status: "ready", records: records(many.stations[0]), error: null }, pinned: null });
-  it("picks a station from a native select labelled Station when an event has more than 12, and keeps the chips up to 12", () => {
+  it("uses the same A selector for small and large station lists", () => {
     const html = renderToStaticMarkup(<StoryView {...manyProps({ size: { w: 1440, h: 900 } })}/>);
     expect(html).not.toContain("story-chip");
-    const select = html.match(/<label class="story-event"><span>Station<\/span><select aria-label="Station">(.*?)<\/select><\/label>/)?.[1] ?? "";
+    const select = html.match(/<select aria-label="Station A">(.*?)<\/select>/)?.[1] ?? "";
     expect(select.match(/<option /g)).toHaveLength(13);
-    expect(select).toContain('<option value="s01" selected="">Many s01</option>');
+    expect(select).toContain('<option value="s01" selected="">Many s01 · s01</option>');
     const ocean = renderToStaticMarkup(<StoryView {...manyProps({ at: [1000, 9000] })}/>);
     expect(ocean).toContain('<option value="" selected="">No station under the lens</option>');
-    expect(renderToStaticMarkup(<StoryView {...input({ step: "explore" })}/>).match(/class="story-chip/g)).toHaveLength(10);   // Tōhoku as built
+    expect(renderToStaticMarkup(<StoryView {...input({ step: "explore" })}/>).match(/<select aria-label="Station A">(.*?)<\/select>/)?.[1].match(/<option /g)).toHaveLength(10);   // Tōhoku as built
   });
   it("knows an event's epicentre from the index before its map loads, so the lens aims there from the first render", () => {
     const Probe = ({ entry }: { entry: EventEntry }) => { const { epicentre } = useStage(noRecordsView(entry), null, null, null, entry); return <p>{epicentre.join(",")}</p>; };

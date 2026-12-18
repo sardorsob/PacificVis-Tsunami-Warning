@@ -1,0 +1,2 @@
+west_deg,east_deg,south_deg,north_deg,eligible_cells,changed_cells,changed_area_km2,min_depth_change_m,max_depth_change_m,mean_depth_change_m,etopo_sha256,gebco_sha256
+140,144,-11,-9,6336,6167,83412.05448671742,-54.0,206.0,13.939354629479487,cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664,88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2

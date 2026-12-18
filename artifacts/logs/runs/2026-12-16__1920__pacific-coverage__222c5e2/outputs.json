@@ -1,0 +1,14 @@
+{
+  "artifacts/eda/story/pacific-coverage-v1/archives.csv": "a44f5db7b824a49721dbc70b4886a44d03f8ac6d57995c11dff0ff1470f71b97",
+  "artifacts/eda/story/pacific-coverage-v1/archives.md": "a1bf740e76acfbd4fbc5a6d2a825dae4239d449b2a582304fcb936a8bdf23b70",
+  "artifacts/eda/story/pacific-coverage-v1/blockers.csv": "4af2ab8ceeed8d2cdd66a6c10c4a189e1e9584698466806d6c3cfe8ce01e8cdd",
+  "artifacts/eda/story/pacific-coverage-v1/deployments.csv": "a45179d7455546af6a78147c5aecf6c09b63f65d8133456158098a1bb8114d9b",
+  "artifacts/eda/story/pacific-coverage-v1/deployments.md": "7946b1cdf99efa633133f95e236e8c94ce3c3ab2e2c58022b9a566aa465ccb50",
+  "artifacts/eda/story/pacific-coverage-v1/models.csv": "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7",
+  "artifacts/eda/story/pacific-coverage-v1/models.md": "609239c11f908321afa19f999b2039d499ebe8eae66cdb9852d1cd997b2f5e58",
+  "artifacts/eda/story/pacific-coverage-v1/observations.csv": "a416610ad21f4135c1e556867b324cb6a802044441076f00491e0c3e20bbb9ab",
+  "artifacts/eda/story/pacific-coverage-v1/observations.md": "4199afdbd567ca55a463aeb2eb1a2a9873ca3af3bafae7831ecfb43fa3516ddc",
+  "artifacts/eda/story/pacific-coverage-v1/receipts.csv": "806d45aa850ff716aa2155a5cb8194b9d1aefc1a61ffc8361ae1f2676a4a69b6",
+  "artifacts/eda/story/pacific-coverage-v1/record-qc.csv": "fc19d7c30784658be3cbc9e855b73610c3d15f74b0f5b9ea922886278ce1e554",
+  "artifacts/eda/story/pacific-coverage-v1/report.md": "45d5bff5fd0ab28cbde115387c3a5b82a95d463e2ec77f43fb66d6a82bdf6e68"
+}

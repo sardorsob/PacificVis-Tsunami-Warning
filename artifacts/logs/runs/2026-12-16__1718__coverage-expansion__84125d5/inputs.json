@@ -1,0 +1,22 @@
+{
+  "scripts/story/audit_contour_coverage.py": "097967f456fb020472142eff826122dbff95068ce634ac8859b8b4e1b3835d7b",
+  "scripts/story/audit_contour_distance_spread.py": "a70604ffcdc146d38ff9e54772de58ed55c397762c57b4b7dd141e0ac18da229",
+  "scripts/story/check_wake_products.py": "1a7bf45078242cc7415713e72f3a6b7c6ea27bcaf1b4ad06adbbc841e92925e8",
+  "scripts/story/audit_station_codes.py": "31fbabf5535244f6aa601f9b041634b351b154abe825f2ad61009a802d191a05",
+  "scripts/story/benchmark_bathymetry.py": "6da55ef226692e86a230267f273e6ca3cc2e6a31afb2be264c445d3caeaa36b1",
+  "analysis/story/bathymetry.py": "90cfe2b0ffdfabc817052e9afe9f7e0f81c0c9eca859df3e8500abbf59002855",
+  "tests/story/test_wake_products.py": "3fcbf678bb5b426d40adff2e6ad96a62457a678bfb1217698b01dfbc1b036b63",
+  "tests/story/test_station_codes.py": "fd6a3db5173c42da934e1a6d8404c1a4259b3b3eb912c9dbcb66be9f4f97da0e",
+  "tests/story/test_bathymetry.py": "ee4816103618d828207a1b537308222de1d174e5dba20a85f02603cda1070bc3",
+  "tests/story/test_benchmark_bathymetry.py": "dfda2db52c3f46df0922502cd4df0b8006d8d0d2f0b6faa4673ae2880bf7881d",
+  "tests/story/test_contour_coverage.py": "32735d7b3b7f7fe2bbe5cb2fcc3ebea6760e24a14d28c0082e7e9409a84eeb82",
+  "tests/story/test_contour_distance_spread.py": "e05953c7e1c80fb3afbfdabfb76f70a87b5cf82449efaf5bf3b1f5ad954d3ef4",
+  "scripts/story/inspect_late_contours.py": "6020434ec987ce286eef3b03471fc7f725e0a5322ac0ecbd613e0ddf88d5d0c4",
+  "app/demo-public/data/events.json": "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc",
+  "data/raw/gebco/earth_gebco_10m_p.grd": "904cfa2d3571b6225262bc0b698eb2cb5ee3004dbb51fc3c421f9aa082143158",
+  "data/raw/gebco/earth_gebco_20m_p.grd": "37c37e01d146c8c587e706183cbdded4fb45a82ced13cdef381848e1e71f533d",
+  "artifacts/eda/story/contour-coverage/2026-12-16__1704__contour-coverage__84125d5/recovery.csv": "2aa6582ee4730d22a092953e51b0299245313ac70c833a53cd0bb93bbc9e41ce",
+  "data/processed/arrival-waveforms/foundation-v5/manifest.json": "2fe367fb7de7f23b758bc65477c55d739626e62699fc0fb7fdc74285831868d1",
+  "data/processed/arrival-contours/foundation-v2/manifest.json": "c19827f4bd1589d3c38aaab57138601dc278b0a28a5693816c844c6fff3aedc6",
+  "data/processed/multi-event/foundation-v2/catalog.json": "3afe098a0cd12224c4b6728fbbfe331c274ff26a4280711d91526ac77860b67d"
+}

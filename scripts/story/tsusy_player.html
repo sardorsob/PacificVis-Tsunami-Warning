@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacific · IH-Tsusy grid review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071e35;color:#f5faff;font:16px/1.4 system-ui}
+main{max-width:1240px;margin:auto;padding:clamp(12px,3vw,36px)}
+header,.controls,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font:clamp(24px,3vw,36px) Georgia;margin:4px 0}
+p{color:#c2d8e6;margin:10px 0}small{color:#ffc675;font-weight:650;letter-spacing:.08em}
+select,button{max-width:100%;color:inherit;background:#103553;border:1px solid #6a93ad;border-radius:8px;padding:10px;font:inherit}
+button{min-width:76px;cursor:pointer;background:#ffe0a6;color:#082239;font-weight:650}
+input{flex:1;min-width:110px;accent-color:#ffc675;cursor:pointer;height:40px}
+output{font-variant-numeric:tabular-nums;font-weight:650}
+canvas{width:100%;display:block}figure{margin:16px 0 6px;background:#132d45;border-radius:14px;overflow:hidden}
+.legend{font-size:14px;gap:6px 18px;margin-top:8px}.legend span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c);border-radius:3px}
+#warning{color:#ffdb9e}footer{font-size:14px;color:#afccdd;border-top:1px solid #395169;padding-top:12px;margin-top:18px}
+@media(max-width:600px){figure{overflow:auto}canvas{width:100%}output{width:100%}}
+</style>
+<main>
+<header><div><small>LOCAL RESEARCH · NOT FOR WARNING USE</small><h1>Pacific travel-time models</h1></div>
+<select aria-label="Earthquake model" id="event"></select></header>
+<p>IH-Tsusy model · not observed waves or heights. Cells appear as the TTT level increases. Time zero and detection criterion are unconfirmed.</p>
+<p id="warning"></p>
+<figure tabindex="0" aria-label="Scrollable Pacific grid"><canvas width="1720" height="850" role="img" aria-label="Equal Earth map of the IH-Tsusy TTT grid, Pacific centered"></canvas></figure>
+<div class="legend"><span style="--c:#ffdf94">Newest band</span><span style="--c:#22abe8">Lower levels</span><span style="--c:#073f6a">Above current level</span><span style="--c:#788691">No value</span><span style="--c:white">Land</span></div>
+<div class="controls"><button disabled id="play">Play</button><input disabled type="range" id="level" min="0" step="1" aria-label="Model level"><output for="level" id="readout"></output></div>
+<p id="status" role="status"></p>
+<footer>IH-Cantabria · IH-Tsusy TTT · 8 arcminutes · Natural Earth land, 1:110m · Equal Earth, 160° W.
+Nearest cell, rounded up to tenths. Gold shows the newest 0.5 units; the file specifies neither TTT units nor a horizontal datum. WGS84 assumed for display.
+Earthquake scenarios may not represent landslides or compound events. Playback speed is illustrative. Local inspection only.</footer>
+</main>
+<script>
+const events=__EVENTS__, land=new Path2D(__LAND__);
+const get=id=>document.getElementById(id), select=get("event"), range=get("level"), play=get("play");
+const canvas=document.querySelector("canvas"), ctx=canvas.getContext("2d",{willReadFrequently:true});
+const frame=ctx.createImageData(canvas.width,canvas.height), pixels=frame.data;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let values, timer, generation=0;
+function stop(){
+  clearInterval(timer); timer=null; play.textContent=reduced.matches?"Step":"Play";
+}
+function draw(){
+  const t=range.valueAsNumber;
+  for(let i=0;i<pixels.length;i+=4){
+    const k=values[i];
+    const color=k===255?0x788691:k>t?0x073f6a:k>t-5?0xffdf94:0x22abe8;
+    pixels[i]=color>>16; pixels[i+1]=(color>>8)&255; pixels[i+2]=color&255; pixels[i+3]=255;
+  }
+  ctx.putImageData(frame,0,0);
+  ctx.save();ctx.translate(860,425);ctx.scale(1/20000,1/20000);
+  ctx.fillStyle="#fff";ctx.fill(land,"evenodd");ctx.restore();
+  const label="TTT level "+(t/10).toFixed(1)+" / "+(Number(range.max)/10).toFixed(1)+" · units unspecified";
+  get("readout").textContent=label; range.setAttribute("aria-valuetext",label);
+}
+async function load(){
+  const token=++generation, item=events[select.selectedIndex];
+  stop(); play.disabled=range.disabled=true; ctx.clearRect(0,0,1720,850);
+  get("readout").textContent=""; get("status").textContent="Loading grid…";
+  get("warning").textContent=item.id==="usp000h2g9"?"Sola sequence: one earthquake component, not the whole sequence.":item.id==="usp0008rpa"?"Earthquake component only. The 1998 Papua New Guinea tsunami involved a separate slump.":"";
+  const image=new Image();image.src=item.id+".png";
+  try {
+    await image.decode();
+    if(token!==generation) return;
+    ctx.drawImage(image,0,0);
+    values=ctx.getImageData(0,0,1720,850).data;
+    range.max=item.max; range.value=30;
+    draw(); play.disabled=range.disabled=false;
+    get("status").textContent=item.label+" · "+item.id+" · earthquake scenario only";
+    canvas.parentElement.scrollLeft=(canvas.clientWidth-canvas.parentElement.clientWidth)/2;
+  } catch {
+    if(token===generation) get("status").textContent="Grid unavailable. Choose another event.";
+  }
+}
+function step(){
+  range.value=range.valueAsNumber+1;
+  draw(); if(range.value===range.max) stop();
+}
+play.onclick=()=>{
+  if(timer){stop();return}
+  if(range.value===range.max){range.value=0;draw()}
+  if(reduced.matches){step();return}
+  play.textContent="Pause";timer=setInterval(step,95);
+};
+select.onchange=load;range.oninput=()=>{stop();draw()};
+reduced.onchange=stop;
+for(const e of events) select.add(new Option(e.label,e.id));
+if(events.some(e=>e.id==="usp000juhz")) select.value="usp000juhz";
+load();
+</script></html>

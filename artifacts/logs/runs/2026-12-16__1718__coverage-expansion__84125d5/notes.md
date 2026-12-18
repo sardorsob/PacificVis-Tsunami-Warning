@@ -1,0 +1,3 @@
+# Historical coverage and model comparison
+
+[Methods](../../../eda/story/coverage-expansion-v1/protocol.md) · [Results and replay commands](../../../eda/story/coverage-expansion-v1/report.md). Date: 16 December 2026. Paths in inputs.json are relative to the audit checkout, except data/processed, which refers to the primary cache. The two group manifests and sources.csv tables pin raw and normalized NOAA geometries and exact source coordinates. The Wake and station tables pin source bytes and public references. The regional diagnostic is exploratory and was selected after inspecting hour 30. No model was fitted. No atlas layer was added.

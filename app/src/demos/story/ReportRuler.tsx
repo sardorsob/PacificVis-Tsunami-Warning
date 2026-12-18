@@ -31,9 +31,9 @@ function Axis({ bounds, estimate, reported }: { bounds: Bounds; estimate: number
     </svg>
     <div className="report-ruler__ends">
       <span><time dateTime={left}>{acrossDates && <>{date(left)}<br/></>}{hhmm(left)}</time></span>
+      {!acrossDates && <span className="report-ruler__date">{date(left)}</span>}
       <span><time dateTime={right}>{acrossDates && <>{date(right)}<br/></>}{hhmm(right)}</time> UTC</span>
     </div>
-    {!acrossDates && <p className="report-ruler__date">{date(left)}</p>}
   </div>;
 }
 

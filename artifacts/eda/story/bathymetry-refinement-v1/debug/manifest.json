@@ -1,0 +1,99 @@
+{
+  "comparison": "published NOAA model concordance; not observational or operational validation",
+  "group": "debug",
+  "split": {
+    "debug": [
+      "usp000exfn",
+      "usp000f2ab"
+    ],
+    "evaluation": [
+      "usp000fjta",
+      "usp000h1ys",
+      "official20100227063411530_30",
+      "official20110311054624120_30",
+      "usc000f1s0",
+      "us20003k7a"
+    ]
+  },
+  "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "regional_hour": 30,
+  "region_west_east_south_north_deg": [
+    130,
+    150,
+    -20,
+    -10
+  ],
+  "region_convention": "west and south inclusive; east and north exclusive",
+  "maximum_subsegment_m": 5000,
+  "sampling": "WGS84 geodesic approximation; native datum unverified; midpoint pixel lookup",
+  "support": "common requires finite times for both algorithms at both resolutions",
+  "coverage": "disjoint: dry or NoData target, dry or NoData source, disconnected wet target",
+  "residual": "model minus published minutes; all statistics weighted by subsegment length",
+  "radius_m": 6371000,
+  "gravity_m_s2": 9.81,
+  "input_sha256": {
+    "events.json": "6518cc592c1bf865fef552d3daed623848f67d3ab63aa73fd51b7ecae63c11cc",
+    "manifest.json": "c19827f4bd1589d3c38aaab57138601dc278b0a28a5693816c844c6fff3aedc6"
+  },
+  "grids_sha256": {
+    "earth_gebco_10m_p.grd": "904cfa2d3571b6225262bc0b698eb2cb5ee3004dbb51fc3c421f9aa082143158",
+    "earth_gebco_06m_p.grd": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2"
+  },
+  "ce8_parity": {
+    "passed": true,
+    "abs_tolerance": 1e-06,
+    "sha256": {
+      "event-hour.csv": "743dd3d613e76d2991423b75362b083fa193bfdeaff5c975049bec4f9202776d",
+      "event-summary.csv": "4aef74790352f883afa638e6ac4ade9559a0eeab3c08ba6818a71a3d04ca678e"
+    }
+  },
+  "outputs": {
+    "event-hour.csv": {
+      "rows": 480,
+      "sha256": "7a5114d8e63429e436ceeb3425dfbd1deb7e9f06fe847b053707ad98204536d5"
+    },
+    "event-summary.csv": {
+      "rows": 16,
+      "sha256": "f7f743755c47f9d26428682b0a7a21d1583501e82d41332b49705b12780c66de"
+    },
+    "regional-30h.csv": {
+      "rows": 16,
+      "sha256": "7d19b831dc649c1d675738264ee068ff20d548327acb6db74128e2cdf0607571"
+    },
+    "sources.csv": {
+      "rows": 4,
+      "sha256": "da560a67e4161c6540563f5a8ecf451aab8301ed2e8eb309860cf7ee209ed235"
+    }
+  }
+}

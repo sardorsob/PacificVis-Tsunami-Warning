@@ -163,12 +163,28 @@ describe("the computed copy of steps 0, 7 and 8", () => {
   });
 });
 
-describe("links: a plain link opens step 0; a step on the wrong event or side of All events is repaired; old links are unchanged", () => {
-  it("opens step 0 on All events from a plain link", () => {
-    for (const plain of ["", "?"]) expect(routeSearch(plain, index)).toEqual({ search: "?view=events&step=0", issues: [] });
-    expect(parseEventsState("?view=events&step=0")).toEqual({ state: { order: "date", has: null, step: 0 }, issues: [] });
+describe("links: default exploration and explicit tour steps", () => {
+  it("opens All events without starting the tour from a plain link", () => {
+    for (const plain of ["", "?"]) expect(routeSearch(plain, index)).toEqual({ search: "?view=events", issues: [] });
+    expect(parseEventsState("?view=events")).toEqual({ state: { order: "date", has: null }, issues: [] });
   });
-  it("keeps every link that names a step or a view as it is, and today's step links serialize byte-identically", () => {
+  it("opens an event without a step in free exploration", () => {
+    for (const search of ["?view=story", "?event=us00000001", "?view=explore"]) {
+      expect(parseStoryParams(search, STORY_EVENT_ID)).toEqual({
+        params: { t: 0, compare: false, step: "explore", at: null, z: 1, from: null }, issues: [],
+      });
+    }
+  });
+  it("keeps a legacy radial visit on its event with a comparison, ignoring a carried tour step", () => {
+    const legacy = "?event=us20003k7a&view=radial&selected=1617760&pinned=9410230&t=4.5&step=5&from=8";
+    expect(routeSearch(legacy, index)).toEqual({ search: legacy, issues: [] });
+    const story = parseStoryParams(legacy, illapel.event_id);
+    expect(story).toEqual({ params: { t: 4.5, compare: true, step: "explore", at: null, z: 1, from: null }, issues: [] });
+    expect(parseStoryParams(legacy + "&cmp=0", illapel.event_id).params.compare).toBe(true);
+    expect(parseStoryParams("?view=explore&pinned=saip&cmp=0").params.compare).toBe(false);
+    expect(parseStoryParams("?view=radial&pinned=&cmp=1").params.compare).toBe(true);
+  });
+  it("keeps explicit step links byte-identical and canonicalizes free exploration", () => {
     const old = ["?view=story&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=0&cmp=0&step=1",
       "?view=story&selected=21418&pinned=saip&window=common_day&product=raw_value&t=1&cmp=0&step=3&at=-4282,3827&z=2.25",
       "?view=story&selected=1617760&pinned=saip&window=common_day&product=raw_value&t=7.5&cmp=0&step=4",
@@ -180,7 +196,7 @@ describe("links: a plain link opens step 0; a step on the wrong event or side of
     for (const url of old.slice(0, 6)) {
       const { state, issues } = parseState(url, tohokuManifest), story = parseStoryParams(url, STORY_EVENT_ID);
       expect([issues, story.issues], url).toEqual([[], []]);
-      expect(serializeState(state, story.params)).toBe(url);
+      expect(serializeState(state, story.params)).toBe(url.includes("step=explore") ? url.replace("view=story", "view=explore") : url);
     }
     expect(parseStoryParams("?step=4", STORY_EVENT_ID).params).toMatchObject({ step: 4, t: 7.5, compare: false });
   });
@@ -202,7 +218,7 @@ describe("links: a plain link opens step 0; a step on the wrong event or side of
     expect(routeSearch("?view=story&step=0", index)).toEqual({ search: "?view=events&step=0", issues: ["Invalid view for story step 1: All events restored."] });
     expect(routeSearch("?event=us20003k7a&view=paired&step=9", index)).toEqual({ search: "?event=us20003k7a&view=events&step=9",
       issues: ["Invalid view for story step 10: All events restored."] });
-    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Story restored."] });
+    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Explore restored."] });
     expect(routeSearch("?view=events&step=7", index).search).toBe("?view=times&step=7");
   });
   it("opens Explore with a note when the step's own event is not listed", () => {
@@ -253,13 +269,29 @@ const T = "selected=1617760&pinned=saip&window=common_day&product=raw_value";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Next and Back across views, events and All events (the navigation contract)", () => {
+  it("starts the tour on All events with one push and preserves the previous event screen", () => {
+    const I = "selected=1617760&pinned=9410230&window=common_day&product=raw_value";
+    const search = `?event=us20003k7a&view=explore&${I}&t=14.5&cmp=1&step=explore`;
+    const { send, onEventChange } = event(search, illapel, { step: "explore", prev: null });
+    send({ type: "startTour" });
+    expect(writes()).toEqual([["push", { step: 0, prev: "explore" }, "/demos.html?view=events&step=0"],
+      ["replace", { step: "explore", prev: null }, `/demos.html${search}`]]);
+    expect([onEventChange.mock.calls.length, stepFocus.step]).toEqual([1, 0]);
+  });
+  it("starts at the authored selection without replacing the filtered All events screen", () => {
+    const { p, onLeave } = allEvents("?event=us20003k7a&view=events&order=magnitude&has=pairs", { step: "explore", prev: null });
+    expect([p.selected.event_id, p.order, p.has]).toEqual([illapel.event_id, "magnitude", "pairs"]);
+    p.onStep("startTour");
+    expect(writes()).toEqual([["push", { step: 0, prev: "explore" }, "/demos.html?view=events&step=0"]]);
+    expect(onLeave).not.toHaveBeenCalled();
+  });
   it("snapshots the open-water view before pushing one swap on the same step", () => {
     const { send, onEventChange } = event(`?view=story&${T}&t=12.3456&cmp=1&step=explore&from=5`, tohoku, { step: "explore", prev: 5 });
     send({ type: "swapLenses", center: [-3_000_451, 8_999_789], target: [2_137_790, -500_223], z: 1.23456 });
     expect(history.replaceState.mock.calls).toEqual([[{ step: "explore", prev: 5 }, "",
-      `/demos.html?view=story&${T}&t=12.35&cmp=1&step=explore&at=-3000,9000&z=1.23&from=5`]]);
+      `/demos.html?view=explore&${T}&t=12.35&cmp=1&step=explore&at=-3000,9000&z=1.23&from=5`]]);
     expect(history.pushState.mock.calls).toEqual([[{ step: "explore", prev: "explore" }, "",
-      "/demos.html?view=story&selected=saip&pinned=1617760&window=common_day&product=raw_value&t=12.35&cmp=1&step=explore&at=2138,-500&z=1.23&from=5"]]);
+      "/demos.html?view=explore&selected=saip&pinned=1617760&window=common_day&product=raw_value&t=12.35&cmp=1&step=explore&at=2138,-500&z=1.23&from=5"]]);
     expect(history.replaceState.mock.invocationCallOrder[0]).toBeLessThan(history.pushState.mock.invocationCallOrder[0]);
     expect(onEventChange).not.toHaveBeenCalled();
   });
@@ -353,7 +385,7 @@ describe("Skip to free exploration keeps the event and the view; Back to the gui
   it("from step 8 goes to Illapel's story in Explore", () => {
     const I = "selected=1617760&pinned=9410230&window=common_day&product=raw_value";
     event(`?event=us20003k7a&view=story&${I}&t=14.5&cmp=0&step=8`, illapel, { step: 8, prev: 7 }).send({ type: "explore" });
-    expect(writes()).toEqual([["push", { step: "explore", prev: 8 }, `/demos.html?event=us20003k7a&view=story&${I}&t=14.5&cmp=0&step=explore&from=8`]]);
+    expect(writes()).toEqual([["push", { step: "explore", prev: 8 }, `/demos.html?event=us20003k7a&view=explore&${I}&t=14.5&cmp=0&step=explore&from=8`]]);
   });
 });
 
@@ -396,7 +428,10 @@ describe("the step panel in every view", () => {
     const nine = view({ step: 9, selected: illapel });
     expect(nine).toContain("10 of 10"); expect(nine).toContain("Choose an event"); expect(nine).toContain("Open this event");
     expect(view({ from: 9 })).toContain(">Back to the guided story (step 10)</button>");
-    expect(view({})).not.toMatch(/story-step|Back to the guided story/);
+    expect(view({})).not.toMatch(/Story step [0-9]|Back to the guided story/);
+    expect(view({})).toContain(">Take the tour</button>");
+    expect(nine).not.toContain(">Take the tour</button>");
+    expect(view({ from: 9 })).not.toContain(">Take the tour</button>");
     for (const size of [{ w: 390, h: 844 }]) expect(view({ step: 0, initialSize: size })).toContain("1 of 10");
   });
   it("shows step 7 on Tōhoku's Reported times page with its accounting, and a way back after Skip", () => {

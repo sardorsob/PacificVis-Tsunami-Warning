@@ -1,0 +1,16 @@
+{
+  "artifacts/eda/story/bathymetry-refinement-v1/debug/event-hour.csv": "7a5114d8e63429e436ceeb3425dfbd1deb7e9f06fe847b053707ad98204536d5",
+  "artifacts/eda/story/bathymetry-refinement-v1/debug/event-summary.csv": "f7f743755c47f9d26428682b0a7a21d1583501e82d41332b49705b12780c66de",
+  "artifacts/eda/story/bathymetry-refinement-v1/debug/manifest.json": "76bc12923167da20af21245e76bbb73030f3913260f451f63c7166ce12c03413",
+  "artifacts/eda/story/bathymetry-refinement-v1/debug/regional-30h.csv": "7d19b831dc649c1d675738264ee068ff20d548327acb6db74128e2cdf0607571",
+  "artifacts/eda/story/bathymetry-refinement-v1/debug/sources.csv": "da560a67e4161c6540563f5a8ecf451aab8301ed2e8eb309860cf7ee209ed235",
+  "artifacts/eda/story/bathymetry-refinement-v1/evaluation/event-hour.csv": "f61ea46845c38c2b37ce70521076e609dd2c8f1138bf5255c28f3742c9898f6f",
+  "artifacts/eda/story/bathymetry-refinement-v1/evaluation/event-summary.csv": "94695ac930aadf615c5a30f4265c9af934b2f2c035cc2e4fb2d87c3fd8dbbcc2",
+  "artifacts/eda/story/bathymetry-refinement-v1/evaluation/manifest.json": "6ce4c1eeae0ec8644dae10c9bbf50b582dffb04056102cff8757fa425ab94bd2",
+  "artifacts/eda/story/bathymetry-refinement-v1/evaluation/regional-30h.csv": "f8955517e9e5a49100e0564ff52b2e6257fabba8d830f201bef3fcddf393efec",
+  "artifacts/eda/story/bathymetry-refinement-v1/evaluation/sources.csv": "3ae14245a7fd2a90f48b61ef6df213a52ddf33f95f84d04ccf6f0dd004ca5528",
+  "artifacts/eda/story/bathymetry-refinement-v1/nested-australia.csv": "88d19b7775c3b24b3e5fa5a77ac9459915d2f204a1abd2209d529b3ac4e54b07",
+  "artifacts/eda/story/bathymetry-refinement-v1/protocol.md": "242b822e971b81c0789227c7530261016ba050375c16392d7840429bec15647a",
+  "artifacts/eda/story/bathymetry-refinement-v1/report.md": "84a19b2113cef0da9e2f536df3c825403a96b6d4b20a0d4bc03ea1506eae98ed",
+  "artifacts/eda/story/bathymetry-refinement-v1/torres-strait.csv": "50c35738b2b81d5e750dc6f8311ea5f62e64d942c33440adbd4813a27d568430"
+}

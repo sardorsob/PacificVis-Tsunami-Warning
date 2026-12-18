@@ -30,9 +30,9 @@ describe("records schema 2 against the local multi-event bundles", () => {
       expect(rows, entry.event_id).toBe(manifest.accounting.rows); totals.rows += rows;
     }
     console.info("records schema 2 totals", totals, "largest station file", largest);
-    expect(totals).toEqual({ events: 13, files: 251, rows: 481_432, blank: 17_311, duplicate_rows: 32, duplicates_dropped: 16, outside_window: 0, backward_steps: 2 });
-    expect(empty).toEqual(["records-official20100227063411530_30-v1/9413450"]);
-    expect(backward).toEqual(["records-usp000exfn-v1/9414290 ×2"]);
+    expect(totals).toEqual({ events: 13, files: 251, rows: 503_683, blank: 17_311, duplicate_rows: 76, duplicates_dropped: 38, outside_window: 0, backward_steps: 0 });
+    expect(empty).toEqual([]);
+    expect(backward).toEqual([]);
   }, 120_000);
   it("loads the shared basemap the index pins", async () => {
     const coast = await loadBasemap(eventsIndex, undefined, localFetch);
@@ -46,7 +46,7 @@ describe("records schema 2 against the local multi-event bundles", () => {
 });
 
 const byId = (id: string) => eventsIndex.events.find(e => e.event_id === id)!;
-describe("the app's records path on the pilot event and the empty record", () => {
+describe("the app's records path on the pilot event and the reconstructed record", () => {
   it("opens Illapel through the schema dispatch and the real validators: default station La Jolla, its record, geometry and layers", async () => {
     const illapel = byId("us20003k7a"), m = await loadViewManifest(illapel, undefined, localFetch) as SliceView;
     expect([m.schema_version, m.default_state]).toEqual(["2", { selectedStationId: "9410230", pinnedStationId: null, windowId: "display", productKey: "raw_value" }]);
@@ -56,12 +56,13 @@ describe("the app's records path on the pilot event and the empty record", () =>
     expect((await loadGeometry(m, illapel, undefined, localFetch)).points).toHaveLength(m.stations.length + 1);
     expect((await loadLayers(illapel, undefined, localFetch)).manifest.contour_source_id).toBe("ncei-ttt-us20003k7a-layer19-geojson");
   });
-  it("shows Maule station 9413450's header-only file as a record with no rows in the display window", async () => {
+  it("reconstructs Maule 9413450 from the two populated members despite its empty anchor", async () => {
     const m = await loadViewManifest(byId("official20100227063411530_30"), undefined, localFetch) as SliceView;
     const station = m.stations.find(s => s.station_id === "9413450")!, records = await loadStation(m, "9413450", undefined, localFetch) as SliceRecords;
-    expect([station.rows, records.rows.length]).toEqual([0, 0]);
+    expect([station.rows, records.rows.length]).toEqual([2160, 2160]);
     const html = renderToStaticMarkup(<StationCard selection={{ station, status: "ready", records, error: null }} role="selected" windowId="display"
       productKey="raw_value" onOpenEvidence={() => undefined} onRetryStation={() => undefined}/>);
-    expect(html).toContain("This record has no rows in the display window.");
+    expect(html).toContain("3 archive files");
+    expect(html).not.toContain("This record has no rows in the display window.");
   });
 });
