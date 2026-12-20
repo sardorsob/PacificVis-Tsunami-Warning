@@ -79,14 +79,14 @@ export function DemoApp() {
     {manifestError?<div role="alert" className="story-alert"><p>{manifestError}</p>
       <button type="button" onClick={()=>setManifestAttempt(v=>v+1)}>Retry verified bundle</button></div>
       :<p role="status" className="story-small">Loading descriptive station metadata…</p>}</div></main>;
-  // The event select, All events and Open this event push the new URL; this then loads it like Back/Forward onto another event does.
+  // Opening an event or All events pushes a URL; this loads it like Back/Forward onto another event does.
   const key=`${manifestAttempt}:${eventChange}`;
   return loaded.manifest===null?<EventsDemo key={key} {...loaded} onLeave={reload}/>:<LoadedDemo key={key} {...loaded} manifest={loaded.manifest} onEventChange={reload}
     startPlayback={activation?.id===loaded.entry.event_id?activation.play:undefined} discardStart={discardStart} onUserPause={paused=>{userPaused.current=paused;}}/>;
 }
 type EventsScreen={entry:EventEntry}&EventsState;
 /** All events: the selected event, order, filter and guided step are the URL (a pick, an order or a filter pushes and keeps the step; the lens settling
- * replaces). Back/Forward within All events restores them without writing; leaving it is DemoApp's. Open this event pushes that event's Explore view
+ * replaces). Back/Forward within All events restores them without writing; leaving it is DemoApp's. Opening an event pushes that event's Map view
  * and hands over; a step on an event's views (Next from 0, Back from 9) does the same with that step's link. */
 export function EventsDemo({index,entry,basemap,issues:eventIssues,onLeave}:{index:EventsIndex;entry:EventEntry;basemap:Coastline;issues:string[];onLeave:EventChange}) {
   const [screen,setScreen]=useState<EventsScreen>(()=>({entry,...parseEventsState(window.location.search).state}));
@@ -247,7 +247,7 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
     onRetryGeometry:()=>setGeometryAttempt(v=>v+1),layers,layersError,layersPending,onRetryLayers:()=>setLayersAttempt(v=>v+1),arrivals,params:story,onNav:writeNav,
     restoreKey,evidenceOpen:evidenceId!==null,issues,onDismissIssues:()=>setIssues([]),onState,entry,events:index.events,onEvent,onAllEvents,simulationMode,onSimulationMode,
     startPlayback,discardStart,onUserPause};
-  // Paired needs a station: an event without records gets a plain note there. Explore and Reported times still open.
+  // Compare needs a station: an event without records gets a plain note there. Map and Reported times still open.
   const recordsOnly=!stations.length&&state.view==="paired";
   return <>{recordsOnly?<NoRecordsPage key={`none-${state.view}`} {...props}/>:state.view==="paired"?<PairedView key="paired" {...props}/>:state.view==="times"?<ArrivalsView key="times" {...props}/>
     :<StoryView key={state.view} {...props}/>}

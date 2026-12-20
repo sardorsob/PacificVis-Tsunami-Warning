@@ -62,9 +62,9 @@ export function PairedView(props: StoryViewProps) {
     onWindow={windowId => props.onState({ windowId }, live())} onProduct={productKey => props.onState({ productKey }, live())}/>;
   const bar = <ClockBar showDate t={t} playing={clock.playing} disabled={clockOff} contours={!!props.entry.layers} originUtc={origin} reduced={!motionOK}
     onToggle={toggle} onSeek={clock.seek}/>;
-  return <main className="story story--paired" aria-label="Paired station records">
+  return <main className="story story--paired" aria-label="Compare station records">
     <header className="paired-head">
-      <div><p className="story-kicker">{kicker(origin)}</p><h1 className="story-title">Paired records</h1>
+      <div><p className="story-kicker">{kicker(origin)}</p><h1 className="story-title">Compare records</h1>
         <p className="story-small">Each station keeps its own scale and datum; heights are not compared.
           {props.entry.layers && " NOAA/NCEI contours are travel-time estimates, not station reports."}</p></div>
       <div className="paired-head__tools"><ViewSwitch view="paired" onView={v => props.onState({ view: v }, live())}/>
@@ -160,7 +160,7 @@ export function usePageClock(props: StoryViewProps, svgRef: RefObject<SVGSVGElem
 /** Paired for an event without a records bundle: a plain note, with a way to the views that can show it. Hook-free. */
 export function NoRecordsPage(props: StoryViewProps) {
   const { state, params } = props, live = (): StoryNav => ({ ...params, a: state.selectedStationId, b: state.pinnedStationId });
-  const go = (view: DemoState["view"]) => props.onState({ view }, live()), name = "Paired records";
+  const go = (view: DemoState["view"]) => props.onState({ view }, live()), name = "Compare records";
   return <main className="story story--paired" aria-label={name}>
     <header className="paired-head">
       <div><p className="story-kicker">{kicker(props.manifest.event.origin_time_utc)}</p><h1 className="story-title">{name}</h1></div>
@@ -168,9 +168,8 @@ export function NoRecordsPage(props: StoryViewProps) {
         onAll={() => props.onAllEvents(live())}/></div>
     </header>
     <Notes {...props}/>
-    <div className="story-alert"><p>No station time series are loaded for this event. Paired shows station records; Explore and Reported times show
-      this event's reported times.</p>
-      <p className="story-step__links"><button type="button" onClick={() => go("story")}>Explore</button>
+    <div className="story-alert"><p>No station time series are loaded for this event. Map and Reported times show this event's reported times.</p>
+      <p className="story-step__links"><button type="button" onClick={() => go("story")}>Map</button>
         <button type="button" onClick={() => go("times")}>Reported times</button></p></div>
   </main>;
 }

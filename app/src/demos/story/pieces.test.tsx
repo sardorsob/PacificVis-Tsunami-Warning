@@ -172,17 +172,17 @@ describe("ViewSwitch", () => {
   it("marks the current view and switches only to another one", () => {
     const onView = vi.fn(), tree = nodes(ViewSwitch({ view: "paired", onView }));
     const button = (label: string) => tree.find(n => n.type === "button" && n.props.children === label)!;
-    expect((button("Paired").props as { "aria-pressed"?: boolean })["aria-pressed"]).toBe(true);
-    button("Paired").props.onClick!();
+    expect((button("Compare").props as { "aria-pressed"?: boolean })["aria-pressed"]).toBe(true);
+    button("Compare").props.onClick!();
     expect(onView).not.toHaveBeenCalled();
-    button("Explore").props.onClick!();
+    button("Map").props.onClick!();
     expect(onView).toHaveBeenCalledExactlyOnceWith("story");
   });
   it("offers the Reported times view after the other two, and presses it when it is the view", () => {
     const onView = vi.fn(), labels = (view: Parameters<typeof ViewSwitch>[0]["view"]) => nodes(ViewSwitch({ view, onView }))
       .filter(n => n.type === "button").map(n => `${n.props.children}${(n.props as { "aria-pressed"?: boolean })["aria-pressed"] ? " (on)" : ""}`);
-    expect(labels("story")).toEqual(["Explore (on)", "Paired", "Reported times"]);
-    expect(labels("times")).toEqual(["Explore", "Paired", "Reported times (on)"]);
+    expect(labels("story")).toEqual(["Map (on)", "Compare", "Reported times"]);
+    expect(labels("times")).toEqual(["Map", "Compare", "Reported times (on)"]);
     nodes(ViewSwitch({ view: "story", onView })).find(n => n.props.children === "Reported times")!.props.onClick!();
     expect(onView).toHaveBeenCalledExactlyOnceWith("times");
   });

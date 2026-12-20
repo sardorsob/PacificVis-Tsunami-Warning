@@ -63,7 +63,7 @@ export function useSimulationPlayback(eventId: string | null, reduced: boolean, 
 }
 
 export function SimulationSwitch({ active, onChange }: { active: boolean; onChange: (active: boolean) => void }) {
-  return <div className="story-sim-switch" role="group" aria-label="Explore map layer">
+  return <div className="story-sim-switch" role="group" aria-label="Map layer">
     <button type="button" aria-pressed={active} onClick={() => onChange(true)}>Simulation</button>
     <button type="button" aria-pressed={!active} onClick={() => onChange(false)}>Station reports</button>
   </div>;

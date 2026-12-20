@@ -8,25 +8,29 @@ import { toSvg, type Coastline, type Pt } from "./layers";
 import { Lens } from "./Lens";
 import { capture, LENS_MAG } from "./lensMath";
 import { contourColour } from "./palette";
-import { availableSimulation } from "./Simulation";
 import { centreOn, fitView, PACIFIC_CROP, pinchView, star, toMap, toScreen, WorldDefs, zoomAt, type KLimits, type View } from "./StoryMap";
 import { STEPS, stepBody, type StepId } from "./steps";
 import { keepSheetFocusVisible, RepairNote, ResumeLink, StepPanel } from "./StoryView";
 import { HourTicks } from "./ThreeClocks";
 import { Z_MAX, Z_MIN } from "./url";
 import { reducedMotion } from "./useStoryClock";
-import { EventSelect, eventOption, magnitudeText } from "./ViewSwitch";
+import { EventSelect, eventAvailability, eventOption, magnitudeText } from "./ViewSwitch";
 import "./style.css";
 
 /** The index's counts in the fixed wording, NTWC and NCEI apart. */
 export const countsLine = (c: EventCounts) => [`${many(c.ntwc_pairs, "estimate–reported pair")} in the NTWC table`, `${c.ntwc_pairs_with_position} with a reviewed position`,
   many(c.ntwc_reported, "NTWC reported time"), many(c.ncei_reported, "NCEI reported time"), many(c.stations, "station record")].join(" · ");
-/** A row's counts, per source, and whether contours are listed. */
-export const shortCounts = ({ counts: c, layers }: EventEntry) => [`NTWC: ${c!.ntwc_reported} reported, ${many(c!.ntwc_pairs, "pair")}`, `NCEI: ${c!.ncei_reported} reported`,
-  many(c!.stations, "station record"), ...(layers ? ["published contours"] : [])].join(" · ");
+/** A row's counts, with NTWC and NCEI kept separate. */
+export const shortCounts = ({ counts: c }: EventEntry) => [`NTWC: ${c!.ntwc_reported} reported, ${many(c!.ntwc_pairs, "pair")}`, `NCEI: ${c!.ncei_reported} reported`,
+  many(c!.stations, "station record")].join(" · ");
+const DETAILS = {
+  Simulation: "local modeled spread, not observed.",
+  "NOAA contours": "published first-wave travel-time estimates.",
+  "Reports only": "station reports without wave animation.",
+};
 const ORDERS: Record<EventsOrder, string> = { date: "Date", magnitude: "Magnitude", reports: "Number of reported times" };
 const FILTERS: Record<EventsHas, [string, (e: EventEntry) => boolean]> = {
-  records: ["With station records", e => e.records !== null], contours: ["With published contours", e => e.layers !== null],
+  records: ["With station records", e => e.records !== null], contours: ["With NOAA contours", e => e.layers !== null],
   pairs: ["With estimate–reported pairs", e => e.counts!.ntwc_pairs > 0], ncei: ["With NCEI reported times", e => e.counts!.ncei_reported > 0] };
 /** Date is the index's order; magnitude and number of reported times (NTWC + NCEI, used only to order, never shown) put the largest first, ties in date order. */
 export function sortEvents(events: readonly EventEntry[], order: EventsOrder): EventEntry[] {
@@ -82,7 +86,7 @@ export function EventList({ events, selected, order, has, onSelect, onOpen, onOr
       <button type="button" disabled={alone} onClick={() => step(1)}>Next event ›</button></div>
     <ol className="events-list">{rows.map(e => <li key={e.event_id}>
       <button type="button" className="events-row" aria-current={e === selected ? "true" : undefined} onClick={() => onOpen(e.event_id)}>
-        <span className="events-row__name"><b>{e.label}</b></span><span className="events-row__meta">{`${utcDate(e.origin_time_utc)} · M${magnitudeText(e.magnitude)}${availableSimulation(e.event_id) ? " · Simulation" : ""}`}</span>
+        <span className="events-row__name"><b>{e.label}</b></span><span className="events-row__meta">{`${utcDate(e.origin_time_utc)} · M${magnitudeText(e.magnitude)} · ${eventAvailability(e)}`}</span>
         <span className="events-row__counts">{shortCounts(e)}</span><HourStrip perHour={e.counts!.reported_per_hour}/></button></li>)}</ol>
   </>;
 }
@@ -211,14 +215,15 @@ export function EventsView(props: EventsViewProps) {
     [selected.event_id, props.order, props.has, wide]);
 
   // ---- display ----
-  const centre = toMap(view, L.cx, L.cy), c = selected.counts!;
+  const centre = toMap(view, L.cx, L.cy), c = selected.counts!, availability = eventAvailability(selected);
+  const openLabel = availability === "Reports only" ? "View reports" : reducedMotion() ? "View map"
+    : availability === "Simulation" ? "Play simulation" : "Play NOAA contours";
   const head = <><p className="story-kicker">{`Pacific · ${events[0].origin_time_utc.slice(0, 4)}–${events.at(-1)!.origin_time_utc.slice(0, 4)}`}</p>
     <h1 className="story-title">All events</h1></>;
   const armBox = (box: typeof L.record) => wide ? { ...box, maxHeight: L.armBottom - box.top } : undefined;
   const arms = <>
     <section className="story-arm" style={armBox(L.record)} aria-label="Listed for this earthquake"><h2 className="story-arm__h">Listed for this earthquake</h2>
-      <p>{countsLine(c)}</p><p>{selected.layers ? "Published contours listed" : "No published contours listed"}</p>
-      {availableSimulation(selected.event_id) && <p>Simulation available in this local preview</p>}</section>
+      <p>{countsLine(c)}</p><p>{`${availability} · ${DETAILS[availability]}`}</p></section>
     <section className="story-arm" style={armBox(L.support)} aria-label="Reported times by clock hour"><h2 className="story-arm__h">Reported times by clock hour</h2>
       <HourStrip perHour={c.reported_per_hour} big/><p>{GUIDE}</p></section>
   </>;
@@ -227,13 +232,13 @@ export function EventsView(props: EventsViewProps) {
   const lead = stepNow ? <StepPanel step={stepNow} compact={!wide} body={stepBody(stepNow, { events, entry: selected, arrivals: null })} onNav={props.onStep} canReturn={false}/>
     : props.from !== undefined ? <ResumeLink step={props.from} onResume={() => props.onStep("resumeStory")}/>
       : <p className="story-step__links"><button type="button" className="story-link" onClick={() => props.onStep("startTour")}>Take the tour</button></p>;
-  // "Open this event" takes the view switch's place.
+  // The action for the previewed event takes the view switch's place.
   const panel = <section className="story-panel story-compare" style={wide ? { width: L.panel } : undefined} aria-label="Selected event">
-    <button type="button" className="events-open" onClick={() => props.onOpen(selected.event_id)}>Open this event</button>
+    <button type="button" className="events-open" onClick={() => props.onOpen(selected.event_id)}>{openLabel}</button>
     <EventSelect events={events} value={selected.event_id} onEvent={id => props.onOpen(id, true)}/></section>;
   const column = <aside className="story-column events-column" aria-label="All events">
     {wide && head}
-    <p className="story-small">Each star is one earthquake's epicentre. Choose one on the map or in the list; the lens and its arms show what the sources list for it.</p>
+    <p className="story-small">Tap a star or choose an event in the list to open it on Map. Drag or step through events to preview them here.</p>
     <RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>
     {wide && lead}
     <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOpen={props.onOpen} onOrder={props.onOrder} onHas={props.onHas}/>
@@ -243,7 +248,7 @@ export function EventsView(props: EventsViewProps) {
   return <main className={`story story--${L.mode} story--events`} ref={root} style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={`Pacific map with ${events.length} earthquake epicentres; the lens is on ${eventOption(selected)}. `
-        + "Drag or use arrow keys to move the map under the lens; + and − zoom; [ and ] step through the list."}
+        + "Tap a star to open its event. Drag or use arrow keys to preview; + and − zoom; [ and ] step through the list."}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={e => finishPointer(e)} onPointerCancel={e => finishPointer(e, true)} onKeyDown={onKeyDown}>
       <WorldDefs coastline={props.basemap} contours={NO_CONTOURS} paths={NO_PATHS} initialT={0}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>

@@ -69,7 +69,7 @@ export const STEPS: readonly StoryStep[] = [
         + `${utcDate(r.estimate_utc!).replace(/ \d+$/, "")} and its reported time ${hhmm(r.reported_utc!)}: they differ by ${d} minute${d === 1 ? "" : "s"}. `
         + "NCEI's reported time for Hilo is a separate source and is not combined with them." : null); } },
   { id: 9, title: "Choose an event", ...EVENTS, event: null,
-    body: "Pick any earthquake on the map or in the list. Events with station records open with a record under the lens; events with only reported times show their marks as the clock plays." },
+    body: "Tap a star or choose an event from the list to open Map. Simulations and NOAA contours play when motion is allowed. Reports-only events show station reports without wave animation." },
 ];
 /** A step's copy, with the sentences read from the bundles. */
 export const stepBody = (step: StoryStep, d: StepData) => typeof step.body === "string" ? step.body : step.body(d, step);

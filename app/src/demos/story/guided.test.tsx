@@ -161,9 +161,11 @@ describe("the computed copy of steps 0, 7 and 8", () => {
     expect(stepBody(step(8), { ...d, arrivals: null })).toBe("Illapel, Chile earthquake of 16 September 2015 (UTC).");
     expect(stepBody(step(8), { ...d, arrivals: relinked() })).toBe("Illapel, Chile earthquake of 16 September 2015 (UTC).");   // no NTWC row at Hilo
   });
-  it("step 9 is fixed copy", () => {
-    expect(stepBody(step(9), data(null))).toBe("Pick any earthquake on the map or in the list. Events with station records open with a record under the lens; "
-      + "events with only reported times show their marks as the clock plays.");
+  it("step 9 explains direct openings without promising waves on reports-only events", () => {
+    const body = stepBody(step(9), data(null));
+    expect(body).toContain("Tap a star or choose an event from the list to open Map.");
+    expect(body).toContain("Simulations and NOAA contours play when motion is allowed.");
+    expect(body).toContain("Reports-only events show station reports without wave animation.");
   });
 });
 
@@ -222,7 +224,7 @@ describe("links: default exploration and explicit tour steps", () => {
     expect(routeSearch("?view=story&step=0", index)).toEqual({ search: "?view=events&step=0", issues: ["Invalid view for story step 1: All events restored."] });
     expect(routeSearch("?event=us20003k7a&view=paired&step=9", index)).toEqual({ search: "?event=us20003k7a&view=events&step=9",
       issues: ["Invalid view for story step 10: All events restored."] });
-    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Explore restored."] });
+    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Map restored."] });
     expect(routeSearch("?view=events&step=7", index).search).toBe("?view=times&step=7");
   });
   it("opens Explore with a note when the step's own event is not listed", () => {
@@ -440,7 +442,7 @@ describe("the step panel in every view", () => {
     expect(zero).toContain("Each star is one of 3 Pacific earthquakes from 1996 to 2015.");
     expect(zero).not.toContain("Return to this step");
     const nine = view({ step: 9, selected: illapel });
-    expect(nine).toContain("10 of 10"); expect(nine).toContain("Choose an event"); expect(nine).toContain("Open this event");
+    expect(nine).toContain("10 of 10"); expect(nine).toContain("Choose an event"); expect(nine).toContain("Play NOAA contours");
     expect(view({ from: 9 })).toContain(">Back to the guided story (step 10)</button>");
     expect(view({})).not.toMatch(/Story step [0-9]|Back to the guided story/);
     expect(view({})).toContain(">Take the tour</button>");

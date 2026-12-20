@@ -239,7 +239,7 @@ describe("every listed event opens", () => {
       if (o.manifest.schema_version === "2") kinds.schema2++;
       if (o.layers) kinds.layers++;
       const markup = stage(entry, o);
-      expect(markup.includes('aria-pressed="true">Explore<'), entry.event_id).toBe(true);
+      expect(markup.includes('aria-pressed="true">Map<'), entry.event_id).toBe(true);
       expect(markup.includes('aria-label="Stations and record controls"'), entry.event_id).toBe(!!entry.records);
       expect(markup.includes('aria-label="Station report replay"'), entry.event_id).toBe(!entry.layers);
       expect(markup, entry.event_id).toContain(`<p class="story-kicker">${kicker(entry.origin_time_utc)}</p>`);
@@ -312,7 +312,7 @@ describe("every listed event opens", () => {
     const entry = byId("usp000juhz"), html = stage(entry, await open(entry), 7.5);
     expect(entry.layers).toBeNull();
     expect(html).not.toMatch(playOff);
-    expect(html).toContain("No published travel-time contours are listed for this event.");
+    expect(html).toContain("Station reports only. No wave animation is available for this event.");
     expect(html).toContain('class="record-chart"');
   });
   it("opens Adak (no records, no contours) on its epicentre with its reported marks and no records", async () => {
@@ -427,9 +427,9 @@ describe("All events on the real index", () => {
     list.forEach((row, i) => {
       const e = eventsIndex.events[i], c = e.counts!;
       expect(row, e.event_id).toContain(`<b>${e.label}</b>`);
-      const m = /class="events-row__counts">NTWC: (\d+) reported, (\d+) pairs? · NCEI: (\d+) reported · (\d+) station records?( · published contours)?</.exec(row)!;
-      expect(m.slice(1, 5).map(Number), e.event_id).toEqual([c.ntwc_reported, c.ntwc_pairs, c.ncei_reported, c.stations]);
-      expect(!!m[5], e.event_id).toBe(!!e.layers);
+      const m = /class="events-row__counts">NTWC: (\d+) reported, (\d+) pairs? · NCEI: (\d+) reported · (\d+) station records?</.exec(row)!;
+      expect(m.slice(1).map(Number), e.event_id).toEqual([c.ntwc_reported, c.ntwc_pairs, c.ncei_reported, c.stations]);
+      expect(row, e.event_id).toContain(` · ${e.layers ? "NOAA contours" : "Reports only"}</span>`);
     });
   });
   it("draws each row's hour strip from reported_per_hour: bar totals equal its sums, NTWC and NCEI in their own rows", async () => {
@@ -501,7 +501,7 @@ describe("the guided story on the real bundles: a plain link, then Next from ste
         expect(shown, `step ${id}`).toContain(`${id + 1} of 10${STEPS[id].title}`);
         expect(shown, `step ${id}`).toContain(READ[id] ?? (STEPS[id].body as string));
         expect(shown, `step ${id} enters on its own scene`).not.toContain("moved away from this step");
-        if (id === 9) { expect(html).not.toMatch(/>Next<\/button>/); expect(html).toContain(">Open this event</button>"); break; }
+        if (id === 9) { expect(html).not.toMatch(/>Next<\/button>/); expect(html).toContain(">Play NOAA contours</button>"); break; }
         next();
         const [[entry, , url]] = history.pushState.mock.calls;   // Next pushes exactly one entry
         history.state = entry; search = url.slice("/demos.html".length);

@@ -476,7 +476,7 @@ export function StoryView(props: StoryViewProps) {
 
   if (!geometry) return <main className="story story--loading" ref={root}>{props.geometryError
     ? <div role="alert"><p>{props.geometryError}</p><button type="button" onClick={props.onRetryGeometry}>Retry map</button>
-      <p className="story-small">The Paired view shows the records without the map.</p><ViewSwitch view={state.view} onView={switchView}/>{events}</div>
+      <p className="story-small">Compare opens the station records side by side.</p><ViewSwitch view={state.view} onView={switchView}/>{events}</div>
     : <p role="status">Loading the verified map…</p>}</main>;
   const alert = <><Notes {...props}/>{stepsError && <div role="alert" className="story-alert"><p>{stepsError}</p></div>}</>;
   // Reduced motion: the step's play becomes a jump to its end, so a link that opens at the start still has a way there.
@@ -510,11 +510,11 @@ export function StoryView(props: StoryViewProps) {
   const pageTitle = replay ? "Reported times at stations" : undefined;
   const simHead = <h1 className="story-title">Modeled tsunami spread</h1>;
   const simLegend = <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>;
-  const column = simulating ? wide && <aside className="story-column" aria-label="Explore simulation">
+  const column = simulating ? wide && <aside className="story-column" aria-label="Map simulation">
     {simHead}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{tour}
   </aside> : <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
     lead={wide ? lead ?? tour : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
-    label="Explore" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
+    label="Map" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view="story" onView={switchView}/>;
@@ -522,7 +522,7 @@ export function StoryView(props: StoryViewProps) {
   const compare = <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
     {wide && <>{views}{simulationSwitch}</>}{events}
     {list.length > 1 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
-      {params.compare ? "Close compare ✕" : "⇄ Compare"}</button>
+      {params.compare ? "Remove lens B" : "Add lens B"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
       <select aria-label="Pinned reference B" value={params.compare ? state.pinnedStationId ?? "" : ""}
         onChange={e => dispatch(e.target.value ? { type: "pin", id: e.target.value, compare: true } : { type: "unpin" })}>
@@ -602,10 +602,12 @@ export function StoryView(props: StoryViewProps) {
 }
 
 type NotesProps = Pick<StoryViewProps, "layersPending" | "layersError" | "onRetryLayers" | "issues" | "onDismissIssues" | "entry">;
-/** Layer loading/failure (or, calmly, no contours listed) and URL repair notes, shared by every view. */
+/** Layer loading/failure, wave availability and URL repair notes shared by the event views. */
 export function Notes({ layersPending, layersError, onRetryLayers, issues, onDismissIssues, entry }: NotesProps) {
   return <>
-    {!entry.layers && <p className="story-small">No published travel-time contours are listed for this event.</p>}
+    {!entry.layers && <p className="story-small">{availableSimulation(entry.event_id)
+      ? "The simulation on Map is separate from the station clock."
+      : "Station reports only. No wave animation is available for this event."}</p>}
     {layersPending && <p role="status" className="story-alert">{layersPending === "retrying" ? "Retrying" : "Loading"} the published contour layer…</p>}
     {layersError && <div role="alert" className="story-alert"><p>Published contour layer unavailable: {layersError}</p>
       <button type="button" onClick={onRetryLayers}>Retry contours</button></div>}
