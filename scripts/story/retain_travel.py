@@ -17,10 +17,11 @@ from analysis.story.bathymetry import (
 )
 from analysis.story.fast_marching import solve
 from analysis.story.historical_relief import ETOPO_SHA256, load_etopo
-from scripts.story import screen_pacific_models as screen
+from scripts.story import benchmark_bathymetry as ce8
 from scripts.story.preview_tsusy import verified
+from scripts.story.travel_probes import probe_axes, sample_grid, screening_metrics
 
-ROOT = screen.ROOT
+ROOT = ce8.ROOT
 STORY = ROOT / "artifacts/eda/story"
 FIELDS = ROOT / "data/interim/travel-time-v1"
 MODELS = "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7"
@@ -34,7 +35,7 @@ def cohort() -> dict[str, dict[str, str]]:
         for r in csv.DictReader(inventory.decode().splitlines())
         if r["status"] in {"no_path", "unavailable"}
     }
-    models = verified(ROOT / screen.OUTPUT, MODELS)
+    models = verified(STORY / "pacific-coverage-v1/models.csv", MODELS)
     rows = {
         r["event_id"]: r
         for r in csv.DictReader(models.decode().splitlines())
@@ -66,16 +67,16 @@ def digest(path: Path) -> str:
 def build(grid_root: Path, out: Path) -> None:
     events = cohort()
     out.mkdir(exist_ok=False, parents=True)
-    lon, lat, area = screen.probe_axes()
+    lon, lat, area = probe_axes()
     previous: dict[str, FloatArray] = {}
-    receipts: list[screen.ce8.Row] = []
+    receipts: list[ce8.Row] = []
     for key, pin in (("gebco", REFINEMENT_HASH), ("etopo", ETOPO_SHA256)):
         grid = load_bathymetry(grid_root, 6) if key == "gebco" else load_etopo(grid_root)
         wet = np.isfinite(grid.elevation_m) & (grid.elevation_m < 0)
         axes = out / f"{key}.npz"
         np.savez(axes, lon=grid.lon, lat=grid.lat, wet=wet, nodata=np.isnan(grid.elevation_m))
         axis_hash = digest(axes)
-        iy, ix, _, _ = screen.sample_grid(grid, lon, lat, area)
+        iy, ix, wet_count, wet_area = sample_grid(grid, lon, lat, area)
         for eid, row in events.items():
             x, y = float(row["longitude"]), float(row["latitude"])
             r, c = source_cell(grid, x, y)
@@ -86,12 +87,20 @@ def build(grid_root: Path, out: Path) -> None:
             field = np.load(path, mmap_mode="r", allow_pickle=False)
             check_field(field, wet, r, c)
             samples = field[iy, ix]
-            if np.isfinite(samples).sum() != int(row[f"{key}_reachable_count"]):
+            reachable = np.isfinite(samples)
+            if (
+                wet_count != int(row[f"{key}_wet_count"])
+                or reachable.sum() != int(row[f"{key}_reachable_count"])
+                or not np.isclose(wet_area, float(row[f"{key}_wet_area_km2"]), rtol=1e-12)
+                or not np.isclose(
+                    area[reachable].sum(), float(row[f"{key}_reachable_area_km2"]), rtol=1e-12
+                )
+            ):
                 raise ValueError(f"Reachability changed: {eid}")
             if key == "gebco":
                 previous[eid] = samples
             else:
-                metrics = screen.screening_metrics(previous[eid], samples, area)
+                metrics = screening_metrics(previous[eid], samples, area)
                 for name, value in metrics.items():
                     if not isinstance(value, (int, float)) or not np.isclose(
                         value, float(row[name]), rtol=1e-12, atol=1e-10
@@ -117,7 +126,7 @@ def build(grid_root: Path, out: Path) -> None:
             )
             print(eid, key, receipts[-1]["finite"], flush=True)
             del field
-    screen.ce8.write_table(out / "fields.csv", receipts)
+    ce8.write_table(out / "fields.csv", receipts)
 
 
 if __name__ == "__main__":

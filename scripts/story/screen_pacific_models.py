@@ -18,14 +18,19 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from analysis.story.bathymetry import (  # noqa: E402
-    EARTH_RADIUS_M,
-    BathymetryGrid,
     FloatArray,
     load_bathymetry,
 )
 from analysis.story.fast_marching import solve  # noqa: E402
 from analysis.story.historical_relief import load_etopo  # noqa: E402
 from scripts.story import benchmark_bathymetry as ce8  # noqa: E402
+from scripts.story.travel_probes import (  # noqa: E402
+    PAIR_KEYS,
+    PAIR_MEANS,
+    probe_axes,
+    sample_grid,
+    screening_metrics,
+)
 
 COVERAGE = Path(
     "artifacts/eda/story/contour-coverage/2026-12-16__1704__contour-coverage__84125d5/coverage.csv"
@@ -34,15 +39,6 @@ COVERAGE_SHA = "1de5168133799cd86134355648422c6af07f1c75ba957f3a73023b361a3336ea
 OUTPUT = Path("artifacts/eda/story/pacific-coverage-v1/models.csv")
 EVENT_COUNT = 41
 HOLD_COUNT = 4
-HORIZON_SECONDS = 30 * 3600
-PAIR_KEYS = (
-    "common_finite",
-    "both_within_30h",
-    "gebco_only_within_30h",
-    "etopo_only_within_30h",
-    "neither_within_30h_common",
-)
-PAIR_MEANS = ("etopo_minus_gebco_mean_min", "absolute_mean_difference_min")
 FIELDS = [
     "event_id",
     "origin_utc",
@@ -65,31 +61,6 @@ FIELDS = [
 ]
 
 
-def probe_axes() -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Return coincident grid centers at offset 0.55° and exact stratum areas."""
-    lon = np.arange(-180, 180, dtype=np.float64) + 0.55
-    lat = np.arange(-90, 90, dtype=np.float64) + 0.55
-    edges = np.radians(np.arange(-90, 91, dtype=np.float64))
-    row_area_km2 = (EARTH_RADIUS_M / 1000) ** 2 * np.radians(1) * np.diff(np.sin(edges))
-    return lon, lat, np.repeat(row_area_km2, len(lon))
-
-
-def screening_metrics(gebco: FloatArray, etopo: FloatArray, area: FloatArray) -> ce8.Row:
-    """Area-weight paired times on all common finite strata, including after 30 h."""
-    finite = np.isfinite(gebco) & np.isfinite(etopo)
-    g30, e30 = gebco <= HORIZON_SECONDS, etopo <= HORIZON_SECONDS
-    masks = (finite, g30 & e30, g30 & ~e30, e30 & ~g30, finite & ~g30 & ~e30)
-    metrics: ce8.Row = {}
-    for key, mask in zip(PAIR_KEYS, masks, strict=True):
-        metrics[f"{key}_count"] = int(mask.sum())
-        metrics[f"{key}_area_km2"] = float(area[mask].sum())
-    diff = (etopo[finite] - gebco[finite]) / 60
-    weights = area[finite]
-    metrics[PAIR_MEANS[0]] = float(np.average(diff, weights=weights)) if finite.any() else None
-    metrics[PAIR_MEANS[1]] = float(np.average(abs(diff), weights=weights)) if finite.any() else None
-    return metrics
-
-
 def write_checkpoint(output: Path, rows: list[ce8.Row]) -> None:
     """Atomically replace the batch snapshot; a partial write never becomes a CSV."""
     temporary: Path | None = None
@@ -110,24 +81,6 @@ def write_checkpoint(output: Path, rows: list[ce8.Row]) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-
-
-def sample_grid(
-    grid: BathymetryGrid,
-    lon: FloatArray,
-    lat: FloatArray,
-    area: FloatArray,
-) -> tuple[ce8.Ints, ce8.Ints, int, float]:
-    """Require all probe locations to coincide with native pixel centers."""
-    y, x = ce8.containing_pixels(grid, np.tile(lon, len(lat)), np.repeat(lat, len(lon)))
-    if not (
-        np.allclose(grid.lon[x], np.tile(lon, len(lat)), atol=1e-10, rtol=0)
-        and np.allclose(grid.lat[y], np.repeat(lat, len(lon)), atol=1e-10, rtol=0)
-    ):
-        raise ValueError("Geographic strata probes do not coincide with grid centers")
-    z = grid.elevation_m[y, x]
-    wet = np.isfinite(z) & (z < 0)
-    return y, x, int(wet.sum()), float(area[wet].sum())
 
 
 def run(root: Path, output: Path, budget_seconds: float) -> None:
