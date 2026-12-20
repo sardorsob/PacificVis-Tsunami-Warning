@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import shutil
+import sys
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
@@ -13,10 +14,12 @@ from typing import Any
 import pytest
 
 from analysis.story import events_index
+from analysis.story.arrivals_export import EVIDENCE, export_arrivals
 from analysis.story.events_index import build_events_index, validate_events_index
 
 ROOT = Path(__file__).resolve().parents[2]
 REAL_BUNDLES = ROOT / "app/demo-public/data"
+STAGED_ARRIVALS = ROOT / "data/interim/story-index"
 CONFIG = ROOT / "config/story-events.toml"
 NAMES = ROOT / "config/story-event-names.csv"
 EXAMPLE = ROOT / "docs/data/examples/story-events.example.json"
@@ -59,27 +62,53 @@ def _labels(path: Path) -> dict[str, str]:
 
 def _copy_real_bundles(root: Path) -> None:
     settings = _settings()
+    listed = _labels(NAMES)
     names = {settings["basemap"].split("/")[0]}
     for entry in settings["events"]:
         names |= {entry[key] for key in ("records_bundle", "layers_bundle") if key in entry}
-        if "arrivals" in entry:
-            names.add(entry["arrivals"].split("/")[0])
     if not all((REAL_BUNDLES / name).is_dir() for name in names):
         pytest.skip("local story bundles unavailable")
-    for name in sorted(names):
+
+    arrivals = {
+        entry["event_id"]: entry["arrivals"] for entry in settings["events"] if "arrivals" in entry
+    }
+    arrivals_names = {path.split("/")[0] for path in arrivals.values()}
+    served = {path for event_id, path in arrivals.items() if event_id in listed}
+    actual = {
+        f"{name}/{path.name}"
+        for name in arrivals_names
+        if (REAL_BUNDLES / name).is_dir()
+        for path in (REAL_BUNDLES / name).iterdir()
+    }
+    if actual != served:
+        raise ValueError(
+            f"serving arrivals roster differs: missing {sorted(served - actual)}, "
+            f"extra {sorted(actual - served)}"
+        )
+    for name in sorted(names | arrivals_names):
         shutil.copytree(REAL_BUNDLES / name, root / name)
-    # A serving bundle omits the rejected events. Replay their exclusion from the
-    # full export, never substituting a staged file for a listed event.
-    listed = _labels(NAMES)
-    for entry in settings["events"]:
-        if "arrivals" not in entry or entry["event_id"] in listed:
-            continue
-        destination = root / entry["arrivals"]
-        if not destination.exists():
-            shutil.copyfile(ROOT / "data/interim/story-index" / entry["arrivals"], destination)
+
+    excluded = sorted(set(arrivals.values()) - served)
+    if not excluded:
+        return
+    # The 49 served files must remain the input to the golden check. Rebuild only
+    # their unserved counterparts here, or use explicit staging without the release cache.
+    source = STAGED_ARRIVALS
+    if (ROOT / EVIDENCE / "manifest.json").is_file():
+        source = export_arrivals(
+            source_root=ROOT,
+            output_root=root.parent / "released-arrivals",
+            config_path=ROOT / "config/story-arrivals.toml",
+        ).parent
+    for path in excluded:
+        shutil.copyfile(source / path, root / path)
 
 
-def test_builds_the_pinned_real_index_and_report(tmp_path: Path) -> None:
+def test_builds_the_pinned_real_index_and_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if (ROOT / EVIDENCE / "manifest.json").is_file():
+        monkeypatch.setattr(sys.modules[__name__], "STAGED_ARRIVALS", tmp_path / "no-staging")
     root = tmp_path / "bundles"
     _copy_real_bundles(root)
     out = build_events_index(
@@ -113,6 +142,55 @@ def test_builds_the_pinned_real_index_and_report(tmp_path: Path) -> None:
         38.297,
         142.373,
     )
+
+
+@pytest.mark.parametrize("missing_listed", [True, False], ids=["missing-listed", "staging-only"])
+def test_real_bundle_fixture_only_adds_excluded_arrivals_from_staging(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, missing_listed: bool
+) -> None:
+    serving = tmp_path / "serving"
+    (serving / "basemap-v1").mkdir(parents=True)
+    (serving / "story-arrivals-v2").mkdir()
+    served = "story-arrivals-v2/listed.json"
+    if not missing_listed:
+        (serving / served).write_text('{"source":"serving"}', encoding="utf-8")
+    staged = tmp_path / "data/interim/story-index/story-arrivals-v2"
+    staged.mkdir(parents=True)
+    for name in ("listed", "excluded"):
+        (staged / f"{name}.json").write_text("{}", encoding="utf-8")
+    config = tmp_path / "events.toml"
+    config.write_text(
+        """basemap = "basemap-v1/coastline.json"
+[[events]]
+event_id = "listed"
+arrivals = "story-arrivals-v2/listed.json"
+[[events]]
+event_id = "excluded"
+arrivals = "story-arrivals-v2/excluded.json"
+""",
+        encoding="utf-8",
+    )
+    labels = tmp_path / "names.csv"
+    labels.write_text("event_id,label\nlisted,Reviewed label\n", encoding="utf-8")
+    module = sys.modules[__name__]
+    for name, path in (
+        ("ROOT", tmp_path),
+        ("REAL_BUNDLES", serving),
+        ("STAGED_ARRIVALS", staged.parent),
+        ("CONFIG", config),
+        ("NAMES", labels),
+    ):
+        monkeypatch.setattr(module, name, path)
+
+    copy = tmp_path / "copy"
+    if missing_listed:
+        with pytest.raises(ValueError, match=r"serving arrivals roster.*listed\.json"):
+            _copy_real_bundles(copy)
+        assert not (copy / served).exists()
+    else:
+        _copy_real_bundles(copy)
+        assert (copy / served).read_bytes() == (serving / served).read_bytes()
+        assert (copy / "story-arrivals-v2/excluded.json").read_bytes() == b"{}"
 
 
 # The shared example and its mutations.
