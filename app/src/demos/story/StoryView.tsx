@@ -388,18 +388,28 @@ export function StoryView(props: StoryViewProps) {
     else if (e.key === "[" || e.key === "]") cycle(e.key === "]" ? 1 : -1);
     else if (e.key === "+" || e.key === "=" || e.key === "-") { e.preventDefault(); zoom(e.key === "-" ? 1 / 1.25 : 1.25); }
   };
-  const toggleRef = useRef(() => {}), escapeRef = useRef(() => {}), simulatingRef = useRef(simulating);
-  simulatingRef.current = simulating;
+  const toggleRef = useRef(() => {}), escapeRef = useRef(() => {});
   toggleRef.current = () => {
-    if (clockOff || simulating) return;
+    if (simulating) {
+      if (simulation.status !== "ready" || !simulation.max || (!motionOK && simulation.level === simulation.max)) return;
+      userPlayback(!motionOK || simulation.playing);
+      simulation.toggle();
+      return;
+    }
+    if (clockOff) return;
     userPlayback(!motionOK || clock.playing);
     const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`);
   };
-  escapeRef.current = () => dispatch({ type: "escape" });
+  escapeRef.current = () => {
+    if (simulating && simulation.playing && !props.evidenceOpen) {
+      userPlayback(true);
+      simulation.stop();
+    } else dispatch({ type: "escape" });
+  };
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") escapeRef.current();
-      else if (e.key === " " && !simulatingRef.current && !e.repeat && (e.target === document.body || e.target === svgRef.current)) { e.preventDefault(); toggleRef.current(); }
+      else if (e.key === " " && !e.repeat && (e.target === document.body || e.target === svgRef.current)) { e.preventDefault(); toggleRef.current(); }
     };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, []);
@@ -519,8 +529,9 @@ export function StoryView(props: StoryViewProps) {
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view="story" onView={switchView}/>;
   const simulationSwitch = simulationAvailable && <SimulationSwitch active={simulating} onChange={changeSimulation}/>;
-  const compare = <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
-    {wide && <>{views}{simulationSwitch}</>}{events}
+  const inlineEvents = !wide && !lead;
+  const compare = (!inlineEvents || list.length > 1) && <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
+    {wide && <>{views}{simulationSwitch}</>}{!inlineEvents && events}
     {list.length > 1 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
       {params.compare ? "Remove lens B" : "Add lens B"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
@@ -534,7 +545,7 @@ export function StoryView(props: StoryViewProps) {
       : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
   const bar = simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
-    status={simulation.status} reduced={!motionOK} onToggle={() => { userPlayback(!motionOK || simulation.playing); simulation.toggle(); }}
+    status={simulation.status} reduced={!motionOK} onToggle={() => toggleRef.current()}
     onSeek={level => { userPlayback(true); simulation.seek(level); }} onRetry={simulation.retry}/>
     : <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={time => { userPlayback(true); clock.seek(time); }}/>;
@@ -550,7 +561,8 @@ export function StoryView(props: StoryViewProps) {
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={(simulating ? "Map of modeled tsunami spread. " : `Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `)
-        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;" + (simulating ? " use the simulation controls to play the model." : " Space plays the clock.")}
+        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;"
+        + (motionOK ? " Space plays or pauses" : " Space steps through") + (simulating ? " the simulation." : " the clock.")}
       aria-describedby={bPlace ? "story-b-location" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
@@ -588,9 +600,10 @@ export function StoryView(props: StoryViewProps) {
             {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{simulationSwitch}{!lead && views}</div>
         {lead}
         {lead && views}
+        {inlineEvents && <>{bar}{events}</>}
         {stations.length > 0 && !simulating && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
-        {bar}
+        {lead && bar}
         {simulating && <>{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/></>}
         {replay && <StationReplay display={replay} t={t}/>}
         {arms}

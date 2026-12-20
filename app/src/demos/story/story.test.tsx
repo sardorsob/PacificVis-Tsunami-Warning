@@ -417,6 +417,11 @@ describe("story view — exits, cancels and repairs", () => {
     expect(bar(30)).toMatch(/<button[^>]*disabled=""[^>]*>\+1 h</);
     expect(bar(29)).not.toMatch(/<button[^>]*disabled=""[^>]*>\+1 h</);
   });
+  it("offers replay at the end of the published clock", () => {
+    const bar = renderToStaticMarkup(<ClockBar t={30} playing={false} disabled={false} originUtc="2011-03-11T05:46:24.120Z"
+      reduced={false} contours onToggle={noop} onSeek={noop}/>);
+    expect(bar).toContain('aria-label="Replay the published clock"');
+  });
   it("announces the correct UTC date when seeking through midnight", () => {
     const bar = renderToStaticMarkup(<ClockBar t={2} playing={false} disabled={false} originUtc="2015-09-16T22:54:32.860Z" reduced={false}
       onToggle={noop} onSeek={noop}/>);
@@ -652,9 +657,12 @@ describe("Paired — records first, on the shared clock", () => {
 
 describe("the event select — beside the view switch on the stage, in the page header elsewhere", () => {
   const select = (html: string) => html.match(/<label class="story-event"><span>Event<\/span><select aria-label="Event">(.*?)<\/select><\/label>/)?.[1] ?? null;
-  it("sits in the top-right panel with the view switch, during the tour and free exploration, on the open event", () => {
+  it("shows the current event once, next to playback on mobile outside the tour", () => {
     for (const step of [4, "explore"] as const) for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
-      const html = renderToStaticMarkup(<StoryView {...input({ step, size })}/>), panel = html.slice(html.indexOf("story-panel story-compare"));
+      const html = renderToStaticMarkup(<StoryView {...input({ step, size })}/>);
+      expect(html.match(/aria-label="Event"/g)).toHaveLength(1);
+      const inline = size.w === 390 && step === "explore";
+      const panel = inline ? html.slice(html.indexOf("story-clockbar"), html.indexOf("story-sheet__nav")) : html.slice(html.indexOf("story-panel story-compare"));
       expect(select(panel), `${step} ${size.w}`).toContain('<option value="official20110311054624120_30" selected="">Tōhoku, Japan · 11 March 2011 · M9.1 · NOAA contours</option>');
       expect(panel.indexOf('class="story-event"')).toBeGreaterThan(panel.indexOf('class="story-views"'));
     }

@@ -4,6 +4,18 @@ import { RAMP_GRADIENT } from "./palette";
 
 /** The clock bar's hour ticks; the reported-times lanes share them (same 0–30 h scale). */
 export const HOUR_TICKS = [0, 5, 10, 15, 20, 25, 30];
+export function PlaybackButton({ subject, playing, atEnd, disabled, reduced, onToggle }: {
+  subject: "simulation" | "the clock" | "the published clock"; playing: boolean; atEnd: boolean;
+  disabled: boolean; reduced: boolean; onToggle: () => void;
+}) {
+  const model = subject === "simulation";
+  const label = reduced ? model ? "Advance one model level" : `Step ${subject} forward one hour`
+    : `${playing ? "Pause" : atEnd ? "Replay" : "Play"} ${subject}`;
+  return <button type="button" className="story-play" onClick={onToggle} disabled={disabled || (reduced && atEnd)}
+    aria-label={label} title={label}>
+    {reduced ? model ? "+1" : "+1 h" : playing ? "❚❚" : atEnd ? "↻" : "▶"}
+  </button>;
+}
 type ClockBarProps = {
   t: number; playing: boolean; disabled: boolean; originUtc: string; reduced: boolean;
   onToggle: () => void; onSeek: (t: number) => void; style?: CSSProperties;
@@ -16,10 +28,7 @@ export function ClockBar({ t, playing, disabled, originUtc, reduced, onToggle, o
   const clock = contours ? "the published clock" : "the clock";
   const time = utcAt(originUtc, t), date = utcDate(originUtc, t);
   return <section className="story-panel story-clockbar" aria-label="Story clock" style={style}>
-    <button type="button" className="story-play" onClick={onToggle} disabled={disabled || (reduced && t >= T_MAX)}
-      aria-label={`${reduced ? "Step" : playing ? "Pause" : "Play"} ${clock}${reduced ? " forward one hour" : ""}`}>
-      {reduced ? "+1 h" : playing ? "❚❚" : "▶"}
-    </button>
+    <PlaybackButton subject={clock} playing={playing} atEnd={t >= T_MAX} disabled={disabled} reduced={reduced} onToggle={onToggle}/>
     <div className="story-clockbar__track">
       <input type="range" min={0} max={T_MAX} step={0.05} value={t} disabled={disabled} style={{ ["--story-ramp" as string]: RAMP_GRADIENT }}
         aria-label="Hours after the earthquake" aria-valuetext={`${clockLabel(t)}, ${time}, ${date}`} onChange={e => onSeek(Number(e.target.value))}/>

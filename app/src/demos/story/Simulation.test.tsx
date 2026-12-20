@@ -36,7 +36,16 @@ it("scrubs model levels, not hours, and offers a step when reduced motion is req
   expect(html).not.toContain("UTC");
 });
 
-it("distinguishes a fresh Explore opening from explicit station and time links", () => {
+it("shares the clock control layout but replays model levels without adding hours", () => {
+  const end = (reduced: boolean) => renderToStaticMarkup(<SimulationControls level={180} max={180} status="ready" playing={false}
+    reduced={reduced} onToggle={() => {}} onSeek={() => {}} onRetry={() => {}}/>);
+  expect(end(false)).toContain('aria-label="Replay simulation"');
+  expect(end(false)).toContain('class="story-clockbar__track"');
+  expect(end(false)).not.toMatch(/UTC|story-clockbar__ticks/);
+  expect(end(true)).toMatch(/<button[^>]*disabled=""[^>]*>\+1</);
+});
+
+it("distinguishes a fresh Map opening from explicit station and time links", () => {
   expect(stationLink("?view=explore&event=usp0008rpa")).toBe(false);
   expect(stationLink("?view=explore&selected=1617760")).toBe(true);
   expect(stationLink("?view=explore&t=0")).toBe(true);
@@ -73,6 +82,10 @@ it("opens only one clock and keeps both map modes reachable on desktop and mobil
     expect(model).toContain('aria-pressed="true">Simulation');
     expect(model).toContain('aria-pressed="false">Station reports');
     expect(model).toContain("Independent of station time");
+    if (initialSize.w === 390) {
+      expect(model.indexOf('aria-label="Event"')).toBeGreaterThan(model.indexOf('aria-label="Simulation playback"'));
+      expect(model.indexOf('aria-label="Event"')).toBeLessThan(model.indexOf('class="story-sim-legend"'));
+    }
     expect(model).toContain("possible delayed submarine slump");
     expect(model).not.toMatch(/UTC|Story clock|No published travel-time contours|Station report replay/);
     const linked = renderToStaticMarkup(<StoryView {...props} initialSize={initialSize} simulationMode={false}/>);

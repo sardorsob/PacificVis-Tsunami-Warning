@@ -182,6 +182,8 @@ is absent. It never silently skips or creates replacement scientific data.
   support. Tables keep zero and null distinct, retain flags and page 50 rows at
   a time. Enter a page number for large records. Scroll tables sideways for
   more columns; a focused table region supports arrow-key scrolling.
+- With the map focused, Space plays or pauses the active layer. Escape pauses
+  playback. With reduced motion, Space advances one model level or one clock hour.
 - Native buttons support Enter/Space; disclosures expose secondary controls.
   The evidence dialog initially focuses Close. Close or Escape preserves state
   and returns focus to its invoking control. No hover, drag, sound or animation

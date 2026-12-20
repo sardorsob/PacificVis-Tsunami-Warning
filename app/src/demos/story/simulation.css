@@ -14,34 +14,11 @@
   background: #12374a;
 }
 .story-sim-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  --story-ramp: #55bdda;
 }
-.story--wide .story-sim-bar {
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  justify-content: center;
-}
-.story-sim-progress {
-  flex: 1;
-  min-width: 0;
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.story-sim-progress span {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.story-sim-progress input {
-  width: 100%;
-  margin: 0;
-  min-height: 28px;
-  accent-color: #a3f4ff;
+.story-sim-bar > :is([role="status"], [role="alert"]) {
+  grid-column: 1 / -1;
+  text-align: center;
 }
 .story-sim-legend {
   display: grid;

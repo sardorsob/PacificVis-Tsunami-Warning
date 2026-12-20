@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useSimulationField } from "./SimulationField";
+import { PlaybackButton } from "./ClockBar";
 import "./simulation.css";
 
 declare const __LOCAL_SIMULATION_IDS__: string[];
@@ -75,20 +76,18 @@ export function SimulationControls({ level, max, playing, status, reduced, onTog
   onToggle: () => void; onSeek: (level: number) => void; onRetry: () => void; style?: CSSProperties;
 }) {
   const progress = max > 0 ? Math.round(level * 100 / max) : 0;
-  const label = reduced ? "Advance one model level" : playing ? "Pause simulation" : "Play simulation";
-  return <section className="story-panel story-sim-bar" aria-label="Simulation playback" style={style}>
+  return <section className="story-panel story-clockbar story-sim-bar" aria-label="Simulation playback" style={style}>
     {status === "error"
       ? <div role="alert">Simulation unavailable. <button type="button" onClick={onRetry}>Retry simulation</button></div>
       : status !== "ready" ? <p role="status">Loading the simulation…</p>
       : <>
-        <button type="button" className="story-play" aria-label={label} title={label} onClick={onToggle}
-          disabled={max === 0 || (reduced && level === max)}>{reduced ? "+1" : playing ? "Ⅱ" : "▶"}</button>
-        <label className="story-sim-progress">
-          <span>Model progression <b>{progress}%</b></span>
+        <PlaybackButton subject="simulation" playing={playing} atEnd={level === max} disabled={max === 0} reduced={reduced} onToggle={onToggle}/>
+        <div className="story-clockbar__track">
           <input type="range" min={0} max={max} step={1} value={level} aria-label="Model progression"
             aria-valuetext={`${progress}% of model progression`} aria-describedby="story-sim-progression-definition"
             onChange={e => onSeek(e.target.valueAsNumber)} disabled={max === 0}/>
-        </label>
+        </div>
+        <p className="story-clockbar__read"><b>{progress}%</b><span>Model progression</span></p>
       </>}
   </section>;
 }
