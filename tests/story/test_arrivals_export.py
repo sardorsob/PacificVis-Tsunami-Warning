@@ -14,6 +14,7 @@ import shutil
 import tomllib
 from collections import Counter
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -363,6 +364,77 @@ def test_accounting_equals_counts_taken_from_the_released_tables(
         expected = [row["source_record_id"] for row in order if row["source_record_id"] in ntwc]
         expected += [row["source_record_id"] for row in order if row["source_record_id"] in ncei]
         assert [r["report_id"] for r in value["reports"]] == expected
+
+
+def test_every_eligible_record_retains_its_source_and_clock(
+    files: dict[str, dict[str, Any]], tables: dict[str, list[dict[str, str]]]
+) -> None:
+    """A matching row count cannot detect a swapped report, timestamp or provider."""
+    observed = {r["source_record_id"]: r for r in tables["observations"]}
+    estimates = {
+        r["source_record_id"]: r["estimated_utc"]
+        for r in tables["forecast_instances"]
+        if r["estimate_state"] == "exact_reported_timestamp"
+    }
+    origins = {
+        e["event_id"]: datetime.fromisoformat(e["origin_time_utc"]) for e in _settings()["events"]
+    }
+
+    def minutes(event: str, at: str | None) -> float | None:
+        if at is None:
+            return None
+        return round((datetime.fromisoformat(at) - origins[event]).total_seconds() / 60, 3)
+
+    expected: list[tuple[str | float | None, ...]] = []
+    for row in tables["source_records"]:
+        event, key = row["event_id"], row["source_record_id"]
+        observation = observed[key]
+        state = observation["duration_state"]
+        provider = row["source_family"]
+        if provider == "NTWC":
+            at = observation["observed_utc"] if state == "exact_reported_timestamp" else None
+            forecast = estimates.get(key)
+            if at is None and forecast is None:
+                continue
+        elif provider == "NCEI" and state == "complete_positive":
+            at = forecast = None
+        else:
+            continue
+        assert event in origins, f"Missing origin for eligible {provider} record {key}: {event}"
+        duration = (
+            minutes(event, at)
+            if provider == "NTWC"
+            else round(float(observation["duration_minutes"]), 3)
+        )
+        expected.append(
+            (
+                event,
+                key,
+                provider.lower(),
+                row["source_id"],
+                row["source_sha256"],
+                at,
+                duration,
+                forecast,
+                minutes(event, forecast),
+            )
+        )
+    actual = [
+        (
+            event,
+            r["report_id"],
+            r["source"],
+            r["source_id"],
+            r["source_sha256"],
+            r["reported_utc"],
+            r["reported_minutes"],
+            r["estimate_utc"],
+            r["estimate_minutes"],
+        )
+        for event, file in files.items()
+        for r in file["reports"]
+    ]
+    assert Counter(actual) == Counter(expected)
 
 
 def test_difference_reverses_the_pair_table_sign(
