@@ -20,6 +20,7 @@ import { reducedMotion, useStoryClock } from "./useStoryClock";
 import { StationTools } from "./StationTools";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
 import { availableSimulation, SimulationControls, SimulationLegend, SimulationSwitch, useSimulationPlayback } from "./Simulation";
+import { escapePausesMap, waveStartDecision } from "./waveActivation";
 import "./style.css";
 
 export type StoryViewProps = ViewProps & {
@@ -46,6 +47,10 @@ export type StoryViewProps = ViewProps & {
   /** Local preference on this browser history entry, independent of the shareable station URL. */
   simulationMode?: boolean;
   onSimulationMode?: (active: boolean) => void;
+  /** Present only on direct event activation: open at zero, with or without motion. */
+  startPlayback?: boolean;
+  discardStart?: () => void;
+  onUserPause?: (paused: boolean) => void;
   /** Test seam: the first-render viewport (the browser measures window size). */
   initialSize?: { w: number; h: number };
 };
@@ -124,7 +129,7 @@ export function StoryView(props: StoryViewProps) {
   const navRef = useRef(nav); navRef.current = nav;
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
   const stepNow = stepOn(params.step, eventId, "story");
-  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK);
+  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK, props.startPlayback !== undefined);
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
   const stepTarget = ({ lens }: StoryStep): Pt | null => "station" in lens ? stations.find(x => x.id === lens.station)?.xy ?? null
     : lens.point === "epicentre" ? epicentre : between ?? epicentre;
@@ -169,6 +174,18 @@ export function StoryView(props: StoryViewProps) {
   const [said, setSaid] = useState("");
   const clock = useStoryClock({ initialT: params.t, svgRef, paths, motionOK, onCommit: (kind, t) => dispatch({ type: kind, t }),
     onPause: t => { if (!simulating) setSaid(`Clock paused at ${clockLabel(t)}.`); } });
+  useEffect(() => {
+    const start = waveStartDecision(props.startPlayback, {
+      exploring: params.step === "explore", motionOK, hidden: document.hidden, mapReady: !!geometry, mapFailed: !!props.geometryError,
+      model: simulating ? simulation : undefined,
+      published: listed ? props.layersError ? "error" : layers ? "ready" : "loading" : undefined,
+    });
+    if (start === "wait" || start === "none") return;
+    if (start === "model") simulation.toggle();
+    if (start === "published") clock.play(0);
+    props.discardStart?.();
+  }, [props.startPlayback, props.geometryError, props.layersError, motionOK, params.step, geometry, simulating, listed, simulation.status, simulation.displayedLevel, simulation.max, layers]);
+  const userPlayback = (paused: boolean) => { props.discardStart?.(); props.onUserPause?.(paused); };
   const changeSimulation = (active: boolean) => {
     if (active === simulating) return;
     if (active) { clock.stop(false); clock.cancelSeek(); setSaid(""); }
@@ -226,6 +243,8 @@ export function StoryView(props: StoryViewProps) {
   const live = (): StoryNav => ({ ...navRef.current, t: clock.tRef.current });
   const dispatch = (ev: NavEvent) => {
     const now = live(), r = reduce(now, ev, ctx());
+    if (ev.type === "escape" && escapePausesMap(r)) userPlayback(true);
+    else if (r.history !== "none" && ev.type !== "playEnd" && ev.type !== "seekEnd") props.discardStart?.();
     if (r.nav.a !== now.a || r.nav.b !== now.b || r.nav.compare !== now.compare) discardLensPress();
     run(r); navRef.current = r.nav; props.onNav(r);
   };
@@ -369,14 +388,28 @@ export function StoryView(props: StoryViewProps) {
     else if (e.key === "[" || e.key === "]") cycle(e.key === "]" ? 1 : -1);
     else if (e.key === "+" || e.key === "=" || e.key === "-") { e.preventDefault(); zoom(e.key === "-" ? 1 / 1.25 : 1.25); }
   };
-  const toggleRef = useRef(() => {}), escapeRef = useRef(() => {}), simulatingRef = useRef(simulating);
-  simulatingRef.current = simulating;
-  toggleRef.current = () => { if (clockOff || simulating) return; const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`); };
-  escapeRef.current = () => dispatch({ type: "escape" });
+  const toggleRef = useRef(() => {}), escapeRef = useRef(() => {});
+  toggleRef.current = () => {
+    if (simulating) {
+      if (simulation.status !== "ready" || !simulation.max || (!motionOK && simulation.level === simulation.max)) return;
+      userPlayback(!motionOK || simulation.playing);
+      simulation.toggle();
+      return;
+    }
+    if (clockOff) return;
+    userPlayback(!motionOK || clock.playing);
+    const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`);
+  };
+  escapeRef.current = () => {
+    if (simulating && simulation.playing && !props.evidenceOpen) {
+      userPlayback(true);
+      simulation.stop();
+    } else dispatch({ type: "escape" });
+  };
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") escapeRef.current();
-      else if (e.key === " " && !simulatingRef.current && !e.repeat && (e.target === document.body || e.target === svgRef.current)) { e.preventDefault(); toggleRef.current(); }
+      else if (e.key === " " && !e.repeat && (e.target === document.body || e.target === svgRef.current)) { e.preventDefault(); toggleRef.current(); }
     };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, []);
@@ -453,7 +486,7 @@ export function StoryView(props: StoryViewProps) {
 
   if (!geometry) return <main className="story story--loading" ref={root}>{props.geometryError
     ? <div role="alert"><p>{props.geometryError}</p><button type="button" onClick={props.onRetryGeometry}>Retry map</button>
-      <p className="story-small">The Paired view shows the records without the map.</p><ViewSwitch view={state.view} onView={switchView}/>{events}</div>
+      <p className="story-small">Compare opens the station records side by side.</p><ViewSwitch view={state.view} onView={switchView}/>{events}</div>
     : <p role="status">Loading the verified map…</p>}</main>;
   const alert = <><Notes {...props}/>{stepsError && <div role="alert" className="story-alert"><p>{stepsError}</p></div>}</>;
   // Reduced motion: the step's play becomes a jump to its end, so a link that opens at the start still has a way there.
@@ -487,19 +520,20 @@ export function StoryView(props: StoryViewProps) {
   const pageTitle = replay ? "Reported times at stations" : undefined;
   const simHead = <h1 className="story-title">Modeled tsunami spread</h1>;
   const simLegend = <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>;
-  const column = simulating ? wide && <aside className="story-column" aria-label="Explore simulation">
+  const column = simulating ? wide && <aside className="story-column" aria-label="Map simulation">
     {simHead}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{tour}
   </aside> : <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
     lead={wide ? lead ?? tour : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
-    label="Explore" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
+    label="Map" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view="story" onView={switchView}/>;
   const simulationSwitch = simulationAvailable && <SimulationSwitch active={simulating} onChange={changeSimulation}/>;
-  const compare = <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
-    {wide && <>{views}{simulationSwitch}</>}{events}
+  const inlineEvents = !wide && !lead;
+  const compare = (!inlineEvents || list.length > 1) && <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
+    {wide && <>{views}{simulationSwitch}</>}{!inlineEvents && events}
     {list.length > 1 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
-      {params.compare ? "Close compare ✕" : "⇄ Compare"}</button>
+      {params.compare ? "Remove lens B" : "Add lens B"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
       <select aria-label="Pinned reference B" value={params.compare ? state.pinnedStationId ?? "" : ""}
         onChange={e => dispatch(e.target.value ? { type: "pin", id: e.target.value, compare: true } : { type: "unpin" })}>
@@ -511,9 +545,10 @@ export function StoryView(props: StoryViewProps) {
       : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
   const bar = simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
-    status={simulation.status} reduced={!motionOK} onToggle={simulation.toggle} onSeek={simulation.seek} onRetry={simulation.retry}/>
+    status={simulation.status} reduced={!motionOK} onToggle={() => toggleRef.current()}
+    onSeek={level => { userPlayback(true); simulation.seek(level); }} onRetry={simulation.retry}/>
     : <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
-    onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;
+    onToggle={() => toggleRef.current()} onSeek={time => { userPlayback(true); clock.seek(time); }}/>;
   const file = shownArrivals(props.arrivals);
   const armBox = (box: typeof L.record, bottom = L.armBottom) => wide ? { ...box, maxHeight: bottom - box.top } : box;
   const leadY = (box: typeof L.record, h: number) => Math.min(Math.max(L.cy, box.top + 14), box.top + Math.max(h, 28) - 14);
@@ -526,7 +561,8 @@ export function StoryView(props: StoryViewProps) {
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={(simulating ? "Map of modeled tsunami spread. " : `Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `)
-        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;" + (simulating ? " use the simulation controls to play the model." : " Space plays the clock.")}
+        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;"
+        + (motionOK ? " Space plays or pauses" : " Space steps through") + (simulating ? " the simulation." : " the clock.")}
       aria-describedby={bPlace ? "story-b-location" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
@@ -564,9 +600,10 @@ export function StoryView(props: StoryViewProps) {
             {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{simulationSwitch}{!lead && views}</div>
         {lead}
         {lead && views}
+        {inlineEvents && <>{bar}{events}</>}
         {stations.length > 0 && !simulating && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
-        {bar}
+        {lead && bar}
         {simulating && <>{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/></>}
         {replay && <StationReplay display={replay} t={t}/>}
         {arms}
@@ -578,10 +615,12 @@ export function StoryView(props: StoryViewProps) {
 }
 
 type NotesProps = Pick<StoryViewProps, "layersPending" | "layersError" | "onRetryLayers" | "issues" | "onDismissIssues" | "entry">;
-/** Layer loading/failure (or, calmly, no contours listed) and URL repair notes, shared by every view. */
+/** Layer loading/failure, wave availability and URL repair notes shared by the event views. */
 export function Notes({ layersPending, layersError, onRetryLayers, issues, onDismissIssues, entry }: NotesProps) {
   return <>
-    {!entry.layers && <p className="story-small">No published travel-time contours are listed for this event.</p>}
+    {!entry.layers && <p className="story-small">{availableSimulation(entry.event_id)
+      ? "The simulation on Map is separate from the station clock."
+      : "Station reports only. No wave animation is available for this event."}</p>}
     {layersPending && <p role="status" className="story-alert">{layersPending === "retrying" ? "Retrying" : "Loading"} the published contour layer…</p>}
     {layersError && <div role="alert" className="story-alert"><p>Published contour layer unavailable: {layersError}</p>
       <button type="button" onClick={onRetryLayers}>Retry contours</button></div>}

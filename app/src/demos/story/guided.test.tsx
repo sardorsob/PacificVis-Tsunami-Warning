@@ -14,7 +14,7 @@ import { StepPanel, StoryView, type StoryViewProps } from "./StoryView";
 import { parseStoryParams } from "./url";
 
 // Records the props DemoApp's writers hand the views, and still renders the real views.
-const seen = vi.hoisted(() => ({ story: null as unknown, times: null as unknown, events: null as unknown }));
+const seen = vi.hoisted(() => ({ story: null as unknown, times: null as unknown, paired: null as unknown, events: null as unknown }));
 vi.mock("./StoryView", async importOriginal => {
   const m = await importOriginal<typeof import("./StoryView")>();
   return { ...m, StoryView: (p: StoryViewProps) => { seen.story = p; return m.StoryView(p); } };
@@ -22,6 +22,10 @@ vi.mock("./StoryView", async importOriginal => {
 vi.mock("./ArrivalsView", async importOriginal => {
   const m = await importOriginal<typeof import("./ArrivalsView")>();
   return { ...m, ArrivalsView: (p: StoryViewProps) => { seen.times = p; return m.ArrivalsView(p); } };
+});
+vi.mock("./PairedView", async importOriginal => {
+  const m = await importOriginal<typeof import("./PairedView")>();
+  return { ...m, PairedView: (p: StoryViewProps) => { seen.paired = p; return m.PairedView(p); } };
 });
 vi.mock("./EventsView", async importOriginal => {
   const m = await importOriginal<typeof import("./EventsView")>();
@@ -157,9 +161,11 @@ describe("the computed copy of steps 0, 7 and 8", () => {
     expect(stepBody(step(8), { ...d, arrivals: null })).toBe("Illapel, Chile earthquake of 16 September 2015 (UTC).");
     expect(stepBody(step(8), { ...d, arrivals: relinked() })).toBe("Illapel, Chile earthquake of 16 September 2015 (UTC).");   // no NTWC row at Hilo
   });
-  it("step 9 is fixed copy", () => {
-    expect(stepBody(step(9), data(null))).toBe("Pick any earthquake on the map or in the list. Events with station records open with a record under the lens; "
-      + "events with only reported times show their marks as the clock plays.");
+  it("step 9 explains direct openings without promising waves on reports-only events", () => {
+    const body = stepBody(step(9), data(null));
+    expect(body).toContain("Tap a star or choose an event from the list to open Map.");
+    expect(body).toContain("Simulations and NOAA contours play when motion is allowed.");
+    expect(body).toContain("Reports-only events show station reports without wave animation.");
   });
 });
 
@@ -218,7 +224,7 @@ describe("links: default exploration and explicit tour steps", () => {
     expect(routeSearch("?view=story&step=0", index)).toEqual({ search: "?view=events&step=0", issues: ["Invalid view for story step 1: All events restored."] });
     expect(routeSearch("?event=us20003k7a&view=paired&step=9", index)).toEqual({ search: "?event=us20003k7a&view=events&step=9",
       issues: ["Invalid view for story step 10: All events restored."] });
-    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Explore restored."] });
+    expect(routeSearch("?view=events&step=4", index)).toEqual({ search: "?view=story&step=4", issues: ["Invalid view for story step 5: Map restored."] });
     expect(routeSearch("?view=events&step=7", index).search).toBe("?view=times&step=7");
   });
   it("opens Explore with a note when the step's own event is not listed", () => {
@@ -246,7 +252,7 @@ const write = (s: unknown, _title: string, _url: string) => { history.state = s;
 const history = { state: null as unknown, pushState: vi.fn(write), replaceState: vi.fn(write), back: vi.fn() };
 const stub = (search: string, state: unknown) => {
   history.state = state; history.pushState.mockClear(); history.replaceState.mockClear(); history.back.mockClear(); stepFocus.step = null;
-  seen.story = seen.times = seen.events = null;
+  seen.story = seen.times = seen.paired = seen.events = null;
   vi.stubGlobal("window", { location: { search, pathname: "/demos.html", hash: "" }, history, innerWidth: 1440, innerHeight: 900, setTimeout: () => 0 });
 };
 const writes = () => [...history.pushState.mock.calls.map(c => ["push", c[0], c[2]]), ...history.replaceState.mock.calls.map(c => ["replace", c[0], c[2]])];
@@ -254,7 +260,7 @@ function event(search: string, entry: EventEntry, state: unknown = null) {
   stub(search, state);
   const onEventChange = vi.fn(), manifest = entry === illapel ? illapelManifest : tohokuManifest;
   renderToStaticMarkup(<LoadedDemo index={index} entry={entry} manifest={manifest} issues={[]} onEventChange={onEventChange}/>);
-  const p = (seen.times ?? seen.story) as StoryViewProps;
+  const p = (seen.times ?? seen.paired ?? seen.story) as StoryViewProps;
   const send = (ev: NavEvent) => p.onNav(reduce({ ...p.params, a: p.state.selectedStationId, b: p.state.pinnedStationId }, ev,
     { motionOK: true, stationIds: manifest.stations.map(s => s.station_id), prevEntryStep: (history.state as { prev?: never } | null)?.prev ?? null } as NavContext));
   return { p, send, onEventChange };
@@ -269,6 +275,16 @@ const T = "selected=1617760&pinned=saip&window=common_day&product=raw_value";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Next and Back across views, events and All events (the navigation contract)", () => {
+  it.each(["explore", "times", "paired"])("the %s event picker opens Map at zero and preserves the screen it left", view => {
+    const search = `?view=${view}&${T}&t=14.5&cmp=0&step=explore`;
+    const { p, onEventChange } = event(search, tohoku);
+    p.onEvent(illapel.event_id, { ...p.params, a: p.state.selectedStationId, b: p.state.pinnedStationId });
+    expect(writes()).toEqual([
+      ["push", { step: "explore", prev: "explore" }, "/demos.html?event=us20003k7a&view=explore&t=0&cmp=0&step=explore"],
+      ["replace", { step: "explore", prev: null }, `/demos.html${search}`],
+    ]);
+    expect(onEventChange).toHaveBeenCalledExactlyOnceWith(illapel.event_id, true);
+  });
   it("starts the tour on All events with one push and preserves the previous event screen", () => {
     const I = "selected=1617760&pinned=9410230&window=common_day&product=raw_value";
     const search = `?event=us20003k7a&view=explore&${I}&t=14.5&cmp=1&step=explore`;
@@ -426,7 +442,7 @@ describe("the step panel in every view", () => {
     expect(zero).toContain("Each star is one of 3 Pacific earthquakes from 1996 to 2015.");
     expect(zero).not.toContain("Return to this step");
     const nine = view({ step: 9, selected: illapel });
-    expect(nine).toContain("10 of 10"); expect(nine).toContain("Choose an event"); expect(nine).toContain("Open this event");
+    expect(nine).toContain("10 of 10"); expect(nine).toContain("Choose an event"); expect(nine).toContain("Play NOAA contours");
     expect(view({ from: 9 })).toContain(">Back to the guided story (step 10)</button>");
     expect(view({})).not.toMatch(/Story step [0-9]|Back to the guided story/);
     expect(view({})).toContain(">Take the tour</button>");

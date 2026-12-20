@@ -1,9 +1,10 @@
 # Descriptive station demos
 
-The demo opens on **All events**. Choose an earthquake and select **Open this
-event** to explore the Pacific map. **Explore** brings the clock, lenses and
-station records together. **Paired** gives two records more room, and
-**Reported times** lists the source reports. **Take the tour** is optional.
+In **All events**, select a row or tap a star to open **Map**. If a wave
+animation is available, it starts when the map is ready. Drag the lens or
+use Previous and Next to preview earthquakes without starting playback.
+**Compare** shows station records side by side. **Reported times** lists
+the source reports. **Take the tour** is optional.
 This is an internal research demo, not an operational warning interface.
 
 The local index has 49 events with reported-times files, 14 with station
@@ -14,13 +15,22 @@ source-reported times are labelled separately. The app does not validate
 physical arrivals or calculate warning lead time. The continuous NCTR field
 remains unavailable; no contour or image is used as a substitute for it.
 
-## Two ways to read the map
+## What plays on the map
+
+- **Simulation (33 events, local development only).** The IH-Tsusy model
+  from IHCantabria shows how the modeled area grows. The percentage is
+  relative to the highest model level in that event, not hours, wave height
+  or the fraction of ocean reached. Switch to **Station reports** to read
+  the independent station clock. The model is not a reconstruction of
+  observed arrivals.
 
 - **Published estimates (8 events).** In Tōhoku, seek to 3 h. The new
   3 h line is pale blue, while the 1 h and 2 h lines have deepened. Each
   line stays on its published path. Read the numbers for elapsed hours;
   the changing blue is not wave height. Lines after 24 h are dashed.
-- **Station reports (41 events).** In Chiniak, seek to 4 h. Amber brackets
+- **Station reports (41 events without NOAA contours, including the 33
+  above).** The other eight have no wave animation. In Chiniak, choose
+  Station reports if the simulation is showing, then seek to 4 h. Amber brackets
   mark the latest positioned reports, including ties. The panel shows the
   next reports separately. NTWC uses elapsed time from the USGS origin;
   NCEI uses its own origin. The UTC clock follows USGS, not NCEI. A point
@@ -42,7 +52,7 @@ The map uses Equal Earth centered on 160° W.
 
 ## Explore the recovered records
 
-In **Reported times**, select Ishigaki (3 May 1998). Seven JMA instrument
+Select Ishigaki (3 May 1998), then open **Reported times**. Seven JMA instrument
 reports have minute-level times, even though no sampled NOAA series
 qualified beyond the reference check. Move **Explore an hour** with the
 arrow keys or by touch, or open **Hour counts as text**. This changes the
@@ -113,7 +123,17 @@ of clearly labeled fictional layout studies, never a fallback for missing data.
 
 ## Build and open locally
 
-From the repository root:
+For all 33 simulations, use the local development server from a checkout
+with the verified PNGs in `data/interim/tsusy-player/` and the demo data above:
+
+```sh
+npm --workspace app run samples -- --host 127.0.0.1 --port 4208 --strictPort --no-open
+```
+
+Open [the local atlas](http://127.0.0.1:4208/demos.html). The static build
+below excludes those images and the local simulation route.
+
+To check and serve the static build from the repository root:
 
 ```sh
 npm run check
@@ -123,8 +143,8 @@ python -m http.server 4177 --bind 127.0.0.1 --directory app/dist/samples
 ```
 
 Open [All events](http://127.0.0.1:4177/demos.html),
-[Explore](http://127.0.0.1:4177/demos.html?view=explore),
-[Paired](http://127.0.0.1:4177/demos.html?view=paired),
+[Map](http://127.0.0.1:4177/demos.html?view=explore),
+[Compare](http://127.0.0.1:4177/demos.html?view=paired),
 [Reported times](http://127.0.0.1:4177/demos.html?view=times) or
 [the tour](http://127.0.0.1:4177/demos.html?view=events&step=0).
 Only the built sample/demo directory is served. Do not serve the repository,
@@ -162,12 +182,14 @@ is absent. It never silently skips or creates replacement scientific data.
   support. Tables keep zero and null distinct, retain flags and page 50 rows at
   a time. Enter a page number for large records. Scroll tables sideways for
   more columns; a focused table region supports arrow-key scrolling.
+- With the map focused, Space plays or pauses the active layer. Escape pauses
+  playback. With reduced motion, Space advances one model level or one clock hour.
 - Native buttons support Enter/Space; disclosures expose secondary controls.
   The evidence dialog initially focuses Close. Close or Escape preserves state
   and returns focus to its invoking control. No hover, drag, sound or animation
   is required to read the evidence.
 
-## Explore: lenses and the published clock
+## Map: lenses and the published clock
 
 The Tōhoku map shows NOAA/NCEI's published hourly travel-time contours for
 11 March 2011. Select a station or move the map under the lens to see the
@@ -190,7 +212,7 @@ uv run python scripts/story/build_map_layers.py \
   --config config/story-map-layers.toml
 ```
 
-Open [Explore](http://127.0.0.1:4177/demos.html?view=explore). The layers
+Open [Map](http://127.0.0.1:4177/demos.html?view=explore). The layers
 contract is in [story-map-layers.md](../../../docs/data/story-map-layers.md).
 
 ### Events index
@@ -205,12 +227,14 @@ index default (Tōhoku). A plain link opens All events. An unknown
 manifest is fetched from `<bundle_id>/manifest.json` and checked against the
 byte count and SHA-256 the index pins before it is parsed, then against the
 entry's event identity, and read by its own `schema_version` (records schema 1
-or 2). Outside the guided sequence, the Event select (top-right panel on the stage, page header in
-Paired and Reported times) pushes one history entry and opens the new event on
-its own defaults, keeping the view where it can and the clock. An event with
-`layers: null` keeps the clock and says no contours are listed; one with
-`records: null` opens on the stage at its epicentre with its reported times,
-and Paired explains that no station series is loaded.
+or 2).
+
+Changing **Event** from any view opens that event on Map at the start.
+If you paused or moved the map slider, the next dropdown choice stays
+paused. Press Play to resume, or select a row or star in All events to
+start fresh. Reload, Back and Forward do not start playback. An event
+without station records still has a map; Compare explains why there are
+no time series to display.
 
 How to read it:
 
@@ -226,7 +250,7 @@ How to read it:
   Later clock times say "No record loaded for this time".
 
 Controls: drag or arrow keys move the map under the lens; `[` / `]` change
-station; `+` / `−` zoom; Space plays; the slider seeks. Choose **B** or select **⇄ Compare** to
+station; `+` / `−` zoom; the slider seeks. Choose **B** or select **Add lens B** to
 open a second lens and record card. Tap B or choose **Make primary** to
 swap the stations without changing the clock. A labeled inset indicates
 when B cannot sit over its station. Heights keep separate scales. URL fields
@@ -234,7 +258,7 @@ when B cannot sit over its station. Heights keep separate scales. URL fields
 On a wide screen with one lens, the map tilts during playback and settles
 flat on pause. On small screens the lens fades during station replay to
 uncover the coast. With reduced motion there is no tilt, glide or autoplay,
-and the play button steps to the next whole hour.
+and the play button steps one model level or to the next whole hour.
 
 If the contour layer is missing or fails its checks, the view retains the
 available evidence and labels the layer unavailable. Internal use only: the

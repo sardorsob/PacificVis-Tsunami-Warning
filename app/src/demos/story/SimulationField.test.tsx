@@ -32,6 +32,13 @@ const pixels = async (blob: Blob) => Array.from(new Uint8Array(await blob.arrayB
 afterEach(() => vi.unstubAllGlobals());
 
 describe("local simulation raster", () => {
+  it("draws a valid blank frame at zero when the first available level is later", async () => {
+    browserPixels([gray(2), gray(255)]);
+    const raster = await loadSimulationRaster(eventId, new AbortController().signal);
+    expect(await pixels(await raster.paint(0))).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(await pixels(await raster.paint(2))).toEqual([182, 244, 255, 255, 0, 0, 0, 0]);
+  });
+
   it("paints integer thresholds without treating missing data or level zero as one another", async () => {
     const { fetchPNG, bitmap } = browserPixels([0, 5, 6, 10, 11, 255].map(gray));
     const signal = new AbortController().signal;

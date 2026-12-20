@@ -130,8 +130,8 @@ describe("the fixed wording of the counts", () => {
     expect(countsLine(counts({ ntwc_pairs: 1, ntwc_reported: 1, ncei_reported: 1, stations: 1 })))
       .toBe("1 estimate–reported pair in the NTWC table · 0 with a reviewed position · 1 NTWC reported time · 1 NCEI reported time · 1 station record");
   });
-  it("shortens them per source in a row, and names listed contours", () => {
-    expect(shortCounts(tohoku)).toBe("NTWC: 130 reported, 92 pairs · NCEI: 273 reported · 10 station records · published contours");
+  it("keeps counts separate from the row's availability label", () => {
+    expect(shortCounts(tohoku)).toBe("NTWC: 130 reported, 92 pairs · NCEI: 273 reported · 10 station records");
     expect(shortCounts(adak)).toBe("NTWC: 0 reported, 0 pairs · NCEI: 16 reported · 0 station records");
     expect(shortCounts(kirakira)).toBe("NTWC: 10 reported, 5 pairs · NCEI: 0 reported · 5 station records");
   });
@@ -158,9 +158,9 @@ describe("the two-row hour strip", () => {
 
 describe("the event list", () => {
   const list = (extra: Partial<EventListProps> = {}) => {
-    const onSelect = vi.fn(), onOrder = vi.fn(), onHas = vi.fn();
-    const props: EventListProps = { events, selected: tohoku, order: "date", has: null, onSelect, onOrder, onHas, ...extra };
-    return { onSelect, onOrder, onHas, nodes: tree(EventList(props)), html: renderToStaticMarkup(<EventList {...props}/>) };
+    const onSelect = vi.fn(), onOrder = vi.fn(), onHas = vi.fn(), onOpen = vi.fn();
+    const props = { events, selected: tohoku, order: "date" as const, has: null, onSelect, onOrder, onHas, onOpen, ...extra };
+    return { onSelect, onOrder, onHas, onOpen, nodes: tree(EventList(props)), html: renderToStaticMarkup(<EventList {...props}/>) };
   };
   const row = (nodes: Node[], e: EventEntry) => nodes.find(n => n.type === "li" && n.key === e.event_id)!.props.children as Node;
   const button = (nodes: Node[], text: string) => nodes.find(n => n.type === "button" && n.props.children === text)!;
@@ -169,8 +169,9 @@ describe("the event list", () => {
     expect(html.match(/<li><button type="button" class="events-row"/g)).toHaveLength(5);
     expect(html.match(/aria-current="true"/g)).toHaveLength(1);
     expect(html).toContain('<button type="button" class="events-row" aria-current="true"><span class="events-row__name"><b>Tōhoku, Japan</b></span>'
-      + '<span class="events-row__meta">11 March 2011 · M9.1</span><span class="events-row__counts">NTWC: 130 reported, 92 pairs · NCEI: 273 reported · 10 station records · published contours</span>');
-    expect(html).toContain("<b>Maule, Chile</b></span><span class=\"events-row__meta\">27 February 2010 · M8.8</span>");
+      + '<span class="events-row__meta">11 March 2011 · M9.1 · NOAA contours</span><span class="events-row__counts">NTWC: 130 reported, 92 pairs · NCEI: 273 reported · 10 station records</span>');
+    expect(html).toContain("<b>Maule, Chile</b></span><span class=\"events-row__meta\">27 February 2010 · M8.8 · NOAA contours</span>");
+    expect(html).toContain("10 June 1996 · M7.9 · Reports only</span>");
     expect(html.indexOf("<ol")).toBeLessThan(html.indexOf("events-row"));
   });
   it("says how many of all the events it shows", () => {
@@ -189,11 +190,12 @@ describe("the event list", () => {
       expect(list({ has: "contours" }).html).not.toContain(" · Simulation");
     } finally { vi.unstubAllGlobals(); }
   });
-  it("pressing a row (a native button: click, Enter or Space) selects it with one push; pressing the selected row does nothing", () => {
-    const { nodes, onSelect } = list();
+  it("pressing any row opens its event, including the selected row, without changing the preview", () => {
+    const { nodes, onSelect, onOpen } = list();
     row(nodes, illapel).props.onClick!();
     row(nodes, tohoku).props.onClick!();
-    expect(onSelect.mock.calls).toEqual([[illapel.event_id, "push"]]);
+    expect(onOpen.mock.calls).toEqual([[illapel.event_id], [tohoku.event_id]]);
+    expect(onSelect).not.toHaveBeenCalled();
   });
   it("orders with three pressed buttons and filters with a select, each an explicit change", () => {
     const { nodes, onOrder, onHas } = list();
@@ -202,7 +204,7 @@ describe("the event list", () => {
     const show = nodes.find(n => n.type === "select" && n.props["aria-label"] === "Show")!;
     show.props.onChange!({ target: { value: "records" } }); show.props.onChange!({ target: { value: "" } });
     expect(onHas.mock.calls).toEqual([["records"], [null]]);
-    expect(list().html).toContain('<option value="" selected="">All events</option><option value="records">With station records</option><option value="contours">With published contours</option>'
+    expect(list().html).toContain('<option value="" selected="">All events</option><option value="records">With station records</option><option value="contours">With NOAA contours</option>'
       + '<option value="pairs">With estimate–reported pairs</option><option value="ncei">With NCEI reported times</option>');
   });
   it("Previous and Next step through the current order and filter with one push each", () => {
@@ -241,41 +243,53 @@ describe("the All events stage", () => {
     }
     expect(view({ selected: illapel })).toContain('<p class="story-lens-title__name">Illapel, Chile</p><p class="story-lens-title__sub">16 September 2015 · M8.3</p>');
   });
-  it("shows the selected event's counts, its contour line, its hour strip and one sentence of reading guidance in the arms", () => {
+  it("explains that tapping opens Map while dragging or stepping just previews", () => {
+    expect(view()).toContain("Tap a star or choose an event in the list to open it on Map. Drag or step through events to preview them here.");
+  });
+  it("describes the available evidence without suggesting an animation for reports-only events", () => {
     const html = view();
     expect(html).toContain(countsLine(tohoku.counts!));
-    expect(html).toContain(">Published contours listed<");
+    expect(html).toContain(">NOAA contours · published first-wave travel-time estimates.<");
     expect(html).toContain("Bars count reported times by clock hour after the origin; NCEI hours count from NCEI&#x27;s origin.");
     expect(html).toContain('aria-label="NTWC: 16 reported times by clock hour, 0 to 30 h"');
-    expect(view({ selected: adak })).toContain(">No published contours listed<");
+    expect(view({ selected: adak })).toContain(">Reports only · station reports without wave animation.<");
   });
   it("shows simulation availability in the selected event's details, separately from published contours", () => {
     vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
     try {
       for (const initialSize of sizes) {
         const local = view({ selected: adak, initialSize });
-        expect(local).toMatch(/aria-label="Listed for this earthquake"[^>]*>.*No published contours listed<\/p><p>Simulation available in this local preview<\/p><\/section>/);
-        expect(view({ selected: tohoku, initialSize })).not.toContain("Simulation available in this local preview");
+        expect(local).toMatch(/aria-label="Listed for this earthquake"[^>]*>.*<p>Simulation · local modeled spread, not observed.<\/p><\/section>/);
+        expect(local).not.toContain("No published contours listed");
       }
     } finally { vi.unstubAllGlobals(); }
   });
-  it("replaces the view switch with Open this event, keeps the event select, and has no clock", () => {
+  it("offers to play the available wave on Map, view reports instead, or open without motion", () => {
     for (const initialSize of sizes) {
       const html = view({ initialSize }), panel = html.slice(html.indexOf("story-panel story-compare"));
       expect(html).not.toContain('class="story-views"');
-      expect(panel).toMatch(/^story-panel story-compare"[^>]*><button type="button" class="events-open">Open this event<\/button>/);
-      expect(panel).toContain('<option value="official20110311054624120_30" selected="">Tōhoku, Japan · 11 March 2011 · M9.1</option>');
+      expect(panel).toMatch(/^story-panel story-compare"[^>]*><button type="button" class="events-open">Play NOAA contours<\/button>/);
+      expect(panel).toContain('<option value="official20110311054624120_30" selected="">Tōhoku, Japan · 11 March 2011 · M9.1 · NOAA contours</option>');
       expect(html).not.toMatch(/story-clockbar|type="range"|All events<\/button>/);
     }
+    expect(view({ selected: adak })).toContain('class="events-open">View reports<');
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
+    try {
+      expect(view({ selected: adak })).toContain('class="events-open">Play simulation<');
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+      expect(view({ selected: adak })).toContain('class="events-open">View map<');
+      expect(view()).toContain('class="events-open">View map<');
+      expect(view({ selected: kirakira })).toContain('class="events-open">View reports<');
+    } finally { vi.unstubAllGlobals(); }
   });
   it("marks simulation options in the event select only when the local catalogue is available", () => {
     const plain = `<option value="${adak.event_id}" selected="">Adak, Alaska · 10 June 1996 · M7.9`;
-    expect(view({ selected: adak })).toContain(plain + "</option>");
+    expect(view({ selected: adak })).toContain(plain + " · Reports only</option>");
     vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
     try {
       const local = view({ selected: adak });
       expect(local).toContain(plain + " · Simulation</option>");
-      expect(local).toContain(`<option value="${tohoku.event_id}">Tōhoku, Japan · 11 March 2011 · M9.1</option>`);
+      expect(local).toContain(`<option value="${tohoku.event_id}">Tōhoku, Japan · 11 March 2011 · M9.1 · NOAA contours</option>`);
     } finally { vi.unstubAllGlobals(); }
   });
   it("lists the events in the column when wide and in the phone sheet under the map at 390×844", () => {
@@ -330,11 +344,18 @@ describe("DemoApp's All events writer", () => {
     expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=events&order=magnitude", "/demos.html?view=events&order=reports",
       "/demos.html?view=events&order=magnitude&has=records"]);
   });
-  it("Open this event pushes the selected event's Explore view, then hands over to DemoApp", () => {
+  it("the preview action pushes the selected event's Map view, then hands over to DemoApp", () => {
     const { p, onLeave } = open("?event=us20003k7a&view=events&has=pairs");
-    p.onOpen();
+    p.onOpen(p.selected.event_id);
     expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=explore&t=0&cmp=0&step=explore"]);
-    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onLeave).toHaveBeenCalledExactlyOnceWith(illapel.event_id, undefined);
+  });
+  it("the picker opens a different local event in simulation mode without writing play intent to history", () => {
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
+    const { p, onLeave } = open("?view=events");
+    p.onOpen(adak.event_id, true);
+    expect(history.pushState).toHaveBeenCalledExactlyOnceWith({ step: "explore", prev: null }, "", "/demos.html?event=usp0007jcu&view=explore&cmp=0&step=explore");
+    expect(onLeave).toHaveBeenCalledExactlyOnceWith(adak.event_id, true);
   });
   it("builds the Explore link through the event-change path: the event's defaults, the default event omitted", () => {
     expect(openSearch(tohoku, index)).toBe("?view=explore&t=0&cmp=0&step=explore");
