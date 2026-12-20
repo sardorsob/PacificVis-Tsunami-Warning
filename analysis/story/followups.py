@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import tomllib
@@ -9,7 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-from analysis.story.artifacts import sha256_file, validate_story_output_path
+from analysis.story.artifacts import (
+    load_decision_input,
+    render_story_report,
+    sha256_file,
+    validate_story_output_path,
+)
 from analysis.story.atlas import AtlasInputs, load_atlas_inputs
 from pipeline.eda import verify_fingerprints
 from pipeline.eda_audit import fingerprint, read_table
@@ -21,6 +27,9 @@ from pipeline.missingness import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+_REVIEWED_ATLAS_RUN = "artifacts/logs/runs/2026-09-16__0351__story-atlas__6c35d78"
+_REVIEWED_ATLAS_INPUTS_SHA256 = "07a9f6a8b0189153bfaf39ff30b51ecbfc6748cc871de259c86283a0395fa37f"
+_REVIEWED_ATLAS_OUTPUTS_SHA256 = "20ff1d0f996cb5520ce1523976e438e8575dca53d1bf406f1f4463d4a7d27e41"
 
 
 @dataclass(frozen=True)
@@ -55,24 +64,70 @@ def metadata_index(
     return index
 
 
+def _verify_reviewed_atlas_report(
+    processed: Path,
+    run: Path,
+    entries: list[dict[str, str]],
+    outputs: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    # The pinned manifest's last entry is the report formerly written to live context.
+    sources = {run / name: (run / name).read_bytes() for name in ("meta.json", "metrics.json")}
+    meta = json.loads(sources[run / "meta.json"])
+    decisions_path = ROOT / "config/story-atlas-decisions.toml"
+    report = render_story_report(
+        run_id=meta["run_id"],
+        git_sha=meta["git_sha"],
+        command=meta["commands"][0],
+        candidate_build_id=processed.name,
+        decisions=load_decision_input(decisions_path),
+        metrics=json.loads(sources[run / "metrics.json"]),
+        input_records=entries,
+        output_records=outputs[:-1],
+        reviewed=True,
+    )
+    if hashlib.sha256(report.encode("utf-8")).hexdigest() != outputs[-1]["sha256"]:
+        raise ValueError(f"checksum mismatch: reconstructed {outputs[-1]['path']}")
+    # The decisions file is already among the verified entries; retain the other render inputs.
+    return [
+        {"path": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(data).hexdigest()}
+        for path, data in sources.items()
+    ]
+
+
 def load_followup_inputs(
     processed: Path, atlas_run: Path, shared_run: Path, release: Path, config: Path
 ) -> FollowupInputs:
     """Verify recorded bytes before loading an explicitly named cohort and audit."""
     records: list[dict[str, str]] = []
     for run in (atlas_run, shared_run):
-        entries: list[dict[str, str]] = json.loads(
-            (run / "inputs.json").read_text(encoding="utf-8")
-        )
+        historical_atlas = run == atlas_run and run == ROOT / _REVIEWED_ATLAS_RUN
+        input_manifest = run / "inputs.json"
+        input_bytes = input_manifest.read_bytes()
+        input_sha256 = hashlib.sha256(input_bytes).hexdigest()
+        if historical_atlas and input_sha256 != _REVIEWED_ATLAS_INPUTS_SHA256:
+            raise ValueError(f"checksum mismatch: {input_manifest}")
+        entries: list[dict[str, str]] = json.loads(input_bytes.decode("utf-8"))
         verify_fingerprints(ROOT, entries)
         records.extend(entries)
-        outputs: list[dict[str, str]] = json.loads(
-            (run / "outputs.json").read_text(encoding="utf-8")
-        )
+        output_manifest = run / "outputs.json"
+        output_bytes = output_manifest.read_bytes()
+        output_sha256 = hashlib.sha256(output_bytes).hexdigest()
+        if historical_atlas and output_sha256 != _REVIEWED_ATLAS_OUTPUTS_SHA256:
+            raise ValueError(f"checksum mismatch: {output_manifest}")
+        outputs: list[dict[str, str]] = json.loads(output_bytes.decode("utf-8"))
         output_root = shared_run if run == shared_run else ROOT
-        verify_fingerprints(output_root, outputs)
-        records.extend(fingerprint(output_root / r["path"], ROOT) for r in outputs)
-        records.extend(fingerprint(run / name, ROOT) for name in ("inputs.json", "outputs.json"))
+        physical_outputs = outputs[:-1] if historical_atlas else outputs
+        verify_fingerprints(output_root, physical_outputs)
+        if historical_atlas:
+            records.extend(_verify_reviewed_atlas_report(processed, run, entries, outputs))
+        records.extend(fingerprint(output_root / r["path"], ROOT) for r in physical_outputs)
+        records.extend(
+            {"path": path.relative_to(ROOT).as_posix(), "sha256": sha256}
+            for path, sha256 in (
+                (input_manifest, input_sha256),
+                (output_manifest, output_sha256),
+            )
+        )
     decision = json.loads(release.read_text(encoding="utf-8"))
     verify_fingerprints(
         ROOT, [decision[k] for k in ("review_receipt", "input_manifest", "output_manifest")]
