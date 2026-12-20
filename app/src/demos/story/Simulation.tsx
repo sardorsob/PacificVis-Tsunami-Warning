@@ -96,15 +96,16 @@ export function SimulationControls({ level, max, playing, status, reduced, onTog
 
 const COMPOUND = new Set(["usp0007jcu", "usp000gs2d", "usp000h2g9", "usp000h5np"]);
 export function SimulationLegend({ eventId, date }: { eventId: string; date: string }) {
-  if (calculatedTravel(eventId)) return <div className="story-sim-legend">
-    <p><b>Estimated, not observed.</b> Open water only.</p>
+  if (calculatedTravel(eventId)) return <div className="story-sim-legend story-travel-key">
+    <p><b>Two estimates, not observations.</b></p>
     <ul>
-      <li><span className="story-sim-key story-sim-key--latest"/> Newly reached in both</li>
-      <li><span className="story-sim-key story-sim-key--earlier"/> Earlier in both</li>
-      <li><span className="story-sim-key"/> Not yet in both</li>
+      <li><span className="story-sim-key story-sim-key--between"/> One grid reached</li>
+      <li><span className="story-sim-key story-sim-key--latest"/> Both · last 50 min</li>
+      <li><span className="story-sim-key story-sim-key--earlier"/> Both · earlier</li>
+      <li><span className="story-sim-key"/> Neither yet</li>
       <li><span className="story-sim-key story-sim-key--held"/> No estimate shown</li>
     </ul>
-    <p className="story-small" id="story-sim-progression-definition">Two depth grids, one point source. Near coasts or over 1 h apart, estimates are hidden. No wave heights.</p>
+    <p className="story-small" id="story-sim-progression-definition">Depth grids show timing, not height. Nearshore cells and gaps over 1 h are hidden.</p>
     <p className="story-small">GEBCO 2025 · ETOPO2v2c<br/>{date} event · Local experiment</p>
   </div>;
   return <div className="story-sim-legend">

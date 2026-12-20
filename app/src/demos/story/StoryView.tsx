@@ -475,7 +475,7 @@ export function StoryView(props: StoryViewProps) {
     [ocean, aSel?.records, state.windowId, origin]);
   const title = simulating ? {
     name: atOrigin ? `${placeName(entry.label)} epicentre` : ocean ? "Open ocean" : lensMeta!.name,
-    sub: atOrigin ? `USGS location · M${magnitudeText(entry.magnitude)}` : ocean ? "Zoomed map view" : "Station location",
+    sub: atOrigin ? `${travel ? "Zoom lens" : "USGS location"} · M${magnitudeText(entry.magnitude)}` : ocean ? "Zoomed map view" : "Station location",
   } : atOrigin ? { name: `${placeName(entry.label)} epicentre`, sub: `USGS origin ${origin.slice(11, 19)} UTC · M${magnitudeText(entry.magnitude)}${listed ? " · the published clock starts here" : ""}` }
     : ocean ? { name: "Open Pacific", sub: reading ? `nearest published contours: ${reading.a} h and ${reading.b} h`
       : clockOff ? "contour layer unavailable" : listed ? "no published contour nearby" : "no published contours for this event" }

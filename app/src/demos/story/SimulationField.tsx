@@ -5,7 +5,7 @@ const UNAVAILABLE = 255, LAST_LEVEL = 250;
 declare const __LOCAL_TRAVEL_IDS__: string[];
 export const calculatedTravel = (id: string) => import.meta.env.DEV
   && typeof __LOCAL_TRAVEL_IDS__ !== "undefined" && __LOCAL_TRAVEL_IDS__.includes(id);
-// Decode one byte per cell, preserving exact values. The display canvas never
+// Decode one or two threshold bytes per cell. The display canvas never
 // rescales the field or interpolates between thresholds.
 async function readPixels(blob: Blob, context: CanvasRenderingContext2D, signal: AbortSignal) {
   const draw = (image: CanvasImageSource, width: number, height: number) => {
@@ -49,6 +49,7 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
   const rgba = await readPixels(blob, context, signal);
   const travel = calculatedTravel(eventId);
   const levels = new Uint8Array(WIDTH * HEIGHT);
+  const earlier = travel ? new Uint8Array(levels.length) : null;
   let max = -1;
   for (let i = 0, pixel = 0; i < levels.length; i++, pixel += 4) {
     const first = rgba[pixel], level = rgba[pixel + 1];
@@ -58,6 +59,7 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
       : first !== level || rgba[pixel + 2] !== level || (level > LAST_LEVEL && level !== UNAVAILABLE);
     if (invalid || rgba[pixel + 3] !== 255) throw new Error("Invalid simulation pixel");
     levels[i] = level;
+    if (earlier) earlier[i] = first;
     if (level !== UNAVAILABLE && level > max) max = level;
   }
   if (max < 0) throw new Error("Simulation has no data");
@@ -67,14 +69,18 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
   const pixels = new Uint32Array(frame.data.buffer);
   const [reached, latest] = new Uint32Array(Uint8Array.of(36, 141, 218, 255, 182, 244, 255, 255).buffer);
   const palette = new Uint32Array(256);
+  const [held, between, both] = new Uint32Array(Uint8Array.of(
+    161, 167, 174, 255, 255, 202, 102, 255, 36, 151, 227, 255,
+  ).buffer);
   return { max, async paint(level: number) {
     const limit = clampLevel(level, max);
     const front = Math.max(0, limit - 4);
     palette.fill(0);
-    palette.fill(reached, 0, front);
+    palette.fill(earlier ? both : reached, 0, front);
     palette.fill(latest, front, limit + 1);
-    if (travel) palette[UNAVAILABLE] = new Uint32Array(Uint8Array.of(89, 104, 121, 255).buffer)[0];
-    for (let i = 0; i < levels.length; i++) pixels[i] = palette[levels[i]];
+    if (earlier) palette[UNAVAILABLE] = held;
+    for (let i = 0; i < levels.length; i++)
+      pixels[i] = earlier && earlier[i] <= limit && limit < levels[i] ? between : palette[levels[i]];
     context.putImageData(frame, 0, 0);
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(result => result ? resolve(result) : reject(new Error("Simulation frame unavailable")), "image/png");

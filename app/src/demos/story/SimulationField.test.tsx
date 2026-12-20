@@ -6,9 +6,9 @@ const eventId = "usp0007jcu";
 
 // The Node test environment has no Canvas API. Capture the real rendered pixel
 // bytes at the putImageData boundary instead of mocking the threshold logic.
-function browserPixels(values: number[][], size = { width: 1720, height: 850 }) {
+function browserPixels(values: number[][], size = { width: 1720, height: 850 }, bounds = false) {
   const input = new Uint8ClampedArray(1720 * 850 * 4).fill(255);
-  if (values[0]?.[2] === 0 && values[0][1] !== 0)
+  if (bounds)
     for (let i = 2; i < input.length; i += 4) input[i] = 0;
   values.forEach((rgba, index) => input.set(rgba, index * 4));
   const bitmap = { ...size, close: vi.fn() };
@@ -36,13 +36,25 @@ afterEach(() => vi.unstubAllGlobals());
 describe("local simulation raster", () => {
   it("waits for both travel grids and never reaches the overflow step", async () => {
     vi.stubGlobal("__LOCAL_TRAVEL_IDS__", ["usp000d3ka"]);
-    browserPixels([[3, 4, 0, 255], [255, 255, 0, 255], [181, 181, 0, 255]]);
+    browserPixels([[3, 4, 0, 255], [255, 255, 0, 255], [181, 181, 0, 255]], undefined, true);
     const raster = await loadSimulationRaster("usp000d3ka", new AbortController().signal);
     expect(raster.max).toBe(180);
+    expect((await pixels(await raster.paint(3))).slice(0, 4)).toEqual([255, 202, 102, 255]);
+    expect((await pixels(await raster.paint(2))).slice(0, 4)).toEqual([0, 0, 0, 0]);
     expect((await pixels(await raster.paint(4))).slice(0, 4)).toEqual([182, 244, 255, 255]);
     const end = await pixels(await raster.paint(180));
-    expect(end.slice(4, 8)).not.toEqual(end.slice(8));
+    expect(end.slice(0, 8)).toEqual([36, 151, 227, 255, 161, 167, 174, 255]);
     expect(end.slice(8)).toEqual([0, 0, 0, 0]);
+  });
+
+  it("preserves disagreement through the last frame and rejects reversed bounds", async () => {
+    vi.stubGlobal("__LOCAL_TRAVEL_IDS__", ["usp000d3ka"]);
+    browserPixels([[180, 181, 0, 255]], undefined, true);
+    const signal = new AbortController().signal;
+    const raster = await loadSimulationRaster("usp000d3ka", signal);
+    expect(await pixels(await raster.paint(180))).toEqual([255, 202, 102, 255]);
+    browserPixels([[180, 179, 0, 255]], undefined, true);
+    await expect(loadSimulationRaster("usp000d3ka", signal)).rejects.toThrow("Invalid simulation pixel");
   });
   it("draws a valid blank frame at zero when the first available level is later", async () => {
     browserPixels([gray(2), gray(255)]);
