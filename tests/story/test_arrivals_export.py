@@ -21,6 +21,7 @@ import pytest
 
 from analysis.story.arrivals_export import export_arrivals, validate_arrivals
 from analysis.story.events_index import build_events_index
+from scripts.story.replay_arrivals import replay_arrivals, verify_full_export
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = ROOT / "docs/data/examples/story-arrivals.example.json"
@@ -709,12 +710,63 @@ def _check_published_bundle(bundle: Path) -> None:
     assert all((bundle / name).read_bytes() == (published / name).read_bytes() for name in names)
 
 
-def test_export_matches_the_published_bundle(bundle: Path) -> None:
-    _check_published_bundle(bundle)
+def test_export_matches_the_published_bundle(bundle: Path, tmp_path: Path) -> None:
+    replay = replay_arrivals(ROOT, tmp_path)
+    _check_published_bundle(replay)
+    # Current multi-day records may change one input hash, never station links or reports.
+    changed: set[str] = set()
+    for path in replay.iterdir():
+        old = json.loads(path.read_bytes())
+        current = json.loads((bundle / path.name).read_bytes())
+        for previous, actual in zip(
+            old["input_fingerprints"], current["input_fingerprints"], strict=True
+        ):
+            if previous != actual:
+                expected = f"app/demo-public/data/records-{path.stem}-v1/manifest.json"
+                assert previous["path"] == actual["path"] == expected
+                previous["sha256"] = actual["sha256"]
+                changed.add(path.stem)
+        assert old == current, path.name
+    assert changed == {
+        "official20100227063411530_30",
+        "us20003k7a",
+        "usp000exfn",
+        "usp000f2ab",
+        "usp000j3mq",
+        "usp000j48h",
+        "usp000juhz",
+    }
+
+
+@pytest.mark.parametrize("path", ["public/data", "app/demo-public", "app/dist/samples", "app/src"])
+def test_replay_never_stages_in_web_roots(tmp_path: Path, path: str) -> None:
+    with pytest.raises(ValueError, match="unserved staging"):
+        replay_arrivals(tmp_path, tmp_path / path)
+    assert not (tmp_path / path).exists()
+
+
+def test_replay_rejects_changed_index_before_writing(tmp_path: Path) -> None:
+    served = tmp_path / "app/demo-public/data"
+    served.mkdir(parents=True)
+    (served / "events.json").write_bytes(b"{}")
+    with pytest.raises(ValueError, match="events.json"):
+        replay_arrivals(tmp_path, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
 
 
 def test_staged_export_matches_the_published_bundle() -> None:
     bundle = ROOT / "data/interim/story-index" / BUNDLE_ID
     if not bundle.is_dir():
         pytest.skip("full reported-times staging export unavailable")
+    verify_full_export(bundle)
     _check_published_bundle(bundle)
+
+
+def test_missing_excluded_arrival_breaks_full_export_pin(tmp_path: Path) -> None:
+    _need_real_data()
+    replay = replay_arrivals(ROOT, tmp_path)
+    with pytest.raises(FileExistsError):
+        replay_arrivals(ROOT, tmp_path)
+    (replay / "usb000pq41.json").rename(tmp_path / "excluded.json")
+    with pytest.raises(ValueError, match="full export"):
+        verify_full_export(replay)

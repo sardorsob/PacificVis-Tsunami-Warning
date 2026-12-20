@@ -84,20 +84,35 @@ local export, use the checkout that contains it. A new Git checkout does
 not include these files. Do not point the demo at the raw archive or the
 paper's model outputs.
 
-To replay the index tests with a serving-only bundle, also build the
-complete reported-times export in **unserved** staging. The source checkout
-must contain the released foundation tables and the station bundles.
-From the repository root, with a fresh output directory:
+The index covers 56 candidate events. Of these, 54 have reported-times
+files and 49 are listed. Five excluded events have reported-times files
+but neither a drawable report nor a station record. The other two excluded
+events have no reported-times file at all.
+The index check rebuilds the five excluded files from released inputs in
+a temporary directory. It never fills a missing listed file from staging.
+
+To reproduce the original 54 files, use a checkout containing the verified
+local atlas, released arrival tables, and the multi-event viewer catalog
+and waveform files. Run from the repository root with an empty output
+directory. Keep this staging directory outside the served app:
 
 ```sh
-python -m scripts.story.build_arrivals --source-root /absolute/path/to/source-checkout \
-  --output-root "$PWD/data/interim/story-index" --config config/story-arrivals.toml
-python -m pytest -q tests/story/test_events_index.py
+uv run --no-sync python -m scripts.story.replay_arrivals --output-root data/interim/story-index
+uv run --no-sync pytest -q tests/story/test_arrivals_export.py tests/story/test_events_index.py
 ```
 
-Of 56 configured events, 54 have reported-times inputs. The index lists
-49 events. Its test can recover the five excluded inputs from staging but
-still requires every listed file in the serving bundle. Do not serve staging.
+Seven station manifests changed when the atlas joined daily files into
+longer traces. The replay reconstructs the earlier manifests from the
+original files in temporary storage and checks their hashes against the
+reviewed arrival files. It verifies all 54 outputs before saving them.
+It does not overwrite existing staging or change the longer traces.
+If staging already exists, run just the tests. With only a serving bundle
+and verified staging, the index check can use the five staged exclusions.
+
+For a fresh export against **current** station manifests, use
+`python -m scripts.story.build_arrivals` with a separate output directory.
+The seven input hashes differ, but reported times, places and station
+links must still agree. Neither export establishes physical arrival times.
 
 To rebuild the Tōhoku station-record bundle, use the project environment and
 a checkout containing the accepted scientific cache and review receipts.
