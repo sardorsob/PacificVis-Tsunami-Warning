@@ -7,6 +7,16 @@ import { StoryView, type StoryViewProps } from "./StoryView";
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("keeps calculated elapsed time distinct from the provider progression", () => {
+  vi.stubGlobal("__LOCAL_TRAVEL_IDS__", ["usp000d3ka"]);
+  expect(availableSimulation("usp000d3ka")).toBe(true);
+  const html = renderToStaticMarkup(<SimulationControls travel level={13} max={180} playing={false}
+    status="ready" reduced onToggle={() => {}} onSeek={() => {}} onRetry={() => {}}/>);
+  expect(html).toContain("2 h 10 min");
+  expect(html).toContain("Advance 10 minutes");
+  expect(html).not.toMatch(/% of model|UTC/);
+});
+
 it("waits for a slow raster to display the selected level before advancing", () => {
   vi.useFakeTimers();
   try {

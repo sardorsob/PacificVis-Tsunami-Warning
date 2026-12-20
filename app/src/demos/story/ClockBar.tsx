@@ -5,15 +5,16 @@ import { RAMP_GRADIENT } from "./palette";
 /** The clock bar's hour ticks; the reported-times lanes share them (same 0–30 h scale). */
 export const HOUR_TICKS = [0, 5, 10, 15, 20, 25, 30];
 export function PlaybackButton({ subject, playing, atEnd, disabled, reduced, onToggle }: {
-  subject: "simulation" | "the clock" | "the published clock"; playing: boolean; atEnd: boolean;
+  subject: "simulation" | "the clock" | "the published clock" | "travel estimates"; playing: boolean; atEnd: boolean;
   disabled: boolean; reduced: boolean; onToggle: () => void;
 }) {
   const model = subject === "simulation";
-  const label = reduced ? model ? "Advance one model level" : `Step ${subject} forward one hour`
+  const travel = subject === "travel estimates";
+  const label = reduced ? travel ? "Advance 10 minutes" : model ? "Advance one model level" : `Step ${subject} forward one hour`
     : `${playing ? "Pause" : atEnd ? "Replay" : "Play"} ${subject}`;
   return <button type="button" className="story-play" onClick={onToggle} disabled={disabled || (reduced && atEnd)}
     aria-label={label} title={label}>
-    {reduced ? model ? "+1" : "+1 h" : playing ? "❚❚" : atEnd ? "↻" : "▶"}
+    {reduced ? travel ? "+10m" : model ? "+1" : "+1 h" : playing ? "❚❚" : atEnd ? "↻" : "▶"}
   </button>;
 }
 type ClockBarProps = {

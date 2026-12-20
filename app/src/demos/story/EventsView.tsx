@@ -25,6 +25,7 @@ export const shortCounts = ({ counts: c }: EventEntry) => [`NTWC: ${c!.ntwc_repo
   many(c!.stations, "station record")].join(" · ");
 const DETAILS = {
   Simulation: "local modeled spread, not observed.",
+  "Travel estimate": "calculated from two depth grids, not observed.",
   "NOAA contours": "published first-wave travel-time estimates.",
   "Reports only": "station reports without wave animation.",
 };
@@ -217,6 +218,7 @@ export function EventsView(props: EventsViewProps) {
   // ---- display ----
   const centre = toMap(view, L.cx, L.cy), c = selected.counts!, availability = eventAvailability(selected);
   const openLabel = availability === "Reports only" ? "View reports" : reducedMotion() ? "View map"
+    : availability === "Travel estimate" ? "Play travel estimate"
     : availability === "Simulation" ? "Play simulation" : "Play NOAA contours";
   const head = <><p className="story-kicker">{`Pacific · ${events[0].origin_time_utc.slice(0, 4)}–${events.at(-1)!.origin_time_utc.slice(0, 4)}`}</p>
     <h1 className="story-title">All events</h1></>;

@@ -20,6 +20,7 @@ import { reducedMotion, useStoryClock } from "./useStoryClock";
 import { StationTools } from "./StationTools";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
 import { availableSimulation, SimulationControls, SimulationLegend, SimulationSwitch, useSimulationPlayback } from "./Simulation";
+import { calculatedTravel } from "./SimulationField";
 import { escapePausesMap, waveStartDecision } from "./waveActivation";
 import "./style.css";
 
@@ -112,6 +113,7 @@ export function StoryView(props: StoryViewProps) {
   const b = params.compare ? props.pinned : null;
   const bStation = b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
   const simulationAvailable = params.step === "explore" && availableSimulation(eventId);
+  const travel = calculatedTravel(eventId);
   const simulating = simulationAvailable && (props.simulationMode ?? true);
   const layout = layoutFor(size.w, size.h, 420, panelBottom, !!bStation), motionOK = !reducedMotion();
   // Keep more of the modeled front visible around the phone lens; the title stays at its normal height.
@@ -518,7 +520,7 @@ export function StoryView(props: StoryViewProps) {
     onProduct={productKey => props.onState({ productKey }, live())}/>;
   const replay = !simulating && !listed && reported && reported !== "rejected" ? reported : null;
   const pageTitle = replay ? "Reported times at stations" : undefined;
-  const simHead = <h1 className="story-title">Modeled tsunami spread</h1>;
+  const simHead = <h1 className="story-title">{travel ? "Estimated travel time" : "Modeled tsunami spread"}</h1>;
   const simLegend = <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>;
   const column = simulating ? wide && <aside className="story-column" aria-label="Map simulation">
     {simHead}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{tour}
@@ -528,7 +530,7 @@ export function StoryView(props: StoryViewProps) {
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view="story" onView={switchView}/>;
-  const simulationSwitch = simulationAvailable && <SimulationSwitch active={simulating} onChange={changeSimulation}/>;
+  const simulationSwitch = simulationAvailable && <SimulationSwitch travel={travel} active={simulating} onChange={changeSimulation}/>;
   const inlineEvents = !wide && !lead;
   const compare = (!inlineEvents || list.length > 1) && <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
     {wide && <>{views}{simulationSwitch}</>}{!inlineEvents && events}
@@ -545,7 +547,7 @@ export function StoryView(props: StoryViewProps) {
       : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
   const bar = simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
-    status={simulation.status} reduced={!motionOK} onToggle={() => toggleRef.current()}
+    travel={travel} status={simulation.status} reduced={!motionOK} onToggle={() => toggleRef.current()}
     onSeek={level => { userPlayback(true); simulation.seek(level); }} onRetry={simulation.retry}/>
     : <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
     onToggle={() => toggleRef.current()} onSeek={time => { userPlayback(true); clock.seek(time); }}/>;
@@ -560,7 +562,7 @@ export function StoryView(props: StoryViewProps) {
   return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-replaying={replay && clock.playing ? "true" : undefined} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
-      aria-label={(simulating ? "Map of modeled tsunami spread. " : `Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `)
+      aria-label={(simulating ? travel ? "Calculated open-water travel times, not observations. " : "Map of modeled tsunami spread. " : `Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `)
         + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;"
         + (motionOK ? " Space plays or pauses" : " Space steps through") + (simulating ? " the simulation." : " the clock.")}
       aria-describedby={bPlace ? "story-b-location" : undefined}
@@ -619,7 +621,8 @@ type NotesProps = Pick<StoryViewProps, "layersPending" | "layersError" | "onRetr
 export function Notes({ layersPending, layersError, onRetryLayers, issues, onDismissIssues, entry }: NotesProps) {
   return <>
     {!entry.layers && <p className="story-small">{availableSimulation(entry.event_id)
-      ? "The simulation on Map is separate from the station clock."
+      ? calculatedTravel(entry.event_id) ? "Travel estimates on Map are separate from the station clock."
+        : "The simulation on Map is separate from the station clock."
       : "Station reports only. No wave animation is available for this event."}</p>}
     {layersPending && <p role="status" className="story-alert">{layersPending === "retrying" ? "Retrying" : "Loading"} the published contour layer…</p>}
     {layersError && <div role="alert" className="story-alert"><p>Published contour layer unavailable: {layersError}</p>

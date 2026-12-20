@@ -37,5 +37,6 @@
 }
 .story-sim-key--latest { background: #b6f4ff; }
 .story-sim-key--earlier { background: #248dda; }
+.story-sim-key--held { background: #596879; }
 .story-sheet .story-sim-bar { margin-top: 0; padding: 0; }
 .story-sheet .story-sim-legend { margin: 10px 0; }

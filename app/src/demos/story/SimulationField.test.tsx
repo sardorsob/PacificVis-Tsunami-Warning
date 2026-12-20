@@ -8,6 +8,8 @@ const eventId = "usp0007jcu";
 // bytes at the putImageData boundary instead of mocking the threshold logic.
 function browserPixels(values: number[][], size = { width: 1720, height: 850 }) {
   const input = new Uint8ClampedArray(1720 * 850 * 4).fill(255);
+  if (values[0]?.[2] === 0 && values[0][1] !== 0)
+    for (let i = 2; i < input.length; i += 4) input[i] = 0;
   values.forEach((rgba, index) => input.set(rgba, index * 4));
   const bitmap = { ...size, close: vi.fn() };
   const fetchPNG = vi.fn(async () => new Response(new Blob(["png"], { type: "image/png" })));
@@ -32,6 +34,16 @@ const pixels = async (blob: Blob) => Array.from(new Uint8Array(await blob.arrayB
 afterEach(() => vi.unstubAllGlobals());
 
 describe("local simulation raster", () => {
+  it("waits for both travel grids and never reaches the overflow step", async () => {
+    vi.stubGlobal("__LOCAL_TRAVEL_IDS__", ["usp000d3ka"]);
+    browserPixels([[3, 4, 0, 255], [255, 255, 0, 255], [181, 181, 0, 255]]);
+    const raster = await loadSimulationRaster("usp000d3ka", new AbortController().signal);
+    expect(raster.max).toBe(180);
+    expect((await pixels(await raster.paint(4))).slice(0, 4)).toEqual([182, 244, 255, 255]);
+    const end = await pixels(await raster.paint(180));
+    expect(end.slice(4, 8)).not.toEqual(end.slice(8));
+    expect(end.slice(8)).toEqual([0, 0, 0, 0]);
+  });
   it("draws a valid blank frame at zero when the first available level is later", async () => {
     browserPixels([gray(2), gray(255)]);
     const raster = await loadSimulationRaster(eventId, new AbortController().signal);

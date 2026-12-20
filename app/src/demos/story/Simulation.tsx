@@ -1,12 +1,12 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { useSimulationField } from "./SimulationField";
+import { calculatedTravel, useSimulationField } from "./SimulationField";
 import { PlaybackButton } from "./ClockBar";
 import "./simulation.css";
 
 declare const __LOCAL_SIMULATION_IDS__: string[];
 
-export const availableSimulation = (id: string) => import.meta.env.DEV
-  && typeof __LOCAL_SIMULATION_IDS__ !== "undefined" && __LOCAL_SIMULATION_IDS__.includes(id);
+export const availableSimulation = (id: string) => calculatedTravel(id) || (import.meta.env.DEV
+  && typeof __LOCAL_SIMULATION_IDS__ !== "undefined" && __LOCAL_SIMULATION_IDS__.includes(id));
 
 /** Keep existing station and authored clock links in their original view. */
 export const stationLink = (search: string) => {
@@ -63,37 +63,50 @@ export function useSimulationPlayback(eventId: string | null, reduced: boolean, 
   return { level, playing, seek, toggle, stop: () => setPlaying(false), image, status, max, displayedLevel, retry };
 }
 
-export function SimulationSwitch({ active, onChange }: { active: boolean; onChange: (active: boolean) => void }) {
+export function SimulationSwitch({ active, onChange, travel }: { active: boolean; onChange: (active: boolean) => void; travel?: boolean }) {
   return <div className="story-sim-switch" role="group" aria-label="Map layer">
-    <button type="button" aria-pressed={active} onClick={() => onChange(true)}>Simulation</button>
+    <button type="button" aria-pressed={active} onClick={() => onChange(true)}>{travel ? "Travel times" : "Simulation"}</button>
     <button type="button" aria-pressed={!active} onClick={() => onChange(false)}>Station reports</button>
   </div>;
 }
 
 type SimulationStatus = "idle" | "loading" | "ready" | "error";
-export function SimulationControls({ level, max, playing, status, reduced, onToggle, onSeek, onRetry, style }: {
+export function SimulationControls({ level, max, playing, status, reduced, onToggle, onSeek, onRetry, style, travel }: {
+  travel?: boolean;
   level: number; max: number; playing: boolean; status: SimulationStatus; reduced: boolean;
   onToggle: () => void; onSeek: (level: number) => void; onRetry: () => void; style?: CSSProperties;
 }) {
   const progress = max > 0 ? Math.round(level * 100 / max) : 0;
-  return <section className="story-panel story-clockbar story-sim-bar" aria-label="Simulation playback" style={style}>
+  const elapsed = `${Math.floor(level / 6)} h ${level % 6 * 10} min`;
+  return <section className="story-panel story-clockbar story-sim-bar" aria-label={travel ? "Calculated travel times" : "Simulation playback"} style={style}>
     {status === "error"
       ? <div role="alert">Simulation unavailable. <button type="button" onClick={onRetry}>Retry simulation</button></div>
       : status !== "ready" ? <p role="status">Loading the simulation…</p>
       : <>
-        <PlaybackButton subject="simulation" playing={playing} atEnd={level === max} disabled={max === 0} reduced={reduced} onToggle={onToggle}/>
+        <PlaybackButton subject={travel ? "travel estimates" : "simulation"} playing={playing} atEnd={level === max} disabled={max === 0} reduced={reduced} onToggle={onToggle}/>
         <div className="story-clockbar__track">
-          <input type="range" min={0} max={max} step={1} value={level} aria-label="Model progression"
-            aria-valuetext={`${progress}% of model progression`} aria-describedby="story-sim-progression-definition"
+          <input type="range" min={0} max={max} step={1} value={level} aria-label={travel ? "Time since earthquake" : "Model progression"}
+            aria-valuetext={travel ? elapsed : `${progress}% of model progression`} aria-describedby="story-sim-progression-definition"
             onChange={e => onSeek(e.target.valueAsNumber)} disabled={max === 0}/>
         </div>
-        <p className="story-clockbar__read"><b>{progress}%</b><span>Model progression</span></p>
+        <p className="story-clockbar__read"><b>{travel ? elapsed : `${progress}%`}</b><span>{travel ? "Since quake" : "Model progression"}</span></p>
       </>}
   </section>;
 }
 
 const COMPOUND = new Set(["usp0007jcu", "usp000gs2d", "usp000h2g9", "usp000h5np"]);
 export function SimulationLegend({ eventId, date }: { eventId: string; date: string }) {
+  if (calculatedTravel(eventId)) return <div className="story-sim-legend">
+    <p><b>Estimated, not observed.</b> Open water only.</p>
+    <ul>
+      <li><span className="story-sim-key story-sim-key--latest"/> Newly reached in both</li>
+      <li><span className="story-sim-key story-sim-key--earlier"/> Earlier in both</li>
+      <li><span className="story-sim-key"/> Not yet in both</li>
+      <li><span className="story-sim-key story-sim-key--held"/> No estimate shown</li>
+    </ul>
+    <p className="story-small" id="story-sim-progression-definition">Two depth grids, one point source. Near coasts or over 1 h apart, estimates are hidden. No wave heights.</p>
+    <p className="story-small">GEBCO 2025 · ETOPO2v2c<br/>{date} event · Local experiment</p>
+  </div>;
   return <div className="story-sim-legend">
     <p><b>Modeled, not observed.</b> Independent of station time.</p>
     <ul>

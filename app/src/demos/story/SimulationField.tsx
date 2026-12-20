@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 const WIDTH = 1720, HEIGHT = 850;
 const UNAVAILABLE = 255, LAST_LEVEL = 250;
+declare const __LOCAL_TRAVEL_IDS__: string[];
+export const calculatedTravel = (id: string) => import.meta.env.DEV
+  && typeof __LOCAL_TRAVEL_IDS__ !== "undefined" && __LOCAL_TRAVEL_IDS__.includes(id);
 // Decode one byte per cell, preserving exact values. The display canvas never
 // rescales the field or interpolates between thresholds.
 async function readPixels(blob: Blob, context: CanvasRenderingContext2D, signal: AbortSignal) {
@@ -44,16 +47,21 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Simulation canvas unavailable");
   const rgba = await readPixels(blob, context, signal);
+  const travel = calculatedTravel(eventId);
   const levels = new Uint8Array(WIDTH * HEIGHT);
   let max = -1;
   for (let i = 0, pixel = 0; i < levels.length; i++, pixel += 4) {
-    const level = rgba[pixel];
-    if (rgba[pixel + 1] !== level || rgba[pixel + 2] !== level || rgba[pixel + 3] !== 255
-        || (level > LAST_LEVEL && level !== UNAVAILABLE)) throw new Error("Invalid simulation grayscale value");
+    const first = rgba[pixel], level = rgba[pixel + 1];
+    // Travel PNG: two ordered 10-minute thresholds; 181 beyond 30h, 255 unavailable.
+    const invalid = travel
+      ? rgba[pixel + 2] !== 0 || (level === UNAVAILABLE ? first !== UNAVAILABLE : first > level || level > 181)
+      : first !== level || rgba[pixel + 2] !== level || (level > LAST_LEVEL && level !== UNAVAILABLE);
+    if (invalid || rgba[pixel + 3] !== 255) throw new Error("Invalid simulation pixel");
     levels[i] = level;
     if (level !== UNAVAILABLE && level > max) max = level;
   }
   if (max < 0) throw new Error("Simulation has no data");
+  if (travel) max = 180;
 
   const frame = context.createImageData(WIDTH, HEIGHT);
   const pixels = new Uint32Array(frame.data.buffer);
@@ -65,6 +73,7 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
     palette.fill(0);
     palette.fill(reached, 0, front);
     palette.fill(latest, front, limit + 1);
+    if (travel) palette[UNAVAILABLE] = new Uint32Array(Uint8Array.of(89, 104, 121, 255).buffer)[0];
     for (let i = 0; i < levels.length; i++) pixels[i] = palette[levels[i]];
     context.putImageData(frame, 0, 0);
     return await new Promise<Blob>((resolve, reject) => {
