@@ -14,7 +14,7 @@ import { StepPanel, StoryView, type StoryViewProps } from "./StoryView";
 import { parseStoryParams } from "./url";
 
 // Records the props DemoApp's writers hand the views, and still renders the real views.
-const seen = vi.hoisted(() => ({ story: null as unknown, times: null as unknown, events: null as unknown }));
+const seen = vi.hoisted(() => ({ story: null as unknown, times: null as unknown, paired: null as unknown, events: null as unknown }));
 vi.mock("./StoryView", async importOriginal => {
   const m = await importOriginal<typeof import("./StoryView")>();
   return { ...m, StoryView: (p: StoryViewProps) => { seen.story = p; return m.StoryView(p); } };
@@ -22,6 +22,10 @@ vi.mock("./StoryView", async importOriginal => {
 vi.mock("./ArrivalsView", async importOriginal => {
   const m = await importOriginal<typeof import("./ArrivalsView")>();
   return { ...m, ArrivalsView: (p: StoryViewProps) => { seen.times = p; return m.ArrivalsView(p); } };
+});
+vi.mock("./PairedView", async importOriginal => {
+  const m = await importOriginal<typeof import("./PairedView")>();
+  return { ...m, PairedView: (p: StoryViewProps) => { seen.paired = p; return m.PairedView(p); } };
 });
 vi.mock("./EventsView", async importOriginal => {
   const m = await importOriginal<typeof import("./EventsView")>();
@@ -246,7 +250,7 @@ const write = (s: unknown, _title: string, _url: string) => { history.state = s;
 const history = { state: null as unknown, pushState: vi.fn(write), replaceState: vi.fn(write), back: vi.fn() };
 const stub = (search: string, state: unknown) => {
   history.state = state; history.pushState.mockClear(); history.replaceState.mockClear(); history.back.mockClear(); stepFocus.step = null;
-  seen.story = seen.times = seen.events = null;
+  seen.story = seen.times = seen.paired = seen.events = null;
   vi.stubGlobal("window", { location: { search, pathname: "/demos.html", hash: "" }, history, innerWidth: 1440, innerHeight: 900, setTimeout: () => 0 });
 };
 const writes = () => [...history.pushState.mock.calls.map(c => ["push", c[0], c[2]]), ...history.replaceState.mock.calls.map(c => ["replace", c[0], c[2]])];
@@ -254,7 +258,7 @@ function event(search: string, entry: EventEntry, state: unknown = null) {
   stub(search, state);
   const onEventChange = vi.fn(), manifest = entry === illapel ? illapelManifest : tohokuManifest;
   renderToStaticMarkup(<LoadedDemo index={index} entry={entry} manifest={manifest} issues={[]} onEventChange={onEventChange}/>);
-  const p = (seen.times ?? seen.story) as StoryViewProps;
+  const p = (seen.times ?? seen.paired ?? seen.story) as StoryViewProps;
   const send = (ev: NavEvent) => p.onNav(reduce({ ...p.params, a: p.state.selectedStationId, b: p.state.pinnedStationId }, ev,
     { motionOK: true, stationIds: manifest.stations.map(s => s.station_id), prevEntryStep: (history.state as { prev?: never } | null)?.prev ?? null } as NavContext));
   return { p, send, onEventChange };
@@ -269,6 +273,16 @@ const T = "selected=1617760&pinned=saip&window=common_day&product=raw_value";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Next and Back across views, events and All events (the navigation contract)", () => {
+  it.each(["explore", "times", "paired"])("the %s event picker opens Map at zero and preserves the screen it left", view => {
+    const search = `?view=${view}&${T}&t=14.5&cmp=0&step=explore`;
+    const { p, onEventChange } = event(search, tohoku);
+    p.onEvent(illapel.event_id, { ...p.params, a: p.state.selectedStationId, b: p.state.pinnedStationId });
+    expect(writes()).toEqual([
+      ["push", { step: "explore", prev: "explore" }, "/demos.html?event=us20003k7a&view=explore&t=0&cmp=0&step=explore"],
+      ["replace", { step: "explore", prev: null }, `/demos.html${search}`],
+    ]);
+    expect(onEventChange).toHaveBeenCalledExactlyOnceWith(illapel.event_id, true);
+  });
   it("starts the tour on All events with one push and preserves the previous event screen", () => {
     const I = "selected=1617760&pinned=9410230&window=common_day&product=raw_value";
     const search = `?event=us20003k7a&view=explore&${I}&t=14.5&cmp=1&step=explore`;

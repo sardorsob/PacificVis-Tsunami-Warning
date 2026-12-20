@@ -20,6 +20,7 @@ import { reducedMotion, useStoryClock } from "./useStoryClock";
 import { StationTools } from "./StationTools";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
 import { availableSimulation, SimulationControls, SimulationLegend, SimulationSwitch, useSimulationPlayback } from "./Simulation";
+import { escapePausesMap, waveStartDecision } from "./waveActivation";
 import "./style.css";
 
 export type StoryViewProps = ViewProps & {
@@ -46,6 +47,10 @@ export type StoryViewProps = ViewProps & {
   /** Local preference on this browser history entry, independent of the shareable station URL. */
   simulationMode?: boolean;
   onSimulationMode?: (active: boolean) => void;
+  /** Present only on direct event activation: open at zero, with or without motion. */
+  startPlayback?: boolean;
+  discardStart?: () => void;
+  onUserPause?: (paused: boolean) => void;
   /** Test seam: the first-render viewport (the browser measures window size). */
   initialSize?: { w: number; h: number };
 };
@@ -124,7 +129,7 @@ export function StoryView(props: StoryViewProps) {
   const navRef = useRef(nav); navRef.current = nav;
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
   const stepNow = stepOn(params.step, eventId, "story");
-  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK);
+  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK, props.startPlayback !== undefined);
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
   const stepTarget = ({ lens }: StoryStep): Pt | null => "station" in lens ? stations.find(x => x.id === lens.station)?.xy ?? null
     : lens.point === "epicentre" ? epicentre : between ?? epicentre;
@@ -169,6 +174,18 @@ export function StoryView(props: StoryViewProps) {
   const [said, setSaid] = useState("");
   const clock = useStoryClock({ initialT: params.t, svgRef, paths, motionOK, onCommit: (kind, t) => dispatch({ type: kind, t }),
     onPause: t => { if (!simulating) setSaid(`Clock paused at ${clockLabel(t)}.`); } });
+  useEffect(() => {
+    const start = waveStartDecision(props.startPlayback, {
+      exploring: params.step === "explore", motionOK, hidden: document.hidden, mapReady: !!geometry, mapFailed: !!props.geometryError,
+      model: simulating ? simulation : undefined,
+      published: listed ? props.layersError ? "error" : layers ? "ready" : "loading" : undefined,
+    });
+    if (start === "wait" || start === "none") return;
+    if (start === "model") simulation.toggle();
+    if (start === "published") clock.play(0);
+    props.discardStart?.();
+  }, [props.startPlayback, props.geometryError, props.layersError, motionOK, params.step, geometry, simulating, listed, simulation.status, simulation.displayedLevel, simulation.max, layers]);
+  const userPlayback = (paused: boolean) => { props.discardStart?.(); props.onUserPause?.(paused); };
   const changeSimulation = (active: boolean) => {
     if (active === simulating) return;
     if (active) { clock.stop(false); clock.cancelSeek(); setSaid(""); }
@@ -226,6 +243,8 @@ export function StoryView(props: StoryViewProps) {
   const live = (): StoryNav => ({ ...navRef.current, t: clock.tRef.current });
   const dispatch = (ev: NavEvent) => {
     const now = live(), r = reduce(now, ev, ctx());
+    if (ev.type === "escape" && escapePausesMap(r)) userPlayback(true);
+    else if (r.history !== "none" && ev.type !== "playEnd" && ev.type !== "seekEnd") props.discardStart?.();
     if (r.nav.a !== now.a || r.nav.b !== now.b || r.nav.compare !== now.compare) discardLensPress();
     run(r); navRef.current = r.nav; props.onNav(r);
   };
@@ -371,7 +390,11 @@ export function StoryView(props: StoryViewProps) {
   };
   const toggleRef = useRef(() => {}), escapeRef = useRef(() => {}), simulatingRef = useRef(simulating);
   simulatingRef.current = simulating;
-  toggleRef.current = () => { if (clockOff || simulating) return; const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`); };
+  toggleRef.current = () => {
+    if (clockOff || simulating) return;
+    userPlayback(!motionOK || clock.playing);
+    const next = clock.playOrStep(); if (next !== null) setSaid(`Clock ${clockLabel(next)}.`);
+  };
   escapeRef.current = () => dispatch({ type: "escape" });
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
@@ -511,9 +534,10 @@ export function StoryView(props: StoryViewProps) {
       : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
   const bar = simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
-    status={simulation.status} reduced={!motionOK} onToggle={simulation.toggle} onSeek={simulation.seek} onRetry={simulation.retry}/>
+    status={simulation.status} reduced={!motionOK} onToggle={() => { userPlayback(!motionOK || simulation.playing); simulation.toggle(); }}
+    onSeek={level => { userPlayback(true); simulation.seek(level); }} onRetry={simulation.retry}/>
     : <ClockBar style={L.bar ?? undefined} t={t} playing={clock.playing} disabled={clockOff} contours={listed} originUtc={origin} reduced={!motionOK}
-    onToggle={() => toggleRef.current()} onSeek={clock.seek}/>;
+    onToggle={() => toggleRef.current()} onSeek={time => { userPlayback(true); clock.seek(time); }}/>;
   const file = shownArrivals(props.arrivals);
   const armBox = (box: typeof L.record, bottom = L.armBottom) => wide ? { ...box, maxHeight: bottom - box.top } : box;
   const leadY = (box: typeof L.record, h: number) => Math.min(Math.max(L.cy, box.top + 14), box.top + Math.max(h, 28) - 14);

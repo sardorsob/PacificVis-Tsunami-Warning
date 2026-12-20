@@ -158,9 +158,9 @@ describe("the two-row hour strip", () => {
 
 describe("the event list", () => {
   const list = (extra: Partial<EventListProps> = {}) => {
-    const onSelect = vi.fn(), onOrder = vi.fn(), onHas = vi.fn();
-    const props: EventListProps = { events, selected: tohoku, order: "date", has: null, onSelect, onOrder, onHas, ...extra };
-    return { onSelect, onOrder, onHas, nodes: tree(EventList(props)), html: renderToStaticMarkup(<EventList {...props}/>) };
+    const onSelect = vi.fn(), onOrder = vi.fn(), onHas = vi.fn(), onOpen = vi.fn();
+    const props = { events, selected: tohoku, order: "date" as const, has: null, onSelect, onOrder, onHas, onOpen, ...extra };
+    return { onSelect, onOrder, onHas, onOpen, nodes: tree(EventList(props)), html: renderToStaticMarkup(<EventList {...props}/>) };
   };
   const row = (nodes: Node[], e: EventEntry) => nodes.find(n => n.type === "li" && n.key === e.event_id)!.props.children as Node;
   const button = (nodes: Node[], text: string) => nodes.find(n => n.type === "button" && n.props.children === text)!;
@@ -189,11 +189,12 @@ describe("the event list", () => {
       expect(list({ has: "contours" }).html).not.toContain(" · Simulation");
     } finally { vi.unstubAllGlobals(); }
   });
-  it("pressing a row (a native button: click, Enter or Space) selects it with one push; pressing the selected row does nothing", () => {
-    const { nodes, onSelect } = list();
+  it("pressing any row opens its event, including the selected row, without changing the preview", () => {
+    const { nodes, onSelect, onOpen } = list();
     row(nodes, illapel).props.onClick!();
     row(nodes, tohoku).props.onClick!();
-    expect(onSelect.mock.calls).toEqual([[illapel.event_id, "push"]]);
+    expect(onOpen.mock.calls).toEqual([[illapel.event_id], [tohoku.event_id]]);
+    expect(onSelect).not.toHaveBeenCalled();
   });
   it("orders with three pressed buttons and filters with a select, each an explicit change", () => {
     const { nodes, onOrder, onHas } = list();
@@ -332,9 +333,16 @@ describe("DemoApp's All events writer", () => {
   });
   it("Open this event pushes the selected event's Explore view, then hands over to DemoApp", () => {
     const { p, onLeave } = open("?event=us20003k7a&view=events&has=pairs");
-    p.onOpen();
+    p.onOpen(p.selected.event_id);
     expect(urls(history.pushState)).toEqual(["/demos.html?event=us20003k7a&view=explore&t=0&cmp=0&step=explore"]);
-    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onLeave).toHaveBeenCalledExactlyOnceWith(illapel.event_id, undefined);
+  });
+  it("the picker opens a different local event in simulation mode without writing play intent to history", () => {
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [adak.event_id]);
+    const { p, onLeave } = open("?view=events");
+    p.onOpen(adak.event_id, true);
+    expect(history.pushState).toHaveBeenCalledExactlyOnceWith({ step: "explore", prev: null }, "", "/demos.html?event=usp0007jcu&view=explore&cmp=0&step=explore");
+    expect(onLeave).toHaveBeenCalledExactlyOnceWith(adak.event_id, true);
   });
   it("builds the Explore link through the event-change path: the event's defaults, the default event omitted", () => {
     expect(openSearch(tohoku, index)).toBe("?view=explore&t=0&cmp=0&step=explore");

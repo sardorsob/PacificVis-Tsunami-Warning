@@ -61,11 +61,12 @@ export function HourStrip({ perHour, big = false }: { perHour: EventCounts["repo
 
 export type EventListProps = {
   events: readonly EventEntry[]; selected: EventEntry; order: EventsOrder; has: EventsHas | null;
-  /** A pick is "push"; a lens settling on the nearest epicentre is "replace". */
+  /** Stepping previews with a push; a lens settle replaces. */
   onSelect: (id: string, history: "push" | "replace") => void; onOrder: (order: EventsOrder) => void; onHas: (has: EventsHas | null) => void;
+  onOpen: (id: string, fromPicker?: boolean) => void;
 };
 /** The column: order, filter, how many are shown, Previous/Next and one button per event. Hook-free, so tests walk it. */
-export function EventList({ events, selected, order, has, onSelect, onOrder, onHas }: EventListProps) {
+export function EventList({ events, selected, order, has, onSelect, onOpen, onOrder, onHas }: EventListProps) {
   const rows = shownEvents(events, order, has), alone = !rows.some(e => e !== selected);
   const pick = (e: EventEntry | null) => { if (e && e !== selected) onSelect(e.event_id, "push"); };
   const step = (d: 1 | -1) => pick(stepEvent(events, order, has, selected.event_id, d));
@@ -80,14 +81,14 @@ export function EventList({ events, selected, order, has, onSelect, onOrder, onH
     <div className="story-sheet__nav"><button type="button" disabled={alone} onClick={() => step(-1)}>‹ Previous event</button>
       <button type="button" disabled={alone} onClick={() => step(1)}>Next event ›</button></div>
     <ol className="events-list">{rows.map(e => <li key={e.event_id}>
-      <button type="button" className="events-row" aria-current={e === selected ? "true" : undefined} onClick={() => pick(e)}>
+      <button type="button" className="events-row" aria-current={e === selected ? "true" : undefined} onClick={() => onOpen(e.event_id)}>
         <span className="events-row__name"><b>{e.label}</b></span><span className="events-row__meta">{`${utcDate(e.origin_time_utc)} · M${magnitudeText(e.magnitude)}${availableSimulation(e.event_id) ? " · Simulation" : ""}`}</span>
         <span className="events-row__counts">{shortCounts(e)}</span><HourStrip perHour={e.counts!.reported_per_hour}/></button></li>)}</ol>
   </>;
 }
 
 export type EventsViewProps = EventListProps & {
-  basemap: Coastline; issues: string[]; onDismissIssues: () => void; onOpen: () => void;
+  basemap: Coastline; issues: string[]; onDismissIssues: () => void;
   /** The guided step shown here (0 or 9), or after Skip the step to resume; onStep is the step panel's and the way back's. */
   step?: StepId; from?: StepId; onStep: (type: "back" | "next" | "returnToStep" | "explore" | "resumeStory" | "startTour") => void;
   /** Bumped on Back/Forward: the lens jumps to the restored event instead of gliding. */
@@ -144,11 +145,11 @@ export function EventsView(props: EventsViewProps) {
   const [said, setSaid] = useState("");
   const settleRef = useRef(settle); settleRef.current = settle;
   const settleSoon = () => { window.clearTimeout(settleTimer.current); settleTimer.current = window.setTimeout(() => settleRef.current(), SETTLE_MS); };
-  /** A tap selects the epicentre under it (push), read through the lens at its magnification; elsewhere the lens returns to the selected one. */
+  /** A tap opens the epicentre under it, read through the lens at its magnification. */
   const tap = ([x, y]: Pt) => {
     const v = viewRef.current, inLens = Math.hypot(x - L.cx, y - L.cy) <= L.r, k = inLens ? v.k * LENS_MAG : v.k, c = toMap(v, L.cx, L.cy);
     const id = capture(inLens ? [c[0] + (x - L.cx) / k, c[1] + (y - L.cy) / k] : toMap(v, x, y), TAP_PX / k, points);
-    if (id && id !== selected.event_id) onSelect(id, "push"); else glide(onto(selected.event_id));
+    if (id) props.onOpen(id); else glide(onto(selected.event_id));
   };
   const step = (d: 1 | -1) => { const e = stepEvent(events, props.order, props.has, selected.event_id, d); if (e && e !== selected) onSelect(e.event_id, "push"); };
 
@@ -158,6 +159,7 @@ export function EventsView(props: EventsViewProps) {
   const local = (e: PointerEvent<SVGSVGElement>): Pt => { const r = e.currentTarget.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const pair = (): [Pt, Pt] => { const [a, b] = fingers.current.values(); return [a, b]; };
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
     fingers.current.set(e.pointerId, local(e)); e.currentTarget.setPointerCapture(e.pointerId); cancelGlide(); window.clearTimeout(settleTimer.current);
     if (fingers.current.size === 2) { drag.current = null; pinch.current = { from: pair(), v: viewRef.current }; }
     else if (fingers.current.size === 1) drag.current = { x: e.clientX, y: e.clientY, v: viewRef.current, moved: false };
@@ -170,11 +172,13 @@ export function EventsView(props: EventsViewProps) {
     const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > DRAG_SLOP) d.moved = true;
     if (d.moved) land({ ...d.v, tx: d.v.tx + dx, ty: d.v.ty + dy });
   };
-  const onPointerUp = (e: PointerEvent<SVGSVGElement>) => {
+  const finishPointer = (e: PointerEvent<SVGSVGElement>, cancelled = false) => {
     if (!fingers.current.delete(e.pointerId)) return;
     if (pinch.current) { if (!fingers.current.size) { pinch.current = null; settle(); } return; }
     const d = drag.current; drag.current = null;
-    if (d?.moved) settle(); else if (d) tap(local(e));
+    if (!d) return;
+    if (d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) > DRAG_SLOP) settle();
+    else if (!cancelled) tap(local(e));
   };
   const zoom = (f: number) => { cancelGlide(); land(zoomAt(viewRef.current, L.cx, L.cy, f, kLimits)); };
   const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
@@ -225,14 +229,14 @@ export function EventsView(props: EventsViewProps) {
       : <p className="story-step__links"><button type="button" className="story-link" onClick={() => props.onStep("startTour")}>Take the tour</button></p>;
   // "Open this event" takes the view switch's place.
   const panel = <section className="story-panel story-compare" style={wide ? { width: L.panel } : undefined} aria-label="Selected event">
-    <button type="button" className="events-open" onClick={props.onOpen}>Open this event</button>
-    <EventSelect events={events} value={selected.event_id} onEvent={id => onSelect(id, "push")}/></section>;
+    <button type="button" className="events-open" onClick={() => props.onOpen(selected.event_id)}>Open this event</button>
+    <EventSelect events={events} value={selected.event_id} onEvent={id => props.onOpen(id, true)}/></section>;
   const column = <aside className="story-column events-column" aria-label="All events">
     {wide && head}
     <p className="story-small">Each star is one earthquake's epicentre. Choose one on the map or in the list; the lens and its arms show what the sources list for it.</p>
     <RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>
     {wide && lead}
-    <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOrder={props.onOrder} onHas={props.onHas}/>
+    <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOpen={props.onOpen} onOrder={props.onOrder} onHas={props.onHas}/>
     <p className="story-credits">Counts: NTWC and NCEI source records, as the events index lists them. Natural Earth 1:110m · Equal Earth, 160° W. Internal descriptive
       evidence only.</p>
   </aside>;
@@ -240,7 +244,7 @@ export function EventsView(props: EventsViewProps) {
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={`Pacific map with ${events.length} earthquake epicentres; the lens is on ${eventOption(selected)}. `
         + "Drag or use arrow keys to move the map under the lens; + and − zoom; [ and ] step through the list."}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onKeyDown={onKeyDown}>
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={e => finishPointer(e)} onPointerCancel={e => finishPointer(e, true)} onKeyDown={onKeyDown}>
       <WorldDefs coastline={props.basemap} contours={NO_CONTOURS} paths={NO_PATHS} initialT={0}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
       <g className="story-overlay" aria-hidden="true">{points.map(p => { const [x, y] = toScreen(view, p.xy);

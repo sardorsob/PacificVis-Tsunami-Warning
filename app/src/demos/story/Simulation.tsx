@@ -28,8 +28,8 @@ export function afterSimulationFrame(displayed: number | null, requested: number
   return () => clearTimeout(timer);
 }
 
-export function useSimulationPlayback(eventId: string | null, reduced: boolean) {
-  const [rawLevel, setRawLevel] = useState(45);
+export function useSimulationPlayback(eventId: string | null, reduced: boolean, fromStart = false) {
+  const [rawLevel, setRawLevel] = useState(fromStart ? 0 : 45);
   const [playing, setPlaying] = useState(false);
   const { image, status, max, displayedLevel, retry } = useSimulationField(eventId, rawLevel);
   const active = eventId !== null, ready = status === "ready";
@@ -59,7 +59,7 @@ export function useSimulationPlayback(eventId: string | null, reduced: boolean) 
     if (!playing && level === max) setRawLevel(0);
     setPlaying(!playing && !document.hidden);
   };
-  return { level, playing, seek, toggle, stop: () => setPlaying(false), image, status, max, retry };
+  return { level, playing, seek, toggle, stop: () => setPlaying(false), image, status, max, displayedLevel, retry };
 }
 
 export function SimulationSwitch({ active, onChange }: { active: boolean; onChange: (active: boolean) => void }) {
