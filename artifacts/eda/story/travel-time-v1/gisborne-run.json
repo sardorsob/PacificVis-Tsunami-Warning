@@ -1,0 +1,59 @@
+{
+  "event_id": "us10006jbi",
+  "origin_utc": "2016-09-01T16:37:57.300Z",
+  "source_url": "https://doi.org/10.1029/2018JB015832",
+  "source_scenario": "Kubota 2018 Table 1 GCMT uniform-slip forward rectangle",
+  "source_si": {
+    "longitude": 179.03,
+    "latitude": -37.19,
+    "coordinate_specification": "centroid",
+    "depth": 27800.0,
+    "length": 45130.0,
+    "width": 21580.0,
+    "slip": 1.3,
+    "mu": 40000000000.0,
+    "strike": 354.0,
+    "dip": 20.0,
+    "rake": -134.0
+  },
+  "okada_extrema_before_serialization_m": [
+    -0.1861153741391955,
+    0.07711058271088636
+  ],
+  "dtopo_tt3_extrema_m": [
+    -0.186,
+    0.077
+  ],
+  "dtopo_tt3_quantization_m": 0.001,
+  "bathymetry_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+  "clawpack_version": "5.14.0",
+  "topo_tt3_sha256": "c51b4a95921e27b04b2026715022b819b99f9a4e15cc5c765cda1236222c6557",
+  "dtopo_tt3_sha256": "dbed37bfcc380f2a363f33e77ab907d88c06ab722cb5668acdf78d172379c82a",
+  "bounds_deg_e_n": [
+    172,
+    186,
+    -43,
+    -31
+  ],
+  "ramp_s": 1.0,
+  "horizon_s": 2700,
+  "west_probe_first_native_elapsed_s_by_grid_arcmin": {
+    "4": [
+      0.0,
+      0.2,
+      15.83964
+    ],
+    "2": [
+      0.0,
+      0.2,
+      7.974414
+    ]
+  },
+  "solver_sha256": "28163f4169f1617a5169d9f98b0257d297eed67bffb39885e4491e6a19ad98dc",
+  "grid_arcmin": [
+    4,
+    2
+  ],
+  "report_spacing_s": 60,
+  "probes_are_observed_gauges": false
+}
