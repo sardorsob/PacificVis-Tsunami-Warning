@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-20__2336__travel-time__e73f06c",
+  "git_sha": "e73f06c63a8130adfd510590a5a6c153d01cf2d6",
+  "selection": "Local exploratory travel times only. No observed fronts, station validation or public release.",
+  "python": "3.12.13"
+}

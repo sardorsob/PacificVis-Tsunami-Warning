@@ -28,8 +28,13 @@ remains unavailable; no contour or image is used as a substitute for it.
   3 h line is pale blue, while the 1 h and 2 h lines have deepened. Each
   line stays on its published path. Read the numbers for elapsed hours;
   the changing blue is not wave height. Lines after 24 h are dashed.
-- **Station reports (41 events without NOAA contours, including the 33
-  above).** The other eight have no wave animation. In Chiniak, choose
+- **Calculated travel times (8 events, local development only).** In
+  Gisborne, the clock advances in ten-minute steps. Amber means only one
+  of two ocean-depth calculations has reached that spot; light and deeper
+  blue mean both have. Gray means no estimate is shown. These are elapsed
+  times, not observed arrivals, wave heights or a UTC station clock.
+  See [calculation and limits](../../../artifacts/eda/story/travel-time-v1/report.md).
+- **Station reports (41 events without NOAA contours).** In Chiniak, choose
   Station reports if the simulation is showing, then seek to 4 h. Amber brackets
   mark the latest positioned reports, including ties. The panel shows the
   next reports separately. NTWC uses elapsed time from the USGS origin;
@@ -138,15 +143,17 @@ of clearly labeled fictional layout studies, never a fallback for missing data.
 
 ## Build and open locally
 
-For all 33 simulations, use the local development server from a checkout
-with the verified PNGs in `data/interim/tsusy-player/` and the demo data above:
+For all 49 animations, use the local development server with the demo data
+above, the 33 verified images in `data/interim/tsusy-player/` and the eight
+[calculated maps](../../../artifacts/eda/story/travel-time-v1/report.md#reproduce-locally)
+in `data/interim/travel-time-v1/ten-minute/`:
 
 ```sh
 npm --workspace app run samples -- --host 127.0.0.1 --port 4208 --strictPort --no-open
 ```
 
 Open [the local atlas](http://127.0.0.1:4208/demos.html). The static build
-below excludes those images and the local simulation route.
+below excludes both sets of local images and their development routes.
 
 To check and serve the static build from the repository root:
 

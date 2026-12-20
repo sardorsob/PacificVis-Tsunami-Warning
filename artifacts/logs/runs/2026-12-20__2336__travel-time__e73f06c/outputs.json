@@ -1,0 +1,11 @@
+{
+  "artifacts/eda/story/travel-time-v1/controls.csv": "e1a12a4f3a43255464f0cf0e92eadf964f4ef1270e264392e76711cb6124fe23",
+  "artifacts/eda/story/travel-time-v1/event-sources.csv": "355f44bffb09dd8a099794b58141e96422abf8670b5d948170b6707e5106b859",
+  "artifacts/eda/story/travel-time-v1/fields.csv": "c00abed968f799a689e366937a6157659bf7419e2c5faca970a7f76e4346dc8a",
+  "artifacts/eda/story/travel-time-v1/gisborne-pilot.md": "9533b49548ba354af07536f6591a4bb0805fe91610bf3f53947a33d771cbfe66",
+  "artifacts/eda/story/travel-time-v1/gisborne-probes.csv": "492b04d4d7fc8152969b82d39d1e2c88cce245bfa0dc0dadb5c4471e267c0145",
+  "artifacts/eda/story/travel-time-v1/gisborne-run.json": "3098dd88dc5f5a7ab21e30bef5aaeb814dcb8ce9d08b1bf66deda8a32828cca2",
+  "artifacts/eda/story/travel-time-v1/pixels.csv": "bfd5350c3f5093f274982141fb4997fbf40af42a49b0332475470b95923906fb",
+  "artifacts/eda/story/travel-time-v1/report.md": "45eda763958554703093b1343ae6125945e21d46479e7ddbaf926d4d676b5413",
+  "artifacts/eda/story/travel-time-v1/shingu.csv": "2b8fdd5394726e5b716efa67236b1cfdd5fbbb8ba84bbb70e5d12448bf547fc2"
+}

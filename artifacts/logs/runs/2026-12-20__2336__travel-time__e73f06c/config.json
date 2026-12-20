@@ -1,0 +1,12 @@
+{
+  "grids": "GEBCO 2025 6 arcmin, ETOPO2v2c 2 arcmin",
+  "solver": "first-order spherical fast marching; periodic longitude",
+  "gravity_m_s2": 9.81,
+  "earth_radius_m": 6371000,
+  "mask": "finite both; exclude dry or missing eight-neighbors on either grid",
+  "spread_minutes": 60,
+  "screen_sensitivity_minutes": "30,60,120",
+  "clock_step_minutes": 10,
+  "clock_hours": 30,
+  "control_ruler_depth_m": 4000
+}
