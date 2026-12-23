@@ -1,7 +1,11 @@
 // PLAYWRIGHT_MODULE=/absolute/path/to/playwright node app/scripts/check-grid-comparison.mjs http://127.0.0.1:4291
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+const { cohort } = JSON.parse(readFileSync(new URL("../../artifacts/eda/story/grid-sensitivity-v1/index.json", import.meta.url), "utf8"));
+assert.equal(cohort.length, 8);
+assert.equal(new Set(cohort).size, 8, "Expected eight frozen event IDs.");
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:4291");
 assert(base.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(base.hostname)
   && !base.username && !base.password, "Use a loopback Vite development server.");
@@ -29,11 +33,22 @@ try {
   const button = name => page.getByRole("button", { name, exact: true });
   const open = button("Compare grids");
   const panel = page.getByRole("region", { name: "Compare grid estimates" });
+  const difference = page.getByRole("region", { name: "Travel-time difference key" });
+  const event = page.getByRole("combobox", { name: "Event", exact: true });
   const snapshot = page.getByRole("slider", { name: "Snapshot time since earthquake" });
   const playback = page.getByRole("slider", { name: "Time since earthquake", exact: true });
-  const world = page.locator("svg.story-map > g[transform]").first();
+  const map = page.locator("svg.story-map");
+  const world = map.locator(":scope > g[transform]").first();
   const camera = () => world.getAttribute("transform");
   const historyState = () => page.evaluate(() => [location.href, history.length, window.gridCheckHistoryWrites]);
+  const pairPaths = id => ["scale", "product"].map(pair => `/__local-grid-pairs/${id}.${pair}.bin`);
+  const selectEvent = async id => {
+    await event.selectOption(id);
+    await page.waitForURL(url => url.searchParams.get("event") === id);
+    await event.waitFor();
+    assert.equal(await event.inputValue(), id);
+    assert.equal(await panel.count(), 0, `Grid comparison persisted onto ${id}.`);
+  };
 
   await open.waitFor();
   if (await button("Play travel estimates").isVisible()) await button("Play travel estimates").click();
@@ -50,14 +65,14 @@ try {
   await button("GEBCO 6′").click();
   assert.equal(await snapshot.inputValue(), entryFrame, "Product toggle changed the snapshot step.");
   await button("Difference").click();
-  await page.getByRole("region", { name: "Travel-time difference key" }).waitFor();
+  await difference.waitFor();
   assert.equal(await snapshot.count(), 0, "Difference unexpectedly shows a clock.");
 
   const readout = page.locator(".grid-readout-result");
   const entryReading = await readout.textContent(), beforePan = gridRequests.length;
   assert(entryReading?.trim(), "Expected a settled grid reading at entry.");
-  assert.deepEqual(gridRequests, ["scale", "product"].map(pair => `/__local-grid-pairs/us10006jbi.${pair}.bin`));
-  await page.locator("svg.story-map").press("ArrowRight");
+  assert.deepEqual(gridRequests, pairPaths("us10006jbi"));
+  await map.press("ArrowRight");
   await page.waitForFunction(before => {
     const text = document.querySelector(".grid-readout-result")?.textContent;
     return !!text?.trim() && text !== before;
@@ -76,15 +91,71 @@ try {
 
   await open.click();
   await snapshot.waitFor();
-  await page.getByRole("combobox", { name: "Event", exact: true }).selectOption("us20003k7a");
-  await page.waitForURL(url => url.searchParams.get("event") === "us20003k7a");
-  await page.getByRole("combobox", { name: "Event", exact: true }).waitFor();
-  assert.equal(await panel.count(), 0, "Grid comparison persisted onto another event.");
+  await selectEvent("us20003k7a");
+  assert.equal(await open.count(), 0, "Grid comparison leaked onto an ineligible event.");
   await page.goBack();
   await open.waitFor();
   assert.equal(await panel.count(), 0, "Back restored an obsolete comparison session.");
-
   console.log("Gisborne grid comparison: matched step, static difference, local lens readout, paused restoration, and event/history reset passed.");
+
+  for (const id of cohort.filter(id => id !== "us10006jbi")) {
+    await selectEvent(id);
+    const before = gridRequests.length;
+    const fox = id === "usp000j3mq";
+    const pin = page.getByRole("combobox", { name: "Pinned reference B" });
+    const pinLabel = page.locator("#story-b-location");
+    const primaryLabel = page.locator(".story-lens-title__name");
+    if (fox) {
+      const beforeStation = page.url();
+      await map.press("]");
+      await page.waitForURL(url => url.href !== beforeStation && url.searchParams.has("at"));
+      await page.locator(".story-lens-title__sub").getByText("Station location", { exact: true }).waitFor();
+      await button("Add lens B").click();
+    }
+    await open.waitFor();
+    const pins = async () => [await pin.inputValue(), (await pinLabel.textContent())?.split(". ")[0]];
+    const entryPins = fox ? await pins() : null;
+    const entryPrimary = fox ? await primaryLabel.textContent() : null;
+    const entry = { camera: await camera(), history: await historyState() };
+    if (fox) assert(entryPins.every(Boolean) && entryPrimary && entryPrimary !== entryPins[1],
+      "Fox Islands must have two distinct station lenses.");
+
+    await open.click();
+    await snapshot.waitFor();
+    const frame = await snapshot.inputValue();
+    for (const [pair, grid, label] of [
+      ["Resolution", "ETOPO 6′", "Coarsened ETOPO2v2c 6′"],
+      ["Grid products", "GEBCO 6′", "GEBCO 2025 6′"],
+    ]) {
+      await button(pair).click();
+      await button(grid).click();
+      await snapshot.waitFor();
+      assert.equal(await snapshot.inputValue(), frame, `${id} ${pair} changed the snapshot step.`);
+      await button("Difference").click();
+      await difference.waitFor();
+      assert.equal(await snapshot.count(), 0, `${id} ${pair} Difference kept the snapshot clock.`);
+      await readout.locator("p").first().waitFor();
+      const text = await readout.textContent();
+      assert(text.startsWith("No estimates: ") || text.includes(label), `${id} ${pair} did not read the current pair.`);
+      await button("ETOPO 2′").click();
+    }
+    if (fox) {
+      await map.press("ArrowRight");
+      await readout.locator("p").first().waitFor();
+      assert.notEqual(await camera(), entry.camera, "Fox Islands map did not pan.");
+      assert.deepEqual(await pins(), entryPins, "Fox Islands pan changed pinned lens B.");
+      assert.deepEqual(await historyState(), entry.history, "Fox Islands comparison wrote history.");
+      await button("Exit grids").click();
+      await open.waitFor();
+      assert.equal(await camera(), entry.camera, "Fox Islands exit did not restore the camera.");
+      assert.equal(await playback.inputValue(), frame, "Fox Islands exit did not restore the entry frame.");
+      assert.equal(await primaryLabel.textContent(), entryPrimary, "Fox Islands exit lost primary lens A.");
+      assert.deepEqual(await pins(), entryPins, "Fox Islands exit lost pinned lens B.");
+      assert.deepEqual(await historyState(), entry.history, "Fox Islands exit wrote history.");
+    }
+    assert.deepEqual(gridRequests.slice(before), pairPaths(id), `${id} requested the wrong event or pairs.`);
+    console.log(`${id}: both grid pairs loaded and read through lens A${fox ? "; station lenses restored on exit" : ""}.`);
+  }
 } finally {
   await browser.close();
 }
