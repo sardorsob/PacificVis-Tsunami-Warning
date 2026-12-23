@@ -1,0 +1,13 @@
+{
+  "event_id": "us10006jbi",
+  "base": "ETOPO2v2c 2 arcmin",
+  "scale": "spherical area weighted 3x3 all wet",
+  "product": "GEBCO 2025 6 arcmin",
+  "solver": "periodic spherical FMM",
+  "gravity_m_s2": 9.81,
+  "radius_m": 6371000,
+  "sign": "second minus base",
+  "max_hours": 30,
+  "max_gap_min": 60,
+  "pixel_m": 20000
+}

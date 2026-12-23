@@ -1,0 +1,9 @@
+{
+  "artifacts/eda/story/grid-sensitivity-v1/index.json": "6d89e0eb3690ef4700fe3714fe64ef83b87ae552ad86d15f351b252806a2458e",
+  "artifacts/eda/story/grid-sensitivity-v1/coverage.csv": "971c7c8bda1f76e688c16d3b34968898e808bd0ba9b7031adfdea26197c504e0",
+  "artifacts/eda/story/grid-sensitivity-v1/report.md": "fba9abfa4267d5af57d3373e84a04e61f100ac8abc9742e3c0a3590990f9da46",
+  "data/interim/scale-v1/gisborne-v2/product/product.csv": "e1bbab0ca3e7c7348725eaa24c232ffb2a538207ce7e611dd9e4b548cad0f8eb",
+  "data/interim/scale-v1/gisborne-v2/scale/sources.csv": "d92d7c1dab2c53fa0d4f46d87b15379bf7a7a87438a9b07f957a9c36c8a487aa",
+  "data/interim/scale-v1/gisborne-v2/export/us10006jbi.scale.bin": "b8cfc752cc6ae5f1e84f28808e5fd09595731e1ff73f0da8df7f046cc128bccc",
+  "data/interim/scale-v1/gisborne-v2/export/us10006jbi.product.bin": "77d525cb590a8ead95b848383e60a1ab0e33c09388011c92d57a216956691651"
+}
