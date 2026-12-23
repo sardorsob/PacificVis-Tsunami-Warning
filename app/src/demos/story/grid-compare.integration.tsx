@@ -62,8 +62,76 @@ describe("local comparison with partial availability", () => {
     const html = preview(eventId);
     expect(html).toMatch(/aria-pressed="true"[^>]*>Resolution<\/button>/);
     expect(html).not.toContain('disabled=""');
+    expect(html).not.toContain(">Starting cell</button>");
     expect(preview("usp0007jcu")).toBe("");
     expect(availableGridPair("usp0007jcu")).toBe(false);
+  });
+});
+
+describe("independent point-source scenarios", () => {
+  const sourceEventId = "usp000bnvq";
+
+  function preview(kinds: string[], snapshot = false) {
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", kinds.map(pair => ({ eventId: sourceEventId, pair })));
+    function OpenComparison() {
+      const c = useGridComparison(sourceEventId, 0, true);
+      const [stage, setStage] = useState(0);
+      if (stage === 0) {
+        c.open(45, entry);
+        setStage(1);
+      } else if (stage === 1 && snapshot) {
+        c.selectGrid("alternate");
+        setStage(2);
+      }
+      return c.active ? <GridCompare comparison={{ ...c, status: "ready" }} scenario onClose={() => {}}/> : null;
+    }
+    return renderToStaticMarkup(<OpenComparison/>);
+  }
+
+  it("opens Product in Difference and uses a snapshot independent of the previous frame", () => {
+    const html = preview(["product", "scale", "source"]);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Grid products<\/button>/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Difference<\/button>/);
+    expect(html).not.toContain('type="range"');
+    expect(preview(["product", "scale", "source"], true)).toContain('aria-valuetext="1 h 0 min"');
+  });
+
+  it("keeps a partial cohort usable and does not confuse the north start with a different grid", () => {
+    const productOnly = preview(["product"]);
+    expect(productOnly).toMatch(/disabled=""[^>]*>Resolution<\/button>/);
+    expect(productOnly).toMatch(/disabled=""[^>]*>Starting cell<\/button>/);
+
+    const html = preview(["source"], true);
+    expect(availableGridPair(sourceEventId)).toBe(true);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>North start<\/button>/);
+    expect(html).toContain("Reference start");
+    expect(html).toContain("Hypothetical point-source estimates");
+    expect(html).toContain("~3.7 km between cell centers");
+    expect(html).toContain("same elapsed zero");
+    expect(html).toContain("Not a corrected epicentre or a rupture model.");
+  });
+
+  it("retains source direction below a minute and gives shared-screen gaps a nonnumeric gray state", () => {
+    const source: GridPair = { ...pair, eventId: sourceEventId, pair: "source", width: 3, data: new DataView(new ArrayBuffer(42)) };
+    for (const [cell, direction] of [0x14, 0x18].entries()) {
+      const offset = cell * 14;
+      source.data.setUint32(offset, 4097, true);
+      source.data.setUint32(offset + 4, 4097, true);
+      source.data.setUint16(offset + 8, 1400, true);
+      source.data.setUint16(offset + 10, 1400, true);
+      source.data.setUint8(offset + 13, direction);
+    }
+    source.data.setUint8(40, 7);
+    const read = (x: number) => renderToStaticMarkup(<GridReadout pair="source" settled reading={samplePair(source, [x, -8490000])}/>);
+    expect(read(-17190000)).toContain("North start earlier by &lt;1 min");
+    expect(read(-17170000)).toContain("North start later by &lt;1 min");
+    expect(read(-17150000)).toContain("No estimates: Gap over 60 minutes in this pair or the ETOPO–GEBCO check.");
+    const key = renderToStaticMarkup(<GridDifferenceKey pair={source}/>);
+    expect(key).toContain("ETOPO2v2c 2′");
+    expect(key).toContain("reference vs north start");
+    expect(key).toContain("60 min in this pair or the ETOPO–GEBCO check");
+    for (const label of ["North start earlier", "North start later", "Same elapsed time"]) expect(key).toContain(label);
+    expect(key).not.toContain("0–&lt;5");
   });
 });
 
@@ -96,7 +164,7 @@ describe("Gisborne grid comparison session", () => {
     const noop = () => {};
     const comparison: ReturnType<typeof useGridComparison> = {
       active: true, kind: "scale", view: "difference", step: 45, status: "ready", pair, image: null, entry,
-      availablePairs: { scale: true, product: true },
+      availablePairs: { scale: true, product: true, source: false },
       open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop,
     };
     const html = renderToStaticMarkup(<>

@@ -220,14 +220,39 @@ async function open(entry: EventEntry) {
   return { manifest, geometry, basemap, layers, arrivals, state, issues, selected };
 }
 const stage = (entry: EventEntry, o: Awaited<ReturnType<typeof open>>, t = 30, view: "story" = "story", size = { w: 1440, h: 900 },
-  pinned: AnySelection | null = null) =>
+  pinned: AnySelection | null = null, overrides: Partial<StoryViewProps> = {}) =>
   renderToStaticMarkup(<StoryView manifest={o.manifest} geometry={o.geometry}
   geometryError={null} basemap={o.basemap} layers={o.layers} layersError={null} layersPending={null} onRetryLayers={noop}
   state={{ ...o.state, view, pinnedStationId: pinned?.station.station_id ?? o.state.pinnedStationId }} selected={o.selected}
   pinned={pinned} onOpenEvidence={noop} onRetryStation={noop} onRetryGeometry={noop} params={{ t, compare: pinned !== null, step: "explore", at: null, z: 1, from: null }}
   onNav={noop} restoreKey={0} evidenceOpen={false} issues={[]} onDismissIssues={noop} onState={noop} entry={entry} events={eventsIndex.events} onEvent={noop} onAllEvents={noop}
-  initialSize={size} arrivals={o.arrivals}/>);
+  initialSize={size} arrivals={o.arrivals} {...overrides}/>);
 const playOff = /<button[^>]*class="story-play"[^>]*disabled/;
+
+it("offers independent grids in Explore without waiting for either publisher’s playback", async () => {
+  const ih = byId("usp000bbpf"), noaa = tohokuEntry;
+  const [ihMap, noaaMap] = await Promise.all([open(ih), open(noaa)]);
+  vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [ih.event_id]);
+  vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
+    { eventId: ih.event_id, pair: "product" }, { eventId: noaa.event_id, pair: "source" },
+  ]);
+  const phone = { w: 320, h: 700 };
+  try {
+    const ihExplore = stage(ih, ihMap, 7.5, "story", phone);
+    expect(ihExplore).toContain("Loading the simulation");
+    expect(ihExplore).toContain(">Compare grids</button>");
+    expect(stage(ih, ihMap, 7.5, "story", phone, null, { simulationMode: false })).not.toContain(">Compare grids</button>");
+    vi.stubGlobal("__LOCAL_SIMULATION_IDS__", []);
+    expect(stage(ih, ihMap, 7.5, "story", phone)).toContain(">Compare grids</button>");
+
+    const noaaExplore = stage(noaa, noaaMap, 7.5, "story", phone, null, { layers: null, layersPending: "loading" });
+    expect(noaaExplore).toContain("NOAA/NCEI published contours");
+    expect(noaaExplore).toContain(">Compare grids</button>");
+    expect(stage(noaa, noaaMap, 7.5, "story", phone, null, {
+      params: { t: 7.5, compare: false, step: 1, at: null, z: 1, from: null },
+    })).not.toContain(">Compare grids</button>");
+  } finally { vi.unstubAllGlobals(); }
+});
 
 describe("every listed event opens", () => {
   it("opens all 49 index entries through the app's loading path, with nothing to repair, and draws each on the stage", async () => {

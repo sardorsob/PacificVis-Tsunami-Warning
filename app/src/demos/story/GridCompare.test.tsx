@@ -19,7 +19,7 @@ const controls = (patch: Partial<ReturnType<typeof useGridComparison>>) => {
   const noop = () => {};
   return renderToStaticMarkup(<GridCompare comparison={{
     active: true, kind: "scale", view: "reference", step: 44, status: "ready", pair: null, image: null, entry: null,
-    availablePairs: { scale: true, product: true },
+    availablePairs: { scale: true, product: true, source: false },
     open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop, ...patch,
   }} onClose={noop}/>);
 };

@@ -93,6 +93,7 @@ export function SimulationControls({ level, max, playing, status, reduced, onTog
         </div>
         <div className="story-clockbar__read"><b>{travel ? elapsed : `${progress}%`}</b><span>{travel ? "Since quake" : "Model progression"}</span>{children}</div>
       </>}
+    {status !== "ready" && children}
   </section>;
 }
 

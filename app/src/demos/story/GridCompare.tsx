@@ -6,10 +6,14 @@ import { centreOn, toMap, type View } from "./StoryMap";
 import "./gridCompare.css";
 
 const LAST_STEP = 180;
+const INDEPENDENT_STEP = 6; // 1 h on the diagnostic's own 10-minute scale.
 const NAMES = {
   scale: { label: "Resolution", alternate: "ETOPO 6′", source: "ETOPO2v2c · Native 2′ vs coarsened 6′" },
   product: { label: "Grid products", alternate: "GEBCO 6′", source: "ETOPO2v2c 2′ vs GEBCO 2025 6′" },
+  source: { label: "Starting cell", alternate: "North start", source: "ETOPO2v2c 2′ · Reference vs north start" },
 } as const;
+const LEGACY_PAIRS = ["scale", "product"] as const;
+const SCENARIO_PAIRS = ["product", "scale", "source"] as const;
 type SnapshotView = "reference" | "alternate";
 type GridView = SnapshotView | "difference";
 type PairRequest = { eventId: string; kind: PairKind };
@@ -73,12 +77,13 @@ function gridHref(pair: GridPair, view: GridView, step: number | null) {
   }
 }
 
-export function useGridComparison(eventId: string | null, restoreKey: number) {
+export function useGridComparison(eventId: string | null, restoreKey: number, scenario = false) {
   const [saved, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const availablePairs = {
     scale: eventId !== null && availableGridPair(eventId, "scale"),
     product: eventId !== null && availableGridPair(eventId, "product"),
+    source: scenario && eventId !== null && availableGridPair(eventId, "source"),
   };
   const { session, current } = currentGridSession(eventId, restoreKey, saved, loaded);
   const request = session?.request;
@@ -105,9 +110,12 @@ export function useGridComparison(eventId: string | null, restoreKey: number) {
   return {
     active: !!session, entry: session?.entry ?? null, pair, kind, view, step, image, availablePairs,
     status: current ? href ? "ready" as const : "error" as const : "loading" as const,
-    open: (step: number, entry: GridEntry) => {
-      const kind = availablePairs.scale ? "scale" : availablePairs.product ? "product" : null;
-      if (eventId && kind) setSession({ request: { eventId, kind }, restoreKey, view: "reference", step, entry });
+    open: (step: number | null, entry: GridEntry) => {
+      const kind = (scenario ? SCENARIO_PAIRS : LEGACY_PAIRS).find(kind => availablePairs[kind]);
+      const snapshot = scenario ? INDEPENDENT_STEP : step;
+      if (eventId && kind && snapshot !== null) setSession({
+        request: { eventId, kind }, restoreKey, view: scenario ? "difference" : "reference", step: snapshot, entry,
+      });
     },
     close: () => setSession(null),
     selectPair: (kind: PairKind) => setSession(s => s && s.request.eventId === eventId && availablePairs[kind]
@@ -118,32 +126,35 @@ export function useGridComparison(eventId: string | null, restoreKey: number) {
   };
 }
 
-type GridCompareProps = { comparison: ReturnType<typeof useGridComparison>; onClose: () => void; style?: CSSProperties };
+type GridCompareProps = { comparison: ReturnType<typeof useGridComparison>; onClose: () => void; style?: CSSProperties; scenario?: boolean };
 
-export function GridCompare({ comparison: c, onClose, style }: GridCompareProps) {
+export function GridCompare({ comparison: c, onClose, style, scenario = false }: GridCompareProps) {
   const selectedControl = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => { selectedControl.current?.focus({ preventScroll: true }); }, []);
   const elapsed = travelElapsed(c.step);
   return <section className="story-panel story-clockbar story-grid-compare" aria-label="Compare grid estimates" style={style}>
     <div className="story-grid-compare__choices">
       <div className="story-grid-compare__group" role="group" aria-label="Grid pair">
-        {(["scale", "product"] as const).map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
+        {(scenario ? SCENARIO_PAIRS : LEGACY_PAIRS).map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
           disabled={!c.availablePairs[kind]} ref={kind === c.kind ? selectedControl : undefined}
           onClick={() => c.selectPair(kind)}>{NAMES[kind].label}</button>)}
       </div>
       <div className="story-grid-compare__group story-grid-compare__grids" role="group" aria-label="Grid view">
-        <button type="button" aria-pressed={c.view === "reference"} onClick={() => c.selectGrid("reference")}>ETOPO 2′</button>
+        <button type="button" aria-pressed={c.view === "reference"} onClick={() => c.selectGrid("reference")}>{c.kind === "source" ? "Reference start" : "ETOPO 2′"}</button>
         <button type="button" aria-pressed={c.view === "alternate"} onClick={() => c.selectGrid("alternate")}>{NAMES[c.kind].alternate}</button>
         <button type="button" aria-pressed={c.view === "difference"} onClick={() => c.selectGrid("difference")}>Difference</button>
       </div>
       <button type="button" className="story-grid-compare__exit" onClick={onClose}>Exit grids</button>
     </div>
+    {scenario && <p className="story-grid-compare__scope">Hypothetical point-source estimates, not publisher maps or observations.
+      {c.kind === "source" && <> One ETOPO cell north of the catalog cell (~3.7 km between cell centers), same elapsed zero. Not a corrected epicentre or a rupture model.</>}
+    </p>}
     {c.status === "error" ? <p role="alert">Grid comparison unavailable. <button type="button" onClick={c.retry}>Retry</button></p>
       : c.status === "loading" ? <p role="status">Loading grid comparison…</p>
       : c.view !== "difference" && <div className="story-grid-compare__time">
-        <p><b>{elapsed}</b> <span>since quake</span></p>
+        <p><b>{elapsed}</b> <span>{scenario ? "· independent snapshot" : "since quake"}</span></p>
         <button type="button" aria-label="Back 10 minutes" disabled={c.step === 0} onClick={() => c.seek(c.step - 1)}>−10m</button>
-        <input type="range" min={0} max={LAST_STEP} step={1} value={c.step} aria-label="Snapshot time since earthquake"
+        <input type="range" min={0} max={LAST_STEP} step={1} value={c.step} aria-label={scenario ? "Independent snapshot elapsed time" : "Snapshot time since earthquake"}
           aria-valuetext={elapsed} onChange={e => c.seek(e.target.valueAsNumber)}/>
         <button type="button" aria-label="Forward 10 minutes" disabled={c.step === LAST_STEP} onClick={() => c.seek(c.step + 1)}>+10m</button>
       </div>}
@@ -159,7 +170,7 @@ export function GridSnapshotLegend({ kind, date }: { kind: PairKind; date: strin
       <li><span className="story-sim-key story-sim-key--held"/> No estimate shown</li>
     </ul>
     <p><b>Two estimates, not observations.</b></p>
-    <p className="story-small">Timing, not height. Nearshore, unsupported or beyond 30 h, and {kind === "scale"
+    <p className="story-small">Timing, not height. Nearshore, unsupported or beyond 30 h, and {kind !== "product"
       ? "gaps over 60 min in this pair or the ETOPO–GEBCO check" : "gaps over 1 h"} are hidden.</p>
     <p className="story-small">{NAMES[kind].source}<br/>{date} event · Local experiment</p>
   </div>;

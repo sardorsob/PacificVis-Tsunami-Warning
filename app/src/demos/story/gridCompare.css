@@ -1,4 +1,5 @@
 .story-grid-trigger { align-self: flex-end; margin-top: 4px; }
+.story-clockbar > .story-grid-trigger { grid-column: 1 / -1; justify-self: end; }
 .story-clockbar.story-grid-compare {
   --story-ramp: #55bdda;
   display: grid;
@@ -7,6 +8,7 @@
   padding: 8px 12px;
 }
 .story-grid-compare p { margin: 0; }
+.story-grid-compare__scope { color: var(--story-muted); font-size: .8125rem; line-height: 1.25; }
 .story-grid-compare__choices,
 .story-grid-compare__group {
   display: flex;

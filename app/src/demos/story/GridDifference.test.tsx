@@ -63,3 +63,23 @@ it("paints the fixed bands from flags, including rounded edges and withheld cell
   ]);
   expect(product).toEqual(scale);
 });
+
+it("paints source direction from native flags even when both displayed seconds tie", () => {
+  const data = new DataView(new ArrayBuffer(5 * CELL_STRIDE));
+  // Same, north earlier, north later, north later (another size band), withheld.
+  for (const [index, flags] of [0, 0x14, 0x18, 0x0a, 0].entries()) {
+    const offset = index * CELL_STRIDE;
+    if (index === 4) data.setUint8(offset + 12, 7);
+    else {
+      data.setUint32(offset, 700, true);
+      data.setUint32(offset + 4, index === 3 ? 1600 : 700, true);
+      data.setUint16(offset + 8, 100, true);
+      data.setUint16(offset + 10, 100, true);
+      data.setUint8(offset + 13, flags);
+    }
+  }
+  const pixels = differencePixels({ ...pair, pair: "source", width: 5, data });
+  expect([...pixels]).toEqual([
+    68, 66, 89, 255, 33, 178, 210, 255, 244, 161, 70, 255, 244, 161, 70, 255, 119, 126, 135, 255,
+  ]);
+});

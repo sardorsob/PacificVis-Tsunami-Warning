@@ -44,7 +44,8 @@ try {
   const pairPaths = id => ["scale", "product"].map(pair => `/__local-grid-pairs/${id}.${pair}.bin`);
   const selectEvent = async id => {
     await event.selectOption(id);
-    await page.waitForURL(url => url.searchParams.get("event") === id);
+    // Tōhoku is the canonical default and omits the event query parameter.
+    await page.waitForURL(url => (url.searchParams.get("event") ?? "official20110311054624120_30") === id);
     await event.waitFor();
     assert.equal(await event.inputValue(), id);
     assert.equal(await panel.count(), 0, `Grid comparison persisted onto ${id}.`);
@@ -91,7 +92,7 @@ try {
 
   await open.click();
   await snapshot.waitFor();
-  await selectEvent("us20003k7a");
+  await selectEvent("usp0007jcu");
   assert.equal(await open.count(), 0, "Grid comparison leaked onto an ineligible event.");
   await page.goBack();
   await open.waitFor();
@@ -155,6 +156,54 @@ try {
     }
     assert.deepEqual(gridRequests.slice(before), pairPaths(id), `${id} requested the wrong event or pairs.`);
     console.log(`${id}: both grid pairs loaded and read through lens A${fox ? "; station lenses restored on exit" : ""}.`);
+  }
+  const independent = page.getByRole("slider", { name: "Independent snapshot elapsed time" });
+  const mixed = new Set(["usp0009j4n", "usp000bbpf", "official20100227063411530_30"]);
+  const { events } = JSON.parse(readFileSync(new URL("../../artifacts/eda/story/grid-scenarios-v1/index.json", import.meta.url), "utf8"));
+  assert.equal(events.length, 32);
+  for (const { id } of events) {
+    const before = gridRequests.length;
+    await selectEvent(id);
+    await open.waitFor();
+    const published = page.getByRole("slider", { name: "Hours after the earthquake" });
+    const scrub = id === "official20110311054624120_30";
+    if (scrub) await published.fill("7.5");
+    const initial = await historyState();
+    await open.click();
+    await difference.getByText("Absolute difference (minutes)").waitFor();
+    const paused = await historyState();
+    assert.equal(paused[1], initial[1], "A pause must not push history");
+    if (scrub) assert.equal(new URL(paused[0]).searchParams.get("t"), "7.5");
+    assert.match(await panel.textContent(), /Hypothetical point-source/);
+    assert.equal(await button("Resolution").isDisabled(), mixed.has(id));
+    assert.equal(await page.locator(".story-contour").count(), 0);
+    if (!mixed.has(id)) {
+      await button("Resolution").click();
+      await difference.getByText(/coarsened ETOPO2v2c/).waitFor();
+      await readout.locator("p").first().waitFor();
+    }
+    await button("Starting cell").click();
+    await difference.getByText("North start earlier").waitFor();
+    await readout.locator("p").first().waitFor();
+    assert.equal(await independent.count(), 0);
+    await button("North start").click();
+    await independent.waitFor();
+    assert.equal(await independent.inputValue(), "6");
+    await button("Forward 10 minutes").click();
+    await button("Reference start").click();
+    assert.equal(await independent.inputValue(), "7");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement?.textContent === "Compare grids");
+    assert.equal(await panel.count(), 0);
+    assert.deepEqual(await historyState(), paused, `${id}: inspection changed history`);
+    if (scrub) {
+      await page.reload();
+      await published.waitFor();
+      assert.equal(await published.inputValue(), "7.5");
+    }
+    const expected = mixed.has(id) ? ["product", "source"] : ["product", "scale", "source"];
+    assert.deepEqual(gridRequests.slice(before), expected.map(kind => `/__local-grid-pairs/${id}.${kind}.bin`));
+    console.log(`${id}: independent comparisons and Escape passed.`);
   }
 } finally {
   await browser.close();
