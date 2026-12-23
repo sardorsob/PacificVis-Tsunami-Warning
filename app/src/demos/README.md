@@ -40,6 +40,14 @@ remains unavailable; no contour or image is used as a substitute for it.
   under lens A to read the two estimates, then **Exit grids** to return
   to the paused animation. The control requires at least one verified
   local pair. See [all eight comparisons and setup](../../../artifacts/eda/story/grid-sensitivity-v1/eight-events.md).
+- **Independent comparisons (32 additional events, local only).**
+  In Map, choose **Compare grids** to pause the original animation.
+  **Grid products** and **Resolution** show differences in minutes.
+  **Starting cell** shows whether starting one cell north gives an earlier
+  or later estimate. The snapshot clock is independent of NOAA contours
+  and IH-Tsusy percentages. Three events lack an all-water coarse source
+  block, so Resolution stays disabled. See the [results and reproduction
+  steps](../../../artifacts/eda/story/grid-scenarios-v1/report.md).
 - **Station reports (41 events without NOAA contours).** In Chiniak, choose
   Station reports if the simulation is showing, then seek to 4 h. Amber brackets
   mark the latest positioned reports, including ties. The panel shows the

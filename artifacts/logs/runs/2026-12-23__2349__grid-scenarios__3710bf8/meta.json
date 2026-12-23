@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-23__2349__grid-scenarios__3710bf8",
+  "git_sha": "3710bf8c92b52c5cdd3a0151213f63f02e48c0d6",
+  "selection": "32 hypothetical point sources only; three mixed scale holds; nine source holds; no release or station inference.",
+  "python": "Python 3.12.13"
+}

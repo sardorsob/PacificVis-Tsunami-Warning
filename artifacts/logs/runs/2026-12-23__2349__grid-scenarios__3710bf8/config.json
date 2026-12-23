@@ -1,0 +1,14 @@
+{
+  "event_ids": "usp0009j4n,usp000bbpf,usp000bnvq,usp000bnyr,official20030925195006360_27,usp000cd1n,usp000d9h1,usp000db93,usp000eg5g,usp000exfn,usp000f2ab,usp000fjta,usp000g3eq,usp000gsmz,usp000gtnc,usp000gv5p,usp000h1ys,official20100227063411530_30,usp000hr97,usp000hrw0,official20110311054624120_30,usp000j48h,usp000j9nm,usp000jqvm,usp000jr83,usc000f1s0,usc000phx5,usc000piqj,usb000sk6k,us20003k7a,us20007z80,us2000cmy3",
+  "base": "ETOPO2v2c 2 arcmin",
+  "source": "north one cell same ETOPO2v2c clock",
+  "scale": "spherical area weighted 3x3 all wet",
+  "product": "GEBCO 2025 6 arcmin",
+  "solver": "periodic spherical FMM",
+  "gravity_m_s2": 9.81,
+  "radius_m": 6371000,
+  "sign": "second minus base",
+  "max_hours": 30,
+  "max_gap_min": 60,
+  "pixel_m": 20000
+}

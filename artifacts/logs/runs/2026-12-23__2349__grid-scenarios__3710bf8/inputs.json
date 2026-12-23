@@ -1,0 +1,8 @@
+{
+  "app/demo-public/data/events.json": "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986",
+  "artifacts/eda/story/pacific-coverage-v1/models.csv": "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7",
+  "artifacts/eda/story/travel-time-v1/controls.csv": "e1a12a4f3a43255464f0cf0e92eadf964f4ef1270e264392e76711cb6124fe23",
+  "artifacts/eda/story/tsusy-validation-v1/admission.csv": "783bc196feb16c2e2fba6ab4e96c46579b30488c3ed2809a7f415c67120ea22c",
+  "ETOPO2v2c 2m": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+  "GEBCO 2025 6m": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2"
+}
