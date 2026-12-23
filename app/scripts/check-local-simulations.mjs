@@ -348,6 +348,28 @@ test("all eight local diagnostics advertise and serve only their own checked pai
   }
 });
 
+test("all 93 staged independent comparisons match their receipts; mixed sources have no scale route", async t => {
+  const { events } = JSON.parse(await readFile(join(app, "..", scenarioIndex), "utf8"));
+  assert.equal(events.length, 32);
+  const mixed = new Set(["official20100227063411530_30", "usp0009j4n", "usp000bbpf"]);
+  for (const { id, pairs } of events) {
+    assert.deepEqual(Object.keys(pairs).sort(), mixed.has(id) ? ["product", "source"] : ["product", "scale", "source"]);
+    for (const pair of Object.keys(pairs)) {
+      if (!await access(join(app, "..", gridDirectory, gridName(id, pair))).then(() => true, () => false))
+        return t.skip("the complete local scenario batch is not staged");
+    }
+  }
+  const base = await start(t);
+  for (const { id, pairs } of events) {
+    for (const [kind, receipt] of Object.entries(pairs)) {
+      const response = await fetch(new URL(gridUrl(id, kind), base));
+      assert.equal(response.status, 200, id + " " + kind);
+      assert.equal(digest(Buffer.from(await response.arrayBuffer())), receipt.sha256);
+    }
+    if (mixed.has(id)) assert.equal((await fetch(new URL(gridUrl(id, "scale"), base))).status, 404);
+  }
+});
+
 test("partial staging and changes to one Shingū index do not affect the other diagnostic", async t => {
   const first = "usp000d3ka";
   const second = "usp000d3mb";

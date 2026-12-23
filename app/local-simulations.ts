@@ -13,8 +13,8 @@ const travelDirectory = "../data/interim/travel-time-v1/ten-minute";
 const gridPrefix = "/__local-grid-pairs/";
 const gridIndexDirectory = "../artifacts/eda/story/grid-sensitivity-v1";
 const scenarioIndexDirectory = "../artifacts/eda/story/grid-scenarios-v1";
-// Disabled pending the independent science and receipt checks.
-const scenarioIndexPin = "";
+// Independently checked D-037 estimates, separate from both animation clocks.
+const scenarioIndexPin = "f049b3262a896367574da4620794d9e2a5d8a66f3daa1056ca5140fa753c486a";
 const gridDirectory = "../data/interim/scale-v1/approved";
 const pilotGridEvent = "us10006jbi";
 const gridByteLength = 1720 * 850 * 14;
@@ -122,7 +122,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function checkedScenarioEntries(root: string): Promise<GridEntry[]> {
-  if (!scenarioIndexPin) return [];
   const indexFile = join(root, scenarioIndexDirectory, "index.json");
   const bytes = await checkedGridFile(indexFile, scenarioIndexPin, 128 * 1024);
   if (!bytes) return [];
