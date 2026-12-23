@@ -79,7 +79,8 @@ export function readCell(pair: GridPair, index: number): CellReading {
     return { state: "withheld", reason: REASONS[2] };
   const { data } = pair, offset = index * CELL_STRIDE;
   const state = checkedState(data, offset);
-  if (state !== 0) return { state: "withheld", reason: REASONS[state] };
+  if (state !== 0) return { state: "withheld", reason: state === 7 && pair.pair === "scale"
+    ? "Gap over 60 minutes in this pair or the ETOPO–GEBCO check" : REASONS[state] };
   const flags = data.getUint8(offset + 13), direction = (flags >> 2) & 3;
   return {
     state: "valid", aSeconds: data.getUint32(offset, true), bSeconds: data.getUint32(offset + 4, true),

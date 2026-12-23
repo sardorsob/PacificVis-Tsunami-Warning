@@ -31,7 +31,8 @@ export function GridDifferenceKey({ pair }: { pair: GridPair }) {
       <span aria-hidden="true" style={{ backgroundColor: color }}/>{label}
     </li>)}</ul>
     <p><span className="story-grid-difference-key__held" aria-hidden="true" style={{ backgroundColor: WITHHELD }}/>
-      Gray: withheld (unsupported, beyond 30 h, or over 60 min apart). White: land.</p>
+      Gray: withheld (unsupported, beyond 30 h, or {pair.pair === "scale"
+        ? "gap over 60 min in this pair or the ETOPO–GEBCO check" : "over 60 min apart"}). White: land.</p>
     <p>Full travel times, independent of playback. Two estimates, not observations.</p>
   </section>;
 }

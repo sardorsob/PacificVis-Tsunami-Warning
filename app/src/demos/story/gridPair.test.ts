@@ -46,7 +46,12 @@ test.each([
 
 test("withheld cells and out-of-range indices never yield numeric fields", () => {
   const pair = sample(record(0, 0, 0, 0, 7, 0));
-  expect(readCell(pair, 0)).toEqual({ state: "withheld", reason: "More than 60 minutes apart" });
+  expect(readCell(pair, 0)).toEqual({
+    state: "withheld", reason: "Gap over 60 minutes in this pair or the ETOPO–GEBCO check",
+  });
+  expect(readCell({ ...pair, pair: "product" }, 0)).toEqual({
+    state: "withheld", reason: "More than 60 minutes apart",
+  });
   for (const index of [-1, 1, 0.5, NaN]) {
     expect(readCell(pair, index)).toEqual({ state: "withheld", reason: "Outside the grid" });
   }

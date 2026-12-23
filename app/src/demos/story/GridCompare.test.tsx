@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { GridCompare, snapshotPixels, type useGridComparison } from "./GridCompare";
+import { GridCompare, GridSnapshotLegend, snapshotPixels, type useGridComparison } from "./GridCompare";
 import type { GridPair } from "./gridPair";
 
 it("shows only the selected grid's cells that have reached the same ten-minute step", () => {
@@ -51,4 +51,12 @@ it("offers a static Difference view without snapshot time controls", () => {
   expect(difference).toContain('aria-pressed="true">Difference');
   expect(difference).not.toContain("Snapshot time since earthquake");
   expect(difference).toContain("Exit grids");
+});
+
+it("identifies both gap checks for the Resolution snapshot only", () => {
+  const scale = renderToStaticMarkup(<GridSnapshotLegend kind="scale" date="2016-09-01"/>);
+  const product = renderToStaticMarkup(<GridSnapshotLegend kind="product" date="2016-09-01"/>);
+  expect(scale).toContain("gaps over 60 min in this pair or the ETOPO–GEBCO check");
+  expect(product).toContain("gaps over 1 h are hidden");
+  expect(product).not.toContain("or the ETOPO–GEBCO check");
 });

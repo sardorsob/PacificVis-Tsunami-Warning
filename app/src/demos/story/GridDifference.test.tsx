@@ -20,6 +20,9 @@ it("names both calculated maps and explains the fixed, playback-independent minu
   }
   expect(scale).toContain("ETOPO2v2c 2′ and coarsened ETOPO2v2c 6′");
   expect(product).toContain("ETOPO2v2c 2′ and GEBCO 2025 6′");
+  expect(scale).toContain("gap over 60 min in this pair or the ETOPO–GEBCO check");
+  expect(product).toContain("over 60 min apart");
+  expect(product).not.toContain("or the ETOPO–GEBCO check");
 });
 
 it("paints the fixed bands from flags, including rounded edges and withheld cells", () => {

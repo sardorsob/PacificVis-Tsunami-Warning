@@ -152,7 +152,8 @@ export function GridSnapshotLegend({ kind, date }: { kind: PairKind; date: strin
       <li><span className="story-sim-key story-sim-key--held"/> No estimate shown</li>
     </ul>
     <p><b>Two estimates, not observations.</b></p>
-    <p className="story-small">Timing, not height. Nearshore, unsupported or beyond 30 h, and gaps over 1 h are hidden.</p>
+    <p className="story-small">Timing, not height. Nearshore, unsupported or beyond 30 h, and {kind === "scale"
+      ? "gaps over 60 min in this pair or the ETOPO–GEBCO check" : "gaps over 1 h"} are hidden.</p>
     <p className="story-small">{NAMES[kind].source}<br/>{date} event · Local experiment</p>
   </div>;
 }
