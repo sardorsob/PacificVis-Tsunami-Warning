@@ -21,8 +21,11 @@ import { StationTools } from "./StationTools";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
 import { availableSimulation, SimulationControls, SimulationLegend, SimulationSwitch, useSimulationPlayback } from "./Simulation";
 import { calculatedTravel } from "./SimulationField";
-import { GridCompare, GridSnapshotLegend, useGridComparison } from "./GridCompare";
+import { GridCompare, GridSnapshotLegend, pauseAtGridEntry, restoreGridView, useGridComparison } from "./GridCompare";
+import { GridDifferenceKey } from "./GridDifference";
+import { GridReadout } from "./GridReadout";
 import { availableGridPair } from "./gridPair";
+import { samplePair } from "./gridSample";
 import { escapePausesMap, waveStartDecision } from "./waveActivation";
 import "./style.css";
 
@@ -136,17 +139,7 @@ export function StoryView(props: StoryViewProps) {
   const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK, props.startPlayback !== undefined);
   const gridEligible = simulating && travel && !!geometry && availableGridPair(eventId);
   const grid = useGridComparison(gridEligible ? eventId : null, props.restoreKey);
-  const openGrid = () => {
-    const step = simulation.displayedLevel;
-    if (!gridEligible || simulation.status !== "ready" || step === null) return;
-    props.discardStart?.();
-    simulation.seek(step);
-    grid.open(step);
-  };
-  const closeGrid = () => {
-    grid.close();
-    afterCommit(() => root.current?.querySelector<HTMLButtonElement>(".story-grid-trigger")?.focus({ preventScroll: true }));
-  };
+  const [gridSettled, setGridSettled] = useState(true);
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
   const stepTarget = ({ lens }: StoryStep): Pt | null => "station" in lens ? stations.find(x => x.id === lens.station)?.xy ?? null
     : lens.point === "epicentre" ? epicentre : between ?? epicentre;
@@ -207,7 +200,7 @@ export function StoryView(props: StoryViewProps) {
   const changeSimulation = (active: boolean) => {
     if (active === simulating) return;
     if (active) { clock.stop(false); clock.cancelSeek(); setSaid(""); }
-    else { simulation.stop(); grid.close(); }
+    else { simulation.stop(); if (grid.active) closeGrid(false); }
     props.onSimulationMode?.(active);
   };
   const anim = useRef(0), userMoved = useRef(false), settleTimer = useRef(0), moving = useRef(false);
@@ -220,6 +213,29 @@ export function StoryView(props: StoryViewProps) {
   const cancelGlide = () => {
     if (pending.current?.settleAs) owedPush.current = true;
     moving.current = false; pending.current = null; if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(anim.current);
+  };
+  const stopCamera = () => { dropSettle(); cancelGlide(); discardPointers(); owedPush.current = false; clock.cancelSeek(); };
+  const showGridInspection = () => { root.current?.querySelector(".story-sheet")?.scrollTo(0, 0); };
+  const openGrid = () => {
+    if (!gridEligible) return;
+    const step = pauseAtGridEntry(simulation);
+    if (step === null) return;
+    stopCamera();
+    clock.stop(false);
+    props.discardStart?.();
+    setGridSettled(true);
+    showGridInspection();
+    grid.open(step, { view: viewRef.current, cx: L.cx, cy: L.cy, fitK, userMoved: userMoved.current, station: lensStation });
+  };
+  const discardGrid = () => { stopCamera(); grid.close(); };
+  const closeGrid = (returnFocus = true) => {
+    const entry = grid.entry;
+    discardGrid();
+    if (entry) {
+      userMoved.current = entry.userMoved;
+      land(restoreGridView(entry, { cx: L.cx, cy: L.cy, fitK }));
+    }
+    if (returnFocus) afterCommit(() => root.current?.querySelector<HTMLButtonElement>(".story-grid-trigger")?.focus({ preventScroll: true }));
   };
   /** Land on `v` now; viewRef is updated first so a settle in the same tick reads the landed view. */
   const land = (v: View, settleAs?: boolean) => { viewRef.current = v; setView(v); if (settleAs !== undefined) settle(settleAs); };
@@ -269,6 +285,7 @@ export function StoryView(props: StoryViewProps) {
 
   // Browser Back/Forward: the URL is already restored by DemoApp; move lens and clock to it without writing history.
   const restoreSeen = useRef(props.restoreKey);
+  const restoring = props.restoreKey !== restoreSeen.current;
   useEffect(() => {
     if (props.restoreKey === restoreSeen.current) return;
     restoreSeen.current = props.restoreKey; simulation.stop(); run(reduce(nav, { type: "popstate", nav }, ctx()));
@@ -283,18 +300,19 @@ export function StoryView(props: StoryViewProps) {
 
   const centre = toMap(view, L.cx, L.cy);
   const reach = (v: View) => CAPTURE_M * Math.min(1, fitK / v.k); // zoomed out, the capture never grows past 400 km
-  const lensStation = stations.length ? capture(centre, reach(view), stations) : null;
+  const lensStation = grid.entry ? grid.entry.station : stations.length ? capture(centre, reach(view), stations) : null;
   // The station under the lens drives the panels; while the map moves the URL is untouched, at rest it is corrected in place.
   // Only a lens move triggers this: after Back/Forward the URL changes first and the view follows a render later, so
   // reacting to selectedStationId would rewrite the restored entry with the old lens station.
   // A glide passing over stations is not a choice (it settles at its target), and dragging across B never re-picks B.
   useEffect(() => {
-    if (!lensStation || lensStation === state.selectedStationId || pending.current) return;
+    if (restoring || grid.active || !lensStation || lensStation === state.selectedStationId || pending.current) return;
     if (moving.current) { if (lensStation !== state.pinnedStationId) props.onNav({ nav: { ...live(), a: lensStation }, history: "none", effects: [] }); }
     else props.onNav({ nav: distinct({ ...live(), a: lensStation }, stationIds), history: "replace", effects: [] });
   }, [lensStation]);
   const settle = (explicit = false) => {
     dropSettle();
+    if (grid.active) { setGridSettled(true); return; }
     const v = viewRef.current, c = toMap(v, L.cx, L.cy);
     const station = stations.length ? capture(c, reach(v), stations) : null;
     setSaid(`${stations.find(s => s.id === station)?.name ?? "Open Pacific"} under the lens.`);
@@ -305,14 +323,19 @@ export function StoryView(props: StoryViewProps) {
   // Handlers bound once (wheel) and timers (settle) go through refs, so they always read the current layout and zoom.
   const settleRef = useRef(settle); settleRef.current = settle;
   const settleSoon = () => {
+    if (grid.active) { showGridInspection(); setGridSettled(false); }
     dropSettle(); settleTimer.current = window.setTimeout(() => { settleTimer.current = 0; settleRef.current(); }, SETTLE_MS);
   };
   /** Leave for another view from exactly what is on screen: land a glide, settle a pending move, then hand over the live moment. */
-  const handOver = () => { const g = pending.current; if (g) { cancelGlide(); land(g.target, g.settleAs); } if (settleTimer.current) settle(); };
+  const handOver = () => {
+    if (grid.active) { discardGrid(); return; }
+    const g = pending.current; if (g) { cancelGlide(); land(g.target, g.settleAs); } if (settleTimer.current) settle();
+  };
   const switchView = (view: DemoState["view"]) => { handOver(); props.onState({ view }, live()); };
   const switchEvent = (id: string) => { handOver(); props.onEvent(id, live()); };
   const events = <EventSelect events={props.events} value={props.entry.event_id} onEvent={switchEvent} onAll={() => { handOver(); props.onAllEvents(live()); }}/>;
   const focusStation = (id: string, explicit = false) => {
+    if (grid.active) return;
     const s = stations.find(x => x.id === id); if (s) glide(centreOn(viewRef.current, s.xy, L.cx, L.cy), explicit);
   };
   const cycle = (d: 1 | -1) => {
@@ -349,18 +372,21 @@ export function StoryView(props: StoryViewProps) {
   const cameraBusy = () => moving.current || pending.current !== null;
   const canSwap = !!bStation && nav.b === bStation.id && nav.a !== nav.b && stations.some(s => s.id === nav.a);
   const swapLenses = () => {
-    if (!canSwap || !bStation || navRef.current.b !== bStation.id || cameraBusy()) return;
+    if (grid.active || !canSwap || !bStation || navRef.current.b !== bStation.id || cameraBusy()) return;
     const v = viewRef.current, center = toMap(v, L.cx, L.cy);
     // The outgoing entry already includes the live seek and camera, even if their debounces have not fired.
     clock.cancelSeek();
     dispatch({ type: "swapLenses", center, target: bStation.xy, z: v.k / fitK });
     setSaid(`${bStation.name} is now primary.`);
   };
-  const startMoving = () => { const g = pending.current; cancelGlide(); clock.stop(); moving.current = true; return g; };
+  const startMoving = () => { const g = pending.current; cancelGlide(); if (!grid.active) clock.stop(); moving.current = true; return g; };
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
     const point = local(e);
     fingers.current.set(e.pointerId, point); e.currentTarget.setPointerCapture(e.pointerId);
-    if (fingers.current.size === 2) { startMoving(); drag.current = null; pinch.current = { from: pair(), v: viewRef.current }; }
+    if (fingers.current.size === 2) {
+      if (grid.active) { showGridInspection(); dropSettle(); setGridSettled(false); }
+      startMoving(); drag.current = null; pinch.current = { from: pair(), v: viewRef.current };
+    }
     else if (fingers.current.size === 1) {
       const tap = e.button === 0 ? lensAt(point) : null;
       // A lens press can become a normal drag or pinch, but a tap leaves the map and live clock alone.
@@ -375,6 +401,7 @@ export function StoryView(props: StoryViewProps) {
     const d = drag.current; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.moved && Math.hypot(dx, dy) > DRAG_SLOP) {
+      if (grid.active) { showGridInspection(); dropSettle(); setGridSettled(false); }
       if (d.tap) { startMoving(); d.v = viewRef.current; d.tap = null; }
       d.moved = true;
     }
@@ -394,10 +421,14 @@ export function StoryView(props: StoryViewProps) {
     }
     moving.current = false;
     if (!d?.moved) { if (d?.g) land(d.g.target, d.g.settleAs); return; }
-    userMoved.current = true; if (lensStation) focusStation(lensStation); else settle();
+    userMoved.current = true; if (lensStation && !grid.active) focusStation(lensStation); else settle();
   };
   /** Zoom 1 on the step's target, or in Explore on station A; Return to this step also restores the clock. */
-  const resetView = () => { userMoved.current = true; glide(viewFor({ ...navRef.current, at: null, z: 1, from: null }), false); };
+  const resetView = () => {
+    userMoved.current = true;
+    const target = viewFor({ ...navRef.current, at: null, z: 1, from: null });
+    if (grid.active) { land(target); settleSoon(); } else glide(target, false);
+  };
   const zoom = (factor: number) => { cancelGlide(); userMoved.current = true; setView(v => zoomAt(v, L.cx, L.cy, factor, kLimits)); settleSoon(); };
   const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
     const pan: Record<string, [number, number]> = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] };
@@ -447,8 +478,7 @@ export function StoryView(props: StoryViewProps) {
   // Browser Back/Forward: drop a pending settle or slider commit synchronously, before the restored state renders,
   // so neither writes the old screen over the restored entry.
   useEffect(() => {
-    const drop = () => { dropSettle(); cancelGlide(); owedPush.current = false; discardPointers(); clock.cancelSeek(); };
-    window.addEventListener("popstate", drop); return () => window.removeEventListener("popstate", drop);
+    window.addEventListener("popstate", stopCamera); return () => window.removeEventListener("popstate", stopCamera);
   }, []);
   // Leaving the story view (view switch, Back to a Paired entry) must not let a pending settle or glide write history.
   useEffect(() => () => { dropSettle(); cancelGlide(); }, []);
@@ -491,7 +521,7 @@ export function StoryView(props: StoryViewProps) {
     : { station: lensMeta, status: "loading", records: null, error: null } as AnySelection;
   const counts = useMemo(() => !ocean && aSel?.records ? hourlySamples(aSel.records, state.windowId, origin) : null,
     [ocean, aSel?.records, state.windowId, origin]);
-  const title = simulating ? {
+  const title = grid.active ? { name: "Lens A · grid inspection", sub: "Move the map to inspect a cell" } : simulating ? {
     name: atOrigin ? `${placeName(entry.label)} epicentre` : ocean ? "Open ocean" : lensMeta!.name,
     sub: atOrigin ? `${travel ? "Zoom lens" : "USGS location"} · M${magnitudeText(entry.magnitude)}` : ocean ? "Zoomed map view" : "Station location",
   } : atOrigin ? { name: `${placeName(entry.label)} epicentre`, sub: `USGS origin ${origin.slice(11, 19)} UTC · M${magnitudeText(entry.magnitude)}${listed ? " · the published clock starts here" : ""}` }
@@ -538,11 +568,17 @@ export function StoryView(props: StoryViewProps) {
     onProduct={productKey => props.onState({ productKey }, live())}/>;
   const replay = !simulating && !listed && reported && reported !== "rejected" ? reported : null;
   const pageTitle = replay ? "Reported times at stations" : undefined;
-  const simHead = <h1 className="story-title">{travel ? "Estimated travel time" : "Modeled tsunami spread"}</h1>;
-  const simLegend = grid.active ? <GridSnapshotLegend kind={grid.kind} date={origin.slice(0, 10)}/>
-    : <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>;
+  const simHead = grid.active ? <div className="story-grid-heading"><h1 className="story-title">Grid estimates</h1>
+    <span>Not observations</span></div>
+    : <h1 className="story-title">{travel ? "Estimated travel time" : "Modeled tsunami spread"}</h1>;
+  const gridPair = grid.status === "ready" ? grid.pair : null;
+  const gridReadout = gridPair && <GridReadout pair={grid.kind} settled={gridSettled}
+    reading={gridSettled ? samplePair(gridPair, centre) : null}/>;
+  const simLegend = !grid.active ? <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>
+    : gridPair && (grid.view === "difference" ? <GridDifferenceKey pair={gridPair}/>
+      : <GridSnapshotLegend kind={grid.kind} date={origin.slice(0, 10)}/>);
   const column = simulating ? wide && <aside className="story-column" aria-label="Map simulation">
-    {simHead}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{tour}
+    {simHead}{gridReadout}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{!grid.active && tour}
   </aside> : <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
     lead={wide ? lead ?? tour : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
     label="Map" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
@@ -553,10 +589,10 @@ export function StoryView(props: StoryViewProps) {
   const inlineEvents = !wide && !lead;
   const compare = (!inlineEvents || list.length > 1) && <section className="story-panel story-compare" style={panelWidth} aria-label="Views and comparison">
     {wide && <>{views}{simulationSwitch}</>}{!inlineEvents && events}
-    {list.length > 1 && <><button type="button" aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
+    {list.length > 1 && <><button type="button" disabled={grid.active} aria-pressed={params.compare} onClick={() => dispatch({ type: params.compare ? "compareOff" : "compareOn" })}>
       {params.compare ? "Remove lens B" : "Add lens B"}</button>
     <label className="story-compare__pick"><span className="story-tag story-tag--b">B</span><span className="story-sr">Pinned station B</span>
-      <select aria-label="Pinned reference B" value={params.compare ? state.pinnedStationId ?? "" : ""}
+      <select aria-label="Pinned reference B" disabled={grid.active} value={params.compare ? state.pinnedStationId ?? "" : ""}
         onChange={e => dispatch(e.target.value ? { type: "pin", id: e.target.value, compare: true } : { type: "unpin" })}>
         <option value="">{params.compare ? "Unpin B" : "Choose B…"}</option>
         {list.filter(s => s.station_id !== state.selectedStationId)
@@ -565,7 +601,7 @@ export function StoryView(props: StoryViewProps) {
     {b && <p className="story-small">{simulating ? "Lens B shows the same simulation at the pinned station."
       : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
-  const bar = grid.active ? <GridCompare comparison={grid} onClose={closeGrid} style={L.bar ?? undefined}/>
+  const bar = grid.active ? <GridCompare comparison={grid} onClose={() => closeGrid()} style={L.bar ?? undefined}/>
     : simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
     travel={travel} status={simulation.status} reduced={!motionOK} onToggle={() => toggleRef.current()}
     onSeek={level => { userPlayback(true); simulation.seek(level); }} onRetry={simulation.retry}>
@@ -582,12 +618,12 @@ export function StoryView(props: StoryViewProps) {
     windowId={state.windowId} productKey={state.productKey} onRetry={id => props.onRetryStation(id)} onOpenEvidence={props.onOpenEvidence}
     onSwap={canSwap ? swapLenses : undefined}
     styles={{ record: armBox(L.record), support: armBox(L.support, L.bArmBottom), read: L.read }}/>;
-  return <main className={`story story--${L.mode}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-replaying={replay && clock.playing ? "true" : undefined} data-ocean={ocean ? "1" : "0"}
+  return <main className={`story story--${L.mode}${grid.active ? " story--grids" : ""}${bStation ? " story--compare" : ""}${cine ? " story--cine" : ""}`} ref={root} data-replaying={replay && clock.playing ? "true" : undefined} data-ocean={ocean ? "1" : "0"}
     style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={(simulating ? travel ? "Calculated open-water travel times, not observations. " : "Map of modeled tsunami spread. " : `Pacific map${listed ? " of NOAA/NCEI published hourly travel-time contours" : ""} with ${stations.length ? `${stations.length} station` : "no station"} records. `)
-        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom; [ and ] change station;"
-        + (grid.active ? " Grid snapshot; use the time controls to change the snapshot." :
+        + "Drag or use arrow keys to move the map under the lens; pinch, + and − zoom."
+        + (grid.active ? " Grid inspection; lens A reads the selected pair at its centre." : " [ and ] change station;" +
           (motionOK ? " Space plays or pauses" : " Space steps through") + (simulating ? " the simulation." : " the clock."))}
       aria-describedby={bPlace ? "story-b-location" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
@@ -623,17 +659,18 @@ export function StoryView(props: StoryViewProps) {
         onFocusCapture={keepSheetFocusVisible}>
         <div className="story-sheet__top"><div className="story-sheet__head">{simulating ? simHead : <ColumnHead originUtc={origin} title={pageTitle}/>}</div>
           <button type="button" className="story-sheet__handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(x => !x)}>
-            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{simulationSwitch}{!lead && views}</div>
+            {sheetExpanded ? "Collapse panel" : "Expand panel"}</button>{!grid.active && <>{simulationSwitch}{!lead && views}</>}</div>
         {lead}
         {lead && views}
-        {inlineEvents && <>{bar}{events}</>}
+        {inlineEvents && <>{bar}{gridReadout}{grid.active && simLegend}{events}</>}
+        {grid.active && <>{views}{simulationSwitch}</>}
         {stations.length > 0 && !simulating && <div className="story-sheet__nav"><button type="button" onClick={() => cycle(-1)}>‹ Previous station</button>
           <button type="button" onClick={() => cycle(1)}>Next station ›</button></div>}
         {lead && bar}
-        {simulating && <>{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/></>}
+        {simulating && <>{!grid.active && simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/></>}
         {replay && <StationReplay display={replay} t={t}/>}
         {arms}
-        {compare}{tour}{column}
+        {compare}{!grid.active && tour}{column}
       </div>}
     {bPlace && <p className="story-sr" id="story-b-location">{bStation?.name}. {bNote}</p>}
     <p className="story-sr" aria-live="polite">{said}</p>

@@ -18,7 +18,7 @@ it("shows only the selected grid's cells that have reached the same ten-minute s
 const controls = (patch: Partial<ReturnType<typeof useGridComparison>>) => {
   const noop = () => {};
   return renderToStaticMarkup(<GridCompare comparison={{
-    active: true, kind: "scale", view: "reference", step: 44, status: "ready", pair: null, image: null,
+    active: true, kind: "scale", view: "reference", step: 44, status: "ready", pair: null, image: null, entry: null,
     open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop, ...patch,
   }} onClose={noop}/>);
 };
@@ -43,4 +43,12 @@ it("keeps the time stepper inside 0 to 30 hours and gives a way out when loading
   expect(failed).toContain("Retry");
   expect(failed).toContain("Exit grids");
   expect(failed).not.toContain('type="range"');
+});
+
+it("offers a static Difference view without snapshot time controls", () => {
+  expect(controls({})).toContain('aria-pressed="false">Difference');
+  const difference = controls({ view: "difference" });
+  expect(difference).toContain('aria-pressed="true">Difference');
+  expect(difference).not.toContain("Snapshot time since earthquake");
+  expect(difference).toContain("Exit grids");
 });

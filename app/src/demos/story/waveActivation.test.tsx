@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { reduce, type StoryNav } from "./nav";
 import { useSimulationPlayback } from "./Simulation";
+import { pauseAtGridEntry } from "./GridCompare";
 import { escapePausesMap, eventStartRequest, waveStartDecision } from "./waveActivation";
 
 const map = { exploring: true, motionOK: true, hidden: false, mapReady: true, mapFailed: false };
@@ -54,4 +55,15 @@ it("stages a direct model opening at zero and retains level 45 for an ordinary o
   }
   expect(renderToStaticMarkup(<Level activated/>)).toBe("<output>0</output>");
   expect(renderToStaticMarkup(<Level activated={false}/>)).toBe("<output>45</output>");
+});
+
+it("parks grid comparison at the last painted frame, not the next queued playback level", () => {
+  const playback = { level: 45, playing: true, status: "ready" as const, displayedLevel: 44,
+    seek(level: number) { this.level = level; this.playing = false; } };
+  expect(pauseAtGridEntry({ ...playback, status: "loading" })).toBeNull();
+  expect(playback.playing).toBe(true);
+  const entry = pauseAtGridEntry(playback);
+  expect(entry).toBe(44);
+  expect(playback.level).toBe(44);
+  expect(playback.playing).toBe(false);
 });
