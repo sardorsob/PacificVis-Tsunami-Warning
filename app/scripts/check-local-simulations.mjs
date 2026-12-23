@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -14,6 +14,11 @@ const manifest = "artifacts/eda/story/tsusy-validation-v1/pixels.csv";
 const travelManifest = "artifacts/eda/story/travel-time-v1/pixels.csv";
 const travelDir = "data/interim/travel-time-v1/ten-minute";
 const travelUrl = id => `/__local-simulations/${id}.png`;
+const gridEvent = "us10006jbi";
+const gridIndex = "artifacts/eda/story/grid-sensitivity-v1/index.json";
+const gridDirectory = "data/interim/scale-v1/approved";
+const gridName = (id, pair) => `${id}.${pair}.bin`;
+const gridUrl = (id, pair) => `/__local-grid-pairs/${gridName(id, pair)}`;
 
 async function start(t, root = app, host = "127.0.0.1") {
   const server = await createServer({ root, configFile: app + "vite.samples.config.ts",
@@ -194,4 +199,119 @@ test("travel estimates omit missing or changed files, and recheck both pins on e
   assert.equal((await fetch(new URL(travelUrl(id), base))).status, 404);
   const withoutValidManifest = await resolveConfig(options, "serve");
   assert.equal(withoutValidManifest.define?.__LOCAL_TRAVEL_IDS__, undefined);
+});
+
+test("unreviewed grid pairs fail closed on the local route and cannot become a browser allowlist", async t => {
+  const root = await fixture(t);
+  const index = join(root, gridIndex);
+  const name = gridName(gridEvent, "scale");
+  const file = join(root, gridDirectory, name);
+  const bytes = Buffer.alloc(20_468_000);
+  await mkdir(dirname(index), { recursive: true });
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, bytes);
+  await writeFile(index, JSON.stringify({
+    schema_version: 1, event: { id: gridEvent }, cohort: [gridEvent], width: 1720, height: 850,
+    record: { stride_bytes: 14, byte_order: "little-endian" },
+    pairs: { scale: { file: name, byte_length: bytes.length,
+      sha256: createHash("sha256").update(bytes).digest("hex") } },
+  }));
+  const appRoot = join(root, "app");
+  const config = await resolveConfig({ root: appRoot, configFile: app + "vite.samples.config.ts",
+    logLevel: "silent" }, "serve");
+  assert.equal(config.define?.__LOCAL_GRID_PAIRS__, undefined);
+  const base = await start(t, appRoot);
+  const response = await fetch(new URL(gridUrl(gridEvent, "scale"), base));
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("cross-origin-resource-policy"), "same-origin");
+  assert.equal((await fetch(new URL(`/@fs${file}`, base))).status, 403);
+});
+
+test("only the pinned Gisborne grid pairs are served; altered files and symlinks fail closed", async t => {
+  const sourceIndex = join(app, "..", gridIndex);
+  const index = await readFile(sourceIndex).catch(() => undefined);
+  if (!index) return t.skip("the reviewed grid index is not present");
+  const files = ["scale", "product"].map(pair => join(app, "..", gridDirectory, gridName(gridEvent, pair)));
+  if (!(await Promise.all(files.map(file => access(file).then(() => true, () => false)))).every(Boolean))
+    return t.skip("the reviewed local grid files are not staged");
+
+  const root = await fixture(t);
+  const indexFile = join(root, gridIndex);
+  const directory = join(root, gridDirectory);
+  await mkdir(dirname(indexFile), { recursive: true });
+  await mkdir(directory, { recursive: true });
+  await writeFile(indexFile, index);
+  for (const [i, pair] of ["scale", "product"].entries())
+    await copyFile(files[i], join(directory, gridName(gridEvent, pair)));
+
+  const options = { root: join(root, "app"), configFile: app + "vite.samples.config.ts", logLevel: "silent" };
+  const config = await resolveConfig(options, "serve");
+  const { pairs } = JSON.parse(index);
+  assert.deepEqual(JSON.parse(config.define.__LOCAL_GRID_PAIRS__), ["scale", "product"].map(pair => ({
+    eventId: gridEvent, pair, sha256: pairs[pair].sha256,
+  })));
+  for (const other of [
+    await resolveConfig({ ...options, server: { host: true } }, "serve"),
+    await resolveConfig(options, "build", "production", "production"),
+    await resolveConfig(options, "serve", "production", "production", true),
+    await resolveConfig({ ...options, configFile: app + "vite.config.ts" }, "serve"),
+  ]) {
+    assert.equal(other.define?.__LOCAL_GRID_PAIRS__, undefined);
+  }
+
+  const base = await start(t, options.root);
+  const selected = gridUrl(gridEvent, "scale");
+  const get = (url, options) => fetch(new URL(url, base), options);
+  for (const pair of ["scale", "product"]) {
+    const response = await get(gridUrl(gridEvent, pair));
+    assert.equal(response.status, 200, pair);
+    assert.equal(response.headers.get("content-type"), "application/octet-stream");
+    assert.equal(response.headers.get("content-length"), "20468000");
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("cross-origin-resource-policy"), "same-origin");
+    assert.equal(createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex"),
+      pairs[pair].sha256);
+  }
+  for (const [url, method] of [
+    [gridUrl("usp000d3ka", "scale"), "GET"], [gridUrl(gridEvent, "raw"), "GET"],
+    [selected + "?extra", "GET"], [selected, "HEAD"], [selected, "POST"],
+  ]) assert.equal((await get(url, { method })).status, 404, `${method} ${url}`);
+  for (const options of [
+    { path: selected, headers: { Host: "192.0.2.1" } },
+    { path: "/__local-grid-pairs/../" + gridName(gridEvent, "scale") },
+  ]) {
+    const status = await new Promise((resolve, reject) => {
+      request(new URL(base), options, response => {
+        response.resume();
+        resolve(response.statusCode);
+      }).on("error", reject).end();
+    });
+    assert.equal(status, 404);
+  }
+
+  const file = join(directory, gridName(gridEvent, "scale"));
+  assert.equal((await get(`/@fs${file}`)).status, 403);
+  await writeFile(indexFile, Buffer.concat([index, Buffer.from("\n")]));
+  assert.equal((await get(selected)).status, 404);
+  await writeFile(indexFile, index);
+
+  const bytes = await readFile(file);
+  bytes[0] ^= 1;
+  await writeFile(file, bytes);
+  assert.equal((await get(selected)).status, 404);
+  await copyFile(files[0], file);
+
+  const renamedFile = join(root, "checked.bin");
+  await rename(file, renamedFile);
+  await symlink(renamedFile, file);
+  assert.equal((await get(selected)).status, 404);
+  await rm(file);
+  await rename(renamedFile, file);
+
+  const renamedDirectory = join(root, "checked");
+  await rename(directory, renamedDirectory);
+  await symlink(renamedDirectory, directory, "dir");
+  assert.equal((await get(selected)).status, 404);
+  assert.equal((await resolveConfig(options, "serve")).define?.__LOCAL_GRID_PAIRS__, undefined);
 });
