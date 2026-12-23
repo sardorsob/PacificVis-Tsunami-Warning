@@ -1,0 +1,46 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it } from "vitest";
+import { GridCompare, snapshotPixels, type useGridComparison } from "./GridCompare";
+import type { GridPair } from "./gridPair";
+
+it("shows only the selected grid's cells that have reached the same ten-minute step", () => {
+  const data = new DataView(new ArrayBuffer(42));
+  data.setUint32(0, 600, true);
+  data.setUint32(4, 601, true);
+  data.setUint32(14, 601, true);
+  data.setUint32(18, 600, true);
+  data.setUint8(40, 4);
+  const pair: GridPair = { eventId: "us10006jbi", pair: "scale", width: 3, height: 1, data };
+  expect([...snapshotPixels(pair, "reference", 1)]).toEqual([182, 244, 255, 255, 0, 0, 0, 0, 161, 167, 174, 255]);
+  expect([...snapshotPixels(pair, "alternate", 1)]).toEqual([0, 0, 0, 0, 182, 244, 255, 255, 161, 167, 174, 255]);
+});
+
+const controls = (patch: Partial<ReturnType<typeof useGridComparison>>) => {
+  const noop = () => {};
+  return renderToStaticMarkup(<GridCompare comparison={{
+    active: true, kind: "scale", view: "reference", step: 44, status: "ready", pair: null, image: null,
+    open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop, ...patch,
+  }} onClose={noop}/>);
+};
+
+it("labels each grid and keeps one elapsed value when switching the grid", () => {
+  const reference = controls({});
+  const fine = controls({ view: "alternate" });
+  const product = controls({ view: "alternate", kind: "product" });
+  expect(reference).toContain('aria-pressed="true">ETOPO 2′');
+  expect(fine).toContain('aria-pressed="true">ETOPO 6′');
+  expect(product).toContain('aria-pressed="true">GEBCO 6′');
+  for (const html of [reference, fine, product]) {
+    expect(html).toContain('aria-valuetext="7 h 20 min"');
+    expect(html).not.toContain("Play travel estimates");
+  }
+});
+
+it("keeps the time stepper inside 0 to 30 hours and gives a way out when loading fails", () => {
+  expect(controls({ step: 0 })).toMatch(/aria-label="Back 10 minutes" disabled/);
+  expect(controls({ step: 180 })).toMatch(/aria-label="Forward 10 minutes" disabled/);
+  const failed = controls({ status: "error" });
+  expect(failed).toContain("Retry");
+  expect(failed).toContain("Exit grids");
+  expect(failed).not.toContain('type="range"');
+});
