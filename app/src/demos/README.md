@@ -34,6 +34,12 @@ remains unavailable; no contour or image is used as a substitute for it.
   blue mean both have. Gray means no estimate is shown. These are elapsed
   times, not observed arrivals, wave heights or a UTC station clock.
   See [calculation and limits](../../../artifacts/eda/story/travel-time-v1/report.md).
+  Choose **Compare grids** to pause at the current step. **Resolution**
+  groups cells from the same depth grid; **Grid products** compares ETOPO
+  and GEBCO. **Difference** shows the full travel-time gap. Move the map
+  under lens A to read the two estimates, then **Exit grids** to return
+  to the paused animation. The control requires at least one verified
+  local pair. See [all eight comparisons and setup](../../../artifacts/eda/story/grid-sensitivity-v1/eight-events.md).
 - **Station reports (41 events without NOAA contours).** In Chiniak, choose
   Station reports if the simulation is showing, then seek to 4 h. Amber brackets
   mark the latest positioned reports, including ties. The panel shows the
