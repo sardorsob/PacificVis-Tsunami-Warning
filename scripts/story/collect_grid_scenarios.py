@@ -5,10 +5,31 @@ import csv
 import json
 from pathlib import Path
 
+import numpy as np
+
+from analysis.story.bathymetry import FloatArray
 from scripts.story.benchmark_bathymetry import Row, write_table
 from scripts.story.export_grid_pairs import HEIGHT, RECORD, WIDTH
 from scripts.story.grid_scenarios import LOCAL_ROOT, SCALE_HOLDS, candidates
 from scripts.story.retain_travel import digest
+from scripts.story.travel_probes import probe_axes
+
+
+def matched_means(values: dict[str, FloatArray], area: FloatArray) -> Row:
+    """Measure all three contrasts on the same finite geographic strata."""
+    common = np.isfinite(values["etopo"])
+    for sample in values.values():
+        common &= np.isfinite(sample)
+    weights = area[common]
+    if not weights.size:
+        raise ValueError("No shared finite support")
+    out: Row = dict(common_count=weights.size, common_area_km2=float(weights.sum()))
+    base = values["etopo"][common]
+    for pair, key in (("product", "gebco"), ("scale", "scale"), ("source", "source")):
+        out[pair + "_min"] = float(
+            np.average(abs(values[key][common] - base), weights=weights) / 60
+        )
+    return out
 
 
 def check_file(path: Path, meta: dict[str, str], size: int | None = None) -> None:
@@ -23,7 +44,7 @@ def check_file(path: Path, meta: dict[str, str], size: int | None = None) -> Non
         raise ValueError(f"Receipt mismatch: {path.name}")
 
 
-def collect(run: Path) -> None:
+def collect(run: Path, summary: Path | None = None) -> None:
     """Bind catalog identities, field and payload hashes, and all three dispositions."""
     run = run.resolve()
     if not run.is_relative_to(LOCAL_ROOT):
@@ -31,6 +52,8 @@ def collect(run: Path) -> None:
     coverage: list[Row] = []
     events: list[dict[str, object]] = []
     fields: list[Row] = []
+    matched: list[Row] = []
+    lon, lat, area = probe_axes()
     size = WIDTH * HEIGHT * RECORD.itemsize
     for eid, case in sorted(candidates().items()):
         folder = run / eid
@@ -82,14 +105,27 @@ def collect(run: Path) -> None:
                 or pair["b_field"] != expected[kind]
                 or pair["byte_length"] != size
                 or sum(pair["state_counts"].values()) != WIDTH * HEIGHT
+                or any(
+                    int(row["display_" + name]) != count
+                    for name, count in pair["state_counts"].items()
+                )
                 or not 0 < int(row["display_valid"]) == pair["state_counts"]["valid"]
             ):
                 raise ValueError(f"Invalid pair: {eid}/{kind}")
             check_file(folder / f"{eid}.{kind}.bin", pair, size)
             pairs[kind] = {key: pair[key] for key in ("file", "byte_length", "sha256")}
         events.append(dict(id=eid, pairs=pairs))
+        probes: dict[str, FloatArray] = {}
         for key, field in sorted(index["fields"].items()):
             check_file(folder / f"{key}.npy", field)
+            if eid not in SCALE_HOLDS:
+                seconds: FloatArray = np.load(
+                    folder / f"{key}.npy", mmap_mode="r", allow_pickle=False
+                )
+                ny, nx = seconds.shape
+                y = ((lat + 90) * ny / 180).astype(int)
+                x = ((lon + 180) * nx / 360).astype(int)
+                probes[key] = seconds[np.ix_(y, x)].ravel()
             fields.append(
                 dict(
                     event_id=eid,
@@ -105,10 +141,15 @@ def collect(run: Path) -> None:
                     receipt_sha256=digest(path),
                 )
             )
-    summary = run / "summary"
+        if probes:
+            matched.append({"event_id": eid, **matched_means(probes, area)})
+    summary = summary or run / "summary"
+    if summary.resolve().parent != run or summary.is_symlink():
+        raise ValueError("Expected a fresh summary directly beneath the run")
     summary.mkdir()
     write_table(summary / "coverage.csv", coverage)
     write_table(summary / "fields.csv", fields)
+    write_table(summary / "matched.csv", matched)
     manifest = dict(
         schema_version=1, width=WIDTH, height=HEIGHT, stride_bytes=RECORD.itemsize, events=events
     )
@@ -119,4 +160,6 @@ def collect(run: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
-    collect(parser.parse_args().run)
+    parser.add_argument("--summary", type=Path, help="Fresh child directory (default: RUN/summary)")
+    args = parser.parse_args()
+    collect(args.run, args.summary)
