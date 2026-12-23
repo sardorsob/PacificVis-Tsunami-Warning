@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { open, readFile, realpath } from "node:fs/promises";
+import type { FileHandle } from "node:fs/promises";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
@@ -11,6 +12,9 @@ const travelPixelsPin = "bfd5350c3f5093f274982141fb4997fbf40af42a49b0332475470b9
 const travelDirectory = "../data/interim/travel-time-v1/ten-minute";
 const gridPrefix = "/__local-grid-pairs/";
 const gridIndexDirectory = "../artifacts/eda/story/grid-sensitivity-v1";
+const scenarioIndexDirectory = "../artifacts/eda/story/grid-scenarios-v1";
+// Disabled pending the independent science and receipt checks.
+const scenarioIndexPin = "";
 const gridDirectory = "../data/interim/scale-v1/approved";
 const pilotGridEvent = "us10006jbi";
 const gridByteLength = 1720 * 850 * 14;
@@ -26,7 +30,7 @@ const gridIndexPins = new Map([
   ["usc000f40j", "c9147a6f332ad8f2e3830c3700c7f3a55c4f5c22f433e6b671e8d5ae5d196484"],
 ]);
 
-type GridEntry = { eventId: string; pair: "scale" | "product"; sha256: string };
+type GridEntry = { eventId: string; pair: "scale" | "product" | "source"; sha256: string };
 
 function sha256(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -66,7 +70,8 @@ async function checkedSimulation(root: string, event: string) {
   if (travelPin) return checkedPng(root, travelDirectory, event, travelPin);
 }
 
-async function checkedGridFile(path: string, pin: string, maxBytes: number, exact = false) {
+async function withGridFile<T>(path: string, maxBytes: number, exact: boolean,
+    check: (file: FileHandle, size: number) => Promise<T | undefined>) {
   try {
     // Non-canonical paths include symlinks in either the filename or its ancestors.
     if (await realpath(path) !== path) return;
@@ -75,8 +80,7 @@ async function checkedGridFile(path: string, pin: string, maxBytes: number, exac
       const stat = await file.stat();
       const { size } = stat;
       if (!stat.isFile() || size > maxBytes || (exact && size !== maxBytes)) return;
-      const bytes = await file.readFile();
-      if (bytes.length === size && sha256(bytes) === pin) return bytes;
+      return await check(file, size);
     } finally {
       await file.close();
     }
@@ -85,7 +89,14 @@ async function checkedGridFile(path: string, pin: string, maxBytes: number, exac
   }
 }
 
-async function checkedGridEntries(root: string, eventId: string): Promise<GridEntry[]> {
+function checkedGridFile(path: string, pin: string, maxBytes: number, exact = false) {
+  return withGridFile(path, maxBytes, exact, async (file, size) => {
+    const bytes = await file.readFile();
+    if (bytes.length === size && sha256(bytes) === pin) return bytes;
+  });
+}
+
+async function checkedLegacyEntries(root: string, eventId: string): Promise<GridEntry[]> {
   const pin = gridIndexPins.get(eventId);
   if (!pin) return [];
   const indexFile = join(root, gridIndexDirectory, eventId === pilotGridEvent ? "" : eventId, "index.json");
@@ -106,9 +117,55 @@ async function checkedGridEntries(root: string, eventId: string): Promise<GridEn
   return entries;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+async function checkedScenarioEntries(root: string): Promise<GridEntry[]> {
+  if (!scenarioIndexPin) return [];
+  const indexFile = join(root, scenarioIndexDirectory, "index.json");
+  const bytes = await checkedGridFile(indexFile, scenarioIndexPin, 128 * 1024);
+  if (!bytes) return [];
+  const index: unknown = JSON.parse(bytes.toString("utf8"));
+  if (!isRecord(index) || index.schema_version !== 1 || index.width !== 1720 || index.height !== 850
+      || index.stride_bytes !== 14 || !Array.isArray(index.events)) return [];
+  const ids = new Set<string>();
+  const entries: GridEntry[] = [];
+  for (const event of index.events) {
+    if (!isRecord(event) || typeof event.id !== "string" || !/^[a-z0-9_]+$/.test(event.id)
+        || gridIndexPins.has(event.id) || ids.has(event.id) || !isRecord(event.pairs)
+        || !Object.hasOwn(event.pairs, "product")) return [];
+    const { id, pairs } = event;
+    ids.add(id);
+    for (const [pair, meta] of Object.entries(pairs)) {
+      if ((pair !== "scale" && pair !== "product" && pair !== "source") || !isRecord(meta)
+          || meta.file !== `${id}.${pair}.bin` || meta.byte_length !== gridByteLength
+          || typeof meta.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(meta.sha256)) return [];
+      entries.push({ eventId: id, pair, sha256: meta.sha256 });
+    }
+  }
+  return entries;
+}
+
+function gridPairPath(root: string, entry: GridEntry) {
+  return join(root, gridDirectory, `${entry.eventId}.${entry.pair}.bin`);
+}
+
 function checkedGridPair(root: string, entry: GridEntry) {
-  return checkedGridFile(join(root, gridDirectory, `${entry.eventId}.${entry.pair}.bin`),
-    entry.sha256, gridByteLength, true);
+  return checkedGridFile(gridPairPath(root, entry), entry.sha256, gridByteLength, true);
+}
+
+function isStagedGridPair(root: string, entry: GridEntry, chunk: Buffer) {
+  return withGridFile(gridPairPath(root, entry), gridByteLength, true, async (file, size) => {
+    const hash = createHash("sha256");
+    for (let offset = 0; offset < size;) {
+      const { bytesRead } = await file.read(chunk, 0, Math.min(chunk.length, size - offset), offset);
+      if (!bytesRead) return false;
+      hash.update(chunk.subarray(0, bytesRead));
+      offset += bytesRead;
+    }
+    return (await file.stat()).size === size && hash.digest("hex") === entry.sha256;
+  });
 }
 
 export function localSimulations(): Plugin {
@@ -128,10 +185,14 @@ export function localSimulations(): Plugin {
         if (ids.length) define.__LOCAL_TRAVEL_IDS__ = JSON.stringify(ids);
       }
       const gridEntries: GridEntry[] = [];
+      const candidates: GridEntry[] = [];
       for (const eventId of gridIndexPins.keys()) {
-        for (const entry of await checkedGridEntries(appRoot, eventId).catch(() => [])) {
-          if (await checkedGridPair(appRoot, entry)) gridEntries.push(entry);
-        }
+        candidates.push(...await checkedLegacyEntries(appRoot, eventId).catch(() => []));
+      }
+      candidates.push(...await checkedScenarioEntries(appRoot).catch(() => []));
+      const chunk = Buffer.allocUnsafe(256 * 1024);
+      for (const entry of candidates) {
+        if (await isStagedGridPair(appRoot, entry, chunk)) gridEntries.push(entry);
       }
       if (gridEntries.length) define.__LOCAL_GRID_PAIRS__ = JSON.stringify(gridEntries);
       return { define };
@@ -150,11 +211,12 @@ export function localSimulations(): Plugin {
             && loopback.includes(req.socket.remoteAddress ?? "")) {
           let bytes: Buffer | undefined;
           if (grid) {
-            const match = /^([a-z0-9_]+)\.(scale|product)\.bin$/.exec(url.slice(gridPrefix.length));
+            const match = /^([a-z0-9_]+)\.(scale|product|source)\.bin$/.exec(url.slice(gridPrefix.length));
             if (match) {
               const [, eventId, pair] = match;
-              const entries = await checkedGridEntries(config.root, eventId).catch(() => []);
-              const entry = entries.find(entry => entry.pair === pair);
+              const entries = await (gridIndexPins.has(eventId)
+                ? checkedLegacyEntries(config.root, eventId) : checkedScenarioEntries(config.root)).catch(() => []);
+              const entry = entries.find(entry => entry.eventId === eventId && entry.pair === pair);
               if (entry) bytes = await checkedGridPair(config.root, entry);
             }
           } else {

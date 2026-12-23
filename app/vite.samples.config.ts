@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { devFiles } from "./dev-files";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -40,11 +41,7 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     open: "/samples.html?sample=paired-atlas",
-    fs: {
-      // Keep Vite's defaults and prevent its generic file middleware from bypassing the local route.
-      deny: [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml",
-        "**/.git/**", "**/data/{raw,interim,processed}/**"],
-    },
+    fs: devFiles,
   },
   build: {
     outDir: "dist/samples",
