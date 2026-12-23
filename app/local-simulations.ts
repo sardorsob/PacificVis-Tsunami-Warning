@@ -10,12 +10,21 @@ const pixelsPin = "7fd96d137463ed7d1a4fe4e9be393ac7648b9e9a4c97a99ea2c7c4756bd7c
 const travelPixelsPin = "bfd5350c3f5093f274982141fb4997fbf40af42a49b0332475470b95923906fb";
 const travelDirectory = "../data/interim/travel-time-v1/ten-minute";
 const gridPrefix = "/__local-grid-pairs/";
-const gridIndexPath = "../artifacts/eda/story/grid-sensitivity-v1/index.json";
+const gridIndexDirectory = "../artifacts/eda/story/grid-sensitivity-v1";
 const gridDirectory = "../data/interim/scale-v1/approved";
-const gridEvent = "us10006jbi";
+const pilotGridEvent = "us10006jbi";
 const gridByteLength = 1720 * 850 * 14;
-// Set only to an independently reviewed UL04 index digest.
-const gridIndexPin = "6d89e0eb3690ef4700fe3714fe64ef83b87ae552ad86d15f351b252806a2458e";
+// Each event's index is independently reviewed; missing indices stay unavailable.
+const gridIndexPins = new Map([
+  [pilotGridEvent, "6d89e0eb3690ef4700fe3714fe64ef83b87ae552ad86d15f351b252806a2458e"],
+  ["usp0008mdk", "9d4c84d9c49f123340b390db39213ef92a0696318269b48980ad34a9297fafec"],
+  ["usp000d3ka", "4c13ade4c2866a3473509a126421c6bf018fb3533de82721300d4594c2dd7476"],
+  ["usp000d3mb", "40a98638341a5ef45a694ca228a706004e2662cccaa12e6bc5c8efc919fdcc00"],
+  ["usp000dt25", "1ac182801964c0b3b6fc93cad48858f212202f06b9b8f66af311350901d2b344"],
+  ["usp000j3mq", "ca4ce0e1ca9dc0a87765d3ebae359ca10a6c10e67557094bca8fd6f88d1b2054"],
+  ["usp000jeag", "f47c72c14f1495d9e2e76f39eae5e734b7d9f0715c0f3ff38ce2326948c2afab"],
+  ["usc000f40j", "c9147a6f332ad8f2e3830c3700c7f3a55c4f5c22f433e6b671e8d5ae5d196484"],
+]);
 
 type GridEntry = { eventId: string; pair: "scale" | "product"; sha256: string };
 
@@ -76,20 +85,23 @@ async function checkedGridFile(path: string, pin: string, maxBytes: number, exac
   }
 }
 
-async function checkedGridEntries(root: string): Promise<GridEntry[]> {
-  const bytes = await checkedGridFile(join(root, gridIndexPath), gridIndexPin, 128 * 1024);
+async function checkedGridEntries(root: string, eventId: string): Promise<GridEntry[]> {
+  const pin = gridIndexPins.get(eventId);
+  if (!pin) return [];
+  const indexFile = join(root, gridIndexDirectory, eventId === pilotGridEvent ? "" : eventId, "index.json");
+  const bytes = await checkedGridFile(indexFile, pin, 128 * 1024);
   if (!bytes) return [];
   const index = JSON.parse(bytes.toString("utf8"));
-  if (index?.schema_version !== 1 || index.event?.id !== gridEvent
-      || !Array.isArray(index.cohort) || !index.cohort.includes(gridEvent)
+  if (index?.schema_version !== 1 || index.event?.id !== eventId
+      || !Array.isArray(index.cohort) || !index.cohort.includes(eventId)
       || index.width !== 1720 || index.height !== 850
       || index.record?.stride_bytes !== 14 || index.record?.byte_order !== "little-endian") return [];
   const entries: GridEntry[] = [];
   for (const pair of ["scale", "product"] as const) {
     const meta = index.pairs?.[pair];
-    if (meta?.file === `${gridEvent}.${pair}.bin` && meta.byte_length === gridByteLength
+    if (meta?.file === `${eventId}.${pair}.bin` && meta.byte_length === gridByteLength
         && typeof meta.sha256 === "string" && /^[a-f0-9]{64}$/.test(meta.sha256))
-      entries.push({ eventId: gridEvent, pair, sha256: meta.sha256 });
+      entries.push({ eventId, pair, sha256: meta.sha256 });
   }
   return entries;
 }
@@ -116,8 +128,10 @@ export function localSimulations(): Plugin {
         if (ids.length) define.__LOCAL_TRAVEL_IDS__ = JSON.stringify(ids);
       }
       const gridEntries: GridEntry[] = [];
-      for (const entry of await checkedGridEntries(appRoot).catch(() => [])) {
-        if (await checkedGridPair(appRoot, entry)) gridEntries.push(entry);
+      for (const eventId of gridIndexPins.keys()) {
+        for (const entry of await checkedGridEntries(appRoot, eventId).catch(() => [])) {
+          if (await checkedGridPair(appRoot, entry)) gridEntries.push(entry);
+        }
       }
       if (gridEntries.length) define.__LOCAL_GRID_PAIRS__ = JSON.stringify(gridEntries);
       return { define };
@@ -137,9 +151,10 @@ export function localSimulations(): Plugin {
           let bytes: Buffer | undefined;
           if (grid) {
             const match = /^([a-z0-9_]+)\.(scale|product)\.bin$/.exec(url.slice(gridPrefix.length));
-            if (match?.[1] === gridEvent) {
-              const entries = await checkedGridEntries(config.root).catch(() => []);
-              const entry = entries.find(entry => entry.pair === match[2]);
+            if (match) {
+              const [, eventId, pair] = match;
+              const entries = await checkedGridEntries(config.root, eventId).catch(() => []);
+              const entry = entries.find(entry => entry.pair === pair);
               if (entry) bytes = await checkedGridPair(config.root, entry);
             }
           } else {

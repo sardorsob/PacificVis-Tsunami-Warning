@@ -17,6 +17,9 @@ const travelUrl = id => `/__local-simulations/${id}.png`;
 const gridEvent = "us10006jbi";
 const gridIndex = "artifacts/eda/story/grid-sensitivity-v1/index.json";
 const gridDirectory = "data/interim/scale-v1/approved";
+const extraGridIds = ["usp0008mdk", "usp000d3ka", "usp000d3mb", "usp000dt25",
+  "usp000j3mq", "usp000jeag", "usc000f40j"];
+const gridIndexFor = id => id === gridEvent ? gridIndex : join(dirname(gridIndex), id, "index.json");
 const gridName = (id, pair) => `${id}.${pair}.bin`;
 const gridUrl = (id, pair) => `/__local-grid-pairs/${gridName(id, pair)}`;
 
@@ -228,7 +231,7 @@ test("unreviewed grid pairs fail closed on the local route and cannot become a b
   assert.equal((await fetch(new URL(`/@fs${file}`, base))).status, 403);
 });
 
-test("only the pinned Gisborne grid pairs are served; altered files and symlinks fail closed", async t => {
+test("pinned Gisborne grid pairs are served; altered files and symlinks fail closed", async t => {
   const sourceIndex = join(app, "..", gridIndex);
   const index = await readFile(sourceIndex).catch(() => undefined);
   if (!index) return t.skip("the reviewed grid index is not present");
@@ -274,7 +277,7 @@ test("only the pinned Gisborne grid pairs are served; altered files and symlinks
       pairs[pair].sha256);
   }
   for (const [url, method] of [
-    [gridUrl("usp000d3ka", "scale"), "GET"], [gridUrl(gridEvent, "raw"), "GET"],
+    [gridUrl("unknown", "scale"), "GET"], [gridUrl(gridEvent, "raw"), "GET"],
     [selected + "?extra", "GET"], [selected, "HEAD"], [selected, "POST"],
   ]) assert.equal((await get(url, { method })).status, 404, `${method} ${url}`);
   for (const options of [
@@ -314,4 +317,80 @@ test("only the pinned Gisborne grid pairs are served; altered files and symlinks
   await symlink(renamedDirectory, directory, "dir");
   assert.equal((await get(selected)).status, 404);
   assert.equal((await resolveConfig(options, "serve")).define?.__LOCAL_GRID_PAIRS__, undefined);
+});
+
+test("all eight local diagnostics advertise and serve only their own checked pairs", async t => {
+  const ownPairs = [];
+  for (const id of [gridEvent, ...extraGridIds]) {
+    const index = await readFile(join(app, "..", gridIndexFor(id)), "utf8").catch(() => undefined);
+    if (!index) return t.skip("the complete reviewed grid index set is not present");
+    const { event, pairs } = JSON.parse(index);
+    assert.equal(event.id, id);
+    for (const pair of ["scale", "product"]) {
+      if (!await access(join(app, "..", gridDirectory, gridName(id, pair))).then(() => true, () => false))
+        return t.skip("the complete reviewed local grid file set is not staged");
+      assert.equal(pairs[pair].file, gridName(id, pair));
+      ownPairs.push({ eventId: id, pair, sha256: pairs[pair].sha256 });
+    }
+  }
+  const config = await resolveConfig({ root: app, configFile: app + "vite.samples.config.ts",
+    logLevel: "silent" }, "serve");
+  assert.deepEqual(JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]"), ownPairs);
+  const base = await start(t);
+  for (const { eventId, pair, sha256 } of ownPairs) {
+    const response = await fetch(new URL(gridUrl(eventId, pair), base));
+    assert.equal(response.status, 200, `${eventId} ${pair}`);
+    assert.equal(createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex"), sha256);
+  }
+});
+
+test("partial staging and changes to one Shingū index do not affect the other diagnostic", async t => {
+  const first = "usp000d3ka";
+  const second = "usp000d3mb";
+  const pairs = [[first, "scale"], [second, "product"]];
+  const gridFileFor = (id, pair) => join(gridDirectory, gridName(id, pair));
+  const paths = [...[first, second].map(gridIndexFor), ...pairs.map(([id, pair]) => gridFileFor(id, pair))];
+  const wrongEventBytes = gridFileFor(second, "scale");
+  const fromRepo = path => join(app, "..", path);
+  if (!(await Promise.all([...paths, wrongEventBytes].map(path =>
+    access(fromRepo(path)).then(() => true, () => false)))).every(Boolean))
+    return t.skip("the reviewed Shingū indices and local files are not staged");
+
+  const root = await fixture(t);
+  for (const path of paths) {
+    const destination = join(root, path);
+    await mkdir(dirname(destination), { recursive: true });
+    await copyFile(fromRepo(path), destination);
+  }
+  const options = { root: join(root, "app"), configFile: app + "vite.samples.config.ts", logLevel: "silent" };
+  const config = await resolveConfig(options, "serve");
+  const advertised = JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]");
+  assert.deepEqual(advertised.map(({ eventId, pair }) => [eventId, pair]), pairs);
+
+  const base = await start(t, options.root);
+  const get = (id, pair) => fetch(new URL(gridUrl(id, pair), base));
+  for (const [i, [id, pair]] of pairs.entries()) {
+    const missing = pair === "scale" ? "product" : "scale";
+    assert.equal((await get(id, missing)).status, 404, `${id} ${missing} was not staged`);
+    const response = await get(id, pair);
+    assert.equal(response.status, 200, `${id} ${pair}`);
+    assert.equal(createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex"),
+      advertised[i].sha256);
+  }
+  assert.equal((await get(gridEvent, "scale")).status, 404, "pilot not staged");
+  assert.equal((await get("usp0007jcu", "scale")).status, 404, "unrelated simulation event");
+  assert.equal((await fetch(new URL(gridUrl(first, "scale") + "?extra", base))).status, 404);
+
+  // A reviewed index is not interchangeable with another event's reviewed index.
+  const firstIndex = join(root, gridIndexFor(first));
+  const secondIndex = join(root, gridIndexFor(second));
+  await copyFile(secondIndex, firstIndex);
+  assert.equal((await get(first, "scale")).status, 404);
+  assert.equal((await get(second, "product")).status, 200, "checked independently of the first index");
+  const changed = await resolveConfig(options, "serve");
+  assert.deepEqual(JSON.parse(changed.define.__LOCAL_GRID_PAIRS__), [advertised[1]]);
+
+  await copyFile(fromRepo(gridIndexFor(first)), firstIndex);
+  await copyFile(fromRepo(wrongEventBytes), join(root, gridFileFor(first, "scale")));
+  assert.equal((await get(first, "scale")).status, 404, "another event's checked bytes are not accepted");
 });
