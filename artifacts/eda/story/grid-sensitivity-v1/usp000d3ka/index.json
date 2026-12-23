@@ -1,0 +1,150 @@
+{
+  "cohort": [
+    "us10006jbi",
+    "usc000f40j",
+    "usp0008mdk",
+    "usp000d3ka",
+    "usp000d3mb",
+    "usp000dt25",
+    "usp000j3mq",
+    "usp000jeag"
+  ],
+  "coverage": {
+    "file": "coverage.csv",
+    "geographic_probes": "1-degree strata; center offset +0.55 deg; spherical km²",
+    "sha256": "84d5b53ae5cb60e7d8260a51e71b670115e3a42e479a262f4f556586276b6e4a"
+  },
+  "d034": {
+    "both_by_30h": 761198,
+    "common": 897316,
+    "open_water": 885397,
+    "projected": 1275628,
+    "receipt_sha256": "bfd5350c3f5093f274982141fb4997fbf40af42a49b0332475470b95923906fb",
+    "shown_120m": 884139,
+    "shown_30m": 870233,
+    "shown_60m": 877696
+  },
+  "event": {
+    "id": "usp000d3ka",
+    "latitude": 33.07,
+    "longitude": 136.618,
+    "origin_utc": "2004-09-05T10:07:07.820Z"
+  },
+  "field_receipts_sha256": "c00abed968f799a689e366937a6157659bf7419e2c5faca970a7f76e4346dc8a",
+  "height": 850,
+  "limits": {
+    "maximum_spread_seconds": 3600,
+    "selected_horizon_seconds": 108000
+  },
+  "pairs": {
+    "product": {
+      "a_field": {
+        "axes_sha256": "4034af3d7c5e42066104d0945aa9ffa3614aa80fc3ec8f54e85e4385ea7de1a2",
+        "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+        "name": "ETOPO2v2c",
+        "resolution_arcmin": 2,
+        "seconds_sha256": "39f851d18b9ff04bd9544ed41c9de1202be30939e9da7ac407372231317576e4"
+      },
+      "b_field": {
+        "axes_sha256": "a08589d71c67a97d40f0b1bcb06136b41e2d6fe5b9aabf05b3e5483669ebb10e",
+        "grid_sha256": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+        "name": "GEBCO 2025",
+        "resolution_arcmin": 6,
+        "seconds_sha256": "372411ea97bdb17cc6b2632ddba28d9529cfc7e3d1591506a01aab6d17a9232e"
+      },
+      "byte_length": 20468000,
+      "file": "usp000d3ka.product.bin",
+      "sha256": "2414dc2a506026ab67e5886463e0d0e62cd6e3de6dc1556ef4cc611cae69c285",
+      "state_counts": {
+        "beyond_horizon": 122417,
+        "disconnected": 2510,
+        "excess_spread": 1782,
+        "land": 375115,
+        "missing": 0,
+        "mixed_or_coast": 12606,
+        "outside": 186372,
+        "valid": 761198
+      }
+    },
+    "scale": {
+      "a_field": {
+        "axes_sha256": "4034af3d7c5e42066104d0945aa9ffa3614aa80fc3ec8f54e85e4385ea7de1a2",
+        "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+        "name": "ETOPO2v2c",
+        "resolution_arcmin": 2,
+        "seconds_sha256": "39f851d18b9ff04bd9544ed41c9de1202be30939e9da7ac407372231317576e4"
+      },
+      "b_field": {
+        "grid_sha256": "e62cd7fe8af88d4d22b04e543b27fa509bd4547591d86386a58edf34d408a72a",
+        "name": "ETOPO2v2c area-weighted 3×3 wet blocks",
+        "resolution_arcmin": 6,
+        "seconds_sha256": "459ec7da9ae5a922995776b7d03eaf0e74f681b5ca432080e58ccdddeb6b237e",
+        "source_receipt_sha256": "3990024d80bd08a60a7059dad35e146ac12e56d58cfa2f2350dc69986b2d9a9b"
+      },
+      "byte_length": 20468000,
+      "file": "usp000d3ka.scale.bin",
+      "sha256": "6db61b8dba59106ea867aba668cf3834954c9b789c5103b15a64637fac9e09e0",
+      "state_counts": {
+        "beyond_horizon": 119565,
+        "disconnected": 2888,
+        "excess_spread": 1565,
+        "land": 375115,
+        "missing": 0,
+        "mixed_or_coast": 21643,
+        "outside": 186372,
+        "valid": 754852
+      }
+    }
+  },
+  "projection": {
+    "crs": "+proj=eqearth +lon_0=-160 +datum=WGS84 +units=m +no_defs +type=crs",
+    "pixel_size_m": 20000,
+    "row_order": "north-first; west-to-east"
+  },
+  "record": {
+    "byte_order": "little-endian",
+    "flags": {
+      "band_bits": [
+        0,
+        1
+      ],
+      "band_upper_seconds": [
+        300,
+        900,
+        1800,
+        3600
+      ],
+      "direction_bits": [
+        2,
+        3
+      ],
+      "direction_codes": {
+        "earlier": 1,
+        "equal": 0,
+        "later": 2
+      },
+      "under_minute_bit": 4
+    },
+    "layout": [
+      "a_seconds:u32",
+      "b_seconds:u32",
+      "a_depth_m:u16",
+      "b_depth_m:u16",
+      "state:u8",
+      "flags:u8"
+    ],
+    "state_codes": {
+      "beyond_horizon": 6,
+      "disconnected": 5,
+      "excess_spread": 7,
+      "land": 1,
+      "missing": 3,
+      "mixed_or_coast": 4,
+      "outside": 2,
+      "valid": 0
+    },
+    "stride_bytes": 14
+  },
+  "schema_version": 1,
+  "width": 1720
+}
