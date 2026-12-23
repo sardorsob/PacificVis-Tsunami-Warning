@@ -3,24 +3,30 @@ import type { CellReading, PairKind } from "./gridPair";
 type GridReadoutProps = { reading: CellReading | null; settled: boolean; pair: PairKind };
 
 const depth = new Intl.NumberFormat("en-US");
+const roundedMinutes = (seconds: number) => Math.round(seconds / 60);
 
 function elapsed(seconds: number): string {
   if (seconds > 0 && seconds < 60) return "<1 min";
-  const minutes = Math.round(seconds / 60);
+  const minutes = roundedMinutes(seconds);
   const hours = Math.floor(minutes / 60);
   return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 }
 
-function gapText(reading: Extract<CellReading, { state: "valid" }>, pair: PairKind): string {
-  if (reading.direction === "equal") return "Same elapsed time";
+function gapReadout(reading: Extract<CellReading, { state: "valid" }>, pair: PairKind) {
+  if (reading.direction === "equal") return <p className="grid-readout-gap">Same elapsed time</p>;
   const earlier = reading.direction === "later" ? "ETOPO 2′"
     : pair === "scale" ? "Coarsened 6′" : "GEBCO 6′";
-  const minutes = Math.round(Math.abs(reading.bSeconds - reading.aSeconds) / 60);
+  const minutes = roundedMinutes(Math.abs(reading.bSeconds - reading.aSeconds));
+  const displayedGap = Math.abs(roundedMinutes(reading.bSeconds) - roundedMinutes(reading.aSeconds));
   // The unrounded band wins when a gap rounds up into the next band.
   const edge = [5, 15, 30][reading.band];
-  const gap = reading.underMinute ? "<1 min"
-    : edge !== undefined && minutes >= edge ? `<${edge} min` : `about ${minutes} min`;
-  return `${earlier} earlier by ${gap}`;
+  const bounded = edge !== undefined && minutes >= edge;
+  const gap = reading.underMinute ? "<1 min" : bounded ? `<${edge} min` : `about ${minutes} min`;
+  return <>
+    <p className="grid-readout-gap">{`${earlier} earlier by ${gap}`}</p>
+    {(reading.underMinute || displayedGap !== minutes || (bounded && displayedGap >= edge)) &&
+      <p>Times and gap rounded separately.</p>}
+  </>;
 }
 
 export function GridReadout({ reading, settled, pair }: GridReadoutProps) {
@@ -36,7 +42,7 @@ export function GridReadout({ reading, settled, pair }: GridReadoutProps) {
           <div><dt>ETOPO2v2c 2′</dt><dd>{elapsed(cell.aSeconds)} · {depth.format(cell.aDepthM)} m</dd></div>
           <div><dt>{gridB}</dt><dd>{elapsed(cell.bSeconds)} · {depth.format(cell.bDepthM)} m</dd></div>
         </dl>
-        <p className="grid-readout-gap">{gapText(cell, pair)}</p>
+        {gapReadout(cell, pair)}
       </>}
     </div>
   </div>;

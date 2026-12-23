@@ -67,9 +67,20 @@ describe("grid lens readout", () => {
     expect(render({ ...valid, bSeconds: 1800, band: 0, direction: "equal" })).toContain("Same elapsed time");
   });
 
+  it("explains when the gap rounds differently than subtracting the displayed times", () => {
+    const html = render({ ...valid, aSeconds: 14892, bSeconds: 15042, band: 0 });
+    for (const value of ["4 h 8 min", "4 h 11 min", "about 3 min"]) expect(html).toContain(value);
+    const different = render({ ...valid, aSeconds: 14898, bSeconds: 15042, band: 0 });
+    for (const value of ["4 h 8 min", "4 h 11 min", "about 2 min", "Times and gap rounded separately."]) {
+      expect(different).toContain(value);
+    }
+    expect(html).not.toContain("Times and gap rounded separately.");
+  });
+
   it("preserves the earlier grid for a nonzero gap encoded as a tie", () => {
     const html = render({ ...valid, bSeconds: 1800, band: 0, direction: "earlier", underMinute: true });
     expect(html).toContain("GEBCO 6′ earlier by &lt;1 min");
+    expect(html).toContain("Times and gap rounded separately.");
     expect(render({ ...valid, bSeconds: 1800, band: 0, direction: "earlier", underMinute: true }, true, "scale"))
       .toContain("Coarsened 6′ earlier by &lt;1 min");
     expect(html).not.toContain("Same elapsed time");
