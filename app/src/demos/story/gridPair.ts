@@ -24,8 +24,8 @@ function approved(id: string, pair: PairKind) {
     return __LOCAL_GRID_PAIRS__.find(entry => entry.eventId === id && entry.pair === pair);
 }
 
-export function availableGridPair(eventId: string) {
-  return !!(approved(eventId, "scale") && approved(eventId, "product"));
+export function availableGridPair(eventId: string, pair?: PairKind) {
+  return !!(pair ? approved(eventId, pair) : approved(eventId, "scale") || approved(eventId, "product"));
 }
 
 export async function loadPair(eventId: string, pair: PairKind, signal: AbortSignal): Promise<GridPair> {

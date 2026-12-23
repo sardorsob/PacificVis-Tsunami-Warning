@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CELL_STRIDE, loadPair, type GridPair, type PairKind } from "./gridPair";
+import { availableGridPair, CELL_STRIDE, loadPair, type GridPair, type PairKind } from "./gridPair";
 import { differencePixels } from "./GridDifference";
 import { travelElapsed, type useSimulationPlayback } from "./Simulation";
 import { centreOn, toMap, type View } from "./StoryMap";
@@ -76,6 +76,10 @@ function gridHref(pair: GridPair, view: GridView, step: number | null) {
 export function useGridComparison(eventId: string | null, restoreKey: number) {
   const [saved, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const availablePairs = {
+    scale: eventId !== null && availableGridPair(eventId, "scale"),
+    product: eventId !== null && availableGridPair(eventId, "product"),
+  };
   const { session, current } = currentGridSession(eventId, restoreKey, saved, loaded);
   const request = session?.request;
   useEffect(() => {
@@ -99,13 +103,15 @@ export function useGridComparison(eventId: string | null, restoreKey: number) {
   const image = useMemo(() => href ? <image href={href} x={-17200000} y={-8500000} width={34400000} height={17000000}
     aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [href]);
   return {
-    active: !!session, entry: session?.entry ?? null, pair, kind, view, step, image,
+    active: !!session, entry: session?.entry ?? null, pair, kind, view, step, image, availablePairs,
     status: current ? href ? "ready" as const : "error" as const : "loading" as const,
     open: (step: number, entry: GridEntry) => {
-      if (eventId) setSession({ request: { eventId, kind: "scale" }, restoreKey, view: "reference", step, entry });
+      const kind = availablePairs.scale ? "scale" : availablePairs.product ? "product" : null;
+      if (eventId && kind) setSession({ request: { eventId, kind }, restoreKey, view: "reference", step, entry });
     },
     close: () => setSession(null),
-    selectPair: (kind: PairKind) => setSession(s => s && s.request.kind !== kind ? { ...s, request: { ...s.request, kind } } : s),
+    selectPair: (kind: PairKind) => setSession(s => s && s.request.eventId === eventId && availablePairs[kind]
+      && s.request.kind !== kind ? { ...s, request: { ...s.request, kind } } : s),
     selectGrid: (view: GridView) => setSession(s => s && { ...s, view }),
     seek: (step: number) => setSession(s => s && { ...s, step: Math.min(LAST_STEP, Math.max(0, step)) }),
     retry: () => setSession(s => s && { ...s, request: { ...s.request } }),
@@ -115,14 +121,15 @@ export function useGridComparison(eventId: string | null, restoreKey: number) {
 type GridCompareProps = { comparison: ReturnType<typeof useGridComparison>; onClose: () => void; style?: CSSProperties };
 
 export function GridCompare({ comparison: c, onClose, style }: GridCompareProps) {
-  const firstControl = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => { firstControl.current?.focus({ preventScroll: true }); }, []);
+  const selectedControl = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => { selectedControl.current?.focus({ preventScroll: true }); }, []);
   const elapsed = travelElapsed(c.step);
   return <section className="story-panel story-clockbar story-grid-compare" aria-label="Compare grid estimates" style={style}>
     <div className="story-grid-compare__choices">
       <div className="story-grid-compare__group" role="group" aria-label="Grid pair">
         {(["scale", "product"] as const).map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
-          ref={kind === "scale" ? firstControl : undefined} onClick={() => c.selectPair(kind)}>{NAMES[kind].label}</button>)}
+          disabled={!c.availablePairs[kind]} ref={kind === c.kind ? selectedControl : undefined}
+          onClick={() => c.selectPair(kind)}>{NAMES[kind].label}</button>)}
       </div>
       <div className="story-grid-compare__group story-grid-compare__grids" role="group" aria-label="Grid view">
         <button type="button" aria-pressed={c.view === "reference"} onClick={() => c.selectGrid("reference")}>ETOPO 2′</button>

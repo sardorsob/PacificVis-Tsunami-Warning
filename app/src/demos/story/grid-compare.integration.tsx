@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { currentGridSession, GridCompare, restoreGridView, type useGridComparison } from "./GridCompare";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { currentGridSession, GridCompare, restoreGridView, useGridComparison } from "./GridCompare";
 import { GridDifferenceKey } from "./GridDifference";
 import { GridReadout } from "./GridReadout";
 import { samplePair } from "./gridSample";
-import type { GridPair } from "./gridPair";
+import { availableGridPair, type GridPair } from "./gridPair";
 import { toMap } from "./StoryMap";
 
 const eventId = "us10006jbi";
@@ -18,6 +19,53 @@ data.setUint16(8, 1400, true);
 data.setUint16(10, 1500, true);
 data.setUint8(13, 8);
 const pair: GridPair = { eventId, pair: "scale", width: 1, height: 1, data };
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("local comparison with partial availability", () => {
+  const earlyShingu = "usp000d3ka", lateShingu = "usp000d3mb";
+
+  function preview(selected: string) {
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
+      { eventId, pair: "scale" }, { eventId, pair: "product" },
+      { eventId: earlyShingu, pair: "scale" }, { eventId: lateShingu, pair: "product" },
+    ]);
+    function OpenComparison() {
+      const c = useGridComparison(selected, 0);
+      const [opened, setOpened] = useState(false);
+      if (!opened) {
+        c.open(45, entry);
+        setOpened(true);
+      }
+      return c.active ? <GridCompare comparison={c} onClose={() => {}}/> : null;
+    }
+    return renderToStaticMarkup(<OpenComparison/>);
+  }
+
+  it("opens the product pair when it is the only approved pair for this event", () => {
+    const html = preview(lateShingu);
+    expect(availableGridPair(lateShingu)).toBe(true);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Grid products<\/button>/);
+    expect(html).toMatch(/disabled=""[^>]*>Resolution<\/button>/);
+    expect(html).toContain("GEBCO 6′");
+  });
+
+  it("opens Resolution and explicitly disables the other event's product pair", () => {
+    const html = preview(earlyShingu);
+    expect(availableGridPair(earlyShingu)).toBe(true);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Resolution<\/button>/);
+    expect(html).toMatch(/disabled=""[^>]*>Grid products<\/button>/);
+    expect(html).toContain("ETOPO 6′");
+  });
+
+  it("keeps Resolution as the default with both pairs, and does not open without either", () => {
+    const html = preview(eventId);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Resolution<\/button>/);
+    expect(html).not.toContain('disabled=""');
+    expect(preview("usp0007jcu")).toBe("");
+    expect(availableGridPair("usp0007jcu")).toBe(false);
+  });
+});
 
 describe("Gisborne grid comparison session", () => {
   it("accepts only the current pair request, not an old pair or retry", () => {
@@ -48,6 +96,7 @@ describe("Gisborne grid comparison session", () => {
     const noop = () => {};
     const comparison: ReturnType<typeof useGridComparison> = {
       active: true, kind: "scale", view: "difference", step: 45, status: "ready", pair, image: null, entry,
+      availablePairs: { scale: true, product: true },
       open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop,
     };
     const html = renderToStaticMarkup(<>
