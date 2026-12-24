@@ -146,7 +146,9 @@ export function GridCompare({ comparison: c, onClose, style, scenario = false }:
       </div>
       <button type="button" className="story-grid-compare__exit" onClick={onClose}>Exit grids</button>
     </div>
-    {scenario && <p className="story-grid-compare__scope">Hypothetical point-source estimates, not publisher maps or observations.
+    {(scenario || c.kind === "scale") && <p className="story-grid-compare__scope">
+      {scenario && <>Hypothetical point-source estimates, not publisher maps or observations.</>}
+      {c.kind === "scale" && <> Larger cells average depths and can shift the starting cell’s center or close narrow water routes.</>}
       {c.kind === "source" && <> One ETOPO cell north of the catalog cell (~3.7 km between cell centers), same elapsed zero. Not a corrected epicentre or a rupture model.</>}
     </p>}
     {c.status === "error" ? <p role="alert">Grid comparison unavailable. <button type="button" onClick={c.retry}>Retry</button></p>

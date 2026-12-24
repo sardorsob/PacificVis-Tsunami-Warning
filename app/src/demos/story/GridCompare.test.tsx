@@ -54,6 +54,17 @@ it("offers a static Difference view without snapshot time controls", () => {
   expect(difference).toContain("Exit grids");
 });
 
+it("explains how grouping depths affects the start and ocean paths in every Resolution view", () => {
+  for (const view of ["reference", "alternate", "difference"] as const) {
+    const html = controls({ view });
+    expect(html).toContain("average depths");
+    expect(html).toContain("starting cell");
+    expect(html).toContain("water routes");
+    for (const kind of ["product", "source"] as const)
+      expect(controls({ kind, view })).not.toContain("average depths");
+  }
+});
+
 it("identifies both gap checks for the Resolution snapshot only", () => {
   const scale = renderToStaticMarkup(<GridSnapshotLegend kind="scale" date="2016-09-01"/>);
   const product = renderToStaticMarkup(<GridSnapshotLegend kind="product" date="2016-09-01"/>);
