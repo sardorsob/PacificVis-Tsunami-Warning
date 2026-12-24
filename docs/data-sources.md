@@ -25,8 +25,9 @@ and narrowly scoped public-warning records if the final story makes alert-time
 claims. A source appearing in research notes is not approved until its manifest
 row is accepted and the data proof passes.
 
-The original ledger contains 18 exact assets: 17 acquired/checksummed and 1
-blocked. Saipan day `.070` and Valparaíso radar are normalization inputs;
+The current Tōhoku ledger lists 19 assets, including the Natural Earth
+coastline: 18 have checksums and one is blocked. Saipan day `.070` and
+Valparaíso radar are normalization inputs;
 Saipan `.071`/`.072` and Valparaíso pressure are coverage-only companions. Only
 the continuous NCTR field remains blocked.
 
@@ -65,3 +66,32 @@ Exclude credentials, reserved information and internal paths. Rebuild the
 catalog from that subset and test it without local caches. Neither the
 existing manifests nor a successful integrity check constitute a public
 dataset release.
+
+## Check a snapshot before sharing it
+
+The [data redistribution list](data/redistribution.json) starts empty.
+From the repository root, run `python -m scripts.release_inventory HEAD`.
+The JSON report identifies the commit, lists every tracked path and gives
+the byte count and SHA-256 for each blob. It reads local Git objects, not
+uncommitted edits, ignored downloads or past versions of removed files.
+Keep the report local: paths alone can disclose internal information.
+
+An eligible file needs its exact `path`, `sha256`, public `source` URL,
+`version`, applicable `terms` and `credit` in the same commit's list.
+Review the actual product and its contributors before adding an entry.
+Do not include credentials or signed links. A match records a decision;
+the checker cannot grant rights or certify that content is private or safe.
+An unknown source or changed digest means withhold the file.
+
+### What the tracked files contain
+
+| Material | Reason to keep it out of a general export |
+| --- | --- |
+| Story follow-ups v1–v3 | Each copy of `signal-windows.csv` contains the same 4,649 rows, including 4,272 Valparaíso radar rows. The same folders repeat 140 source QC rows and 336 off-grid Saipan rows. These are not three independent samples. Check the [IOC facility conditions](https://www.ioc-sealevelmonitoring.org/disclaimer.php) and the originator's terms for the exact product. |
+| Shared EDA | The two copies of `raw-traces.csv` each contain the same 62 original NOAA DART lines, including missing-value markers. They are not just summary statistics. |
+| Story playback | The viewer directly imports [201 JMA directory reports](../artifacts/releases/story-jma-replay-v1.json) and [recovered evidence summaries](../artifacts/releases/story-recovered-evidence-v1.json). Both explicitly disallow public release. Omitting the local data directory alone does not remove these imports. |
+| Map artwork | The two land fills are derived from Natural Earth land polygons, not the coastline ledger entry. The [builder](../scripts/story/build_atlas_land.py) records archive versions and hashes. [Natural Earth's public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/) do not cover station data or model output. |
+| Run logs and manifests | Some include workstation paths or references to restricted inputs. Keep the originals for local reproducibility. |
+
+An ordinary clone carries history, including files absent from the latest
+tree. Review the exact files in a separate snapshot before sharing anything.
