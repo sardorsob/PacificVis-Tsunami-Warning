@@ -42,6 +42,18 @@ async function fixture(t) {
   return root;
 }
 
+test("the atlas opens on All events without forcing an event or tour", async t => {
+  const config = await resolveConfig({ root: app, configFile: app + "vite.samples.config.ts", logLevel: "silent" }, "serve");
+  assert.equal(config.server.open, "/demos.html");
+  const base = await start(t);
+  const root = await fetch(base, { redirect: "manual" });
+  assert.equal(root.status, 302);
+  assert.equal(root.headers.get("location"), "/demos.html");
+  assert.equal((await fetch(new URL(config.server.open, base))).status, 200);
+  const deep = await fetch(new URL("/?view=paired", base), { redirect: "manual" });
+  assert.equal(deep.headers.get("location"), "/demos.html?view=paired");
+});
+
 test("the local atlas receives the checked grayscale PNG bytes", async t => {
   if (!await access(new URL("../../data/interim/tsusy-player/usp0007jcu.png", import.meta.url))
     .then(() => true, () => false)) return t.skip("local simulation bytes are not generated");

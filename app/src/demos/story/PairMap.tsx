@@ -95,7 +95,7 @@ export function PairMap({ stage, svgRef, t, primary, secondary, zoom, onSwap }: 
   return <div className="pair-map" ref={frame} role="group"
     aria-label={`Connected station map with zoomed insets. Station A: ${primary.name}. Station B: ${secondary.name}.`}>
     <svg ref={svgRef} className="pair-map__svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-      <WorldDefs coastline={stage.coastline} contours={stage.contours} paths={stage.paths} initialT={t}/>
+      <WorldDefs coastline={stage.coastline} contours={stage.contours} paths={stage.paths} initialT={t} detail={stage.detail}/>
       <defs>
         <pattern id={`${uid}-map-grid`} x={w * .035} y={h * .54} width={Math.max(72, w * .148)} height={h * .54} patternUnits="userSpaceOnUse">
           <path className="pair-map__grid" d={`M0 ${h * .54}V0H${Math.max(72, w * .148)}`}/>

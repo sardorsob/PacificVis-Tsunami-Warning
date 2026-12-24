@@ -9,7 +9,7 @@ const east: MapStation = { id: "e", name: "East Harbor, Region", xy: [-840_000, 
 const render = (primary: MapStation, secondary: MapStation, zoom = 1, contours: ContourFeature[] = [], t = 2) => renderToStaticMarkup(<PairMap
   primary={primary} secondary={secondary} zoom={zoom} t={t} svgRef={{ current: null }} onSwap={() => {}}
   stage={{ stations: [primary, secondary], stationIds: [primary.id, secondary.id], epicentre: [0, 0],
-    coastline: { parts: [], closed: [] }, contours, paths: hourPaths(contours), anchors: new Map() }}
+    coastline: { parts: [], closed: [] }, contours, paths: hourPaths(contours), anchors: new Map(), detail: undefined }}
 />);
 const leads = (html: string) => [...html.matchAll(/<line class="pair-map__leader [^"]*" x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)]
   .map(([, x1, y1, x2, y2]) => [x1, y1, x2, y2].map(Number));

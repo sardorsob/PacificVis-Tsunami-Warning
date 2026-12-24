@@ -1,0 +1,200 @@
+/* A vector terminal around the existing atlas. Keep data palettes and type local to the plots. */
+.story, .evidence-panel {
+  --crt: #020e20;
+  --phosphor: #70f3ff;
+  --paper: #fff9e3;
+  --rule: #36718c;
+  --cursor: #ffc35c;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --trace: linear-gradient(var(--phosphor), var(--phosphor));
+}
+
+/* Registration corners are painted inside the housing, never over the map. */
+.story > :is(.story-column, .story-panel, .story-arm, .paired-strip),
+.story .paired-cards .story-card,
+.evidence-panel {
+  border-color: var(--rule);
+  border-radius: 0;
+  background:
+    var(--trace) left top / 11px 2px, var(--trace) left top / 2px 11px,
+    var(--trace) right top / 11px 2px, var(--trace) right top / 2px 11px,
+    var(--trace) left bottom / 11px 2px, var(--trace) left bottom / 2px 11px,
+    var(--trace) right bottom / 11px 2px, var(--trace) right bottom / 2px 11px,
+    var(--crt);
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+.story .story-sheet :is(.story-panel, .story-arm, .story-column) {
+  border-radius: 0;
+  border-color: var(--rule);
+}
+.story .story-sheet {
+  background: var(--crt);
+  border-color: var(--phosphor);
+  border-radius: 0;
+}
+.story .story-sheet__top, .evidence-panel .evidence__header {
+  background: #08233b;
+  border-bottom-color: var(--rule);
+  box-shadow: inset 0 2px var(--phosphor);
+}
+.story :is(.story-views, .story-tag, .grid-readout, .story-alert, .story-card__error) {
+  border-radius: 0;
+}
+.story .story-views { background: transparent }
+.story .grid-readout { border-color: var(--rule); background: #08233b }
+.story :is(.story-title, .story-step__title, .story-arm__big, .story-card__head h2, .story-bigclock),
+.evidence__header h2 {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--paper);
+  letter-spacing: -.035em;
+}
+.story .story-title { text-transform: uppercase }
+.story .story-title::after {
+  content: "";
+  display: inline-block;
+  margin-left: .36em;
+  width: .52em;
+  height: .83em;
+  vertical-align: -.06em;
+  background-color: var(--cursor);
+}
+.story :is(.story-kicker, .story-h, .story-arm__h, .story-event > span, .story-tools label,
+           .ladder-sort .story-small, .story-tools__targets small, .story-utc, .story-clockbar__ticks,
+           .story-clockbar__read b, .story-grid-compare__time b, .grid-readout-values dd, .paired-clock-date),
+.evidence-panel :is(summary, caption, th) {
+  color: var(--phosphor);
+  font-family: var(--mono);
+}
+.story :is(.story-kicker, .story-arm__h) {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  font-weight: 700;
+}
+.story :is(.story-kicker, .story-arm__h)::after {
+  content: "";
+  flex: 1;
+  height: 8px;
+  background: radial-gradient(circle, var(--rule) 1px, transparent 1.1px) 0 0 / 4px 4px;
+}
+.story :is(.story-small, .story-credits, .events-row__meta, .events-row__counts,
+           .story-clockbar__read span, .story-grid-compare__scope, .story-legend, .story-arm) {
+  color: #b0cbd8;
+}
+.story :is(.story-link, summary), .evidence-panel summary {
+  color: var(--phosphor);
+  font-family: var(--mono);
+  text-underline-offset: .22em;
+}
+.story summary::marker, .evidence-panel summary::marker { color: var(--cursor) }
+
+/* Bracket caps are background paint, not characters or extra hit targets. */
+.story :is(.story-views, .story-sim-switch, .story-event-row, .story-sheet__nav,
+           .story-step__nav, .story-tools__targets, .story-grid-compare, .story-zoom,
+           .ladder-sort, .paired-controls, .story-card__source, .story-card__error,
+           .story-alert, [role="alert"]) button,
+.story :is(.story-sheet, .story-column, .story-compare, .story-step__links) > button:where(:not(.story-link)),
+.story :is(.story-grid-trigger, .story-step__play, .story-sheet__handle, .story-lens-focus),
+.evidence-panel button {
+  --cap: linear-gradient(var(--rule), var(--rule));
+  border-radius: 0;
+  border-color: transparent var(--rule);
+  background:
+    var(--cap) left top / 6px 1px, var(--cap) right top / 6px 1px,
+    var(--cap) left bottom / 6px 1px, var(--cap) right bottom / 6px 1px,
+    #0a243b;
+  background-repeat: no-repeat;
+  color: var(--phosphor);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.story :is(.ladder-sort, .story-sheet__nav, .story-grid-compare__choices, .story-event-row, .story-views) button {
+  padding-inline: 6px;
+  font-size: var(--story-fs-min);
+}
+.story .story-views button[aria-pressed=false] { color: var(--phosphor) }
+.story .story-zoom button { font-size: 14px; padding-inline: 5px }
+.story select, .evidence-panel input {
+  border-radius: 0;
+  background-color: #081d31;
+  color: var(--paper);
+  border-color: var(--rule);
+  font-family: var(--mono);
+}
+.story :is(.story-views, .story-sim-switch, .ladder-sort, .story-compare, .story-grid-compare) button[aria-pressed=true],
+.story .story-sheet__handle[aria-expanded=true],
+.story .story-step__nav button + button,
+.story .story-compare .events-open {
+  color: var(--crt);
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+}
+.story :is(.story-step__play, .story-grid-compare__exit, .story-grid-trigger) {
+  color: var(--cursor);
+}
+.story .story-play {
+  border-radius: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--crt) !important;
+  border-color: var(--cursor) !important;
+  background: var(--cursor);
+}
+.story .story-play[aria-label^="Pause"] {
+  background: var(--crt);
+  color: var(--cursor) !important;
+}
+.story .story-clockbar input[type=range]::-webkit-slider-runnable-track { border-radius: 0 }
+.story .story-clockbar input[type=range]::-moz-range-track { border-radius: 0 }
+.story .story-clockbar input[type=range]::-webkit-slider-thumb {
+  border-radius: 0;
+  border: 2px solid var(--crt);
+  background: var(--cursor);
+}
+.story .story-clockbar input[type=range]::-moz-range-thumb {
+  border-radius: 0;
+  border: 2px solid var(--crt);
+  background: var(--cursor);
+}
+
+/* Keep the two evidence strips on navy, even when their event is selected. */
+.story .events-row {
+  border-radius: 0;
+  border-color: var(--rule) transparent transparent;
+  background: #06172b;
+}
+.story .events-row__name {
+  font-family: var(--mono);
+  color: var(--paper);
+  padding-inline: 4px;
+}
+.story .events-row[aria-current=true] {
+  border-color: var(--phosphor);
+  box-shadow: inset 3px 0 var(--phosphor);
+}
+.story .events-row[aria-current=true] .events-row__name {
+  color: var(--crt);
+  background: var(--phosphor);
+}
+.story .events-row:focus-visible { outline-offset: -4px }
+
+@media (hover: hover) {
+  .story :is(.story-compare .events-open, .story-sheet__handle[aria-expanded=true],
+             .story-step__nav button + button, .story-play):enabled:hover {
+    background: var(--paper);
+    color: var(--crt) !important;
+    border-color: var(--paper) !important;
+  }
+  .evidence-panel button:enabled:hover { background-color: #183c55 }
+}
+@media (forced-colors: active) {
+  .story :is(.story-views, .story-sim-switch, .ladder-sort, .story-compare, .story-grid-compare) button[aria-pressed=true],
+  .story .events-row[aria-current=true] .events-row__name,
+  .story .story-sheet__handle[aria-expanded=true] {
+    background: Highlight;
+    color: HighlightText;
+    text-decoration: underline;
+  }
+}
