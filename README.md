@@ -55,6 +55,14 @@ Differences show sensitivity to the bathymetry (ocean depth) product,
 grid resolution, or model starting cell. They are not uncertainty bounds,
 observational error estimates, or corrections to the original layer.
 
+Nine events have playback but no grid comparison. For four, at least one
+grid places the epicenter in a land cell. The [USGS files](artifacts/eda/story/finite-fault-v1/report.md)
+include [offshore samples](artifacts/eda/story/offshore-source-v1/report.md),
+but those samples do not tell us where to start a wave. Four more involve
+[multiple earthquakes](artifacts/eda/story/compound-source-v1/report.md).
+At [Aitape in 1998](artifacts/eda/story/aitape-source-v1/report.md), a delayed
+underwater landslide complicates the timing.
+
 Published estimates, individual source reports, and sampled records are
 different evidence. The NTWC display can subtract a published estimate from a
 reported time on the same eligible source row. NCEI native durations and JMA

@@ -1,0 +1,4 @@
+{
+  "grids": "ETOPO 2\u2032 and GEBCO 6\u2032",
+  "thresholds": "10,25,50 percent per-file maximum absolute column 6 before masking"
+}
