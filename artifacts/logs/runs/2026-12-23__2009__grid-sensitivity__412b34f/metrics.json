@@ -1,0 +1,11 @@
+{
+  "fields_checked": 16,
+  "geographic_probes": 64800,
+  "pixel_pairs_checked": 2924000,
+  "scale_shown": 827180,
+  "product_shown": 834211,
+  "scale_mean_abs_min": 7.11252555794025,
+  "product_mean_abs_min": 6.5009109346962,
+  "scale_p90_min": 11.66946436562818,
+  "product_p90_min": 9.560902246317346
+}

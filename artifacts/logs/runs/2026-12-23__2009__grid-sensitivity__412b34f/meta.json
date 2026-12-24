@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-23__2009__grid-sensitivity__412b34f",
+  "git_sha": "412b34f32ded6b9ac84494f2ad6f85ec2f5c87a0",
+  "selection": "Gisborne local grid comparison only; no distribution or station inference.",
+  "python": "Python 3.12.13"
+}

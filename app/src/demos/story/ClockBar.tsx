@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { clockLabel, T_MAX, utcAt, utcDate } from "./clock";
 import { RAMP_GRADIENT } from "./palette";
 
@@ -23,9 +23,10 @@ type ClockBarProps = {
   /** The event lists published contours: the clock reads as the published clock and names its source. */
   contours?: boolean;
   showDate?: boolean;
+  children?: ReactNode;
 };
 /** Play/pause and a slider whose track is the published-hour ramp. With reduced motion the button steps one hour instead. */
-export function ClockBar({ t, playing, disabled, originUtc, reduced, onToggle, onSeek, style, contours = false, showDate = false }: ClockBarProps) {
+export function ClockBar({ t, playing, disabled, originUtc, reduced, onToggle, onSeek, style, contours = false, showDate = false, children }: ClockBarProps) {
   const clock = contours ? "the published clock" : "the clock";
   const time = utcAt(originUtc, t), date = utcDate(originUtc, t);
   return <section className="story-panel story-clockbar" aria-label="Story clock" style={style}>
@@ -35,6 +36,6 @@ export function ClockBar({ t, playing, disabled, originUtc, reduced, onToggle, o
         aria-label="Hours after the earthquake" aria-valuetext={`${clockLabel(t)}, ${time}, ${date}`} onChange={e => onSeek(Number(e.target.value))}/>
       <div className="story-clockbar__ticks" aria-hidden="true">{HOUR_TICKS.map(h => <span key={h}>{h} h</span>)}</div>
     </div>
-    <p className="story-clockbar__read"><b>{clockLabel(t)}</b><span>{time}{showDate ? " · " + date : contours && " · NOAA/NCEI published contours"}</span></p>
+    <p className="story-clockbar__read"><b>{clockLabel(t)}</b><span>{time}{showDate ? " · " + date : contours && " · NOAA/NCEI published contours"}</span>{children}</p>
   </section>;
 }

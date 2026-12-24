@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { calculatedTravel, useSimulationField } from "./SimulationField";
 import { PlaybackButton } from "./ClockBar";
 import "./simulation.css";
@@ -71,13 +71,15 @@ export function SimulationSwitch({ active, onChange, travel }: { active: boolean
 }
 
 type SimulationStatus = "idle" | "loading" | "ready" | "error";
-export function SimulationControls({ level, max, playing, status, reduced, onToggle, onSeek, onRetry, style, travel }: {
+export const travelElapsed = (level: number) => `${Math.floor(level / 6)} h ${level % 6 * 10} min`;
+export function SimulationControls({ level, max, playing, status, reduced, onToggle, onSeek, onRetry, style, travel, children }: {
   travel?: boolean;
   level: number; max: number; playing: boolean; status: SimulationStatus; reduced: boolean;
   onToggle: () => void; onSeek: (level: number) => void; onRetry: () => void; style?: CSSProperties;
+  children?: ReactNode;
 }) {
   const progress = max > 0 ? Math.round(level * 100 / max) : 0;
-  const elapsed = `${Math.floor(level / 6)} h ${level % 6 * 10} min`;
+  const elapsed = travelElapsed(level);
   return <section className="story-panel story-clockbar story-sim-bar" aria-label={travel ? "Calculated travel times" : "Simulation playback"} style={style}>
     {status === "error"
       ? <div role="alert">Simulation unavailable. <button type="button" onClick={onRetry}>Retry simulation</button></div>
@@ -89,8 +91,9 @@ export function SimulationControls({ level, max, playing, status, reduced, onTog
             aria-valuetext={travel ? elapsed : `${progress}% of model progression`} aria-describedby="story-sim-progression-definition"
             onChange={e => onSeek(e.target.valueAsNumber)} disabled={max === 0}/>
         </div>
-        <p className="story-clockbar__read"><b>{travel ? elapsed : `${progress}%`}</b><span>{travel ? "Since quake" : "Model progression"}</span></p>
+        <div className="story-clockbar__read"><b>{travel ? elapsed : `${progress}%`}</b><span>{travel ? "Since quake" : "Model progression"}</span>{children}</div>
       </>}
+    {status !== "ready" && children}
   </section>;
 }
 

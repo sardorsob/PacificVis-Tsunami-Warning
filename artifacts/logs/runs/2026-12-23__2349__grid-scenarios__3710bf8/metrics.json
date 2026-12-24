@@ -1,0 +1,20 @@
+{
+  "new_events": 32,
+  "fully_supported": 29,
+  "mixed": 3,
+  "held": 9,
+  "product_pairs": 32,
+  "source_pairs": 32,
+  "scale_pairs": 29,
+  "pairs": 93,
+  "native_or_derived_fields": 125,
+  "display_records": 135966000,
+  "display_valid": 73842100,
+  "source_valid": 25534352,
+  "source_under_minute": 22793448,
+  "matched_count_per_event": 42093,
+  "matched_product_median_min": 7.6284600048122035,
+  "matched_scale_median_min": 9.471245946311496,
+  "matched_source_median_min": 0.24289024886931454,
+  "atlas_events_with_comparisons": 40
+}

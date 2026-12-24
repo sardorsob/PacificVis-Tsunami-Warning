@@ -1,0 +1,6 @@
+{
+  "run_id": "2026-12-23__2131__grid-cohort__87a56cf",
+  "git_sha": "87a56cfec00b811edb4b297c4894660f70e4eeca",
+  "selection": "Eight local event comparisons only; no distribution or station inference.",
+  "python": "Python 3.12.13"
+}
