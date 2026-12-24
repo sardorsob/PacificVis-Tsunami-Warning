@@ -1,8 +1,12 @@
+import csv
+import json
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from scripts.story import validate_tsusy_sources
 from scripts.story.validate_tsusy_sources import audit, grid_diagnostics
 
 
@@ -45,10 +49,56 @@ def test_event_index_is_rejected_before_any_unpinned_source_read(tmp_path: Path)
     assert not output.exists()
 
 
-def test_changed_catalog_does_not_emit_a_partial_audit(tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    (tmp_path / "1996-06-10.json").write_text("[]", encoding="utf-8")
+def test_changed_catalog_does_not_emit_a_partial_audit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ids = [f"synthetic-{i:02}" for i in range(33)]
+    events = tmp_path / validate_tsusy_sources.EVENTS
+    events.parent.mkdir(parents=True)
+    events.write_text(
+        json.dumps(
+            {
+                "events": [
+                    dict(
+                        event_id=eid,
+                        origin_time_utc="1996-06-10T12:00:00Z",
+                        longitude=0.0,
+                        latitude=0.0,
+                        magnitude=7.0,
+                    )
+                    for eid in ids
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    catalog = b'[{"synthetic": 1}]'
+    receipt = dict(
+        status="native_research_only",
+        event_id="",
+        catalog_file="1996-06-10.json",
+        catalog_sha256=sha256(catalog).hexdigest(),
+        catalog_size=len(catalog),
+        catalog_url=f"{validate_tsusy_sources.CATALOG}date-ini=1996-06-10&date-end=1996-06-11",
+        grid_file="",
+        display_allowed="false",
+    )
+    manifest = tmp_path / validate_tsusy_sources.MANIFEST
+    manifest.parent.mkdir(parents=True)
+    with manifest.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(receipt))
+        writer.writeheader()
+        writer.writerows(receipt | dict(event_id=eid, grid_file=f"{eid}.nc") for eid in ids)
+    monkeypatch.setattr(
+        validate_tsusy_sources, "EVENTS_SHA", sha256(events.read_bytes()).hexdigest()
+    )
+    monkeypatch.setattr(
+        validate_tsusy_sources, "MANIFEST_SHA", sha256(manifest.read_bytes()).hexdigest()
+    )
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1996-06-10.json").write_bytes(b'[{"synthetic": 2}]')
     output = tmp_path / "sources.csv"
     with pytest.raises(ValueError, match="Receipt mismatch: 1996-06-10.json"):
-        audit(root, tmp_path, output)
+        audit(tmp_path, raw, output)
     assert not output.exists()

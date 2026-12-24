@@ -10,7 +10,16 @@ from scripts.story import grid_scenarios
 
 
 def test_reviewed_cohort_is_exact_and_distinguishes_aitape_events() -> None:
-    cases = grid_scenarios.candidates()
+    try:
+        cases = grid_scenarios.candidates()
+    except FileNotFoundError as exc:
+        if exc.filename != str(grid_scenarios.CATALOG) or grid_scenarios.CATALOG.is_symlink():
+            raise
+        # The generated event index is optional; the tracked receipts are not.
+        for path, pin in grid_scenarios.INPUTS.items():
+            if path != grid_scenarios.CATALOG:
+                grid_scenarios.verified(path, pin)
+        pytest.skip("Generated app/demo-public/data/events.json is not available")
     assert len(cases) == 32
     assert sum(case.cohort == "noaa" for case in cases.values()) == 8
     assert sum(case.cohort == "ih" for case in cases.values()) == 24
@@ -51,9 +60,20 @@ def test_routing_refuses_existing_output_or_an_event_on_hold(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(grid_scenarios, "LOCAL_ROOT", tmp_path)
+    event: grid_scenarios.CatalogEvent = {
+        "event_id": "us20003k7a",
+        "origin_time_utc": "2000-01-01T12:00:00Z",
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "layers": None,
+    }
+    cohort = {event["event_id"]: grid_scenarios.Case(event, "noaa", {})}
+    monkeypatch.setattr(grid_scenarios, "candidates", lambda: cohort)
     fresh = tmp_path / "new"
     with pytest.raises(ValueError, match="not in the D-037 scenario cohort"):
         grid_scenarios.build(tmp_path, fresh, "usp0008rpa")
     assert not fresh.exists()
+    existing = tmp_path / "existing"
+    existing.mkdir()
     with pytest.raises(ValueError, match="new directory"):
-        grid_scenarios.build(tmp_path, tmp_path, "us20003k7a")
+        grid_scenarios.build(tmp_path, existing, event["event_id"])
