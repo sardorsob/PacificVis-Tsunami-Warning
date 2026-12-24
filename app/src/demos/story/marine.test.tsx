@@ -5,6 +5,19 @@ import { validateCoastline } from "./layers";
 import fineLand from "./land-50m.svgpath?raw";
 
 describe("Pacific land fill", () => {
+  it("keeps relief and borders on fine land and removes the conflicting coarse stroke", () => {
+    const coastline = { parts: [], closed: [] };
+    const detail = { land: "M0 0L8 0L0 8Z", borders: "M1 2L1 3", relief: "shade.webp" };
+    const render = (show: boolean) => renderToStaticMarkup(<svg><WorldDefs coastline={coastline}
+      contours={[]} paths={new Map()} initialT={0} detail={show ? detail : undefined}/></svg>);
+    const map = render(true);
+    expect(map).toContain('data-land="50m"');
+    expect(map).toContain('clip-path="url(#events-land-clip)"');
+    expect(map).toContain('href="shade.webp"');
+    expect(map).toContain('d="M1 2L1 3"');
+    expect(map).not.toContain('class="story-coast"');
+    expect(render(false)).not.toContain("events-land-clip");
+  });
   it.each(["50m", "110m"])("uses reviewed %s land instead of closing an open coastline", scale => {
     const source_id = `natural-earth-${scale}-coastline`;
     const coast = validateCoastline({ schema_version: "1", source_id,

@@ -8,6 +8,16 @@ import { localSimulations } from "./local-simulations.ts";
 
 export default defineConfig({
   plugins: [react(), localSimulations(), {
+    name: "atlas-landing",
+    configureServer({ middlewares }) {
+      middlewares.use((req, res, next) => {
+        const url = req.url ?? "";
+        if ((req.method !== "GET" && req.method !== "HEAD") || (url !== "/" && !url.startsWith("/?"))) return next();
+        // Let the atlas router handle plain visits, shared links and tour steps.
+        res.writeHead(302, { Location: "/demos.html" + url.slice(1) }).end();
+      });
+    },
+  }, {
     name: "reviewed-archive-summary",
     enforce: "pre",
     async load(id) {
@@ -40,7 +50,7 @@ export default defineConfig({
   publicDir: "demo-public",
   server: {
     host: "127.0.0.1",
-    open: "/samples.html?sample=paired-atlas",
+    open: "/demos.html",
     fs: devFiles,
   },
   build: {
