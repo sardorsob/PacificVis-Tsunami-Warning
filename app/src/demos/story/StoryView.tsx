@@ -24,6 +24,7 @@ import { calculatedTravel } from "./SimulationField";
 import { GridCompare, GridSnapshotLegend, pauseAtGridEntry, restoreGridView, useGridComparison } from "./GridCompare";
 import { GridDifferenceKey } from "./GridDifference";
 import { GridReadout } from "./GridReadout";
+import { independentGridComparison } from "./gridPair";
 import { samplePair } from "./gridSample";
 import { escapePausesMap, waveStartDecision } from "./waveActivation";
 import "./style.css";
@@ -136,8 +137,9 @@ export function StoryView(props: StoryViewProps) {
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
   const stepNow = stepOn(params.step, eventId, "story");
   const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK, props.startPlayback !== undefined);
-  const scenario = !travel;
-  const gridEvent = params.step === "explore" && geometry && (simulating || !simulationAvailable) ? eventId : null;
+  const scenario = independentGridComparison(eventId);
+  const gridEvent = params.step === "explore" && geometry
+    && (simulating ? scenario || travel : scenario && !simulationAvailable) ? eventId : null;
   const grid = useGridComparison(gridEvent, props.restoreKey, scenario);
   const gridEligible = Object.values(grid.availablePairs).some(Boolean);
   const modelMap = simulating || grid.active;

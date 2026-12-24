@@ -229,12 +229,22 @@ const stage = (entry: EventEntry, o: Awaited<ReturnType<typeof open>>, t = 30, v
   initialSize={size} arrivals={o.arrivals} {...overrides}/>);
 const playOff = /<button[^>]*class="story-play"[^>]*disabled/;
 
+it("keeps legacy grids hidden without calculated travel playback", async () => {
+  const entry = byId("us10006jbi"), map = await open(entry);
+  vi.stubGlobal("__LOCAL_TRAVEL_IDS__", []);
+  vi.stubGlobal("__LOCAL_GRID_PAIRS__", [{ eventId: entry.event_id, pair: "product" }]);
+  try {
+    expect(stage(entry, map)).not.toContain(">Compare grids</button>");
+  } finally { vi.unstubAllGlobals(); }
+});
+
 it("offers independent grids in Explore without waiting for either publisher’s playback", async () => {
   const ih = byId("usp000bbpf"), noaa = tohokuEntry;
   const [ihMap, noaaMap] = await Promise.all([open(ih), open(noaa)]);
   vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [ih.event_id]);
   vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
-    { eventId: ih.event_id, pair: "product" }, { eventId: noaa.event_id, pair: "source" },
+    { eventId: ih.event_id, pair: "product", independent: true },
+    { eventId: noaa.event_id, pair: "source", independent: true },
   ]);
   const phone = { w: 320, h: 700 };
   try {

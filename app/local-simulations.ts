@@ -30,7 +30,7 @@ const gridIndexPins = new Map([
   ["usc000f40j", "c9147a6f332ad8f2e3830c3700c7f3a55c4f5c22f433e6b671e8d5ae5d196484"],
 ]);
 
-type GridEntry = { eventId: string; pair: "scale" | "product" | "source"; sha256: string };
+type GridEntry = { eventId: string; pair: "scale" | "product" | "source"; sha256: string; independent?: true };
 
 function sha256(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -96,6 +96,11 @@ function checkedGridFile(path: string, pin: string, maxBytes: number, exact = fa
   });
 }
 
+function checkedPairPin(meta: unknown, eventId: string, pair: GridEntry["pair"]) {
+  if (isRecord(meta) && meta.file === `${eventId}.${pair}.bin` && meta.byte_length === gridByteLength
+      && typeof meta.sha256 === "string" && /^[a-f0-9]{64}$/.test(meta.sha256)) return meta.sha256;
+}
+
 async function checkedLegacyEntries(root: string, eventId: string): Promise<GridEntry[]> {
   const pin = gridIndexPins.get(eventId);
   if (!pin) return [];
@@ -109,10 +114,8 @@ async function checkedLegacyEntries(root: string, eventId: string): Promise<Grid
       || index.record?.stride_bytes !== 14 || index.record?.byte_order !== "little-endian") return [];
   const entries: GridEntry[] = [];
   for (const pair of ["scale", "product"] as const) {
-    const meta = index.pairs?.[pair];
-    if (meta?.file === `${eventId}.${pair}.bin` && meta.byte_length === gridByteLength
-        && typeof meta.sha256 === "string" && /^[a-f0-9]{64}$/.test(meta.sha256))
-      entries.push({ eventId, pair, sha256: meta.sha256 });
+    const sha256 = checkedPairPin(index.pairs?.[pair], eventId, pair);
+    if (sha256) entries.push({ eventId, pair, sha256 });
   }
   return entries;
 }
@@ -137,10 +140,10 @@ async function checkedScenarioEntries(root: string): Promise<GridEntry[]> {
     const { id, pairs } = event;
     ids.add(id);
     for (const [pair, meta] of Object.entries(pairs)) {
-      if ((pair !== "scale" && pair !== "product" && pair !== "source") || !isRecord(meta)
-          || meta.file !== `${id}.${pair}.bin` || meta.byte_length !== gridByteLength
-          || typeof meta.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(meta.sha256)) return [];
-      entries.push({ eventId: id, pair, sha256: meta.sha256 });
+      if (pair !== "scale" && pair !== "product" && pair !== "source") return [];
+      const sha256 = checkedPairPin(meta, id, pair);
+      if (!sha256) return [];
+      entries.push({ eventId: id, pair, sha256, independent: true });
     }
   }
   return entries;

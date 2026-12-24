@@ -487,7 +487,7 @@ test("the pinned scenario index serves exact kinds independently of staging and 
     await copyFile(legacySource, legacyBinary);
     expected.push({ eventId: gridEvent, pair: "product", sha256: JSON.parse(original).pairs.product.sha256 });
   }
-  expected.push({ eventId: scenarioId, pair: "source", sha256: local.pin });
+  expected.push({ eventId: scenarioId, pair: "source", sha256: local.pin, independent: true });
   assert.deepEqual(await local.advertised(), expected);
   assert.deepEqual(await local.advertised({ ...local.options, server: { host: true } }), []);
   for (const config of [
@@ -519,6 +519,8 @@ test("the pinned scenario index serves exact kinds independently of staging and 
   response = await get(gridUrl(otherScenario, "product"));
   assert.equal(response.status, 200, "one pair can be staged after startup");
   assert.equal(digest(Buffer.from(await response.arrayBuffer())), local.pin);
+  assert.deepEqual(await local.advertised(), [...expected,
+    { eventId: otherScenario, pair: "product", sha256: local.pin, independent: true }]);
   await local.stage(scenarioId, "source", Buffer.alloc(gridBytes));
   assert.equal((await get(selected)).status, 404, "exact-length payload changes are rejected");
   await local.stage(scenarioId, "source");

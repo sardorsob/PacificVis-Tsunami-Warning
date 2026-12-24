@@ -14,7 +14,7 @@ export type CellReading =
 
 export const CELL_STRIDE = 14;
 const WIDTH = 1720, HEIGHT = 850, BYTE_LENGTH = WIDTH * HEIGHT * CELL_STRIDE;
-declare const __LOCAL_GRID_PAIRS__: readonly { eventId: string; pair: PairKind; sha256: string }[];
+declare const __LOCAL_GRID_PAIRS__: readonly { eventId: string; pair: PairKind; sha256: string; independent?: true }[];
 const REASONS = ["", "Land", "Outside the grid", "Missing input", "Mixed or coastal cell",
   "Disconnected", "Beyond 30 hours", "More than 60 minutes apart"];
 const BAND_EDGES = [0, 300, 900, 1800, 3600];
@@ -26,6 +26,11 @@ function approved(id: string, pair: PairKind) {
 
 export function availableGridPair(eventId: string, pair?: PairKind) {
   return !!(pair ? approved(eventId, pair) : approved(eventId, "scale") || approved(eventId, "product") || approved(eventId, "source"));
+}
+
+export function independentGridComparison(eventId: string) {
+  return import.meta.env.DEV && typeof __LOCAL_GRID_PAIRS__ !== "undefined"
+    && __LOCAL_GRID_PAIRS__.some(entry => entry.eventId === eventId && entry.independent === true);
 }
 
 export async function loadPair(eventId: string, pair: PairKind, signal: AbortSignal): Promise<GridPair> {
