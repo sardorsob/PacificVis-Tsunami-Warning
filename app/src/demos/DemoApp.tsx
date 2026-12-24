@@ -26,6 +26,15 @@ const localOpen=(search:string,eventId:string)=>{
 };
 type Loaded={index:EventsIndex;entry:EventEntry;issues:string[];search:string}&({manifest:ViewManifest}|{manifest:null;basemap:Coastline});
 type EventChange=(id?:string,fromPicker?:boolean)=>void;
+/** Recover focus only when navigation removed the previous control. Tour steps own their heading. */
+function focusDestination() {
+  if(document.activeElement!==document.body)return;
+  const row=document.querySelector<HTMLElement>('.story--wide .events-row[aria-current="true"]');
+  const target=row??document.querySelector<HTMLElement>(".story-title, .story--loading [role=alert] button");
+  if(!target)return;
+  if(target.matches("h1"))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+}
 /** The first screen's files: the events index, then the URL's event and the records manifest the index pins (verified before parsing, then read by
  * its schema; none for an event without records). All events (?view=events) loads only the index's shared basemap instead. The link is routed first
  * (routeSearch: a plain link opens All events, a misplaced step is repaired); `search` is the link the screen reads. */
@@ -74,6 +83,7 @@ export function DemoApp() {
       if(!loaded||events!==(loaded.manifest===null)||!events&&parseEvent(search,loaded.index).entry!==loaded.entry){
         stepFocus.step=stepId(new URLSearchParams(search).get("step"));reload();}};
     window.addEventListener("popstate",restore);return()=>window.removeEventListener("popstate",restore);},[loaded]);
+  useEffect(()=>{if(eventChange && loaded?.manifest===null)focusDestination();},[loaded,eventChange]);
   if(!loaded)return <main className="story story--loading"><div><h1 className="story-title">Pacific station records</h1>
     <p className="story-small">Descriptive records, not validated arrival times and not when a warning was issued.</p>
     {manifestError?<div role="alert" className="story-alert"><p>{manifestError}</p>
@@ -82,7 +92,7 @@ export function DemoApp() {
   // Opening an event or All events pushes a URL; this loads it like Back/Forward onto another event does.
   const key=`${manifestAttempt}:${eventChange}`;
   return loaded.manifest===null?<EventsDemo key={key} {...loaded} onLeave={reload}/>:<LoadedDemo key={key} {...loaded} manifest={loaded.manifest} onEventChange={reload}
-    startPlayback={activation?.id===loaded.entry.event_id?activation.play:undefined} discardStart={discardStart} onUserPause={paused=>{userPaused.current=paused;}}/>;
+    focusOnEntry={eventChange>0} startPlayback={activation?.id===loaded.entry.event_id?activation.play:undefined} discardStart={discardStart} onUserPause={paused=>{userPaused.current=paused;}}/>;
 }
 type EventsScreen={entry:EventEntry}&EventsState;
 /** All events: the selected event, order, filter and guided step are the URL (a pick, an order or a filter pushes and keeps the step; the lens settling
@@ -123,14 +133,15 @@ export function EventsDemo({index,entry,basemap,issues:eventIssues,onLeave}:{ind
     onOpen={(id,fromPicker)=>{const next=index.events.find(e=>e.event_id===id);if(!next)return;
       go("push",`${window.location.pathname}${localOpen(openSearch(next,index),id)}${window.location.hash}`);onLeave(id,fromPicker);}}/>;
 }
-export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChange,startPlayback,discardStart,onUserPause}:{
+export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChange,focusOnEntry,startPlayback,discardStart,onUserPause}:{
   index:EventsIndex;entry:EventEntry;manifest:ViewManifest;issues:string[];onEventChange:EventChange;
-  startPlayback?:boolean;discardStart?:()=>void;onUserPause?:(paused:boolean)=>void;
+  focusOnEntry?:boolean;startPlayback?:boolean;discardStart?:()=>void;onUserPause?:(paused:boolean)=>void;
 }) {
   const [initial]=useState(()=>parseState(window.location.search,manifest));
   const canSimulate=availableSimulation(entry.event_id);
   const readSimulation=()=>canSimulate&&simulationFromEntry(window.location.search,entry.event_id,window.history.state);
   const [simulationMode,setSimulationMode]=useState(readSimulation);
+  const simulationLevel=useRef<number|null>(null);
   const localHistory=canSimulate?simulationHistory(entry.event_id,simulationMode):{};
   const onSimulationMode=(active:boolean)=>{
     discardStart?.();
@@ -147,6 +158,12 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
   const [state,setState]=useState<DemoState>(initial.state);const stateRef=useRef(state);stateRef.current=state;
   const [issues,setIssues]=useState(()=>[...eventIssues,...initial.issues,...parseStoryParams(window.location.search,entry.event_id).issues]);
   const [geometry,setGeometry]=useState<StageGeometry|null>(null),[geometryError,setGeometryError]=useState<string|null>(null);
+  const pendingFocus=useRef(focusOnEntry);
+  useEffect(()=>{
+    if(!pendingFocus.current||state.view==="story"&&!geometry&&!geometryError)return;
+    pendingFocus.current=false;
+    focusDestination();
+  },[state.view,geometry,geometryError,restoreKey]);
   const [geometryAttempt,setGeometryAttempt]=useState(0),[basemap,setBasemap]=useState<Coastline|null>(null);
   const [chunks,setChunks]=useState<Record<string,AnySelection>>({});const cache=useRef(new Map<string,StationRecords|SliceRecords>());
   /** A station and its records, paired by the bundle's schema (stations and records come from the same manifest). */
@@ -192,7 +209,10 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
     if(next!==entry||isEventsView(window.location.search))return; // another event or All events: DemoApp reloads and remounts
     const parsed=parseState(window.location.search,manifest),storyParsed=parseStoryParams(window.location.search,entry.event_id);
     // A view change remounts the view: a restored step takes focus as its panel mounts.
-    if(parsed.state.view!==stateRef.current.view&&typeof storyParsed.params.step==="number")stepFocus.step=storyParsed.params.step;
+    if(parsed.state.view!==stateRef.current.view){
+      pendingFocus.current=true;
+      if(typeof storyParsed.params.step==="number")stepFocus.step=storyParsed.params.step;
+    }
     setState(parsed.state);setStory(storyParsed.params);setIssues([...eventParsed,...parsed.issues,...storyParsed.issues]);
     setSimulationMode(readSimulation());
     setEvidenceId(null);setRestoreKey(k=>k+1);};
@@ -246,7 +266,7 @@ export function LoadedDemo({index,entry,manifest,issues:eventIssues,onEventChang
     pinned:state.pinnedStationId?selection(state.pinnedStationId):null,onOpenEvidence:openEvidence,onRetryStation:()=>setStationAttempt(v=>v+1),
     onRetryGeometry:()=>setGeometryAttempt(v=>v+1),layers,layersError,layersPending,onRetryLayers:()=>setLayersAttempt(v=>v+1),arrivals,params:story,onNav:writeNav,
     restoreKey,evidenceOpen:evidenceId!==null,issues,onDismissIssues:()=>setIssues([]),onState,entry,events:index.events,onEvent,onAllEvents,simulationMode,onSimulationMode,
-    startPlayback,discardStart,onUserPause};
+    simulationLevel,startPlayback,discardStart,onUserPause};
   // Compare needs a station: an event without records gets a plain note there. Map and Reported times still open.
   const recordsOnly=!stations.length&&state.view==="paired";
   return <>{recordsOnly?<NoRecordsPage key={`none-${state.view}`} {...props}/>:state.view==="paired"?<PairedView key="paired" {...props}/>:state.view==="times"?<ArrivalsView key="times" {...props}/>

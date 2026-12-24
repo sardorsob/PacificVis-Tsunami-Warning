@@ -288,6 +288,7 @@ button,select,summary{font:inherit}
 .story .story-zoom button{min-width:44px;min-height:44px;padding:0 8px;background:var(--story-panel);font-size:13px;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .story--side .story-zoom{right:auto;left:12px;bottom:12px}
 .story--narrow .story-zoom{bottom:auto;top:8px;right:8px}
+@media (max-height:470px){.story--narrow .story-zoom{gap:1px}} /* Leave room for B below three 44 px buttons. */
 .story-sheet .story-step{margin-top:0;padding-top:4px;border-top:0}
 .story-sheet__nav{display:flex;gap:6px;margin-top:8px}.story-sheet__nav button{flex:1}
 .story-sheet .story-arm,.story-sheet .story-panel,.story-sheet .story-column{position:static;width:auto!important;max-height:none;margin-top:10px;transform:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -317,5 +318,6 @@ button,select,summary{font:inherit}
 .story-epicentre--other{opacity:.8}
 /* Touch: 44 px targets, last so it wins over the per-control heights above. */
 @media (pointer:coarse){.story button,.story .story-step__nav button,.story .story-link,.story select{min-height:44px}
+  .story select{height:44px} /* WebKit can ignore min-height on native pickers. */
   .story-card__source a{display:inline-flex;align-items:center;min-height:44px}
   .story summary,.story-card .support-view summary{min-height:44px;padding-top:12px}}

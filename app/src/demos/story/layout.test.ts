@@ -19,6 +19,9 @@ describe("geographic placement of B", () => {
   });
 });
 describe("stylesheet rules", () => {
+  it("sets an explicit touch height for WebKit's native pickers", () => {
+    expect(css.slice(css.indexOf("@media (pointer:coarse)"))).toMatch(/\.story select\{height:44px/);
+  });
   it("gives the card's source link a 44 px hit area on touch screens (L12)", () => {
     const coarse = css.slice(css.indexOf("@media (pointer:coarse)"));
     expect(coarse).toMatch(/\.story-card__source a\{[^}]*display:inline-flex[^}]*min-height:44px/);
@@ -45,11 +48,11 @@ describe("stylesheet rules", () => {
 });
 
 // Slider width left inside the clock control after the play button, readout, gaps and padding.
-// Lens title worst cases: phones and side sheets wrap the epicentre subtitle to 3 lines under a 20 px name
-// (22 + 3 × 18.2); wide wraps it to 2 lines under a 26 px name (28.6 + 2 × 18.2).
-const PLAY = 44, READOUT = 170, GAPS = 24, PAD = 24, TITLE_H = { narrow: 77, side: 77, wide: 65 };
+// Two lines of station name + three subtitle lines on small phones (2 × 22 + 3 × 18.2).
+const PLAY = 44, READOUT = 170, GAPS = 24, PAD = 24, TITLE_H = { narrow: 99, side: 77, wide: 65 };
 const VIEWPORTS: [number, number, "wide" | "side" | "narrow"][] = [
-  [360, 640, "narrow"], [390, 844, "narrow"], [568, 320, "side"], [667, 375, "side"], [768, 1024, "side"], [1024, 768, "side"],
+  [320, 451, "narrow"], [320, 568, "narrow"], [360, 640, "narrow"], [390, 844, "narrow"],
+  [568, 320, "side"], [667, 375, "side"], [768, 1024, "side"], [1024, 768, "side"],
   [1280, 700, "wide"], [1280, 720, "wide"], [1280, 800, "wide"], [1440, 900, "wide"], [1920, 1080, "wide"],
 ];
 
@@ -62,7 +65,7 @@ describe("story layout tiers", () => {
     expect(L.cx - L.r).toBeGreaterThanOrEqual(0);
     expect(L.cx + L.r).toBeLessThanOrEqual(lensRight);
     expect(L.cy - L.r).toBeGreaterThanOrEqual(0);
-    // The title is bottom-anchored above the lens: two subtitle lines still fit on screen, inside the map area,
+    // The title is bottom-anchored above the lens: wrapped names and subtitles still fit inside the map area,
     // and on phones clear of the zoom buttons (top-right, 54 px wide + 8 px gap + 4 px).
     expect(L.titleBottom - TITLE_H[L.mode] * L.ui).toBeGreaterThanOrEqual(0);
     expect(L.titleBottom).toBeLessThanOrEqual(L.cy - L.r);
@@ -163,12 +166,19 @@ describe("comparison aperture fit", () => {
     const [bx, by] = fit.bSlot;
     expect(Math.hypot(bx - L.cx, by - L.cy)).toBeGreaterThan(fit.r + fit.bR + 4);
     expect(bx + fit.bR).toBeLessThan(right);
-    expect(Math.max(L.cy + fit.r, by + fit.bR + 16)).toBeLessThan(bottom);
+    // B's baseline is 16 px below its rim. Allow for descenders, stroke and the Arcade sheet's 7 px shadow.
+    const sheetTop = mode === "narrow" ? bottom - 7 : bottom;
+    expect(Math.max(L.cy + fit.r, by + fit.bR + 22)).toBeLessThan(sheetTop);
     if (mode === "wide") {
       expect(fit.bArmBottom).toBeLessThan(by - fit.bR - 8);
       expect(fit.bArmBottom! - L.support.top).toBeGreaterThanOrEqual(200);
     }
-    if (mode === "narrow") expect(by - fit.bR).toBeGreaterThan(152);
+    if (mode === "narrow") {
+      const zoomBottom = 8 + 3 * 44 + 2 * (h <= 470 ? 1 : 6) + 8;
+      expect(by - fit.bR).toBeGreaterThanOrEqual(zoomBottom);
+      const captionLeft = bx + fit.bR - 104;
+      expect(Math.hypot(captionLeft - L.cx, by + fit.bR + 4 - L.cy)).toBeGreaterThan(fit.r + 4);
+    }
     if (mode === "side") expect(bx - fit.bR).toBeGreaterThan(66);
   });
 });

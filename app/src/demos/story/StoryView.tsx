@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { layoutFor } from "../layout";
 import type { AnySelection, AnyStation, DemoState, EventEntry, ViewProps } from "../types";
 import { recordProviders } from "../slices";
@@ -53,6 +53,8 @@ export type StoryViewProps = ViewProps & {
   /** Local preference on this browser history entry, independent of the shareable station URL. */
   simulationMode?: boolean;
   onSimulationMode?: (active: boolean) => void;
+  /** Only the frame survives a view switch within this event. */
+  simulationLevel?: RefObject<number | null>;
   /** Present only on direct event activation: open at zero, with or without motion. */
   startPlayback?: boolean;
   discardStart?: () => void;
@@ -71,8 +73,13 @@ export const focusSoon = (selector: string) => afterCommit(() => document.queryS
 export function keepSheetFocusVisible({ currentTarget: sheet, target }: FocusEvent<HTMLDivElement>) {
   const header = sheet.querySelector(".story-sheet__top");
   if (!header || header.contains(target)) return;
-  const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
-  if (coveredBy > 0) sheet.scrollTop -= coveredBy;
+  const reveal = () => {
+    const coveredBy = header.getBoundingClientRect().bottom + 4 - target.getBoundingClientRect().top;
+    if (coveredBy > 0) sheet.scrollTop -= Math.ceil(coveredBy);
+  };
+  reveal();
+  // WebKit can scroll the control underneath the sticky header after the focus event.
+  requestAnimationFrame(() => { if (document.activeElement === target) reveal(); });
 }
 type StepAction = "back" | "next" | "returnToStep" | "explore";
 /** A guided step's panel, in every view that has steps: its position ("1 of 10"), title and body, Back (inert on the first step), Next (none on the last:
@@ -136,7 +143,7 @@ export function StoryView(props: StoryViewProps) {
   const navRef = useRef(nav); navRef.current = nav;
   /** The step shown here: this event's step on the Story view. Another view's step (7, carried in from Reported times) only offers the way back to it. */
   const stepNow = stepOn(params.step, eventId, "story");
-  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK, props.startPlayback !== undefined);
+  const simulation = useSimulationPlayback(simulating && geometry ? eventId : null, !motionOK, props.startPlayback !== undefined, props.simulationLevel);
   const scenario = independentGridComparison(eventId);
   const gridEvent = params.step === "explore" && geometry
     && (simulating ? scenario || travel : scenario && !simulationAvailable) ? eventId : null;
@@ -646,7 +653,7 @@ export function StoryView(props: StoryViewProps) {
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
       <Overlay reportReplay={!modelMap && !listed} view={view} stations={stations} epicentre={epicentre} anchors={modelMap ? new Map() : anchors} t={t} aId={lensStation} width={size.w} height={size.h}
         lenses={[{ cx: L.cx, cy: L.cy, r: L.r }, ...(bStation ? [{ cx: bSlot[0], cy: bSlot[1], r: L.bR }] : [])]}
-        avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - 80 * L.ui, bottom: L.titleBottom }]}
+        avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - (L.mode === "narrow" ? 99 : 80) * L.ui, bottom: L.titleBottom }]}
         bId={b?.station.station_id ?? null} marks={!modelMap && reported && reported !== "rejected" ? reported.marks : undefined} origin={grid.active && scenario ? "Catalog epicentre"
           : modelMap ? undefined : originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { calculatedTravel, useSimulationField } from "./SimulationField";
 import { PlaybackButton } from "./ClockBar";
 import "./simulation.css";
@@ -29,12 +29,13 @@ export function afterSimulationFrame(displayed: number | null, requested: number
   return () => clearTimeout(timer);
 }
 
-export function useSimulationPlayback(eventId: string | null, reduced: boolean, fromStart = false) {
-  const [rawLevel, setRawLevel] = useState(fromStart ? 0 : 45);
+export function useSimulationPlayback(eventId: string | null, reduced: boolean, fromStart = false, savedLevel?: RefObject<number | null>) {
+  const [rawLevel, setRawLevel] = useState(() => savedLevel?.current ?? (fromStart ? 0 : 45));
   const [playing, setPlaying] = useState(false);
   const { image, status, max, displayedLevel, retry } = useSimulationField(eventId, rawLevel);
   const active = eventId !== null, ready = status === "ready";
   const level = ready ? Math.min(rawLevel, max) : rawLevel;
+  useEffect(() => { if (savedLevel) savedLevel.current = level; }, [savedLevel, level]);
   useEffect(() => {
     if (!active || !ready || reduced || level === max) setPlaying(false);
   }, [active, ready, reduced, level === max]);

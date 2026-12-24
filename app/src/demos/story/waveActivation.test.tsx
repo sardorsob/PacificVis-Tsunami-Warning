@@ -48,13 +48,15 @@ it("doesn't start on restored, cancelled, hidden, reduced-motion, tour, or faile
   expect(waveStartDecision(true, { ...map, model: { ...model, max: 0 } })).toBe("discard");
 });
 
-it("stages a direct model opening at zero and retains level 45 for an ordinary opening", () => {
-  function Level({ activated }: { activated: boolean }) {
-    const modelPlayback = useSimulationPlayback(null, false, activated);
-    return <output>{modelPlayback.level}</output>;
+it("opens at zero on activation, defaults to 45 and returns to a saved frame paused", () => {
+  function Level({ activated, saved }: { activated: boolean; saved?: number }) {
+    const modelPlayback = useSimulationPlayback(null, false, activated, { current: saved ?? null });
+    return <output>{modelPlayback.level}{modelPlayback.playing && " playing"}</output>;
   }
   expect(renderToStaticMarkup(<Level activated/>)).toBe("<output>0</output>");
   expect(renderToStaticMarkup(<Level activated={false}/>)).toBe("<output>45</output>");
+  expect(renderToStaticMarkup(<Level activated={false} saved={0}/>)).toBe("<output>0</output>");
+  expect(renderToStaticMarkup(<Level activated={false} saved={27}/>)).toBe("<output>27</output>");
 });
 
 it("parks grid comparison at the last painted frame, not the next queued playback level", () => {

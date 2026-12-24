@@ -8,6 +8,8 @@ export function plotDateContext(startUtc:string,endUtc:string):string {
 /** Right edge of the story's editorial column (left 16 + width 282, scaled with the stage). */
 export const columnRight = (ui: number) => 16 + 282 * ui;
 const COLUMN = 300, GAP = 44, TOP_PANEL_BOTTOM = 200, READ_ARM = 130, CLOCK_BAR = 100;
+// Caption baseline 16 px below the rim, plus descenders, stroke and the sheet's 7 px Arcade shadow.
+const INSET_FOOT = 32;
 type Box = { left: number; top: number; width: number };
 export type StoryMode = "wide" | "side" | "narrow";
 export type StoryLayout = {
@@ -38,9 +40,9 @@ export function layoutFor(w: number, h: number, armMax = 330, panelBottom = 0, c
   const bottom = wide ? h - CLOCK_BAR * ui : narrow ? h * 0.46 : h;
   // Wide: keep room for the card above B. Narrow: fit B between the zoom controls and the collapsed sheet.
   const bR = Math.max(12, Math.min(L.bR, L.r * 0.56, wide ? (bottom - 38 - L.support.top - 200) / 2
-    : narrow ? (bottom - 160 - 20) / 2 : Infinity));
+    : narrow ? (bottom - 160 - INSET_FOOT) / 2 : Infinity));
   const bx = wide ? L.bSlot[0] : right - bR - 10;
-  const by = wide ? bottom - bR - 26 : Math.min(bottom - bR - 20, cy + L.r + 36);
+  const by = wide ? bottom - bR - 26 : Math.min(bottom - bR - INSET_FOOT, cy + L.r + 36);
   const room = Math.hypot(bx - cx, by - cy) - 8;
   const r = Math.max(16, Math.min(L.r, bottom - cy - 8, room - bR));
   return { ...L, r, bR, bSlot: [bx, by], titleBottom: L.titleBottom + L.r - r,
@@ -51,11 +53,12 @@ function baseLayoutFor(w: number, h: number, armMax: number, panelBottom: number
   const mode: StoryMode = w >= 1280 && h >= 700 ? "wide" : w < 768 && h > 450 ? "narrow" : "side";
   const none: Box = { left: 0, top: 0, width: 0 };
   if (mode === "narrow") {
-    // Room above the lens for a three-line title (the epicentre subtitle wraps on 360 px phones).
-    const r = Math.min(82, w * 0.21), cx = w / 2, cy = Math.max(r + 96, h * 0.25);
-    // The title stays clear of the top-right zoom buttons (54 px wide, 8 px from the edge) on both sides.
+    // Two name lines and three subtitle lines need 99 px, with 8 px above and 14 px below.
+    // Shift the lens and title together to clear the zoom controls and leave room for B.
+    const top = 121, bottom = h * 0.46 - 8;
+    const r = Math.min(82, w * 0.21, (bottom - top) / 2), cx = w / 2 - 24, cy = Math.max(r + top, h * 0.25);
     return { mode, cx, cy, r, aw: 0, record: none, support: none, read: none, ui: 1, armBottom: h, titleBottom: cy - r - 14,
-      titleW: w - 132,
+      titleW: w - 96,
       bSlot: [Math.min(w - 44, cx + r + 48), cy + r - 6], bR: 38, bar: null, sheet: null };
   }
   if (mode === "side") {
