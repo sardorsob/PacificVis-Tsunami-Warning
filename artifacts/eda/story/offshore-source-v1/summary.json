@@ -1,0 +1,218 @@
+{
+  "events": {
+    "official20010623203314130_33": {
+      "all_samples": {
+        "both_wet": 187,
+        "both_wet_all_rounding": 187,
+        "both_wet_any_rounding": 187,
+        "etopo_dry": 213,
+        "etopo_nodata": 0,
+        "etopo_rounding_cell_change": 58,
+        "etopo_wet": 187,
+        "gebco_dry": 212,
+        "gebco_nodata": 0,
+        "gebco_rounding_cell_change": 58,
+        "gebco_wet": 188,
+        "sample_count": 400
+      },
+      "archive_sha256": "f5f21b66e9ba658a9d6bcd90a3f24100244390145a03bed62e802b51973732bb",
+      "diagnostic_status": "conditional_numeric_support_only",
+      "disp_sha256": "bff76e9df7bbba07e53187dd97bfbc29a189c95912b5a1cd3e88a9970325ee59",
+      "label": "Atico, Peru",
+      "native_coordinate_support": {
+        "latitude_max_deg": -10.5,
+        "latitude_min_deg": -22.5909,
+        "longitude_max_deg": -65.6,
+        "longitude_min_deg": -79.8
+      },
+      "origin_utc": "2001-06-23T20:33:14.130Z",
+      "physical_hold_reason": "Legacy column-6 physical meaning, units/sign and horizontal datum are not confirmed for these versions. Sampling support and wet masks do not establish a tsunamigenic footprint, water displacement, onset or propagation.",
+      "physical_status": "held",
+      "point_reference": {
+        "etopo": {
+          "col": 3190,
+          "elevation_m": -41.0,
+          "row": 2212,
+          "state": "wet"
+        },
+        "gebco": {
+          "col": 1063,
+          "elevation_m": 73.0,
+          "row": 737,
+          "state": "dry"
+        }
+      },
+      "product_id": "urn:usgs-product:us:finite-fault:usp000ah4q:1539805157990",
+      "product_url": "https://earthquake.usgs.gov/product/finite-fault/usp000ah4q/us/1539805157990/surface_deformation.disp"
+    },
+    "usp000fshy": {
+      "all_samples": {
+        "both_wet": 164,
+        "both_wet_all_rounding": 164,
+        "both_wet_any_rounding": 164,
+        "etopo_dry": 236,
+        "etopo_nodata": 0,
+        "etopo_rounding_cell_change": 39,
+        "etopo_wet": 164,
+        "gebco_dry": 235,
+        "gebco_nodata": 0,
+        "gebco_rounding_cell_change": 39,
+        "gebco_wet": 165,
+        "sample_count": 400
+      },
+      "archive_sha256": "f7355585e52afb2ff1be74d799eb97253c577d2150e17c963a4ccb514e8dc52f",
+      "diagnostic_status": "conditional_numeric_support_only",
+      "disp_sha256": "f517f9584947a0be52fb6e1d01ea75bb13b1cf3c8cf737caf04b68d209d97533",
+      "label": "Tocopilla, Chile",
+      "native_coordinate_support": {
+        "latitude_max_deg": -20.5,
+        "latitude_min_deg": -24.4343,
+        "longitude_max_deg": -66.4,
+        "longitude_min_deg": -72.8
+      },
+      "origin_utc": "2007-11-14T15:40:50.530Z",
+      "physical_hold_reason": "Legacy column-6 physical meaning, units/sign and horizontal datum are not confirmed for these versions. Sampling support and wet masks do not establish a tsunamigenic footprint, water displacement, onset or propagation.",
+      "physical_status": "held",
+      "point_reference": {
+        "etopo": {
+          "col": 3303,
+          "elevation_m": 1408.0,
+          "row": 2032,
+          "state": "dry"
+        },
+        "gebco": {
+          "col": 1101,
+          "elevation_m": 1514.0,
+          "row": 677,
+          "state": "dry"
+        }
+      },
+      "product_id": "urn:usgs-product:us:finite-fault:usp000fshy:1539808150418",
+      "product_url": "https://earthquake.usgs.gov/product/finite-fault/usp000fshy/us/1539808150418/surface_deformation.disp"
+    },
+    "usp000jrsw": {
+      "all_samples": {
+        "both_wet": 222,
+        "both_wet_all_rounding": 221,
+        "both_wet_any_rounding": 222,
+        "etopo_dry": 177,
+        "etopo_nodata": 0,
+        "etopo_rounding_cell_change": 58,
+        "etopo_wet": 223,
+        "gebco_dry": 175,
+        "gebco_nodata": 0,
+        "gebco_rounding_cell_change": 39,
+        "gebco_wet": 225,
+        "sample_count": 400
+      },
+      "archive_sha256": "444f4e7a56f0480d7d7417c880885262ef058a468006d265afbbe2b755c496ab",
+      "diagnostic_status": "conditional_numeric_support_only",
+      "disp_sha256": "b68035e6976eb87041000b5c43cc8ab3134601a0ce0d12fea7945fb7956f8ca7",
+      "label": "Hojancha, Costa Rica",
+      "native_coordinate_support": {
+        "latitude_max_deg": 12.7,
+        "latitude_min_deg": 7.7101,
+        "longitude_max_deg": -83.2,
+        "longitude_min_deg": -87.1
+      },
+      "origin_utc": "2012-09-05T14:42:07.800Z",
+      "physical_hold_reason": "Legacy column-6 physical meaning, units/sign and horizontal datum are not confirmed for these versions. Sampling support and wet masks do not establish a tsunamigenic footprint, water displacement, onset or propagation.",
+      "physical_status": "held",
+      "point_reference": {
+        "etopo": {
+          "col": 2840,
+          "elevation_m": 376.0,
+          "row": 3002,
+          "state": "dry"
+        },
+        "gebco": {
+          "col": 946,
+          "elevation_m": 283.0,
+          "row": 1000,
+          "state": "dry"
+        }
+      },
+      "product_id": "urn:usgs-product:us:finite-fault:usp000jrsw:1539808635453",
+      "product_url": "https://earthquake.usgs.gov/product/finite-fault/usp000jrsw/us/1539808635453/surface_deformation.disp"
+    },
+    "usp000juhz": {
+      "all_samples": {
+        "both_wet": 249,
+        "both_wet_all_rounding": 249,
+        "both_wet_any_rounding": 250,
+        "etopo_dry": 149,
+        "etopo_nodata": 0,
+        "etopo_rounding_cell_change": 58,
+        "etopo_wet": 251,
+        "gebco_dry": 143,
+        "gebco_nodata": 0,
+        "gebco_rounding_cell_change": 39,
+        "gebco_wet": 257,
+        "sample_count": 400
+      },
+      "archive_sha256": "a801155e792e27486a3e282ca6d380bb12278a3994d1fe45bd30d328cbf70b74",
+      "diagnostic_status": "conditional_numeric_support_only",
+      "disp_sha256": "d36473ee40e4b901093e58974f80f4bfcff19de0a9bd8b8d5b38aaf9d1d3c406",
+      "label": "Haida Gwaii, Canada",
+      "native_coordinate_support": {
+        "latitude_max_deg": 58.0,
+        "latitude_min_deg": 47.9242,
+        "longitude_max_deg": -125.3,
+        "longitude_min_deg": -138.1
+      },
+      "origin_utc": "2012-10-28T03:04:08.820Z",
+      "physical_hold_reason": "Legacy column-6 physical meaning, units/sign and horizontal datum are not confirmed for these versions. Sampling support and wet masks do not establish a tsunamigenic footprint, water displacement, onset or propagation.",
+      "physical_status": "held",
+      "point_reference": {
+        "etopo": {
+          "col": 1436,
+          "elevation_m": 178.0,
+          "row": 4283,
+          "state": "dry"
+        },
+        "gebco": {
+          "col": 478,
+          "elevation_m": -302.0,
+          "row": 1427,
+          "state": "wet"
+        }
+      },
+      "product_id": "urn:usgs-product:us:finite-fault:usp000juhz:1539808647426",
+      "product_url": "https://earthquake.usgs.gov/product/finite-fault/usp000juhz/us/1539808647426/surface_deformation.disp"
+    }
+  },
+  "grids": {
+    "etopo": {
+      "minutes": 2,
+      "path_under_grid_root": "data/raw/etopo/ETOPO2v2c_i2_LSB.zip",
+      "sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664"
+    },
+    "gebco": {
+      "minutes": 6,
+      "path_under_grid_root": "data/raw/gebco/earth_gebco_06m_p.grd",
+      "sha256": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2"
+    }
+  },
+  "local_sample_receipt": "data/interim/offshore-source-v1/samples.csv",
+  "local_sample_receipt_sha256": "25583130e8041545ce41bf996a17a4e9689bf551e0e93173b863d8ee1cb83c01",
+  "method": {
+    "column6": "relative file-value test only: abs(value) / max(abs(value)) before masking",
+    "guard": "hold if abs(column6) >= 999 (suspected fill)",
+    "native_horizontal_datum": "unknown; nominal alignment by stated geographic axes",
+    "rounding_degrees": 5e-05,
+    "rounding_semantics": "Nominal coordinate plus the four corners of a closed rectangle with half a printed digit per axis. The aligned 6' and 2' grids and sub-cell perturbation bound produce all candidate adjacent cell pairs. This is not an estimate of datum or true source-location uncertainty.",
+    "threshold_percent_inclusive": [
+      10,
+      25,
+      50
+    ],
+    "unit_of_count": "original geographic sample (not area or unique raster cells)",
+    "wet": "finite cell elevation strictly below zero (not necessarily ocean-connected)"
+  },
+  "schema_version": 1,
+  "scope": "local_only_no_redistribution",
+  "sources": {
+    "artifacts/eda/story/finite-fault-v1/manifest.csv": "7e5ec1028a16bd76db9ef0c4afef4f40e3a469adaa37c9c2d6c456ebf5d120d4",
+    "artifacts/eda/story/pacific-coverage-v1/models.csv": "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7"
+  }
+}
