@@ -41,33 +41,14 @@ public/data/*
 !public/data/README.md
 
 artifacts/generated/
-# Keep detailed synthetic sampling logs/results locally; portable summaries and plans are tracked.
-artifacts/models/arrival-timing/design-recovery-v1/jobs/
-artifacts/models/arrival-timing/inference-calibration-v1/jobs/
-artifacts/models/arrival-timing/design-recovery-combined-followup-v1/jobs/
-artifacts/models/arrival-timing/source-validation-v1/*/*/jobs/
-artifacts/models/arrival-timing/distance-scale-validation-v1/*/jobs/
-artifacts/models/arrival-timing/sequence-validation-v1/*/jobs/
-artifacts/models/arrival-timing/bridge-sequence-validation-v1/jobs/
-artifacts/models/arrival-timing/tohoku-joint-score-integration-v1/jobs/
-artifacts/models/arrival-timing/bridge-sequence-continuation-v1/jobs/
-artifacts/models/arrival-timing/bridge-sequence-continuation-v2/jobs/
-artifacts/models/arrival-timing/sumatra-joint-score-integration-v1/jobs/
+# Retain pre-split research caches locally; never stage them as atlas data.
+/artifacts/models/arrival-timing/
+/artifacts/eda/arrival-timing/
+/paper/
+
 *.tif
 *.tiff
 *.nc
 *.zarr/
 *.gpkg
 *.parquet
-
-# Retained sampling jobs and transient leases stay local.
-artifacts/models/arrival-timing/ncei-fold20-joint-score-integration-v1/jobs/
-artifacts/models/arrival-timing/**/.controller.lock
-
-# Retain the unreviewed report render locally within the monitored working store.
-artifacts/models/arrival-timing/mean-curvature-calibration-v1/unreviewed-recovery-report-v1/
-artifacts/models/arrival-timing/mean-curvature-calibration-v1/checker-sbc-report-replay-v1/
-artifacts/models/arrival-timing/mean-curvature-calibration-v1/checker-sbc-figure-replay-v1/
-artifacts/models/arrival-timing/exploration-mean-curvature-v1/checker-report-replay-v1/
-/artifacts/models/arrival-timing/mean-curvature-sequence-v1/resolutions/fold-002-path-v1/checker-resolved-replay-v1/
-/artifacts/models/arrival-timing/mean-curvature-sequence-v1/resolutions/fold-019-path-v1/checker-resolved-replay-v1/
