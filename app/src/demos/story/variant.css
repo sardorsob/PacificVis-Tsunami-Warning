@@ -1,0 +1,225 @@
+/* Hybrid deck: satin navy case, latching mode keys, spring-loaded transport. */
+.story, .evidence-panel {
+  --case: linear-gradient(116deg, #98cafa0d, transparent 46%),
+    linear-gradient(#203954, #11263e 88px, #0e1e33);
+  --rim: inset 0 1px #b5d7ed66, inset 0 -2px #030c1c96,
+    0 0 0 1px #050f21, 0 5px 14px #02091766;
+  --socket: inset 0 2px 4px #000b, 0 1px #b6dbff38;
+  --lamp: #ffc069;
+  --phosphor: #8cfff2;
+  --cap: linear-gradient(#486581 0%, #314d6a 46%, #2b425f 100%);
+  --cap-edge: inset 0 1px #ecf8ff7d, inset 0 -2px #17283d,
+    0 1px 0 1px #030b16, 0 3px 4px #01071485;
+}
+.story > :is(.story-column, .story-panel, .story-arm, .story-sheet),
+.story--paired .story-card, .paired-strip, .evidence-panel {
+  background: var(--case);
+  border-color: #536c85;
+  box-shadow: var(--rim);
+}
+.story-sheet__top, .evidence__header {
+  background: linear-gradient(110deg, #324f69, #1d334f 68%, #1a2f46);
+  border-color: #020b17;
+  box-shadow: inset 0 2px #a4c4d975, inset 0 -1px #6b819c6b, 0 1px #7094b942;
+}
+.story-sheet :is(.story-arm, .story-clockbar, .story-compare), .grid-readout {
+  background: linear-gradient(#081b30, #0b1e35);
+  border-color: #030d1d;
+  box-shadow: var(--socket);
+}
+.story .story-title, .story-step__title {
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-shadow: 0 1px 2px #020812;
+}
+.story :is(.story-small, .story-credits, .story-kicker, .story-event, .story-tools label,
+  .story-grid-compare__scope, .story-clockbar__read span, .story-tools__targets small) {
+  color: #b5cadd;
+}
+.story summary::marker { color: var(--lamp); }
+.story .story-views { background: transparent; }
+
+/* Only physical keys. Map targets, links, swap controls and legends stay transparent. */
+.story :is(
+  .story-views, .story-sim-switch, .story-compare, .story-event-row, .story-sheet__nav,
+  .story-tools__targets, .story-grid-compare, .story-step__nav, .ladder-sort,
+  .story-card__source, .story-card__error, .story-alert, [role="alert"]
+) button,
+.story :is(.story-column, .story-sheet, .paired-controls, .story-step__links) > button:not(.story-link),
+.story button:is(.story-sheet__handle, .story-grid-trigger, .story-step__play, .events-open),
+.evidence-panel button {
+  border-radius: 6px;
+  border-color: #627e98 #1e3349 #0c172a;
+  background: var(--cap);
+  box-shadow: var(--cap-edge);
+  color: #f4f9ff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px #07162a;
+  transition: translate 80ms, box-shadow 80ms, filter 100ms;
+
+  &:enabled:not([aria-disabled="true"], [aria-pressed="true"]):active {
+    translate: 0 1px;
+    box-shadow: var(--socket);
+  }
+  @media (hover: hover) {
+    &:enabled:not([aria-disabled="true"], [aria-pressed="true"]):hover { filter: brightness(1.15); }
+  }
+}
+.story button:is(.story-grid-trigger, .events-open, .story-step__play),
+.story .story-step__nav button + button {
+  --cap: linear-gradient(#eff6f3, #c8d5d7 60%, #b2c5ca);
+  --cap-edge: inset 0 1px white, inset 0 -2px #758996, 0 1px 0 1px #060d18, 0 3px 5px #0008;
+  color: #0e2137;
+  text-shadow: 0 1px #fff9;
+  border-color: #e8f7ff #97acb5 #647787;
+}
+
+/* The telltale sits in the same slot whether the key is up or down. */
+.story :is(.story-views, .story-sim-switch, .ladder-sort, .story-grid-compare__group,
+  .story-compare) button[aria-pressed] {
+  position: relative;
+  color: #f2f8ff;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 4px;
+    margin: auto;
+    width: min(40%, 32px);
+    height: 2px;
+    border-radius: 2px;
+    background: #0a1b2e;
+    box-shadow: 0 1px #b8d7f547;
+  }
+  &[aria-pressed="true"] {
+    background: linear-gradient(#060e1b, #12283e);
+    border-color: #020917;
+    box-shadow: var(--socket);
+    color: #ffda9f;
+    text-shadow: 0 0 7px #ff9b343d;
+
+    &::after {
+      background: #ffdc92;
+      box-shadow: 0 0 2px #ffab42, 0 0 6px #ff9b2acf;
+    }
+  }
+}
+.story select, .evidence-panel input {
+  border-color: #050e1e #2d4963 #597591;
+  border-radius: 5px;
+  background: #081729;
+  box-shadow: var(--socket);
+}
+.story button.events-row {
+  border-radius: 5px;
+  background-image: linear-gradient(110deg, #34537445, #15283c73);
+  box-shadow: inset 0 1px #94adc52b;
+}
+.story button.events-row[aria-current="true"] {
+  box-shadow: inset 3px 0 var(--lamp), var(--socket);
+  background: #061728;
+}
+.events-row[aria-current="true"] .events-row__name { color: #ffda9f; }
+
+/* Round keycaps have a polished shoulder and a hard lip above the socket. */
+.story .story-zoom {
+  background: var(--case);
+  border-radius: 24px 24px 9px 9px;
+  box-shadow: 0 0 0 4px #152c46, 0 0 0 5px #48607a, 0 4px 10px 4px #020c1c80;
+}
+.story :is(.story-zoom, .paired-zoom) button,
+.story button.story-play {
+  --dome: radial-gradient(ellipse 52% 27% at 44% 15%, #ffffffba, transparent 94%),
+    radial-gradient(circle at 49% 38%, #a5f7eb, #61c7c8 66%, #338192 71%);
+  --lip: #1a566a;
+  background: var(--dome);
+  border-radius: 50%;
+  border-color: #e1fffa #4ca2b3 var(--lip);
+  box-shadow: inset 0 1px 2px #fffd, inset 0 -3px 1px var(--lip),
+    inset 0 0 0 3px #15354925, 0 0 0 2px #040c19, 0 3px 4px #020915bd;
+  color: #072537;
+  font-weight: 800;
+  font-size: 19px;
+  text-shadow: 0 1px #ffffff80;
+  transition: translate 85ms, box-shadow 85ms, filter 120ms;
+
+  @media (hover: hover) {
+    &:enabled:hover { filter: brightness(1.1); }
+  }
+  &:enabled:active {
+    translate: 0 2px;
+    box-shadow: inset 0 2px 5px #0613279c, 0 0 0 2px #020b18;
+  }
+}
+.story .story-zoom button:not(:last-child) { align-self: center; }
+.story .story-zoom button:last-child, .story .paired-zoom button:nth-child(2) {
+  --dome: linear-gradient(#576e86, #354c65 65%, #263952);
+  --lip: #122237;
+  color: white;
+  text-shadow: 0 1px #020912;
+  font-size: 13px;
+  border-radius: 8px;
+  border-color: #8493a8 #3f5670 var(--lip);
+}
+.story button.story-play {
+  --dome: radial-gradient(ellipse 53% 27% at 47% 16%, #ffffd6ce, transparent 96%),
+    radial-gradient(circle at 49% 38%, #ffdf89, #ffad35 62%, #ff9224 67%, #bb571d 72%);
+  --lip: #913f11;
+  color: #271805 !important;
+  border-color: #fff7be #f8a442 var(--lip) !important;
+}
+
+/* Give the readout and fader their own recesses. Preserve the published time ramp. */
+.story :is(.story-bigclock, .story-clockbar__read > b, .story-grid-compare__time b) {
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--phosphor);
+  text-shadow: 0 0 7px #31efd962;
+  background: linear-gradient(165deg, #152e38, #04171f 48%, #062530);
+  border-radius: 4px;
+  box-shadow: var(--socket), 0 0 0 1px #030e1a;
+  padding-inline: .4em;
+  white-space: nowrap;
+}
+.story .story-bigclock {
+  font-size: calc(29px * var(--ui, 1));
+  line-height: 1.45;
+}
+.story .story-clockbar__read > b { line-height: 1.6; }
+.story-sheet .story-sim-bar {
+  padding: 4px 6px 6px;
+  row-gap: 3px;
+}
+.story-sheet .story-sim-bar .story-clockbar__read { align-items: center; }
+.story-sheet .story-grid-trigger { margin: 0 0 0 auto; }
+.story--wide .story-grid-compare__choices button { padding-inline: 8px; }
+.story-sheet .story-grid-compare__choices button {
+  font-size: var(--story-fs-min);
+  padding-inline: 6px;
+}
+@media (max-width: 360px) {
+  .story-sheet .story-clockbar__read { column-gap: 4px; }
+  .story-sheet .story-clockbar__read > b { font-size: 13px; padding-inline: .25em; }
+  .story-sheet .story-grid-trigger { font-size: 12px; padding-inline: 6px; }
+}
+.story .story-clockbar input[type="range"] {
+  --knob: radial-gradient(circle at 42% 30%, #fff3c7, #ffbc55 55%, #f37b28 80%);
+  --track-edge: inset 0 2px 2px #0007, 0 0 0 1px #010812, 0 1px 0 1px #34516b;
+
+  &::-webkit-slider-runnable-track { box-shadow: var(--track-edge); }
+  &::-moz-range-track { box-shadow: var(--track-edge); }
+  &::-webkit-slider-thumb {
+    background: var(--knob);
+    border: 1px solid #ffd385;
+    box-shadow: 0 0 0 2px #061124, 0 3px 4px #000a;
+  }
+  &::-moz-range-thumb {
+    background: var(--knob);
+    border: 1px solid #ffd385;
+    box-shadow: 0 0 0 2px #061124, 0 3px 4px #000a;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story :active, .evidence-panel :active { translate: none !important; }
+}

@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { isSliceStation } from "../slices";
 import type { AnyStation, EventEntry, StageGeometry, ViewManifest } from "../types";
 import { markReached, stationReplay, type ArrivalMark, type MarkKind } from "./arrivals";
@@ -6,6 +6,7 @@ import { hourPaths, labelAnchors, linePath, toSvg, type StoryLayers, type Coastl
 import { contourColour } from "./palette";
 import { contourStyle } from "./reveal";
 import land110 from "./land-110m.svgpath?raw";
+import relief from "./relief.webp";
 import "./marine.css";
 
 /** Screen transform of the stage: screen = map·k + (tx, ty). Map units are SVG-space metres. */
@@ -36,10 +37,48 @@ export function pinchView(v: View, from: [Pt, Pt], to: [Pt, Pt], limits: KLimits
 }
 
 export const WORLD_ID = "story-world";
+export type LandDetail = { land: string; borders: string; relief: string };
+let landDetail: LandDetail | undefined;
+let landRequest: Promise<LandDetail> | undefined;
+
+export function loadLandDetail(): Promise<LandDetail> {
+  return landRequest ??= (async () => {
+    const shade = new Image();
+    shade.src = relief;
+    const [land, borders] = await Promise.all([
+      import("./land-50m.svgpath?raw"), import("./borders-50m.svgpath?raw"), shade.decode(),
+    ]);
+    return landDetail = { land: land.default, borders: borders.default, relief };
+  })().catch(error => {
+    landRequest = undefined;
+    throw error;
+  });
+}
+
+export function useLandDetail(): LandDetail | undefined {
+  const [detail, setDetail] = useState(() => landDetail);
+  useEffect(() => {
+    if (detail) return;
+    let live = true;
+    // Keep the base coastline on failure; a new mount may try again.
+    void loadLandDetail().then(loaded => { if (live) setDetail(loaded); }, () => {});
+    return () => { live = false; };
+  }, [detail]);
+  return detail;
+}
+
+export function terrainCredit(coastline: Coastline, detail?: LandDetail): string {
+  if (detail) return "Natural Earth 1:50m · selected modern borders · NOAA ETOPO2v2c relief (2006).";
+  if (coastline.landScale === "50m" && !coastline.fineLand && coastline.closed.includes(false))
+    return "Natural Earth 1:110m land · 1:50m coastline.";
+  if (coastline.landScale) return `Natural Earth 1:${coastline.landScale}.`;
+  return coastline.parts.length ? "Records-bundle coastline." : "";
+}
+
 /** `paths` is hourPaths(contours), computed once by the caller. */
-type WorldProps = { coastline: Coastline; contours: ContourFeature[]; paths: Map<number, string>; initialT: number; simulation?: boolean; image?: ReactNode };
+type WorldProps = { coastline: Coastline; contours: ContourFeature[]; paths: Map<number, string>; initialT: number; simulation?: boolean; image?: ReactNode; detail?: LandDetail };
 /** The map drawn once in <defs>; the stage and every lens <use> it. Contour styling is updated imperatively by paintContours. */
-export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, initialT, simulation, image }: WorldProps) {
+export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, initialT, simulation, image, detail }: WorldProps) {
   const index = useMemo(() => new Set(contours.filter(f => f.index).map(f => f.hours)), [contours]);
   // A coastline is not a polygon: never join the ends of an open mainland path.
   const land = useMemo(() => {
@@ -55,6 +94,8 @@ export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, i
     <linearGradient id="story-porcelain" x1="0" y1="0" x2=".3" y2="1">
       <stop stopColor="#fffefa"/><stop offset=".65" stopColor="#f3f7f9"/><stop offset="1" stopColor="#e1edf3"/>
     </linearGradient>
+    {/* Use 10 km units inside the clip. Chromium truncates metre-sized masks and images in the lens. */}
+    {detail && <clipPath id="events-land-clip"><use href="#events-land" transform="scale(.0001)" clipRule="evenodd"/></clipPath>}
     <g id={WORLD_ID}>
       {simulation ? image : <>{[...paths].map(([h, d]) => { const s = contourStyle(h, initialT, index.has(h));
         return <path key={h} id={`story-hour-${h}`} className="story-contour" data-h={h} data-index={index.has(h) ? "1" : "0"}
@@ -62,11 +103,19 @@ export const WorldDefs = memo(function WorldDefs({ coastline, contours, paths, i
           strokeOpacity={s.opacity} strokeWidth={s.width} vectorEffect="non-scaling-stroke"/>; })}
       <path className="story-halo" data-hour={Math.floor(initialT)} d={paths.get(Math.floor(initialT)) ?? ""}
         strokeDasharray={Math.floor(initialT) > 24 ? "5 3" : undefined} stroke="#60ceff" strokeOpacity=".24" strokeWidth="10" fill="none" vectorEffect="non-scaling-stroke"/></>}
-      <path className="story-land" d={land} data-land={land === land110 ? "110m" : coastline.landScale} fillRule="evenodd" filter="url(#story-land-shadow)"/>
-      <path className="story-coast" d={coast} vectorEffect="non-scaling-stroke"/>
+      {detail ? <>
+        <path id="events-land" className="story-land" data-land="50m" d={detail.land} fillRule="evenodd" clipRule="evenodd"/>
+        <g transform="scale(10000)" clipPath="url(#events-land-clip)" pointerEvents="none">
+          <image href={detail.relief} x={-1730} y={-850} width={3460} height={1700} preserveAspectRatio="none"/>
+          <path d={detail.borders} transform="scale(.0001)" fill="none" stroke="#536e83" strokeWidth=".75" strokeOpacity=".62" vectorEffect="non-scaling-stroke"/>
+        </g>
+      </> : <>
+        <path className="story-land" d={land} data-land={land === land110 ? "110m" : coastline.landScale} fillRule="evenodd" filter="url(#story-land-shadow)"/>
+        <path className="story-coast" d={coast} vectorEffect="non-scaling-stroke"/>
+      </>}
     </g>
   </defs>;
-}, (a, b) => a.coastline === b.coastline && a.contours === b.contours && a.paths === b.paths && a.simulation === b.simulation && a.image === b.image);
+}, (a, b) => a.coastline === b.coastline && a.contours === b.contours && a.paths === b.paths && a.simulation === b.simulation && a.image === b.image && a.detail === b.detail);
 
 /** A soft stroke follows the exact published line. Only change geometry at a clock boundary. */
 export function paintContours(root: ParentNode, t: number): void {
@@ -91,6 +140,7 @@ export type MapStation = { id: string; name: string; type: "coastal" | "dart" | 
  * else the index's 1:110m basemap, else the records bundle's own), published contours with their hour paths and label anchors. */
 export function useStage(manifest: ViewManifest, geometry: StageGeometry | null, layers: StoryLayers | null, basemap: Coastline | null = null,
   entry?: Pick<EventEntry, "x" | "y">) {
+  const detail = useLandDetail();
   const list: readonly AnyStation[] = manifest.stations;
   const stationIds = useMemo(() => list.map(s => s.station_id), [manifest]);
   const stations = useMemo<MapStation[]>(() => geometry ? list.map(s => {
@@ -111,7 +161,7 @@ export function useStage(manifest: ViewManifest, geometry: StageGeometry | null,
   const contours = useMemo(() => layers?.contours ?? [], [layers]);
   const paths = useMemo(() => hourPaths(contours), [contours]);
   const anchors = useMemo(() => labelAnchors(contours, epicentre, 400_000, true), [contours, epicentre]);
-  return { stationIds, stations, epicentre, coastline, contours, paths, anchors };
+  return { stationIds, stations, epicentre, coastline, contours, paths, anchors, detail };
 }
 export function star(cx: number, cy: number, outer: number, inner: number): string {
   let d = "";
