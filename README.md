@@ -1,25 +1,38 @@
 # Pacific Tsunami Warning Time
 
-An internal atlas for exploring published travel estimates, source-reported
-times, and available station records across historical Pacific tsunamis.
-The guided tour starts with the 2011 Tōhoku event and shows how timing evidence
-varies by place and source. This is a retrospective visual story, not an
-operational warning system or a public data release.
+How close were estimated tsunami arrival times to the times reported along
+the coast? This interactive Pacific tsunami atlas covers
+**49 historical events from 1996 to 2018**. Explore tsunami travel time maps
+and arrival reports, then check where coastal tide gauge records and
+deep-ocean DART buoy data are available.
+
+For the 2011 Tōhoku tsunami, the US National Tsunami Warning Center (NTWC)
+listed **15:23 UTC** as the estimate for Crescent City, California, and
+**15:34 UTC** as the reported arrival. The report was 11 minutes later than
+the estimate. That gap does not measure how much warning residents had.
+
+[Open the map](#open-locally) · [Reproduce the comparison](#query-the-tsunami-dataset-from-the-command-line) · [Check the data sources](#sources-and-reproduction)
+
+This is a historical study, not a live warning system. The atlas and the
+[read-only MCP server](#local-tsunami-mcp-server) use verified local files.
+The data are not included in a Git checkout.
 
 ## Explore the atlas
 
-Start at **All events**. Select an event to open **Map**, use **Compare** to
-read station records side by side, or open **Reported times** to see the
+Start at **All events**. The guided tour opens with the 2011 Tōhoku tsunami.
+Select an event to open **Map**, use **Compare** to read station records
+side by side, or open **Reported times** to see the
 source reports. **Take the tour** is optional. The
 [viewer guide](app/src/demos/README.md) explains the layers, controls, keyboard
 operation, and evidence behind each view.
 
-The verified local catalog lists **49 events** with reported-times files.
-**14** have sampled station records, and **eight** have published NOAA/NCEI
-travel-time contours. These evidence subsets can overlap. The Tōhoku bundle
+All 49 events have timing tables, **14** have sampled station records, and
+**eight** have published NOAA/NCEI travel-time contours. The Tōhoku bundle
 contains 143,655 accepted observations from four DART stations and six
 coastal gauges. Not every report has a mapped location or a usable station trace.
 An absent record or layer does not establish absence of a tsunami signal.
+
+### How to read the tsunami travel time maps and simulations
 
 | Map layer | Local coverage | How to read it |
 | --- | --- | --- |
@@ -31,9 +44,9 @@ An absent record or layer does not establish absence of a tsunami signal.
 [eight calculated-map events](artifacts/eda/story/grid-sensitivity-v1/eight-events.md)
 and [32 additional events](artifacts/eda/story/grid-scenarios-v1/report.md)
 with published estimates or simulation playback. Available comparisons vary
-by event. Differences show sensitivity to the depth product, grid resolution,
-or model starting cell; they are not uncertainty bounds, observational error
-estimates, or corrections to the original layer.
+by event. Differences show sensitivity to the bathymetry (ocean depth) product,
+grid resolution, or model starting cell. They are not uncertainty bounds,
+observational error estimates, or corrections to the original layer.
 
 Published estimates, individual source reports, and sampled records are
 different evidence. The NTWC display can subtract a published estimate from a
@@ -71,14 +84,15 @@ excludes development-only playback assets. The
 [appearance gallery](app/src/samples/README.md) uses fictional layout examples;
 it is not an alternative source of scientific records.
 
-Run the repository checks:
+Run the repository checks (use `uv sync --locked --inexact --group mcp` first
+to include the optional MCP tests):
 
 ```sh
-uv run ruff check .
-uv run pyright
-uv run pytest -q
-uv run python -m pipeline.provenance artifacts/provenance/source-manifest.csv
-uv run python -m pipeline.provenance artifacts/provenance/story-source-manifest.csv
+uv run --no-sync ruff check .
+uv run --no-sync pyright
+uv run --no-sync pytest -q
+uv run --no-sync python -m pipeline.provenance artifacts/provenance/source-manifest.csv
+uv run --no-sync python -m pipeline.provenance artifacts/provenance/story-source-manifest.csv
 npm run check
 ```
 
@@ -127,8 +141,8 @@ for replay receipts and evidence.
 
 ## Explore the tables without the map
 
-With the verified local inputs above, build the [local dataset](docs/data/atlas-dataset.md)
-once from the repository root:
+With the verified local inputs above, build the [historical tsunami dataset](docs/data/atlas-dataset.md)
+once from the repository root. If you already have the snapshot, skip this step:
 
 ```sh
 uv run --no-sync python -m scripts.story.build_dataset
@@ -140,26 +154,64 @@ Keep reports without a location when joining places on `event_id` and
 `site_id`. These are historical reports and estimates, not verified physical
 arrivals. The export contains no waveforms and is not for redistribution.
 
-The builder refuses to overwrite a snapshot. To check an existing copy
-against the reviewed v1 checksums, run this Python code from the repository root:
+The builder refuses to overwrite a snapshot. Use the `describe` command below
+to verify an existing copy. The [data dictionary](docs/data/atlas-dataset.md)
+explains why a nearby station is not necessarily the reporting instrument.
+The reviewed v1 manifest has SHA-256
+`563bdf9bca33e477d73dca3e3065f7dd23fb8e9b1d12cb39fec61a465ba5ef76`.
 
-```python
-import json
-from hashlib import sha256
-from pathlib import Path
+## Query the tsunami dataset from the command line
 
-folder = Path("data/processed/story-dataset-v1")
-raw = (folder / "manifest.json").read_bytes()
-expected = "563bdf9bca33e477d73dca3e3065f7dd23fb8e9b1d12cb39fec61a465ba5ef76"
-if sha256(raw).hexdigest() != expected:
-    raise SystemExit("Unexpected v1 manifest")
-manifest = json.loads(raw)
-for item in manifest["outputs"]:
-    data = (folder / item["path"]).read_bytes()
-    if sha256(data).hexdigest() != item["sha256"]:
-        raise SystemExit(f"Check {item['path']}")
-print(manifest["counts"])
+With the v1 snapshot in place, run these commands from the repository root
+on macOS or Linux with Python 3.12 or 3.13. The reader checks the manifest
+and every output before returning JSON. It needs neither the web app nor
+third-party packages.
+
+```sh
+python -m scripts.story.query_dataset describe
+python -m scripts.story.query_dataset events --query Tohoku
+python -m scripts.story.query_dataset reports official20110311054624120_30 --source ntwc --offset 43 --limit 1
 ```
+
+The last command selects the Crescent City row in v1. Check that
+`site_id` is `coops:9419750` and `reported_minus_estimate_minutes` is `11.0`.
+The offset is a position in this snapshot, not a permanent station ID.
+Search accepts `Tohoku` or `Tōhoku`. Use the returned event ID to distinguish
+earthquakes with the same place name.
+
+```sh
+python -m scripts.story.query_dataset places official20110311054624120_30 --limit 5
+python -m scripts.story.query_dataset stations official20110311054624120_30
+python -m scripts.story.query_dataset coverage official20110311054624120_30 9419750
+```
+
+`reports`, `places` and `stations` take a zero-based `--offset` and a
+`--limit` of 1–50 (default 20). Only reports accept `--source ntwc` or
+`--source ncei`. A known event can have zero stations. An unknown ID
+returns an error. Keep station IDs as strings, even when they look numeric.
+
+## Local tsunami MCP server
+
+The optional Model Context Protocol (MCP) server exposes the same six
+read-only queries over standard input and output. It verifies the snapshot
+at startup and does not listen on a network port.
+
+**Use only with a trusted, fully local client and model.** A client could
+forward tool results to a remote provider even when the server runs locally.
+Do not send this dataset to a hosted model.
+
+Install the optional dependencies once from the repository root:
+
+```sh
+uv sync --locked --inexact --group mcp
+```
+
+For a local client, set the working directory to the repository root,
+the executable to the absolute path of `.venv/bin/python` inside it, and
+the arguments to `["-m", "scripts.story.atlas_mcp"]`. The client starts and
+stops the process. Try `events` with `{"query":"Tohoku"}`, then `stations`
+with `{"event_id":"official20110311054624120_30"}`. If a client limits
+response size, use the command line for complete station coverage records.
 
 ## Relationship to the arrival-time study
 
