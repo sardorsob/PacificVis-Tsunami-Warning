@@ -48,6 +48,7 @@ type ClockColumnProps = {
   keyOpen?: boolean;
   /** Who supplied the records (recordProviders), credited at the foot. */
   providers?: readonly string[];
+  terrain?: string;
 };
 const KEY = [["estimate", "NTWC published estimate"], ["ntwc", "NTWC reported time"], ["tide", "NCEI reported time (timed from NCEI's own origin)"],
   ["deep", "NCEI deep-ocean reported time"]] as const;
@@ -98,7 +99,7 @@ export const ColumnHead = ({ originUtc, title = "How the published tsunami clock
   <p className="story-kicker">{kicker(originUtc)}</p><h1 className="story-title">{title}</h1></>;
 /** Editorial column: what this is, the clock, a strip tied to the lens, the legend, then step or station controls. */
 export function ClockColumn({ t, entry, stationName, counts, lead, children, alert, className = "", title, label = "Story",
-  head, paths, reported, keyOpen = true, providers = [] }: ClockColumnProps) {
+  head, paths, reported, keyOpen = true, providers = [], terrain }: ClockColumnProps) {
   const sampleCounts = stationName && counts?.some(c => c !== null) ? counts : null;
   const max = sampleCounts ? Math.max(0, ...sampleCounts.map(c => c ?? 0)) : 0, originUtc = entry.origin_time_utc, listed = !!entry.layers;
   const replay = !listed && reported && reported !== "rejected" ? reported : null;
@@ -129,6 +130,6 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
     {children}
     <p className="story-credits">{listed && "NOAA/NCEI travel-time contours: hours after the earthquake, computed by NCEI from a point at the epicentre (not the full rupture), for the first wave only, with no wave height. "}
       {providers.length > 0 && `Records: ${providers.join(" · ")}. `}{entry.arrivals && "Reported times: NTWC and NCEI source records. "}
-      Natural Earth {listed ? "1:50m" : "1:110m"} · Equal Earth, 160° W. Internal descriptive evidence only.</p>
+      {terrain && `${terrain} `}Equal Earth, 160° W. Internal descriptive evidence only.</p>
   </aside>;
 }

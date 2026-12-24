@@ -1,70 +1,42 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { decodeScientificPng } from "./scientificPng";
 
 const WIDTH = 1720, HEIGHT = 850;
 const UNAVAILABLE = 255, LAST_LEVEL = 250;
 declare const __LOCAL_TRAVEL_IDS__: string[];
 export const calculatedTravel = (id: string) => import.meta.env.DEV
   && typeof __LOCAL_TRAVEL_IDS__ !== "undefined" && __LOCAL_TRAVEL_IDS__.includes(id);
-// Decode one or two threshold bytes per cell. The display canvas never
-// rescales the field or interpolates between thresholds.
-async function readPixels(blob: Blob, context: CanvasRenderingContext2D, signal: AbortSignal) {
-  const draw = (image: CanvasImageSource, width: number, height: number) => {
-    signal.throwIfAborted();
-    if (width !== WIDTH || height !== HEIGHT) throw new Error("Invalid simulation dimensions");
-    context.drawImage(image, 0, 0);
-    return context.getImageData(0, 0, WIDTH, HEIGHT).data;
-  };
-  const bitmap = typeof createImageBitmap === "function"
-    ? await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" }).catch(() => null)
-    : null;
-  if (bitmap) {
-    try { return draw(bitmap, bitmap.width, bitmap.height); }
-    finally { bitmap.close(); }
-  }
-
-  signal.throwIfAborted();
-  // Decode the same checked payload on browsers without ImageBitmap support.
-  const url = URL.createObjectURL(blob);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    return draw(image, image.naturalWidth, image.naturalHeight);
-  } finally { URL.revokeObjectURL(url); }
-}
-
 const clampLevel = (level: number, max: number) => Math.min(max, Math.max(0, Math.floor(Number.isFinite(level) ? level : 0)));
 
 export async function loadSimulationRaster(eventId: string, signal: AbortSignal) {
   if (!eventId || eventId.length > 64 || /[^a-z0-9_]/.test(eventId)) throw new Error("Invalid simulation event ID");
   const response = await fetch(`/__local-simulations/${eventId}.png`, { signal, redirect: "error" });
   if (!response.ok || response.headers.get("content-type") !== "image/png") throw new Error("Simulation PNG unavailable");
-  const blob = await response.blob();
-  signal.throwIfAborted();
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Simulation canvas unavailable");
-  const rgba = await readPixels(blob, context, signal);
   const travel = calculatedTravel(eventId);
-  const levels = new Uint8Array(WIDTH * HEIGHT);
+  const channels = travel ? 3 : 1;
+  const samples = await decodeScientificPng(await response.arrayBuffer(), WIDTH, HEIGHT, channels, signal);
+  signal.throwIfAborted();
+  const levels = travel ? new Uint8Array(WIDTH * HEIGHT) : samples;
   const earlier = travel ? new Uint8Array(levels.length) : null;
   let max = -1;
-  for (let i = 0, pixel = 0; i < levels.length; i++, pixel += 4) {
-    const first = rgba[pixel], level = rgba[pixel + 1];
+  for (let i = 0, pixel = 0; i < levels.length; i++, pixel += channels) {
+    const first = samples[pixel], level = samples[pixel + (travel ? 1 : 0)];
     // Travel PNG: two ordered 10-minute thresholds; 181 beyond 30h, 255 unavailable.
     const invalid = travel
-      ? rgba[pixel + 2] !== 0 || (level === UNAVAILABLE ? first !== UNAVAILABLE : first > level || level > 181)
-      : first !== level || rgba[pixel + 2] !== level || (level > LAST_LEVEL && level !== UNAVAILABLE);
-    if (invalid || rgba[pixel + 3] !== 255) throw new Error("Invalid simulation pixel");
-    levels[i] = level;
-    if (earlier) earlier[i] = first;
+      ? samples[pixel + 2] !== 0 || (level === UNAVAILABLE ? first !== UNAVAILABLE : first > level || level > 181)
+      : level > LAST_LEVEL && level !== UNAVAILABLE;
+    if (invalid) throw new Error("Invalid simulation pixel");
+    if (earlier) { levels[i] = level; earlier[i] = first; }
     if (level !== UNAVAILABLE && level > max) max = level;
   }
   if (max < 0) throw new Error("Simulation has no data");
   if (travel) max = 180;
 
+  const canvas = document.createElement("canvas");
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Simulation canvas unavailable");
   const frame = context.createImageData(WIDTH, HEIGHT);
   const pixels = new Uint32Array(frame.data.buffer);
   const [reached, latest] = new Uint32Array(Uint8Array.of(36, 141, 218, 255, 182, 244, 255, 255).buffer);
@@ -146,7 +118,8 @@ export function useSimulationField(eventId: string | null, level: number): Simul
     node.setAttribute("href", url);
     return () => URL.revokeObjectURL(url);
   }, [blob]);
-  const image = useMemo(() => blob ? <image ref={attach} x={-17200000} y={-8500000} width={34400000} height={17000000}
+  // Keep the image in native cells: metre-sized SVG images can be clipped in a magnified <use>.
+  const image = useMemo(() => blob ? <image ref={attach} transform="scale(20000)" x={-WIDTH / 2} y={-HEIGHT / 2} width={WIDTH} height={HEIGHT}
     aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [blob, attach]);
   return {
     image, status: request === null ? "idle" : current === null ? "loading" : current.blob ? "ready" : "error",

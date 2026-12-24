@@ -8,7 +8,7 @@ import { toSvg, type Coastline, type Pt } from "./layers";
 import { Lens } from "./Lens";
 import { capture, LENS_MAG } from "./lensMath";
 import { contourColour } from "./palette";
-import { centreOn, fitView, PACIFIC_CROP, pinchView, star, toMap, toScreen, WorldDefs, zoomAt, type KLimits, type View } from "./StoryMap";
+import { centreOn, fitView, PACIFIC_CROP, pinchView, star, terrainCredit, toMap, toScreen, useLandDetail, WorldDefs, zoomAt, type KLimits, type View } from "./StoryMap";
 import { STEPS, stepBody, type StepId } from "./steps";
 import { keepSheetFocusVisible, RepairNote, ResumeLink, StepPanel } from "./StoryView";
 import { HourTicks } from "./ThreeClocks";
@@ -116,6 +116,7 @@ export function EventsView(props: EventsViewProps) {
   const viewRef = useRef(view); viewRef.current = view;
   const onto = (id: string) => centreOn(viewRef.current, xyOf(id), L.cx, L.cy);
   const [sheetExpanded, setSheetExpanded] = useState(false);
+  const detail = useLandDetail();
   useEffect(() => setSheetExpanded(false), [L.mode]);
 
   // ---- the lens follows the selection: a glide after a pick, a jump after Back/Forward ----
@@ -213,7 +214,7 @@ export function EventsView(props: EventsViewProps) {
   useEffect(() => () => { cancelGlide(); window.clearTimeout(settleTimer.current); }, []);
   // Wide: the column's list keeps the selected row in view (the sheets leave the reader's scroll alone).
   useEffect(() => { if (wide) root.current?.querySelector<HTMLElement>('.events-row[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" }); },
-    [selected.event_id, props.order, props.has, wide]);
+    [selected.event_id, props.order, props.has, wide, detail]);
 
   // ---- display ----
   const centre = toMap(view, L.cx, L.cy), c = selected.counts!, availability = eventAvailability(selected);
@@ -244,15 +245,14 @@ export function EventsView(props: EventsViewProps) {
     <RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>
     {wide && lead}
     <EventList events={events} selected={selected} order={props.order} has={props.has} onSelect={onSelect} onOpen={props.onOpen} onOrder={props.onOrder} onHas={props.onHas}/>
-    <p className="story-credits">Counts: NTWC and NCEI source records, as the events index lists them. Natural Earth 1:110m · Equal Earth, 160° W. Internal descriptive
-      evidence only.</p>
+    <p className="story-credits">NTWC · NCEI. Equal Earth, 160° W. {terrainCredit(props.basemap, detail)} Internal descriptive evidence only.</p>
   </aside>;
   return <main className={`story story--${L.mode} story--events`} ref={root} style={{ ["--ui" as string]: L.ui }}>
     <svg ref={svgRef} className="story-map" width={size.w} height={size.h} tabIndex={0} role="img"
       aria-label={`Pacific map with ${events.length} earthquake epicentres; the lens is on ${eventOption(selected)}. `
         + "Tap a star to open its event. Drag or use arrow keys to preview; + and − zoom; [ and ] step through the list."}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={e => finishPointer(e)} onPointerCancel={e => finishPointer(e, true)} onKeyDown={onKeyDown}>
-      <WorldDefs coastline={props.basemap} contours={NO_CONTOURS} paths={NO_PATHS} initialT={0}/>
+      <WorldDefs coastline={props.basemap} contours={NO_CONTOURS} paths={NO_PATHS} initialT={0} detail={detail}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
       <g className="story-overlay" aria-hidden="true">{points.map(p => { const [x, y] = toScreen(view, p.xy);
         return <path key={p.id} d={star(x, y, 6, 2.5)} className="story-epicentre events-star"/>; })}</g>

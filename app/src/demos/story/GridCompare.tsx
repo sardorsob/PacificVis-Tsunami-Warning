@@ -105,7 +105,7 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
   const kind = request?.kind ?? "scale", view = session?.view ?? "reference", step = session?.step ?? 0;
   const snapshotStep = view === "difference" ? null : step;
   const href = useMemo(() => pair && gridHref(pair, view, snapshotStep), [pair, view, snapshotStep]);
-  const image = useMemo(() => href ? <image href={href} x={-17200000} y={-8500000} width={34400000} height={17000000}
+  const image = useMemo(() => href ? <image href={href} transform="scale(20000)" x={-860} y={-425} width={1720} height={850}
     aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [href]);
   return {
     active: !!session, entry: session?.entry ?? null, pair, kind, view, step, image, availablePairs,
