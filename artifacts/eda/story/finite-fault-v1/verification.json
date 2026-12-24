@@ -1,0 +1,140 @@
+{
+  "counts": {
+    "advertised": 21,
+    "retrieved": 21,
+    "usable": 21
+  },
+  "deformation": {
+    "geometry": "Scattered positions kept verbatim (Adak crosses -180); northernmost row has an offset longitude axis; do not reshape as a Cartesian grid. No CRS transform, interpolation, relocation or spatial assignment in this audit.",
+    "horizontal_datum": "unknown",
+    "native_columns": [
+      "longitude_deg",
+      "latitude_deg",
+      "zero_surface_reference",
+      "column4_native",
+      "column5_native",
+      "column6_native"
+    ],
+    "unit_evidence": "Headerless files. Exact historical series documents predicted Okada displacement; successor USGS writer explicitly labels east/north/vertical in metres. Mapping these legacy columns to east, north and vertical displacement is provisional; it is not version-specific certification of meaning, units or sign. Use legacy column 6 only as a relative numeric diagnostic; no amplitude claim.",
+    "vertical_datum": "unknown; static displacement relative to undeflected model surface"
+  },
+  "denominator": 21,
+  "fsp": {
+    "columns": [
+      "lat_deg",
+      "lon_deg",
+      "east_km",
+      "north_km",
+      "depth_km",
+      "slip_m",
+      "rake_deg",
+      "rupture_s",
+      "rise_s",
+      "sf_moment_native"
+    ],
+    "horizontal_datum": "unknown",
+    "units_evidence": "in-file FSP column and units headers",
+    "vertical_datum": "unknown; model depth"
+  },
+  "inputs": {
+    "artifacts/eda/story/pacific-coverage-v1/models.csv": "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7",
+    "artifacts/eda/story/tsusy-validation-v1/mechanisms.csv": "930e712e19ab3199beb80e2f5af5eb30fde8ae3d0f468a66ebb3a4111c78786e"
+  },
+  "inversion_pair_comparisons": {
+    "official20010623203314130_33": {
+      "max_lat_or_lon_difference_deg": 0.0897,
+      "max_rupture_time_difference_s": 0.0,
+      "segment_row_counts": [
+        330
+      ],
+      "subfault_moments_differ_over_1_percent": 44
+    },
+    "usp0007jcu": {
+      "max_lat_or_lon_difference_deg": 0.08241,
+      "max_rupture_time_difference_s": 0.2,
+      "segment_row_counts": [
+        325
+      ],
+      "subfault_moments_differ_over_1_percent": 125
+    },
+    "usp000fshy": {
+      "max_lat_or_lon_difference_deg": 0.0396,
+      "max_rupture_time_difference_s": 0.4,
+      "segment_row_counts": [
+        280
+      ],
+      "subfault_moments_differ_over_1_percent": 40
+    },
+    "usp000gs2d": {
+      "max_lat_or_lon_difference_deg": 0.03041,
+      "max_rupture_time_difference_s": 1e-06,
+      "segment_row_counts": [
+        304
+      ],
+      "subfault_moments_differ_over_1_percent": 76
+    },
+    "usp000h2g9": {
+      "max_lat_or_lon_difference_deg": 0.0269,
+      "max_rupture_time_difference_s": 0.0,
+      "segment_row_counts": [
+        306
+      ],
+      "subfault_moments_differ_over_1_percent": 51
+    },
+    "usp000jrsw": {
+      "max_lat_or_lon_difference_deg": 0.0403,
+      "max_rupture_time_difference_s": 4.0,
+      "segment_row_counts": [
+        45,
+        45,
+        75,
+        60,
+        45
+      ],
+      "subfault_moments_differ_over_1_percent": 30
+    },
+    "usp000juhz": {
+      "max_lat_or_lon_difference_deg": 0.0585,
+      "max_rupture_time_difference_s": 1e-06,
+      "segment_row_counts": [
+        180
+      ],
+      "subfault_moments_differ_over_1_percent": 72
+    }
+  },
+  "limitations": "One reviewed product anchored to each parent event, not to all earthquakes in a compound sequence. Static modeled deformation, not observed source, sea-surface height, tsunami generation or warning time.",
+  "param": {
+    "columns": [
+      "lat_deg",
+      "lon_deg",
+      "depth_km",
+      "slip_cm",
+      "rake_deg",
+      "strike_deg",
+      "dip_deg",
+      "rupture_s",
+      "rise_s",
+      "fall_s",
+      "moment_native"
+    ],
+    "horizontal_datum": "unknown",
+    "units_evidence": "segment headers; rowwise slip agrees with explicitly metric FSP",
+    "vertical_datum": "unknown; model depth"
+  },
+  "rights": "Credit USGS Earthquake Hazards Program/NEIC and Gavin P. Hayes. USGS release: non-proprietary, provisional revisions possible, no warranty. Project authorization: local analysis only; no release or redistribution.",
+  "schema_version": 1,
+  "sources": {
+    "HAYES_2017_legacy_method": "https://doi.org/10.1016/j.epsl.2017.04.003",
+    "USGS_copyrights_and_credits": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "USGS_data_release": "https://doi.org/10.5066/F7MS3QZH",
+    "USGS_data_release_FGDC_access_and_use_constraints": "https://www.sciencebase.gov/catalog/file/get/58da9d37e4b0543bf7fdaab3?f=__disk__30%2F50%2Fd7%2F3050d791436bcd052d02dabfcffd865458cbc08f",
+    "USGS_finite_fault_products": "https://earthquake.usgs.gov/data/finitefault/",
+    "USGS_successor_writer_units_and_axes": "https://github.com/DOI-USGS/neic-finitefault/blob/01e309c57b0354cc9dac3d220b46c949ac51c2a6/src/ffm/eventpage_downloads.py#L851-L864",
+    "legacy_download_description": "https://ars.els-cdn.com/content/image/1-s2.0-S0012821X17301826-mmc3.docx"
+  },
+  "status_meaning": {
+    "advertised": "allowlisted name in the pinned product metadata",
+    "retrieved": "bytes and bound recovery receipt locally verified",
+    "usable": "scoped internal use only as specified by usable_for, not a release decision"
+  }
+}
