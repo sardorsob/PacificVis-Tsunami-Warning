@@ -115,10 +115,10 @@ export function ClockColumn({ t, entry, stationName, counts, lead, children, ale
     {stationName && !sampleCounts
       ? <p className="story-small">Sample counts unavailable for {stationName} in this window.</p>
       : (sampleCounts || !replay) && <>
-        <p className="story-small"><b>{sampleCounts ? `Samples per hour in ${stationName}'s record` : "Hours after the earthquake"}</b>
+        <p className="story-small"><b>{sampleCounts && stationName ? `Samples per hour in ${placeName(stationName)}'s record` : "Hours after the earthquake"}</b>
           {sampleCounts ? ` (busiest hour: ${max})` : ""}</p>
         <Strip counts={sampleCounts} t={t} label={sampleCounts
-          ? `Samples per hour after the earthquake in ${stationName}'s record; dashed where the selected window does not cover the full hour`
+          ? `Samples per hour after the earthquake at ${stationName}; dashed where the selected window does not cover the full hour`
           : "Hours after the earthquake, lit up to the clock"}/>
         {sampleCounts && <p className="story-legend">Bar height: samples per hour · dashed: hour not fully covered by the selected window · white line: the clock</p>}
       </>}

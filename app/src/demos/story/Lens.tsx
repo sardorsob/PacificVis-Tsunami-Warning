@@ -1,5 +1,5 @@
 import type { Pt } from "./layers";
-import { Marker, star, WORLD_ID, type MapStation, type View } from "./StoryMap";
+import { Marker, placeName, star, WORLD_ID, type MapStation, type View } from "./StoryMap";
 import type { MapCover } from "./lensMath";
 
 type LensProps = {
@@ -17,7 +17,7 @@ function lensNames(inside: { s: MapStation; p: Pt; distance: number }[], cx: num
   for (const { s, p: [x, y], distance } of priority) {
     if (distance > r) continue;
     // Shortcut: conservative box for the existing 11 px bold labels; measure text if the font changes.
-    const half = s.name.length * 3.6 + 2;
+    const half = placeName(s.name).length * 3.6 + 2;
     const box = { left: x - half, right: x + half, top: y + 9, bottom: y + 24 };
     if (Math.hypot(Math.abs(x - cx) + half, Math.max(Math.abs(box.top - cy), Math.abs(box.bottom - cy))) >= r - 4) continue;
     const hits = ([px, py]: Pt, pad: number) =>
@@ -49,7 +49,7 @@ export function Lens({ id, view, cx, cy, centre, r, mag, stations, epicentre, va
       <g transform={`translate(${cx},${cy}) scale(${K}) translate(${-centre[0]},${-centre[1]})`}><use href={`#${WORLD_ID}`}/></g>
       {inside.map(({ s, p }) => <g key={s.id}>
         <Marker s={s} x={p[0]} y={p[1]} size={6} filled ring={variant === "b" && s.id === stationId ? "var(--story-b)" : undefined}/>
-        {names?.has(s.id) && <text x={p[0]} y={p[1] + 20} textAnchor="middle" className="story-label story-label--strong">{s.name}</text>}
+        {names?.has(s.id) && <text x={p[0]} y={p[1] + 20} textAnchor="middle" className="story-label story-label--strong">{placeName(s.name)}</text>}
       </g>)}
       {otherStars.map(([x, y], i) =>
         <path key={i} d={star(x, y, 6, 2.5)} className="story-epicentre story-epicentre--other"/>)}

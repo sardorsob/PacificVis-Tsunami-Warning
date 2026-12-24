@@ -123,6 +123,9 @@ describe("story view — clock, legend and compare", () => {
     const observedZero = renderToStaticMarkup(<ClockColumn {...props} counts={[0, ...Array<null>(29).fill(null)]}/>);
     expect(observedZero).toContain("busiest hour: 0");
     expect(observedZero).toContain("dashed: hour not fully covered by the selected window");
+    const named = renderToStaticMarkup(<ClockColumn {...props} stationName="San Francisco, CA, US" counts={Array(30).fill(1)}/>);
+    expect(named).toContain("Samples per hour in San Francisco&#x27;s record");
+    expect(named).not.toContain("US&#x27;s record");
   });
   it("shows the clock reading, its UTC day and the colour legend", () => {
     const html = renderToStaticMarkup(<StoryView {...input({ t: 7.5 })}/>);

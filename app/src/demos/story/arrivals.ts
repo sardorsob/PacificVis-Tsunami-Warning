@@ -1,5 +1,6 @@
 import { array, count, fetchHashed, finite, hash, keys, object, oneOf, requireValue, text, utcMicros } from "../loader";
 import type { EventEntry } from "../types";
+import { displayPlace } from "../placeNames";
 import { T_MAX } from "./clock";
 import { toSvg, type Pt } from "./layers";
 
@@ -167,13 +168,13 @@ export function arrivalDisplay(a: StoryArrivals): ArrivalDisplay {
     if(r.site_id===null){
       unplaced++;
       if(allowed&&r.source==="ntwc"&&onClock(r.reported_minutes))
-        offMap.push({key:r.report_id,label:r.place_text,minutes:r.reported_minutes});
+        offMap.push({key:r.report_id,label:displayPlace(r.place_text),minutes:r.reported_minutes});
       continue;
     }
     const times=[r.estimate_minutes,r.reported_minutes].filter(m=>m!==null);if(times.some(m=>m<0))beforeOrigin++;if(times.some(m=>m>=CLOCK_END))afterClock++;
     const dot=markKind(r),site=r.site_id;
     const own=([["estimate",r.estimate_minutes],[dot,r.reported_minutes]] as [MarkKind,number|null][]).filter(([,m])=>onClock(m))
-      .map(([kind,m])=>({key:`${r.report_id}:${kind}`,label:r.place_text,kind,xy:xy.get(site)!,minutes:m!,doubtful:r.source_flags.includes("doubtful")}));
+      .map(([kind,m])=>({key:`${r.report_id}:${kind}`,label:displayPlace(r.place_text),kind,xy:xy.get(site)!,minutes:m!,doubtful:r.source_flags.includes("doubtful")}));
     if(allowed&&own.length)at.set(site,[...(at.get(site)??[]),own]);
   }
   const marks=[...at.values()].flatMap(group=>group.flatMap((own,slot)=>own.map(m=>({...m,slot,of:group.length}))));

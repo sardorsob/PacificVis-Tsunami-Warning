@@ -12,10 +12,10 @@ describe("lens station labels", () => {
   it("keeps the active label over a competing label and leaves every marker visible", () => {
     const html = render([
       station("kawaihae", "Kawaihae", [-5, 0]),
-      station("hilo", "Hilo, Hilo Bay, Kuhio Bay", [10, 0]),
+      station("hilo", "Hilo, HI, US", [10, 0]),
     ], "a", "hilo");
 
-    expect(html).toContain(">Hilo, Hilo Bay, Kuhio Bay</text>");
+    expect(html).toContain(">Hilo</text>");
     expect(html).not.toContain(">Kawaihae</text>");
     expect(html.match(/class="story-marker /g)).toHaveLength(2);
     expect(html).not.toContain('stroke="var(--story-b)"');

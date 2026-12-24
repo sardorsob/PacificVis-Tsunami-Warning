@@ -91,6 +91,7 @@ export function EvidencePanel({ manifest, station, records, windowId, productKey
     <header className="evidence__header"><h2 id={titleId}>Rows &amp; sources · {station.name} <span>({station.station_id})</span></h2><button ref={close} type="button" onClick={onClose}>Close</button></header>
     <div className="evidence__body">
       <p id={descriptionId}>Descriptive records, not validated arrival times and not when a warning was issued.</p>
+      {station.source_name && <p>Source station name: <code>{station.source_name}</code></p>}
       <section aria-label="Selected evidence interval" className="evidence__section">
         <h3>{windowId === "source_full" ? "Full source record — station-specific bounds" : manifest.windows.find(window => window.id === windowId)?.label ?? windowId}</h3>
         <p className="evidence__bounds">[{support.start_utc}, {support.end_utc_exclusive})</p>
@@ -140,6 +141,7 @@ export function SliceEvidencePanel({ manifest, station, records, onClose }: Slic
     <header className="evidence__header"><h2 id={titleId}>Rows &amp; sources · {station.name} <span>({station.station_id})</span></h2><button ref={close} type="button" onClick={onClose}>Close</button></header>
     <div className="evidence__body">
       <p id={descriptionId}>Raw water-level rows as the station file gives them; not validated onsets.</p>
+      {station.source_name && <p>Source station name: <code>{station.source_name}</code></p>}
       <section aria-label="Display window" className="evidence__section">
         <h3>{w.label}</h3>
         <p className="evidence__bounds">[{w.start_utc}, {w.end_utc_exclusive})</p>

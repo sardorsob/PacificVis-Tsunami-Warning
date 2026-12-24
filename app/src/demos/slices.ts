@@ -1,6 +1,7 @@
 import { array, count, decodeStation, fetchHashed, fetchHashedBytes, fetchVerifiedAsset, finite, hash, keys, object, oneOf, requireValue, safeSourceUrl, text, utcMicros,
   validateGeometry, validateManifest, validateRelease } from "./loader";
 import { validateCoastline, type Coastline } from "./story/layers";
+import { namedStation } from "./placeNames";
 import type { AnySelection, AnyStation, Asset, DemoManifest, DemoState, EventEntry, EventsIndex, Product, SliceSelection, StageGeometry, StationRecords,
   ViewManifest } from "./types";
 
@@ -16,7 +17,7 @@ const HOUR = 3_600_000_000n; // microseconds, as utcMicros returns
 
 type SliceSource = { source_id: string; sha256: string; url: string | null };
 export type SliceStation = {
-  station_id: string; display_station_key: string; name: string; product: (typeof SLICE_PRODUCTS)[number]; latitude: number; longitude: number;
+  station_id: string; display_station_key: string; name: string; source_name?: string; product: (typeof SLICE_PRODUCTS)[number]; latitude: number; longitude: number;
   units: "m"; vertical_datum: "STND" | "MLLW" | "unknown"; source: SliceSource; sources?: SliceSource[];
   coverage_fraction: number; longest_supported_minutes: number; coverage_rule_id: string; rows: number;
 };
@@ -196,7 +197,12 @@ export const noRecordsView = (e: EventEntry): NoRecordsView => ({ schema_version
 export async function loadViewManifest(entry: EventEntry, signal?: AbortSignal, request: typeof fetch = fetch): Promise<ViewManifest> {
   const ref=entry.records; if(!ref) return noRecordsView(entry);
   const value=await fetchHashed(`/data/${ref.bundle_id}/manifest.json`,ref.manifest_bytes,ref.manifest_sha256,signal,request);
-  return object(value).schema_version==="2"?sliceView(validateSliceManifest(value,entry)):validateManifest(value,entry);
+  if (object(value).schema_version === "2") {
+    const manifest = validateSliceManifest(value, entry);
+    return sliceView({ ...manifest, stations: manifest.stations.map(namedStation) });
+  }
+  const manifest = validateManifest(value, entry);
+  return { ...manifest, stations: manifest.stations.map(namedStation) };
 }
 /** The stage's points: the bundle's geometry.json, verified against its manifest asset; without records, the index's projected epicentre alone
  * (index schema 2), drawn on the basemap. */

@@ -1,5 +1,6 @@
 import release from "../../../../artifacts/releases/story-jma-replay-v1.json";
 import type { ArrivalDisplay } from "./arrivals";
+import { displayPlace } from "../placeNames";
 import { clockLabel, hoursMinutes } from "./clock";
 import { recoveredEvidence } from "./recoveredEvidenceData";
 
@@ -30,17 +31,17 @@ function DirectoryReplay({ event, t }: { event: Directory; t: number }) {
         const on = r.seconds/3600 <= t, latest = r.seconds === last;
         return <g key={r.line} transform={`translate(${36+(r.lonMin/60-122)*8.4} ${10+(44-r.latMin/60)*8})`}
           data-reached={on?"yes":"no"} data-latest={latest?"yes":"no"}>
-          <title>{r.name} · {r.code} · {r.owner}</title>
+          <title>{displayPlace(r.name)} · {r.code} · {r.owner}</title>
           <circle r="2.6" fill={on?"#00558a":"white"} stroke={on?"#00558a":"#757575"} strokeWidth="1.5"/>
           {latest && <circle r="6" fill="none" stroke="#00558a" strokeWidth="2"/>}
         </g>;
       })}
     </svg>
-    <p>{last === undefined ? "First" : "Latest JMA report"} · {active.map(r=>r.name).join(" · ")} · ≈ {Math.round(target/60)} min</p>
+    <p>{last === undefined ? "First" : "Latest JMA report"} · {active.map(r=>displayPlace(r.name)).join(" · ")} · ≈ {Math.round(target/60)} min</p>
     <p>Filled: reported. Ring: latest. Approximate directory positions, not a wavefront. Nearby marks may overlap.</p>
     <details><summary>JMA bulletin · all reports</summary>
       <p>Derived from the <a href="https://www.data.jma.go.jp/eqev/data/bulletin/tsunami_e.html">JMA bulletin</a> and <a href="https://www.data.jma.go.jp/eqev/data/bulletin/data/tsunami/stat_e.txt">station list</a>. Historical site continuity and horizontal datum are unverified. These are not verified wave onsets.</p>
-      <ul>{reports.map(r=><li key={r.line}>{r.name} ({r.code}) · ≈ {Math.round(r.seconds/60)} min · {r.owner}</li>)}</ul>
+      <ul>{reports.map(r=><li key={r.line}>{displayPlace(r.name)} ({r.code}) · ≈ {Math.round(r.seconds/60)} min · {r.owner}</li>)}</ul>
     </details>
   </section>;
 }

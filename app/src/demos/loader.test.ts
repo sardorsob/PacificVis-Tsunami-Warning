@@ -54,7 +54,11 @@ describe("events index (schema 1)", () => {
   });
   it("fetches /data/events.json and validates it", async () => {
     let url = "";
-    const index = await loadIndex(undefined, async u => { url = String(u); return new Response(JSON.stringify(example())); });
+    const raw = example();
+    raw.events[0].label = "Fox Islands, Alaska";
+    const index = await loadIndex(undefined, async u => { url = String(u); return new Response(JSON.stringify(raw)); });
+    expect(index.events[0].label).toBe("Fox Islands, AK, US");
+    expect(validateIndex(raw).events[0].label).toBe("Fox Islands, Alaska");
     expect(url).toBe("/data/events.json"); expect(index.default_event_id).toBe("example-event-a");
   });
 });

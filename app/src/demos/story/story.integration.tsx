@@ -284,7 +284,7 @@ describe("every listed event opens", () => {
   it("opens Illapel on La Jolla, whose strip gives NTWC's difference and names the record as this station's", async () => {
     const entry = byId("us20003k7a"), o = await open(entry), html = stage(entry, o, 7.5);
     expect(o.state.selectedStationId).toBe("9410230");
-    expect(html).toContain('role="group" aria-label="Reported times linked to La Jolla"');
+    expect(html).toContain('role="group" aria-label="Reported times linked to La Jolla, CA, US"');
     expect(html).toContain("NTWC: reported 15 min after the published estimate · this station&#x27;s record.");
     expect(html).toContain("record from a station within 1 km, not verified as the same instrument");
     expect(o.layers?.contours.length).toBeGreaterThan(0);
@@ -333,7 +333,7 @@ describe("every listed event opens", () => {
     const station = o.manifest.stations.find(s => s.station_id !== o.state.selectedStationId)!;
     const html = stage(entry, o, 7.5, "story", { w: 390, h: 844 },
       { station, status: "ready", error: null, records: await loadStation(o.manifest, station.station_id, undefined, localFetch) } as AnySelection);
-    const a = html.indexOf('aria-label="Station A: La Jolla"'), b = html.indexOf(`aria-label="Station B: ${station.name}"`);
+    const a = html.indexOf('aria-label="Station A: La Jolla, CA, US"'), b = html.indexOf(`aria-label="Station B: ${station.name}"`);
     expect(a).toBeGreaterThan(html.indexOf('class="story-sheet story-sheet--narrow"'));
     expect(b).toBeGreaterThan(a);
     for (const card of [html.slice(a, b), html.slice(b, html.indexOf('aria-label="How to read this"'))]) {
@@ -547,11 +547,11 @@ describe("the guided story on the real bundles: a plain link, then Next from ste
       [1, 1, "Tōhoku, Japan", "story", 0, "Tōhoku epicentre", null],
       [2, 2, "Tōhoku, Japan", "story", 8, "Tōhoku epicentre", null],
       [3, 3, "Tōhoku, Japan", "story", 1, "DART 21418", null],
-      [4, 4, "Tōhoku, Japan", "story", 7.5, "Hilo", null],
-      [5, 5, "Tōhoku, Japan", "story", 7.5, "Hilo", "compare, B saip"],
+      [4, 4, "Tōhoku, Japan", "story", 7.5, "Hilo, HI, US", null],
+      [5, 5, "Tōhoku, Japan", "story", 7.5, "Hilo, HI, US", "compare, B saip"],
       [6, 6, "Tōhoku, Japan", "story", 12, "Open Pacific", null],
       [7, 7, "Tōhoku, Japan", "times", 30, null, "sort time"],
-      [8, 8, "Illapel, Chile", "story", 14.5, "Hilo, Hilo Bay, Kuhio Bay", null],
+      [8, 8, "Illapel, Chile", "story", 14.5, "Hilo, HI, US", null],
       [9, 9, "Illapel, Chile", "events", null, "Illapel, Chile", null],
     ]);
   }, 120_000);

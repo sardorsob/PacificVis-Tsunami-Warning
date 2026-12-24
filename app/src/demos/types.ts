@@ -8,7 +8,7 @@ export type DemoState = {
 };
 export type Product = { key: ProductKey; label: string; units: string; available: boolean };
 export type Source = { source_id: string; title: string; publisher: string; accessed_on: string; version_or_date: string; license_or_terms: string; processing_level: string; sha256: string; url: string | null };
-export type StationMetadata = { station_id: string; source_id: string; station_type: "coastal" | "dart"; name: string; units: string; vertical_reference: string; horizontal_datum: string; coordinate_order: string; time_basis: string; latitude: number; longitude: number; observation_count: number; source: Source; products: Product[] };
+export type StationMetadata = { station_id: string; source_id: string; station_type: "coastal" | "dart"; name: string; source_name?: string; units: string; vertical_reference: string; horizontal_datum: string; coordinate_order: string; time_basis: string; latitude: number; longitude: number; observation_count: number; source: Source; products: Product[] };
 export type DemoWindow = { id: string; label: string; start_utc?: string; end_utc_exclusive?: string };
 export type Asset = { path: string; bytes: number; sha256: string };
 /** events.json (docs/data/demo-bundle.md, "Events index"): the one unpinned file; it pins every bundle manifest by bytes and SHA-256. */

@@ -4,6 +4,7 @@ import { eventsIndex, localFetch, readDataBytes, tohokuEntry } from "./integrati
 import { loadManifest } from "./loader";
 import { loadBasemap, loadGeometry, loadSliceManifest, loadSliceStation, loadStation, loadViewManifest, type SliceRecords, type SliceView } from "./slices";
 import { StationCard } from "./StationCard";
+import { SliceEvidencePanel } from "./evidence/EvidencePanel";
 import { loadLayers } from "./story/layers";
 
 // Records schema 2 on the real local bundles, reached through the index and the browser's own loaders (no fallback, no skip).
@@ -46,11 +47,41 @@ describe("records schema 2 against the local multi-event bundles", () => {
 });
 
 const byId = (id: string) => eventsIndex.events.find(e => e.event_id === id)!;
+describe("station display names across record bundles", () => {
+  it("keeps each original label and uses one display name per station ID", async () => {
+    const names = new Map<string, string>();
+    for (const entry of eventsIndex.events) {
+      if (!entry.records) continue;
+      const raw = JSON.parse(readDataBytes(`${entry.records.bundle_id}/manifest.json`).toString("utf8"));
+      const view = await loadViewManifest(entry, undefined, localFetch);
+      for (const [i, station] of view.stations.entries()) {
+        expect(station.source_name ?? station.name).toBe(raw.stations[i].name);
+        expect(station.name).not.toMatch(/_/);
+        if (names.has(station.station_id)) expect(station.name).toBe(names.get(station.station_id));
+        names.set(station.station_id, station.name);
+      }
+    }
+    expect(names.size).toBe(60);
+    expect(Object.fromEntries(names)).toMatchObject({
+      "9419750": "Crescent City, CA, US", "1617760": "Hilo, HI, US", "21418": "DART 21418",
+      "1820000": "Kwajalein, Marshall Islands", saip: "Saipan, Northern Mariana Islands", valp: "Valparaíso, Chile",
+    });
+  });
+  it("uses San Francisco in the atlas and preserves the archive spelling in Rows & sources", async () => {
+    const manifest = await loadViewManifest(byId("official20100227063411530_30"), undefined, localFetch) as SliceView;
+    const station = manifest.stations.find(s => s.station_id === "9414290")!;
+    expect(station.name).toBe("San Francisco, CA, US");
+    const records = await loadSliceStation(manifest, station.station_id, undefined, localFetch);
+    const html = renderToStaticMarkup(<SliceEvidencePanel {...{ manifest, station, records }} onClose={() => undefined}/>);
+    expect(html).toContain("San_Fransico,_CA");
+  });
+});
+
 describe("the app's records path on the pilot event and the reconstructed record", () => {
   it("opens Illapel through the schema dispatch and the real validators: default station La Jolla, its record, geometry and layers", async () => {
     const illapel = byId("us20003k7a"), m = await loadViewManifest(illapel, undefined, localFetch) as SliceView;
     expect([m.schema_version, m.default_state]).toEqual(["2", { selectedStationId: "9410230", pinnedStationId: null, windowId: "display", productKey: "raw_value" }]);
-    expect(m.stations.find(s => s.station_id === "9410230")!.name).toBe("La Jolla");
+    expect(m.stations.find(s => s.station_id === "9410230")!.name).toBe("La Jolla, CA, US");
     const r = await loadStation(m, "9410230", undefined, localFetch) as SliceRecords;
     expect(r.counts.rows).toBe(m.stations.find(s => s.station_id === "9410230")!.rows); expect(r.segments.length).toBeGreaterThan(0);
     expect((await loadGeometry(m, illapel, undefined, localFetch)).points).toHaveLength(m.stations.length + 1);

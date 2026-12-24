@@ -1,3 +1,4 @@
+import { displayPlace } from "./placeNames";
 import type { Asset, BundleRef, DemoGeometry, DemoManifest, EventEntry, EventsIndex, Observation, StationMetadata, StationRecords } from "./types";
 
 export const INDEX_URL = "/data/events.json";
@@ -124,7 +125,9 @@ export async function fetchVerifiedAsset(manifest: DemoManifest,path: string,sig
   return fetchHashed(`/data/${manifest.bundle_id}/${path}`,descriptor.bytes,descriptor.sha256,signal,request);
 }
 export async function loadIndex(signal?: AbortSignal,request: typeof fetch=fetch): Promise<EventsIndex> {
-  const response=await request(INDEX_URL,{signal,credentials:"omit",redirect:"error"});requireValue(response.ok,`events index HTTP ${response.status}`);return validateIndex(await response.json());
+  const response=await request(INDEX_URL,{signal,credentials:"omit",redirect:"error"});requireValue(response.ok,`events index HTTP ${response.status}`);
+  const index = validateIndex(await response.json());
+  return { ...index, events: index.events.map(e => ({ ...e, label: displayPlace(e.label) })) };
 }
 /** The records manifest pinned by the index entry: byte count and SHA-256 are verified before it is parsed. */
 export async function loadManifest(entry: EventEntry,signal?: AbortSignal,request: typeof fetch=fetch): Promise<DemoManifest> {

@@ -5,6 +5,7 @@ import { ClockBar } from "./ClockBar";
 import { kicker } from "./ClockColumn";
 import { usePageClock } from "./PairedView";
 import type { AnyStation } from "../types";
+import { displayPlace } from "../placeNames";
 import { stepBody, stepOn } from "./steps";
 import { Notes, ResumeLink, StepPanel, type StoryViewProps } from "./StoryView";
 import { nceiTime } from "./clock";
@@ -21,11 +22,11 @@ const cell = (text: string | null) => text === null ? "empty" : `“${text}”`;
 function Row({ report: r, place }: LadderRow) {
   const d = r.reported_minus_estimate_minutes, doubtful = r.source_flags.includes("doubtful") ? " · NCEI marks it doubtful" : "";
   return <li className="ladder-row">
-    <p><b>{r.place_text}</b>{place ? ` · ${distance(place.distance_km)}` : ""}</p>
+    <p><b>{displayPlace(r.place_text)}</b>{place ? ` · ${distance(place.distance_km)}` : ""}</p>
     <Lane r={r}/>
     <p>{r.source === "ntwc" ? [ntwcTimes(r), d !== null && differenceWords(d)].filter(Boolean).join(" · ")
       : `reported ${nceiTime(r.reported_minutes!)} · ${r.gauge_kind === "deep_ocean_gauge" ? "deep-ocean gauge" : "tide gauge"}`}</p>
-    <p className="ladder-row__src">{r.source === "ntwc"
+    <p className="ladder-row__src" title={r.place_text}>{r.source === "ntwc"
       ? `Source cells: estimate ${cell(r.estimate_text)} · reported ${cell(r.reported_text)} · ${r.source_id}` : `Source: ${r.source_id}${doubtful}`}</p>
     {notDrawn(r).map(note => <p key={note} className="ladder-row__note">{note}</p>)}
   </li>;
