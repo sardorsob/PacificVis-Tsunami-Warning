@@ -1,0 +1,395 @@
+{
+  "coastal_grid": {
+    "registration": "southwest_aligned_cell_centers",
+    "shape_lat_lon": [
+      2700,
+      5400
+    ],
+    "spacing_arcmin": 4,
+    "state_counts": {
+      "dry": 4925898,
+      "missing": 0,
+      "mixed": 87905,
+      "wet": 9566197
+    }
+  },
+  "events": {
+    "official20100227063411530_30": {
+      "epicentre": {
+        "lat": -36.122,
+        "lon": -72.898,
+        "origin_utc": "2010-02-27T06:34:11.530Z"
+      },
+      "fields": {
+        "2min": {
+          "file": "official20100227063411530_30-2min.npy",
+          "probes": {
+            "dry_area_km2": 148747422.17288506,
+            "dry_count": 22094,
+            "missing_area_km2": 0.0,
+            "missing_count": 0,
+            "mixed_area_km2": 0.0,
+            "mixed_count": 0,
+            "reachable_area_km2": 359896048.55913943,
+            "reachable_count": 42539,
+            "wet_area_km2": 361317049.73690325,
+            "wet_count": 42706,
+            "wet_disconnected_area_km2": 1421001.177763817,
+            "wet_disconnected_count": 167
+          },
+          "reachable_cells": 38297102,
+          "sha256": "f67c3b1cbc9fbb7809a410dba4e9096043f39fe6d7b52175edcfc33a082a4f25",
+          "shape_lat_lon": [
+            5400,
+            10800
+          ],
+          "source_time_s": 0.0,
+          "wet_cells": 38441187
+        },
+        "4min": {
+          "file": "official20100227063411530_30-4min.npy",
+          "probes": {
+            "dry_area_km2": 147116113.59901568,
+            "dry_count": 21875,
+            "missing_area_km2": 0.0,
+            "missing_count": 0,
+            "mixed_area_km2": 3128549.4300968186,
+            "mixed_count": 409,
+            "reachable_area_km2": 358482307.1147857,
+            "reachable_count": 42365,
+            "wet_area_km2": 359819808.8806758,
+            "wet_count": 42516,
+            "wet_disconnected_area_km2": 1337501.7658900802,
+            "wet_disconnected_count": 151
+          },
+          "reachable_cells": 9531600,
+          "sha256": "94ca80d8e2348dc17f99bd0dc596719d289f569d456bd2d9d8b4e6cb85febb21",
+          "shape_lat_lon": [
+            2700,
+            5400
+          ],
+          "source_time_s": 0.0,
+          "wet_cells": 9566197
+        }
+      },
+      "label": "Maule 2010",
+      "native_source": {
+        "col": 3213,
+        "elevation_m": -145.0,
+        "latitude": -36.11666666666667,
+        "longitude": -72.88333333333334,
+        "offset_from_epicentre_m": 1444.7217103493044,
+        "row": 1616
+      },
+      "pair": {
+        "a_only_finite_area_km2": 1413741.4443537013,
+        "a_only_finite_count": 174,
+        "a_only_within_30h_area_km2": 1552939.7545436502,
+        "a_only_within_30h_count": 312,
+        "absolute_mean_min": 3.3127532283480035,
+        "absolute_p90_min": 5.04218905914604,
+        "b_only_finite_area_km2": 0.0,
+        "b_only_finite_count": 0,
+        "b_only_within_30h_area_km2": 0.0,
+        "b_only_within_30h_count": 0,
+        "both_finite_area_km2": 358482307.1147857,
+        "both_finite_count": 42365,
+        "both_finite_neither_within_30h_area_km2": 11921842.514544364,
+        "both_finite_neither_within_30h_count": 3722,
+        "both_within_30h_area_km2": 346123130.008062,
+        "both_within_30h_count": 38452,
+        "gap_0_to_lt5_area_km2": 321826286.7141144,
+        "gap_0_to_lt5_count": 37576,
+        "gap_15_to_lt30_area_km2": 1348839.2752298384,
+        "gap_15_to_lt30_count": 162,
+        "gap_30_to_60_area_km2": 365995.6240014595,
+        "gap_30_to_60_count": 36,
+        "gap_5_to_lt15_area_km2": 33032884.547011428,
+        "gap_5_to_lt15_count": 4387,
+        "gap_gt60_area_km2": 1908300.9544285708,
+        "gap_gt60_count": 204,
+        "neither_finite_area_km2": 150168423.35064888,
+        "neither_finite_count": 22261,
+        "neither_within_30h_area_km2": 162388402.14718264,
+        "neither_within_30h_count": 26036,
+        "signed_mean_min": 3.2814223726097462,
+        "total_area_km2": 510064471.90978825,
+        "total_count": 64800
+      },
+      "reason": null,
+      "source_block_4min": {
+        "col": 1606,
+        "elevation_m": -149.50053029834072,
+        "latitude": -36.1,
+        "longitude": -72.9,
+        "native_cell_count": 4,
+        "native_elevations_m_south_first": [
+          [
+            -149.0,
+            -145.0
+          ],
+          [
+            -153.0,
+            -151.0
+          ]
+        ],
+        "offset_from_epicentre_m": 2452.8770604539873,
+        "row": 808,
+        "state": "wet",
+        "wet_native_cells": 4
+      },
+      "source_block_6min": {
+        "col": 1071,
+        "native_cell_count": 9,
+        "native_elevations_m_south_first": [
+          [
+            -83.0,
+            -39.0,
+            42.0
+          ],
+          [
+            -121.0,
+            -61.0,
+            6.0
+          ],
+          [
+            -145.0,
+            -121.0,
+            22.0
+          ]
+        ],
+        "row": 538,
+        "state": "mixed",
+        "wet_native_cells": 6
+      },
+      "status": "compared"
+    },
+    "usp0009j4n": {
+      "epicentre": {
+        "lat": -16.423,
+        "lon": 168.214,
+        "origin_utc": "1999-11-26T13:21:15.570Z"
+      },
+      "fields": null,
+      "label": "Lakatoro 1999",
+      "native_source": {
+        "col": 10446,
+        "elevation_m": -199.0,
+        "latitude": -16.41666666666667,
+        "longitude": 168.21666666666664,
+        "offset_from_epicentre_m": 759.5029747213057,
+        "row": 2207
+      },
+      "pair": null,
+      "reason": "source_block_mixed",
+      "source_block_4min": {
+        "col": 5223,
+        "elevation_m": null,
+        "latitude": -16.433333333333337,
+        "longitude": 168.23333333333332,
+        "native_cell_count": 4,
+        "native_elevations_m_south_first": [
+          [
+            -5.0,
+            76.0
+          ],
+          [
+            -199.0,
+            -239.0
+          ]
+        ],
+        "offset_from_epicentre_m": 2360.528729838219,
+        "row": 1103,
+        "state": "mixed",
+        "wet_native_cells": 3
+      },
+      "source_block_6min": {
+        "col": 3482,
+        "native_cell_count": 9,
+        "native_elevations_m_south_first": [
+          [
+            122.0,
+            -129.0,
+            -205.0
+          ],
+          [
+            -5.0,
+            76.0,
+            -269.0
+          ],
+          [
+            -199.0,
+            -239.0,
+            -349.0
+          ]
+        ],
+        "row": 735,
+        "state": "mixed",
+        "wet_native_cells": 7
+      },
+      "status": "held"
+    },
+    "usp000bbpf": {
+      "epicentre": {
+        "lat": -3.302,
+        "lon": 142.945,
+        "origin_utc": "2002-09-08T18:44:23.710Z"
+      },
+      "fields": {
+        "2min": {
+          "file": "usp000bbpf-2min.npy",
+          "probes": {
+            "dry_area_km2": 148747422.17288506,
+            "dry_count": 22094,
+            "missing_area_km2": 0.0,
+            "missing_count": 0,
+            "mixed_area_km2": 0.0,
+            "mixed_count": 0,
+            "reachable_area_km2": 359896048.55913943,
+            "reachable_count": 42539,
+            "wet_area_km2": 361317049.73690325,
+            "wet_count": 42706,
+            "wet_disconnected_area_km2": 1421001.177763817,
+            "wet_disconnected_count": 167
+          },
+          "reachable_cells": 38297102,
+          "sha256": "0c8aeccd48666f4d31254e0f0cc415dbf2a152a354a1877f6acf6b303ed8a212",
+          "shape_lat_lon": [
+            5400,
+            10800
+          ],
+          "source_time_s": 0.0,
+          "wet_cells": 38441187
+        },
+        "4min": {
+          "file": "usp000bbpf-4min.npy",
+          "probes": {
+            "dry_area_km2": 147116113.59901568,
+            "dry_count": 21875,
+            "missing_area_km2": 0.0,
+            "missing_count": 0,
+            "mixed_area_km2": 3128549.4300968186,
+            "mixed_count": 409,
+            "reachable_area_km2": 358482307.1147857,
+            "reachable_count": 42365,
+            "wet_area_km2": 359819808.8806758,
+            "wet_count": 42516,
+            "wet_disconnected_area_km2": 1337501.7658900802,
+            "wet_disconnected_count": 151
+          },
+          "reachable_cells": 9531600,
+          "sha256": "bc842ae4cf145a6354b3a86bd726fc0c4f2ea5487ced8e40a664dabe4ca7ce90",
+          "shape_lat_lon": [
+            2700,
+            5400
+          ],
+          "source_time_s": 0.0,
+          "wet_cells": 9566197
+        }
+      },
+      "label": "Aitape 2002",
+      "native_source": {
+        "col": 9688,
+        "elevation_m": -129.0,
+        "latitude": -3.316666666666663,
+        "longitude": 142.95,
+        "offset_from_epicentre_m": 1722.7241685793945,
+        "row": 2600
+      },
+      "pair": {
+        "a_only_finite_area_km2": 1413741.4443537013,
+        "a_only_finite_count": 174,
+        "a_only_within_30h_area_km2": 1551508.3560984945,
+        "a_only_within_30h_count": 172,
+        "absolute_mean_min": 6.33819094861037,
+        "absolute_p90_min": 9.490135635779977,
+        "b_only_finite_area_km2": 0.0,
+        "b_only_finite_count": 0,
+        "b_only_within_30h_area_km2": 0.0,
+        "b_only_within_30h_count": 0,
+        "both_finite_area_km2": 358482307.1147857,
+        "both_finite_count": 42365,
+        "both_finite_neither_within_30h_area_km2": 50441573.7723605,
+        "both_finite_neither_within_30h_count": 10114,
+        "both_within_30h_area_km2": 307391875.86640465,
+        "both_within_30h_count": 32167,
+        "gap_0_to_lt5_area_km2": 137629116.72119743,
+        "gap_0_to_lt5_count": 13778,
+        "gap_15_to_lt30_area_km2": 3508052.2431936096,
+        "gap_15_to_lt30_count": 554,
+        "gap_30_to_60_area_km2": 247832.43237587574,
+        "gap_30_to_60_count": 30,
+        "gap_5_to_lt15_area_km2": 215206216.62344173,
+        "gap_5_to_lt15_count": 27798,
+        "gap_gt60_area_km2": 1891089.094577103,
+        "gap_gt60_count": 205,
+        "neither_finite_area_km2": 150168423.35064888,
+        "neither_finite_count": 22261,
+        "neither_within_30h_area_km2": 201121087.68728513,
+        "neither_within_30h_count": 32461,
+        "signed_mean_min": 6.3338690958959045,
+        "total_area_km2": 510064471.90978825,
+        "total_count": 64800
+      },
+      "reason": null,
+      "source_block_4min": {
+        "col": 4844,
+        "elevation_m": -256.0018114310007,
+        "latitude": -3.299999999999997,
+        "longitude": 142.96666666666667,
+        "native_cell_count": 4,
+        "native_elevations_m_south_first": [
+          [
+            -129.0,
+            -167.0
+          ],
+          [
+            -353.0,
+            -375.0
+          ]
+        ],
+        "offset_from_epicentre_m": 2415.4853806700035,
+        "row": 1300,
+        "state": "wet",
+        "wet_native_cells": 4
+      },
+      "source_block_6min": {
+        "col": 3229,
+        "native_cell_count": 9,
+        "native_elevations_m_south_first": [
+          [
+            226.0,
+            100.0,
+            250.0
+          ],
+          [
+            2.0,
+            90.0,
+            124.0
+          ],
+          [
+            -75.0,
+            -129.0,
+            -167.0
+          ]
+        ],
+        "row": 866,
+        "state": "mixed",
+        "wet_native_cells": 3
+      },
+      "status": "compared"
+    }
+  },
+  "field_units": "elapsed_seconds",
+  "inputs_sha256": {
+    "app/demo-public/data/events.json": "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986",
+    "artifacts/eda/story/pacific-coverage-v1/models.csv": "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7",
+    "artifacts/eda/story/travel-time-v1/controls.csv": "e1a12a4f3a43255464f0cf0e92eadf964f4ef1270e264392e76711cb6124fe23",
+    "artifacts/eda/story/tsusy-validation-v1/admission.csv": "783bc196feb16c2e2fba6ab4e96c46579b30488c3ed2809a7f415c67120ea22c",
+    "data/raw/etopo/ETOPO2v2c_i2_LSB.zip": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664"
+  },
+  "probe_support": "global_1deg_strata_offset_0.55deg_containing_cell_no_screen",
+  "schema_version": 1,
+  "scope": "historical_sensitivity_only",
+  "time_zero": "catalog_origin_hypothetical_point_source"
+}
