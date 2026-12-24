@@ -23,15 +23,15 @@ jobs:
           enable-cache: true
 
       - name: Sync Python environment
-        run: uv sync --locked
+        run: uv sync --locked --group mcp
 
       - name: Check Python
         run: |
-          uv run ruff check .
-          uv run pyright
-          uv run pytest -q
-          uv run python -m pipeline.provenance artifacts/provenance/source-manifest.csv
-          uv run python -m pipeline.provenance artifacts/provenance/story-source-manifest.csv
+          uv run --no-sync ruff check .
+          uv run --no-sync pyright
+          uv run --no-sync pytest -q
+          uv run --no-sync python -m pipeline.provenance artifacts/provenance/source-manifest.csv
+          uv run --no-sync python -m pipeline.provenance artifacts/provenance/story-source-manifest.csv
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
