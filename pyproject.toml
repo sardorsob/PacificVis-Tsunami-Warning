@@ -1,12 +1,14 @@
 [project]
 name = "pacific-tsunami-warning-time"
 version = "0.1.0"
-description = "Reproducible analysis support for the Pacific Tsunami Warning Time visual story."
+description = "Pacific tsunami atlas with travel time maps, reported arrivals, tide gauge records and local Python and MCP queries."
+keywords = ["tsunami", "pacific-ocean", "travel-time", "tide-gauges", "dart-buoys", "mcp-server"]
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = []
 
 [dependency-groups]
+mcp = ["mcp==1.30.0"]
 dev = [
   "geopandas==1.1.4",
   "h5py==3.16.0",
