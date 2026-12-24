@@ -41,7 +41,22 @@ try {
   const world = map.locator(":scope > g[transform]").first();
   const camera = () => world.getAttribute("transform");
   const historyState = () => page.evaluate(() => [location.href, history.length, window.gridCheckHistoryWrites]);
-  const pairPaths = id => ["scale", "product"].map(pair => `/__local-grid-pairs/${id}.${pair}.bin`);
+  const pairPaths = (id, kinds = ["scale", "product", "source"]) => kinds.map(pair => `/__local-grid-pairs/${id}.${pair}.bin`);
+  const checkNorth = async (id, frame) => {
+    await button("Starting cell").click();
+    await button("North start").click();
+    await snapshot.waitFor();
+    assert.equal(await snapshot.inputValue(), frame, `${id}: north changed the legacy snapshot step.`);
+    assert.equal(await page.getByRole("slider", { name: "Independent snapshot elapsed time" }).count(), 0);
+    assert.match(await panel.textContent(), /same elapsed zero/);
+    assert.match(await panel.textContent(), /Not a corrected epicentre or a rupture model/);
+    await button("Difference").click();
+    await difference.getByText("North start earlier").waitFor();
+    assert.equal(await snapshot.count(), 0);
+    await button("Reference start").click();
+    await snapshot.waitFor();
+    assert.equal(await snapshot.inputValue(), frame);
+  };
   const selectEvent = async id => {
     await event.selectOption(id);
     // Tōhoku is the canonical default and omits the event query parameter.
@@ -58,6 +73,7 @@ try {
   assert(entryCamera, "Expected the rendered map camera.");
   await open.click();
   await snapshot.waitFor();
+  assert.equal(await button("Resolution").getAttribute("aria-pressed"), "true");
   const entryFrame = await snapshot.inputValue();
   await button("ETOPO 6′").click();
   assert.equal(await snapshot.inputValue(), entryFrame, "Resolution toggle changed the snapshot step.");
@@ -72,7 +88,7 @@ try {
   const readout = page.locator(".grid-readout-result");
   const entryReading = await readout.textContent(), beforePan = gridRequests.length;
   assert(entryReading?.trim(), "Expected a settled grid reading at entry.");
-  assert.deepEqual(gridRequests, pairPaths("us10006jbi"));
+  assert.deepEqual(gridRequests, pairPaths("us10006jbi", ["scale", "product"]));
   await map.press("ArrowRight");
   await page.waitForFunction(before => {
     const text = document.querySelector(".grid-readout-result")?.textContent;
@@ -81,6 +97,8 @@ try {
   assert.notEqual(await camera(), entryCamera, "Arrow pan did not change the camera.");
   assert.equal(gridRequests.length, beforePan, "Inspecting the map fetched another grid pair.");
   assert.deepEqual(await historyState(), entryHistory, "Grid inspection wrote browser history.");
+  await checkNorth("us10006jbi", entryFrame);
+  assert.deepEqual(gridRequests, pairPaths("us10006jbi"));
 
   await button("Exit grids").click();
   await button("Play travel estimates").waitFor();
@@ -97,7 +115,7 @@ try {
   await page.goBack();
   await open.waitFor();
   assert.equal(await panel.count(), 0, "Back restored an obsolete comparison session.");
-  console.log("Gisborne grid comparison: matched step, static difference, local lens readout, paused restoration, and event/history reset passed.");
+  console.log("Gisborne grid comparison: matched step including north start, static difference, local lens readout, paused restoration, and event/history reset passed.");
 
   for (const id of cohort.filter(id => id !== "us10006jbi")) {
     await selectEvent(id);
@@ -123,6 +141,7 @@ try {
 
     await open.click();
     await snapshot.waitFor();
+    assert.equal(await button("Resolution").getAttribute("aria-pressed"), "true");
     const frame = await snapshot.inputValue();
     for (const [pair, grid, label] of [
       ["Resolution", "ETOPO 6′", "Coarsened ETOPO2v2c 6′"],
@@ -140,6 +159,7 @@ try {
       assert(text.startsWith("No estimates: ") || text.includes(label), `${id} ${pair} did not read the current pair.`);
       await button("ETOPO 2′").click();
     }
+    await checkNorth(id, frame);
     if (fox) {
       await map.press("ArrowRight");
       await readout.locator("p").first().waitFor();
@@ -155,7 +175,7 @@ try {
       assert.deepEqual(await historyState(), entry.history, "Fox Islands exit wrote history.");
     }
     assert.deepEqual(gridRequests.slice(before), pairPaths(id), `${id} requested the wrong event or pairs.`);
-    console.log(`${id}: both grid pairs loaded and read through lens A${fox ? "; station lenses restored on exit" : ""}.`);
+    console.log(`${id}: three grid pairs including north start kept the entry step${fox ? "; station lenses restored on exit" : ""}.`);
   }
   const independent = page.getByRole("slider", { name: "Independent snapshot elapsed time" });
   const mixed = new Set(["usp0009j4n", "usp000bbpf", "official20100227063411530_30"]);

@@ -13,8 +13,11 @@ const travelDirectory = "../data/interim/travel-time-v1/ten-minute";
 const gridPrefix = "/__local-grid-pairs/";
 const gridIndexDirectory = "../artifacts/eda/story/grid-sensitivity-v1";
 const scenarioIndexDirectory = "../artifacts/eda/story/grid-scenarios-v1";
+const northIndexDirectory = "../artifacts/eda/story/grid-north-v1";
 // Independently checked D-037 estimates, separate from both animation clocks.
 const scenarioIndexPin = "f049b3262a896367574da4620794d9e2a5d8a66f3daa1056ca5140fa753c486a";
+// North-only D-037 extension keeps the legacy D-036 playback clock.
+const northIndexPin = "0ef7edbef9ea5e621a3d604031b8f8e474015ea0277eac77eb61020dd132d086";
 const gridDirectory = "../data/interim/scale-v1/approved";
 const pilotGridEvent = "us10006jbi";
 const gridByteLength = 1720 * 850 * 14;
@@ -124,6 +127,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+async function checkedNorthEntries(root: string): Promise<GridEntry[]> {
+  const indexFile = join(root, northIndexDirectory, "index.json");
+  const bytes = await checkedGridFile(indexFile, northIndexPin, 128 * 1024);
+  if (!bytes) return [];
+  const index: unknown = JSON.parse(bytes.toString("utf8"));
+  if (!isRecord(index) || index.schema_version !== 1 || index.width !== 1720 || index.height !== 850
+      || index.stride_bytes !== 14 || index.byte_order !== "little-endian"
+      || !Array.isArray(index.events) || index.events.length !== gridIndexPins.size) return [];
+  const entries: GridEntry[] = [];
+  let previous = "";
+  for (const event of index.events) {
+    if (!isRecord(event) || typeof event.id !== "string" || !gridIndexPins.has(event.id)
+        || event.id <= previous || !isRecord(event.pairs) || Object.keys(event.pairs).length !== 1)
+      return [];
+    const sha256 = checkedPairPin(event.pairs.source, event.id, "source");
+    if (!sha256) return [];
+    entries.push({ eventId: event.id, pair: "source", sha256 });
+    previous = event.id;
+  }
+  return entries;
+}
+
 async function checkedScenarioEntries(root: string): Promise<GridEntry[]> {
   const indexFile = join(root, scenarioIndexDirectory, "index.json");
   const bytes = await checkedGridFile(indexFile, scenarioIndexPin, 128 * 1024);
@@ -191,6 +216,7 @@ export function localSimulations(): Plugin {
       for (const eventId of gridIndexPins.keys()) {
         candidates.push(...await checkedLegacyEntries(appRoot, eventId).catch(() => []));
       }
+      candidates.push(...await checkedNorthEntries(appRoot).catch(() => []));
       candidates.push(...await checkedScenarioEntries(appRoot).catch(() => []));
       const chunk = Buffer.allocUnsafe(256 * 1024);
       for (const entry of candidates) {
@@ -217,7 +243,8 @@ export function localSimulations(): Plugin {
             if (match) {
               const [, eventId, pair] = match;
               const entries = await (gridIndexPins.has(eventId)
-                ? checkedLegacyEntries(config.root, eventId) : checkedScenarioEntries(config.root)).catch(() => []);
+                ? pair === "source" ? checkedNorthEntries(config.root) : checkedLegacyEntries(config.root, eventId)
+                : checkedScenarioEntries(config.root)).catch(() => []);
               const entry = entries.find(entry => entry.eventId === eventId && entry.pair === pair);
               if (entry) bytes = await checkedGridPair(config.root, entry);
             }
