@@ -13,7 +13,7 @@ import { B_LENS_MAG, capture, LENS_MAG, placeBLens, type MapCover } from "./lens
 import { Lens } from "./Lens";
 import { distinct, historyPrev, reduce, stepFocus, type NavEvent, type NavResult, type StoryNav } from "./nav";
 import { offScene, ownStep, STEPS, stepBody, stepOn, validateSteps, type StepId, type StoryStep } from "./steps";
-import { centreOn, clampK, fitView, originLabel, Overlay, PACIFIC_CROP, pinchView, placeName, toMap, toScreen, useStage, WorldDefs, zoomAt } from "./StoryMap";
+import { centreOn, clampK, fitView, originLabel, Overlay, PACIFIC_CROP, pinchView, placeName, terrainCredit, toMap, toScreen, useStage, WorldDefs, zoomAt } from "./StoryMap";
 import type { KLimits, MapStation, View } from "./StoryMap";
 import { Z_MAX, Z_MIN, type StoryParams } from "./url";
 import { reducedMotion, useStoryClock } from "./useStoryClock";
@@ -114,7 +114,7 @@ export function StoryView(props: StoryViewProps) {
     ?? (typeof window === "undefined" ? { w: 1440, h: 848 } : { w: window.innerWidth, h: window.innerHeight }));
   /** The top-right panel's bottom, measured after each wide render (0 until then): the right arm starts below it. */
   const [panelBottom, setPanelBottom] = useState(0);
-  const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = useStage(manifest, geometry, layers, props.basemap, props.entry);
+  const { stationIds, stations, epicentre, coastline, contours, paths, anchors, detail } = useStage(manifest, geometry, layers, props.basemap, props.entry);
   const b = params.compare ? props.pinned : null;
   const bStation = b ? stations.find(s => s.id === b.station.station_id) ?? null : null;
   const simulationAvailable = params.step === "explore" && availableSimulation(eventId);
@@ -586,11 +586,13 @@ export function StoryView(props: StoryViewProps) {
   const simLegend = !grid.active ? <SimulationLegend eventId={eventId} date={origin.slice(0, 10)}/>
     : gridPair && (grid.view === "difference" ? <GridDifferenceKey pair={gridPair}/>
       : <GridSnapshotLegend kind={grid.kind} date={origin.slice(0, 10)}/>);
+  const terrain = terrainCredit(coastline, detail);
+  const mapCredit = <p className="story-credits">{terrain} Equal Earth, 160° W.</p>;
   const column = modelMap ? wide && <aside className="story-column" aria-label={grid.active ? "Grid inspection" : "Map simulation"}>
-    {simHead}{gridReadout}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{!grid.active && tour}
+    {simHead}{gridReadout}{simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/>{!grid.active && tour}{mapCredit}
   </aside> : <ClockColumn t={t} entry={entry} paths={paths} stationName={ocean ? null : lensMeta!.name} counts={counts} alert={alert}
     lead={wide ? lead ?? tour : null} className={wide ? "" : "story-column--sheet"} title={pageTitle} head={wide}
-    label="Map" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)}>{tools}</ClockColumn>;
+    label="Map" reported={reported} keyOpen={!!stepNow || !stations.length} providers={recordProviders(manifest)} terrain={terrain}>{tools}</ClockColumn>;
   const panelWidth = wide ? { width: L.panel } : undefined;
   // In guided sheets, the view switch follows the guide rather than filling the sticky title.
   const views = <ViewSwitch view="story" onView={switchView}/>;
@@ -640,7 +642,7 @@ export function StoryView(props: StoryViewProps) {
       aria-describedby={bPlace ? "story-b-location" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp} onKeyDown={onKeyDown}>
-      <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t} simulation={modelMap} image={grid.active ? grid.image : simulation.image}/>
+      <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t} detail={detail} simulation={modelMap} image={grid.active ? grid.image : simulation.image}/>
       <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
       <Overlay reportReplay={!modelMap && !listed} view={view} stations={stations} epicentre={epicentre} anchors={modelMap ? new Map() : anchors} t={t} aId={lensStation} width={size.w} height={size.h}
         lenses={[{ cx: L.cx, cy: L.cy, r: L.r }, ...(bStation ? [{ cx: bSlot[0], cy: bSlot[1], r: L.bR }] : [])]}
@@ -683,7 +685,7 @@ export function StoryView(props: StoryViewProps) {
         {modelMap && <>{!grid.active && simLegend}<RepairNote issues={props.issues} onDismissIssues={props.onDismissIssues}/></>}
         {replay && <StationReplay display={replay} t={t}/>}
         {arms}
-        {compare}{!grid.active && tour}{column}
+        {compare}{!grid.active && tour}{column}{modelMap && mapCredit}
       </div>}
     {bPlace && <p className="story-sr" id="story-b-location">{bStation?.name}. {bNote}</p>}
     <p className="story-sr" aria-live="polite">{said}</p>

@@ -10,7 +10,7 @@ import { ArrivalsView } from "./ArrivalsView";
 import type { StoryLayers } from "./layers";
 import { ClockBar } from "./ClockBar";
 import { NoRecordsPage, PairedView } from "./PairedView";
-import { useStage } from "./StoryMap";
+import { loadLandDetail, useStage } from "./StoryMap";
 import { noRecordsView } from "../slices";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { StepPanel, StoryView, type StoryViewProps } from "./StoryView";
@@ -760,7 +760,8 @@ describe("copy from the index entry and the manifest — no Tōhoku literals out
 });
 
 describe("an event with no published contours keeps the clock; a contour bundle that fails does not", () => {
-  const none = (extra: Parameters<typeof input>[0] = {}): StoryViewProps => ({ ...input(extra), entry: { ...tohoku, layers: null }, layers: null });
+  const none = (extra: Parameters<typeof input>[0] = {}): StoryViewProps => ({ ...input(extra), entry: { ...tohoku, layers: null }, layers: null,
+    basemap: { ...layers.coastline, landScale: "110m" } });
   const playOff = /<button[^>]*class="story-play"[^>]*disabled/, sliderOff = /<input type="range"[^>]*disabled/;
   const NOTE = "Station reports only. No wave animation is available for this event.";
   it("plays and seeks with no contours listed, drops the contour source from the clock bar and says so calmly once", () => {
@@ -893,5 +894,28 @@ describe("Checker round 1 — station picker, epicentre aim, provider credit", (
     expect(credits(input())).not.toContain("Reported times:");
     const withFile = { ...input(), entry: { ...tohoku, arrivals: { path: "story-arrivals-v2/x.json", sha256: "0".repeat(64), bytes: 1 } } };
     expect(credits(withFile)).toContain("Reported times: NTWC and NCEI source records.");
+  });
+  it("shares the loaded terrain between the main map, comparison lenses, and paired maps", async () => {
+    const decode = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("Image missing")).mockResolvedValue(undefined);
+    vi.stubGlobal("Image", class { decode = decode; });
+    const story = () => renderToStaticMarkup(<StoryView {...input({ compare: true })}/>);
+    const paired = (pinned: string | null) => renderToStaticMarkup(<PairedView {...input({ view: "paired", pinned })}/>);
+    try {
+      await expect(loadLandDetail()).rejects.toThrow("Image missing");
+      expect(story()).not.toContain('clip-path="url(#events-land-clip)"');
+      await Promise.all([loadLandDetail(), loadLandDetail()]);
+      const main = story(), pair = paired("saip"), overview = paired(null);
+      for (const html of [main, pair, overview]) {
+        expect(html).toContain('clip-path="url(#events-land-clip)"');
+        expect(html).toContain("NOAA ETOPO2v2c relief (2006)");
+        expect(html).not.toContain('class="story-coast"');
+      }
+      expect(main).toContain('id="story-lens-b"');
+      expect(pair).toContain('class="pair-map__svg"');
+      expect(overview).not.toContain('class="pair-map__svg"');
+      expect(main.match(/href="#story-world"/g)).toHaveLength(3);
+      expect(pair.match(/href="#story-world"/g)).toHaveLength(3);
+      expect(decode).toHaveBeenCalledTimes(2);
+    } finally { vi.unstubAllGlobals(); }
   });
 });

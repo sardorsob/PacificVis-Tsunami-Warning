@@ -1,0 +1,169 @@
+{
+  "clock_scenario_not_observed": {
+    "assumption": "Use nominal 09:02:00 UTC as midpoint of a 100 s motion.",
+    "characteristic_time_in_frame_intervals": 0.05333333333333334,
+    "frame_interval_s": 600,
+    "inferred_end": {
+      "frame_bracket_elapsed_s": [
+        600,
+        1200
+      ],
+      "mainshock_elapsed_s": 816.72,
+      "utc": "1998-07-17T09:02:50.000+00:00"
+    },
+    "inferred_onset": {
+      "frame_bracket_elapsed_s": [
+        600,
+        1200
+      ],
+      "mainshock_elapsed_s": 716.72,
+      "utc": "1998-07-17T09:01:10.000+00:00"
+    },
+    "inferred_onset_sensitivity": [
+      {
+        "frame_bracket_elapsed_s": [
+          600,
+          1200
+        ],
+        "mainshock_elapsed_s": 671.72,
+        "utc": "1998-07-17T09:00:25.000+00:00"
+      },
+      {
+        "frame_bracket_elapsed_s": [
+          600,
+          1200
+        ],
+        "mainshock_elapsed_s": 761.72,
+        "utc": "1998-07-17T09:01:55.000+00:00"
+      }
+    ],
+    "marker": {
+      "frame_bracket_elapsed_s": [
+        600,
+        1200
+      ],
+      "mainshock_elapsed_s": 766.72,
+      "utc": "1998-07-17T09:02:00.000+00:00"
+    },
+    "marker_timing_sensitivity_s": 45,
+    "model_initial_condition_time": {
+      "frame_bracket_elapsed_s": [
+        600,
+        1200
+      ],
+      "mainshock_elapsed_s": 748.72,
+      "utc": "1998-07-17T09:01:42.000+00:00"
+    },
+    "motion_duration_in_frame_intervals": 0.16666666666666666
+  },
+  "earthquake": {
+    "epicentre_lon_lat_deg": [
+      141.926,
+      -2.961
+    ],
+    "origin": {
+      "frame_bracket_elapsed_s": [
+        0,
+        0
+      ],
+      "mainshock_elapsed_s": 0.0,
+      "utc": "1998-07-17T08:49:13.280+00:00"
+    },
+    "source": "USGS ComCat and frozen atlas catalog"
+  },
+  "event_id": "usp0008rpa",
+  "grid_resolution": {
+    "2_arcmin": {
+      "cell_ew_km": 3.701819012411455,
+      "cell_ns_km": 3.7064975548186245,
+      "length_in_local_cell_spacings": [
+        1.2140841679902863,
+        1.2156185877571013
+      ],
+      "travel_in_local_cell_spacings": [
+        0.26440055214010677,
+        0.264734714667102
+      ],
+      "width_in_local_cell_spacings": [
+        1.1331452234576005,
+        1.1345773485732946
+      ]
+    },
+    "6_arcmin": {
+      "cell_ew_km": 11.105457037234366,
+      "cell_ns_km": 11.119492664455874,
+      "length_in_local_cell_spacings": [
+        0.4046947226634287,
+        0.4052061959190337
+      ],
+      "travel_in_local_cell_spacings": [
+        0.08813351738003558,
+        0.088244904889034
+      ],
+      "width_in_local_cell_spacings": [
+        0.37771507448586683,
+        0.3781924495244315
+      ]
+    }
+  },
+  "separate_event_id_not_used": "usp000bbpf",
+  "slump": {
+    "catalog_epicentre_to_centroid_km": 37.99842215088812,
+    "centroid_lon_lat_deg": [
+      142.2582,
+      -2.8791
+    ],
+    "characteristic_s": 32,
+    "displacement_azimuth_deg": 349,
+    "displacement_km": 0.98,
+    "duration_s": 100,
+    "initial_acceleration_m_s2": 0.47,
+    "initial_midpoint_water_depth_m": 1420,
+    "length_km": 4.5,
+    "model_peak_speed_m_s": 15,
+    "source": "https://nhess.copernicus.org/articles/8/243/2008/nhess-8-243-2008.pdf#page=5 (p. 247, \u00a7\u00a74\u20135); #page=13 (p. 255, \u00a76.4.1)",
+    "thickness_m": 750,
+    "volume_km3": 6.4,
+    "width_km": 4.2
+  },
+  "status": "hold_physical_wave",
+  "witness_interpretations_not_source_times": {
+    "affected_coast_approximate": [
+      {
+        "frame_bracket_elapsed_s": [
+          600,
+          1200
+        ],
+        "mainshock_elapsed_s": 646.72,
+        "utc": "1998-07-17T09:00:00.000+00:00"
+      },
+      {
+        "frame_bracket_elapsed_s": [
+          600,
+          1200
+        ],
+        "mainshock_elapsed_s": 1126.72,
+        "utc": "1998-07-17T09:08:00.000+00:00"
+      }
+    ],
+    "aitape_jetty_approximate": [
+      {
+        "frame_bracket_elapsed_s": [
+          1200,
+          1800
+        ],
+        "mainshock_elapsed_s": 1486.72,
+        "utc": "1998-07-17T09:14:00.000+00:00"
+      },
+      {
+        "frame_bracket_elapsed_s": [
+          1200,
+          1800
+        ],
+        "mainshock_elapsed_s": 1546.72,
+        "utc": "1998-07-17T09:15:00.000+00:00"
+      }
+    ],
+    "source": "https://nctr.pmel.noaa.gov/PNG/Upng/Davies020411/ abstract and \u00a74.4"
+  }
+}

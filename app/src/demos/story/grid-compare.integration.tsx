@@ -5,7 +5,7 @@ import { currentGridSession, GridCompare, restoreGridView, useGridComparison } f
 import { GridDifferenceKey } from "./GridDifference";
 import { GridReadout } from "./GridReadout";
 import { samplePair } from "./gridSample";
-import { availableGridPair, type GridPair } from "./gridPair";
+import { availableGridPair, independentGridComparison, type GridPair } from "./gridPair";
 import { toMap } from "./StoryMap";
 
 const eventId = "us10006jbi";
@@ -25,19 +25,24 @@ afterEach(() => vi.unstubAllGlobals());
 describe("local comparison with partial availability", () => {
   const earlyShingu = "usp000d3ka", lateShingu = "usp000d3mb";
 
-  function preview(selected: string) {
+  function preview(selected: string, includeNorth = false, switchToNorth = false) {
     vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
       { eventId, pair: "scale" }, { eventId, pair: "product" },
       { eventId: earlyShingu, pair: "scale" }, { eventId: lateShingu, pair: "product" },
+      ...(includeNorth ? [{ eventId, pair: "source" }, { eventId: "usp0008mdk", pair: "source" }] : []),
     ]);
     function OpenComparison() {
       const c = useGridComparison(selected, 0);
-      const [opened, setOpened] = useState(false);
-      if (!opened) {
+      const [stage, setStage] = useState(0);
+      if (stage === 0) {
         c.open(45, entry);
-        setOpened(true);
+        setStage(1);
+      } else if (stage === 1 && switchToNorth) {
+        c.selectPair("source");
+        c.selectGrid("alternate");
+        setStage(2);
       }
-      return c.active ? <GridCompare comparison={c} onClose={() => {}}/> : null;
+      return c.active ? <GridCompare comparison={{ ...c, status: "ready" }} onClose={() => {}}/> : null;
     }
     return renderToStaticMarkup(<OpenComparison/>);
   }
@@ -65,6 +70,23 @@ describe("local comparison with partial availability", () => {
     expect(html).not.toContain(">Starting cell</button>");
     expect(preview("usp0007jcu")).toBe("");
     expect(availableGridPair("usp0007jcu")).toBe(false);
+  });
+
+  it("offers checked legacy north, preserves the Resolution default and uses the entry step", () => {
+    expect(preview(eventId, true)).toMatch(/aria-pressed="true"[^>]*>Resolution<\/button>/);
+    const html = preview(eventId, true, true);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Starting cell<\/button>/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>North start<\/button>/);
+    expect(html).toContain('aria-label="Snapshot time since earthquake"');
+    expect(html).toContain('aria-valuetext="7 h 30 min"');
+    expect(html).toContain("Hypothetical point-source estimates");
+    expect(html).toContain("same elapsed zero");
+    expect(html).not.toContain("independent snapshot");
+    expect(independentGridComparison(eventId)).toBe(false);
+
+    const sourceOnly = preview("usp0008mdk", true);
+    expect(sourceOnly).toMatch(/aria-pressed="true"[^>]*>Starting cell<\/button>/);
+    expect(sourceOnly).toMatch(/aria-pressed="true"[^>]*>Reference start<\/button>/);
   });
 });
 

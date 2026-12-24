@@ -1,0 +1,7 @@
+{
+  "max_gap_minutes": 60,
+  "max_hours": 30,
+  "shift": "one geographic row north on ETOPO2v2c 2 arcmin",
+  "solver": "periodic spherical FMM",
+  "time": "fixed catalog zero"
+}

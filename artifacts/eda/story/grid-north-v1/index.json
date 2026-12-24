@@ -1,0 +1,555 @@
+{
+  "byte_order": "little-endian",
+  "d034_receipt_sha256": "bfd5350c3f5093f274982141fb4997fbf40af42a49b0332475470b95923906fb",
+  "events": [
+    {
+      "base_seed": {
+        "col": 10774,
+        "elevation_m": -1153.0,
+        "latitude": -37.35,
+        "longitude": 179.14999999999998,
+        "row": 1579
+      },
+      "fields": {
+        "etopo_sha256": "180706d924f588ea47f6805e2358c1f3cf05022a4f476e920736e9b201d48dda",
+        "gebco_sha256": "ad19adf83b5cf047cbd1b6524f87e816ffffed76822614e5f1250eab8191cbb3",
+        "north": {
+          "dtype": "float64",
+          "file": "us10006jbi/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 10774,
+            "elevation_m": -1435.0,
+            "latitude": -37.31666666666667,
+            "longitude": 179.14999999999998,
+            "row": 1580
+          },
+          "seed_seconds": 0,
+          "sha256": "1228824ba5e9aa5276757b8a8a7f8df60f72a320905ee1a86dc3e101253caac5",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "us10006jbi",
+      "latitude": -37.3586,
+      "legacy_index_sha256": "6d89e0eb3690ef4700fe3714fe64ef83b87ae552ad86d15f351b252806a2458e",
+      "longitude": 179.1461,
+      "north_seed": {
+        "col": 10774,
+        "elevation_m": -1435.0,
+        "latitude": -37.31666666666667,
+        "longitude": 179.14999999999998,
+        "row": 1580
+      },
+      "north_shift_m": 3706.4975548188654,
+      "origin_utc": "2016-09-01T16:37:57.300Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "us10006jbi.source.bin",
+          "sha256": "040a03413d4cdf9007d1c602f19e5dddc0aaac4836472a7f2467728e5bb4bfc1",
+          "state_counts": {
+            "beyond_horizon": 47532,
+            "disconnected": 2510,
+            "excess_spread": 2209,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 835656
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 10380,
+        "elevation_m": -823.0,
+        "latitude": -10.916666666666671,
+        "longitude": 166.01666666666665,
+        "row": 2372
+      },
+      "fields": {
+        "etopo_sha256": "000d52e64a80f503f649f548aec4853e874efd167057e391c92e840e01a23cc0",
+        "gebco_sha256": "c7ab2f9a80671208c497b2f7565e2bb4cc648cd31225db135e61ed2b9cec0fb8",
+        "north": {
+          "dtype": "float64",
+          "file": "usc000f40j/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 10380,
+            "elevation_m": -453.0,
+            "latitude": -10.88333333333334,
+            "longitude": 166.01666666666665,
+            "row": 2373
+          },
+          "seed_seconds": 0,
+          "sha256": "0b02aab91e8cf006f9ff2aafbe570ab849c557455e022276e6d8c606061416ec",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usc000f40j",
+      "latitude": -10.928,
+      "legacy_index_sha256": "c9147a6f332ad8f2e3830c3700c7f3a55c4f5c22f433e6b671e8d5ae5d196484",
+      "longitude": 166.018,
+      "north_seed": {
+        "col": 10380,
+        "elevation_m": -453.0,
+        "latitude": -10.88333333333334,
+        "longitude": 166.01666666666665,
+        "row": 2373
+      },
+      "north_shift_m": 3706.4975548185116,
+      "origin_utc": "2013-02-08T15:26:38.470Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usc000f40j.source.bin",
+          "sha256": "1dfbcb82781f21d881d07700bc4773dc21af71cd40ab06d1a63a523f7e006a79",
+          "state_counts": {
+            "beyond_horizon": 90369,
+            "disconnected": 2510,
+            "excess_spread": 2331,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 792697
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 9159,
+        "elevation_m": -5231.0,
+        "latitude": 22.316666666666663,
+        "longitude": 125.31666666666666,
+        "row": 3369
+      },
+      "fields": {
+        "etopo_sha256": "2228ac534c8c7f7d57094172a00febe314b95342822b322b8e0035cf4cd7c1a8",
+        "gebco_sha256": "8578e99ed1c9ff956d55c1d6c9b6b52d91ba3bf360820312c08343ca74973d8a",
+        "north": {
+          "dtype": "float64",
+          "file": "usp0008mdk/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 9159,
+            "elevation_m": -5353.0,
+            "latitude": 22.349999999999994,
+            "longitude": 125.31666666666666,
+            "row": 3370
+          },
+          "seed_seconds": 0,
+          "sha256": "293687e72a80d786c00f6b1bd6a5be56c371bb28630c929940f297cf6ccbd243",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usp0008mdk",
+      "latitude": 22.306,
+      "legacy_index_sha256": "9d4c84d9c49f123340b390db39213ef92a0696318269b48980ad34a9297fafec",
+      "longitude": 125.308,
+      "north_seed": {
+        "col": 9159,
+        "elevation_m": -5353.0,
+        "latitude": 22.349999999999994,
+        "longitude": 125.31666666666666,
+        "row": 3370
+      },
+      "north_shift_m": 3706.4975548181583,
+      "origin_utc": "1998-05-03T23:30:21.910Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usp0008mdk.source.bin",
+          "sha256": "c931851cb6937153303a61885a53305a748a99517a5a510cf207ec0cc20fdd5e",
+          "state_counts": {
+            "beyond_horizon": 115279,
+            "disconnected": 2510,
+            "excess_spread": 1756,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 768362
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 9498,
+        "elevation_m": -3161.0,
+        "latitude": 33.08333333333333,
+        "longitude": 136.61666666666667,
+        "row": 3692
+      },
+      "fields": {
+        "etopo_sha256": "39f851d18b9ff04bd9544ed41c9de1202be30939e9da7ac407372231317576e4",
+        "gebco_sha256": "372411ea97bdb17cc6b2632ddba28d9529cfc7e3d1591506a01aab6d17a9232e",
+        "north": {
+          "dtype": "float64",
+          "file": "usp000d3ka/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 9498,
+            "elevation_m": -3159.0,
+            "latitude": 33.11666666666666,
+            "longitude": 136.61666666666667,
+            "row": 3693
+          },
+          "seed_seconds": 0,
+          "sha256": "76b6852837f99e4940e3eb61edb6651ef8512afb704990068b0c43451ec407c4",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usp000d3ka",
+      "latitude": 33.07,
+      "legacy_index_sha256": "4c13ade4c2866a3473509a126421c6bf018fb3533de82721300d4594c2dd7476",
+      "longitude": 136.618,
+      "north_seed": {
+        "col": 9498,
+        "elevation_m": -3159.0,
+        "latitude": 33.11666666666666,
+        "longitude": 136.61666666666667,
+        "row": 3693
+      },
+      "north_shift_m": 3706.4975548188654,
+      "origin_utc": "2004-09-05T10:07:07.820Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usp000d3ka.source.bin",
+          "sha256": "063e742de6fa623bbcf0eb6d44f60315fb1b8bc598a5d8c44b73bdfdf252cc2b",
+          "state_counts": {
+            "beyond_horizon": 120877,
+            "disconnected": 2510,
+            "excess_spread": 1783,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 762737
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 9512,
+        "elevation_m": -3485.0,
+        "latitude": 33.18333333333334,
+        "longitude": 137.08333333333331,
+        "row": 3695
+      },
+      "fields": {
+        "etopo_sha256": "032110234675987df8d38ee4bb64910bb2f06e85aaf45d03125879f8f5dee967",
+        "gebco_sha256": "d5597e9429f1caba913ac6248bac338b4d44aa5017d8d9446884ad2c9319b669",
+        "north": {
+          "dtype": "float64",
+          "file": "usp000d3mb/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 9512,
+            "elevation_m": -3291.0,
+            "latitude": 33.21666666666667,
+            "longitude": 137.08333333333331,
+            "row": 3696
+          },
+          "seed_seconds": 0,
+          "sha256": "5e583d90cccf155ff5a8431fcfbaab99394eca726be46d72534dde05da7a0376",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usp000d3mb",
+      "latitude": 33.184,
+      "legacy_index_sha256": "40a98638341a5ef45a694ca228a706004e2662cccaa12e6bc5c8efc919fdcc00",
+      "longitude": 137.071,
+      "north_seed": {
+        "col": 9512,
+        "elevation_m": -3291.0,
+        "latitude": 33.21666666666667,
+        "longitude": 137.08333333333331,
+        "row": 3696
+      },
+      "north_shift_m": 3706.4975548181583,
+      "origin_utc": "2004-09-05T14:57:18.610Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usp000d3mb.source.bin",
+          "sha256": "d68f8a75504341152a1052523364aeeefa28488ad827a8145cf1391410c8f532",
+          "state_counts": {
+            "beyond_horizon": 120872,
+            "disconnected": 2510,
+            "excess_spread": 1806,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 762719
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 1621,
+        "elevation_m": -3109.0,
+        "latitude": 41.28333333333333,
+        "longitude": -125.95,
+        "row": 3938
+      },
+      "fields": {
+        "etopo_sha256": "207dc976f8740f9ee1071eac639e6886c6fe44eae0fcf1aec8ccdcb07f044170",
+        "gebco_sha256": "33bfd94ae5c890241c5fa770b579af108715120eb3a32af8f429d5379224a46f",
+        "north": {
+          "dtype": "float64",
+          "file": "usp000dt25/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 1621,
+            "elevation_m": -3135.0,
+            "latitude": 41.31666666666666,
+            "longitude": -125.95,
+            "row": 3939
+          },
+          "seed_seconds": 0,
+          "sha256": "662d1fdbb96a9c9a158418fb9a70b60ce17abbfe927e9f37dd82345f76f33c31",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usp000dt25",
+      "latitude": 41.292,
+      "legacy_index_sha256": "1ac182801964c0b3b6fc93cad48858f212202f06b9b8f66af311350901d2b344",
+      "longitude": -125.953,
+      "north_seed": {
+        "col": 1621,
+        "elevation_m": -3135.0,
+        "latitude": 41.31666666666666,
+        "longitude": -125.95,
+        "row": 3939
+      },
+      "north_shift_m": 3706.4975548181583,
+      "origin_utc": "2005-06-15T02:50:54.190Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usp000dt25.source.bin",
+          "sha256": "921cb99dd3eeb00d300fafc6691217664821fe6aa1bf5f2823164d87ea1b044a",
+          "state_counts": {
+            "beyond_horizon": 111909,
+            "disconnected": 2510,
+            "excess_spread": 1083,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 772405
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 244,
+        "elevation_m": -337.0,
+        "latitude": 52.05000000000001,
+        "longitude": -171.85,
+        "row": 4261
+      },
+      "fields": {
+        "etopo_sha256": "305616b91cceee0b084d5753dc04b8454bb0a058440c09fea50b2324ca7b26f3",
+        "gebco_sha256": "2eec86b94357416bd2ade3b3b116453412f82dc0296c152bd8ac352acfee1622",
+        "north": {
+          "dtype": "float64",
+          "file": "usp000j3mq/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 244,
+            "elevation_m": -275.0,
+            "latitude": 52.08333333333334,
+            "longitude": -171.85,
+            "row": 4262
+          },
+          "seed_seconds": 0,
+          "sha256": "dfb9b36f26ce16408f0199c050e00c3c40bc1606bb74991f875e9991a8aeaa98",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usp000j3mq",
+      "latitude": 52.05,
+      "legacy_index_sha256": "ca4ce0e1ca9dc0a87765d3ebae359ca10a6c10e67557094bca8fd6f88d1b2054",
+      "longitude": -171.836,
+      "north_seed": {
+        "col": 244,
+        "elevation_m": -275.0,
+        "latitude": 52.08333333333334,
+        "longitude": -171.85,
+        "row": 4262
+      },
+      "north_shift_m": 3706.4975548181583,
+      "origin_utc": "2011-06-24T03:09:39.470Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usp000j3mq.source.bin",
+          "sha256": "67b4fee9b1b8f73e8086f1dcdfc38166dd2e278f339cbaf06b7ef59250f293a8",
+          "state_counts": {
+            "beyond_horizon": 132436,
+            "disconnected": 2510,
+            "excess_spread": 1686,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 751275
+          }
+        }
+      }
+    },
+    {
+      "base_seed": {
+        "col": 10413,
+        "elevation_m": -5013.0,
+        "latitude": -17.816666666666663,
+        "longitude": 167.11666666666667,
+        "row": 2165
+      },
+      "fields": {
+        "etopo_sha256": "c082ff511d61adc87a453d6853ad9c1835a741a47b1a763f5c835b209f09afcd",
+        "gebco_sha256": "4c267f7897ee31fafe761a3322121192e299a3f459596ad88908e0781b7e55ea",
+        "north": {
+          "dtype": "float64",
+          "file": "usp000jeag/source.npy",
+          "finite": 38297102,
+          "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+          "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+          "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+          "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+          "seed": {
+            "col": 10413,
+            "elevation_m": -5005.0,
+            "latitude": -17.78333333333333,
+            "longitude": 167.11666666666667,
+            "row": 2166
+          },
+          "seed_seconds": 0,
+          "sha256": "25b5570ae9e01f9e9a0e77571553c676891cfde5cb816c7fefcd2cbe2d4c6513",
+          "shape": [
+            5400,
+            10800
+          ],
+          "units": "seconds"
+        }
+      },
+      "id": "usp000jeag",
+      "latitude": -17.827,
+      "legacy_index_sha256": "f47c72c14f1495d9e2e76f39eae5e734b7d9f0715c0f3ff38ce2326948c2afab",
+      "longitude": 167.133,
+      "north_seed": {
+        "col": 10413,
+        "elevation_m": -5005.0,
+        "latitude": -17.78333333333333,
+        "longitude": 167.11666666666667,
+        "row": 2166
+      },
+      "north_shift_m": 3706.4975548185116,
+      "origin_utc": "2012-02-02T13:34:40.650Z",
+      "pairs": {
+        "source": {
+          "byte_length": 20468000,
+          "file": "usp000jeag.source.bin",
+          "sha256": "89cad9df3b8b51d1fac29879b68bad688c367fbad037f06bb1ac849cf2c35164",
+          "state_counts": {
+            "beyond_horizon": 75527,
+            "disconnected": 2510,
+            "excess_spread": 1944,
+            "land": 375115,
+            "missing": 0,
+            "mixed_or_coast": 12606,
+            "outside": 186372,
+            "valid": 807926
+          }
+        }
+      }
+    }
+  ],
+  "height": 850,
+  "maximum_spread_seconds": 3600,
+  "pixel_size_m": 20000,
+  "projection": "+proj=eqearth +lon_0=-160 +datum=WGS84 +units=m +no_defs +type=crs",
+  "row_order": "north-first; west-to-east",
+  "schema_version": 1,
+  "selected_horizon_seconds": 108000,
+  "solver": "spherical first-order FMM; 4-connected; longitude periodic",
+  "state_codes": {
+    "beyond_horizon": 6,
+    "disconnected": 5,
+    "excess_spread": 7,
+    "land": 1,
+    "missing": 3,
+    "mixed_or_coast": 4,
+    "outside": 2,
+    "valid": 0
+  },
+  "stride_bytes": 14,
+  "time_zero": "catalog_origin_hypothetical_point_source",
+  "width": 1720
+}

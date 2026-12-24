@@ -7,7 +7,7 @@ import { compareStationPositions, PairMap } from "./PairMap";
 import { reportRulers } from "./ReportRuler";
 import { historyPrev, reduce, type NavEvent, type StoryNav } from "./nav";
 import { StationTools } from "./StationTools";
-import { fitView, originLabel, Overlay, PACIFIC_CROP, toScreen, useStage, WorldDefs } from "./StoryMap";
+import { fitView, originLabel, Overlay, PACIFIC_CROP, terrainCredit, toScreen, useStage, WorldDefs } from "./StoryMap";
 import { kicker } from "./ClockColumn";
 import { focusSoon, Notes, type StoryViewProps } from "./StoryView";
 import { reducedMotion, useStoryClock } from "./useStoryClock";
@@ -20,7 +20,7 @@ export function PairedView(props: StoryViewProps) {
   const { manifest, geometry, layers, state, selected, pinned } = props;
   const origin = manifest.event.origin_time_utc;
   const stage = useStage(manifest, geometry, layers, props.basemap, props.entry);
-  const { stationIds, stations, epicentre, coastline, contours, paths, anchors } = stage;
+  const { stationIds, stations, epicentre, coastline, contours, paths, anchors, detail } = stage;
   const A = state.selectedStationId, B = state.pinnedStationId;
   const primary = stations.find(s => s.id === A), secondary = stations.find(s => s.id === B);
   const [overview, setOverview] = useState(false);
@@ -75,7 +75,7 @@ export function PairedView(props: StoryViewProps) {
       {pair ? <PairMap stage={stage} svgRef={svgRef} t={t} primary={primary} secondary={secondary} zoom={zoom / 100} onSwap={swap}/>
       : geometry ? <>
         <svg ref={svgRef} width={size.w} height={size.h} aria-hidden="true">
-          <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t}/>
+          <WorldDefs coastline={coastline} contours={contours} paths={paths} initialT={t} detail={detail}/>
           <g transform={`translate(${view.tx},${view.ty}) scale(${view.k})`}><use href="#story-world"/></g>
           <Overlay view={view} stations={stations} epicentre={epicentre} anchors={anchors} t={t} aId={A} bId={B} width={size.w} height={size.h} labelA
             origin={originLabel(props.entry.label, origin)}/>
@@ -112,7 +112,7 @@ export function PairedView(props: StoryViewProps) {
     </div>
     <footer className="paired-foot"><p>{props.entry.layers && <>Contours are NOAA/NCEI published travel-time estimates, not times reported at a station. </>}
       The white line on each record is the shared clock; no time is picked from the records.</p>
-      <p>Pacific map: Equal Earth, 160° W{props.entry.layers && " · published hourly contours lit up to the clock"}.</p>
+      <p>Pacific map: Equal Earth, 160° W{props.entry.layers && " · published hourly contours lit up to the clock"}. {geometry && terrainCredit(coastline, detail)}</p>
       <p>{manifest.bundle_id} · internal descriptive evidence only. No validated arrival times, no claim about when a warning was
       issued, and no continuous ocean field.</p><p>Integrity is checked against this local manifest, not a signature against replacement of the whole bundle. Source terms and
       unknown datums remain in force.</p></footer>

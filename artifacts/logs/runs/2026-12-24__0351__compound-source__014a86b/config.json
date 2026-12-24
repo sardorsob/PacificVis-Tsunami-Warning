@@ -1,0 +1,5 @@
+{
+  "scope": "Adak and Gizo exact component catalog origins only",
+  "solver": "periodic spherical FMM",
+  "support": "pairwise finite 1-degree strata"
+}

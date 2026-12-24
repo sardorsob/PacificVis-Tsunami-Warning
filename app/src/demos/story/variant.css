@@ -1,0 +1,228 @@
+/* Arcade cabinet: a stepped moulding, a printed stripe and recessed displays.
+   Keep the scientific palette and all measured panel boxes intact. */
+.story {
+  --cab-ink: #04091d;
+  --cab-ivory: #fff4d5;
+  --cab-cyan: #65f3eb;
+  --cab-amber: #ffbf4b;
+  --cab-mono: Menlo, Consolas, "Liberation Mono", monospace;
+  --cab-pixels: repeating-conic-gradient(#698ec1 0 25%, transparent 0 50%);
+  --cab-stripe: linear-gradient(115deg, var(--cab-cyan) 0 36%, var(--cab-ink) 36% 40%,
+    var(--cab-ivory) 40% 56%, var(--cab-ink) 56% 60%, var(--cab-amber) 60%);
+  --cab-face: var(--cab-stripe) top left / 84px 4px no-repeat,
+    var(--cab-pixels) top right / 6px 6px repeat-x, #111e3b;
+  --cab-rim: inset 2px 0 #293c61, inset -2px -3px #0a112a,
+    0 0 0 2px var(--cab-ink), 2px 3px #526792, 5px 6px var(--cab-ink);
+}
+.story > :is(.story-column, .story-panel, .story-arm, .story-sheet, .paired-strip),
+.story--paired .paired-cards .story-card {
+  background: var(--cab-face);
+  border-color: #6784ab;
+  border-radius: 5px;
+  box-shadow: var(--cab-rim);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.story > .story-sheet--narrow {
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 -3px var(--cab-ink), 0 -5px #637eac, 0 -7px var(--cab-ink);
+}
+.story .story-sheet__top {
+  background: var(--cab-face);
+  border-color: #58769c;
+  box-shadow: 0 3px var(--cab-ink);
+}
+.story-sheet > :is(.story-panel, .story-arm, .story-column),
+.story .grid-readout {
+  border-color: #415d82;
+  border-radius: 3px;
+  background: #0b1530;
+  box-shadow: inset 0 2px var(--cab-ink);
+}
+.story-sheet > .story-sim-bar { padding: 4px 6px 6px; }
+.story .story-zoom {
+  background: var(--cab-ink);
+  border-radius: 2px;
+  box-shadow: 0 0 0 4px var(--cab-ink), 0 0 0 5px #667ba2, 2px 3px 0 5px var(--cab-ink);
+}
+.story .story-views {
+  border-radius: 3px;
+  background: var(--cab-ink);
+}
+.story :is(.story-title, .story-step__title, .story-card__head h2, .story-card--empty h2) {
+  font-family: "Arial Black", "Avenir Next", "Arial", sans-serif;
+  font-weight: 900;
+  color: var(--cab-ivory);
+  letter-spacing: -.025em;
+}
+.story .story-title {
+  text-transform: uppercase;
+  text-shadow: 0 2px #216178, 2px 2px #216178, 3px 4px var(--cab-ink);
+  text-wrap: balance;
+}
+.story :is(.story-kicker, .story-arm__h, .story-h) {
+  font-family: var(--cab-mono);
+  font-weight: 700;
+  color: var(--cab-cyan);
+  letter-spacing: .035em;
+}
+.story :is(.story-small, .story-credits, .story-event, .story-tools label,
+  .story-tools__targets small, .story-grid-compare__scope, .story-clockbar__read > span) {
+  color: #bdcde0;
+}
+.story :is(.story-bigclock, .story-clockbar__read > b, .story-grid-compare__time b) {
+  font-family: var(--cab-mono);
+  font-weight: 800;
+  color: var(--cab-amber);
+  letter-spacing: -.045em;
+}
+.story .story-bigclock {
+  background: #060e23;
+  box-shadow: inset 2px 3px var(--cab-ink), inset -1px -1px #495a80;
+  padding: 5px 8px;
+  font-size: calc(32px * var(--ui, 1));
+  text-shadow: 2px 2px #813c24;
+}
+.story .story-link, .story .story-key summary, .story .paired-settings summary {
+  color: var(--cab-cyan);
+  font-weight: 700;
+}
+.story .story-link { text-underline-offset: 3px; }
+
+/* Only keys mounted on the control deck. Never touch the map targets. */
+.story :is(
+  .story-views, .story-sim-switch, .story-zoom, .paired-zoom, .paired-controls,
+  .story-sheet__nav, .story-step__nav, .ladder-sort, .story-event-row,
+  .story-compare, .story-column, .story-sheet, .story-tools__targets,
+  .story-grid-compare__group, .story-grid-compare__time, .story-card__source > div,
+  .story-alert, .story-card__error, .story-step__links, [role="alert"]
+) > button:not(.story-link),
+.story button:is(.story-play, .story-step__play, .story-grid-trigger,
+  .story-grid-compare__exit, .story-sheet__handle, .story-lens-focus) {
+  --cap: #2a4268;
+  --lip: #6385af;
+  --edge: #12223e;
+  --label: var(--cab-ivory);
+  color: var(--label);
+  font-weight: 700;
+  border-color: var(--cab-ink);
+  border-radius: 4px;
+  background: linear-gradient(var(--cap), var(--cap));
+  box-shadow: inset 0 2px var(--lip), inset -2px -3px var(--edge),
+    0 2px var(--cab-ink), 1px 3px var(--cab-ink);
+  padding-inline: 8px;
+  touch-action: manipulation;
+
+  &:where(.story-play, .story-step__play, .events-open, .story-step__nav button + button) {
+    --cap: var(--cab-amber);
+    --lip: #fff0ac;
+    --edge: #ae561a;
+    --label: var(--cab-ink);
+  }
+  &:where(.story-grid-trigger, .story-sheet__handle, .story-zoom button:not(:last-child),
+    .story-grid-compare__time button, .story-sheet__nav button) {
+    --cap: var(--cab-cyan);
+    --lip: #d6fffc;
+    --edge: #268597;
+    --label: var(--cab-ink);
+  }
+  &[aria-pressed="true"], &[aria-expanded="true"] {
+    --cap: var(--cab-cyan);
+    --label: var(--cab-ink);
+    border-color: var(--cab-ink);
+    box-shadow: inset 0 3px #247987, inset 0 -2px #ddfffa, 0 1px var(--cab-ink);
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+  @media (hover: hover) {
+    &:enabled:not([aria-disabled="true"], [aria-pressed="true"]):hover {
+      filter: brightness(1.14);
+      border-color: var(--cab-ivory);
+    }
+  }
+  &:enabled:not([aria-disabled="true"]):active {
+    box-shadow: inset 2px 4px #02081d66, 0 0 0 1px var(--cab-ink);
+    @media (prefers-reduced-motion: no-preference) { translate: 0 2px; }
+  }
+  &:disabled, &[aria-disabled="true"] {
+    --cap: #1c2942;
+    --label: #acbbcc;
+    border-color: #405274;
+    box-shadow: none;
+    opacity: 1;
+  }
+}
+.story .story-play {
+  color: var(--label) !important;
+  border-color: var(--cab-ink) !important;
+}
+.story .story-zoom button:not(:last-child) { font: 900 21px/1 var(--cab-mono); }
+.story select {
+  border-radius: 3px;
+  background: #070f25;
+  color: var(--cab-ivory);
+  border-color: #59779d;
+  box-shadow: inset 2px 2px var(--cab-ink), 0 1px #354b70;
+  font-weight: 600;
+}
+.story select:disabled { opacity: 1; color: #a4afbf; border-color: #344469; }
+
+/* The event histogram stays on a dark ground, even when selected. */
+.story .events-list {
+  scrollbar-color: #6584aa var(--cab-ink);
+}
+.story .events-row {
+  border: 1px solid #485f83;
+  border-radius: 2px;
+  background: #0b162e;
+  box-shadow: inset 3px 0 #435e83, inset 0 -2px var(--cab-ink);
+  padding-inline: 10px 7px;
+  color: var(--cab-ivory);
+}
+.events-row__name { font-size: 1.08em; }
+.events-row__name b { font-weight: 800; }
+.events-row__meta, .events-row__counts { color: #b8c9df; }
+.story .events-row[aria-current="true"] {
+  border-color: var(--cab-amber);
+  box-shadow: inset 5px 0 var(--cab-amber);
+  background: linear-gradient(45deg, transparent 50%, var(--cab-amber) 50%) top right / 12px 12px no-repeat, #1e3253;
+  color: var(--cab-amber);
+}
+.story .events-row:active { box-shadow: inset 0 3px var(--cab-ink); }
+
+.story .story-clockbar input[type="range"] {
+  --grip: linear-gradient(90deg, var(--cab-amber) 30%, #965218 30% 42%,
+    var(--cab-amber) 42% 58%, #965218 58% 70%, var(--cab-amber) 70%);
+  --grip-shadow: inset 0 2px #fff2bb, inset 0 -2px #c56817, 0 2px var(--cab-ink);
+  --channel: 0 0 0 2px var(--cab-ink), 0 2px 0 2px #4c6489;
+}
+.story .story-clockbar input[type="range"]::-webkit-slider-runnable-track {
+  border-radius: 1px;
+  box-shadow: var(--channel);
+}
+.story .story-clockbar input[type="range"]::-moz-range-track {
+  border-radius: 1px;
+  box-shadow: var(--channel);
+}
+.story .story-clockbar input[type="range"]::-webkit-slider-thumb {
+  border: 2px solid var(--cab-ink);
+  border-radius: 2px;
+  background: var(--grip);
+  box-shadow: var(--grip-shadow);
+}
+.story .story-clockbar input[type="range"]::-moz-range-thumb {
+  border: 2px solid var(--cab-ink);
+  border-radius: 2px;
+  background: var(--grip);
+  box-shadow: var(--grip-shadow);
+}
+.story :is(select, summary, .story-clockbar input[type="range"],
+  button:not(.paired-station, .pair-map__swap)):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+}
+.story .events-list .events-row:focus-visible { outline-offset: -4px; }
+@media (forced-colors: active) {
+  .story :is(.story-title, .story-bigclock) { text-shadow: none; }
+  .story .events-row[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

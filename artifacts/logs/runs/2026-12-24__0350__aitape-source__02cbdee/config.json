@@ -1,0 +1,7 @@
+{
+  "event": "usp0008rpa",
+  "frame_seconds": 600,
+  "marker_sensitivity_s": 45,
+  "motion_seconds": 100,
+  "proxy": "1998-07-17 09:02 UTC as approximate midpoint"
+}

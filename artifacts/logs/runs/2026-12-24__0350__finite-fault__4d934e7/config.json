@@ -1,0 +1,5 @@
+{
+  "files": "DISP PARAM FSP",
+  "policy": "exact USGS product, digest and size",
+  "validation": "local only; unknown legacy units"
+}

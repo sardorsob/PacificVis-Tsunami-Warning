@@ -1,0 +1,6 @@
+{
+  "git_sha": "4d934e7a1fe2a9e626f99319fb80297cd96181d2",
+  "python": "3.12.13",
+  "run_id": "2026-12-24__0350__finite-fault__4d934e7",
+  "selection": "Accept for file-level checks only, not physical wave initialization."
+}

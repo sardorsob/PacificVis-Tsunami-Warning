@@ -50,6 +50,18 @@ def test_polygon_hole_stays_water() -> None:
     assert not _filled(rings, -155, 35)
 
 
+def test_open_borders_never_draw_a_chord_across_the_display_cut() -> None:
+    from scripts.story.build_atlas_borders import border_path
+
+    path = border_path((((19.0, 10.0), (21.0, 10.0)),))
+    assert "Z" not in path
+    parts = path.strip().split("M")[1:]
+    assert len(parts) == 2
+    for part in parts:
+        xs = [int(point.split()[0]) for point in part.split("L")]
+        assert max(xs) - min(xs) < 120_000
+
+
 @pytest.mark.parametrize("scale", ["50m", "110m"])
 def test_shipped_land_occupancy(scale: str) -> None:
     asset = ROOT / "app/src/demos/story" / f"land-{scale}.svgpath"

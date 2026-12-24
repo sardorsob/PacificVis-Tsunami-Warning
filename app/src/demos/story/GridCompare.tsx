@@ -12,7 +12,7 @@ const NAMES = {
   product: { label: "Grid products", alternate: "GEBCO 6′", source: "ETOPO2v2c 2′ vs GEBCO 2025 6′" },
   source: { label: "Starting cell", alternate: "North start", source: "ETOPO2v2c 2′ · Reference vs north start" },
 } as const;
-const LEGACY_PAIRS = ["scale", "product"] as const;
+const LEGACY_PAIRS = ["scale", "product", "source"] as const;
 const SCENARIO_PAIRS = ["product", "scale", "source"] as const;
 type SnapshotView = "reference" | "alternate";
 type GridView = SnapshotView | "difference";
@@ -83,7 +83,7 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
   const availablePairs = {
     scale: eventId !== null && availableGridPair(eventId, "scale"),
     product: eventId !== null && availableGridPair(eventId, "product"),
-    source: scenario && eventId !== null && availableGridPair(eventId, "source"),
+    source: eventId !== null && availableGridPair(eventId, "source"),
   };
   const { session, current } = currentGridSession(eventId, restoreKey, saved, loaded);
   const request = session?.request;
@@ -105,7 +105,7 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
   const kind = request?.kind ?? "scale", view = session?.view ?? "reference", step = session?.step ?? 0;
   const snapshotStep = view === "difference" ? null : step;
   const href = useMemo(() => pair && gridHref(pair, view, snapshotStep), [pair, view, snapshotStep]);
-  const image = useMemo(() => href ? <image href={href} x={-17200000} y={-8500000} width={34400000} height={17000000}
+  const image = useMemo(() => href ? <image href={href} transform="scale(20000)" x={-860} y={-425} width={1720} height={850}
     aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [href]);
   return {
     active: !!session, entry: session?.entry ?? null, pair, kind, view, step, image, availablePairs,
@@ -135,7 +135,8 @@ export function GridCompare({ comparison: c, onClose, style, scenario = false }:
   return <section className="story-panel story-clockbar story-grid-compare" aria-label="Compare grid estimates" style={style}>
     <div className="story-grid-compare__choices">
       <div className="story-grid-compare__group" role="group" aria-label="Grid pair">
-        {(scenario ? SCENARIO_PAIRS : LEGACY_PAIRS).map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
+        {(scenario ? SCENARIO_PAIRS : LEGACY_PAIRS.filter(kind => kind !== "source" || c.availablePairs.source))
+          .map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
           disabled={!c.availablePairs[kind]} ref={kind === c.kind ? selectedControl : undefined}
           onClick={() => c.selectPair(kind)}>{NAMES[kind].label}</button>)}
       </div>
@@ -146,8 +147,8 @@ export function GridCompare({ comparison: c, onClose, style, scenario = false }:
       </div>
       <button type="button" className="story-grid-compare__exit" onClick={onClose}>Exit grids</button>
     </div>
-    {(scenario || c.kind === "scale") && <p className="story-grid-compare__scope">
-      {scenario && <>Hypothetical point-source estimates, not publisher maps or observations.</>}
+    {(scenario || c.kind === "scale" || c.kind === "source") && <p className="story-grid-compare__scope">
+      {(scenario || c.kind === "source") && <>Hypothetical point-source estimates, not publisher maps or observations.</>}
       {c.kind === "scale" && <> Larger cells average depths and can shift the starting cell’s center or close narrow water routes.</>}
       {c.kind === "source" && <> One ETOPO cell north of the catalog cell (~3.7 km between cell centers), same elapsed zero. Not a corrected epicentre or a rupture model.</>}
     </p>}
