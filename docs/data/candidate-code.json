@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "docs/data/candidate-guide.md",
+      "sha256": "623967665c7b57001fec42c7c15751c42265a7139bf68c31d671cfaa54763857"
+    },
+    {
+      "path": "pipeline/__init__.py",
+      "sha256": "9da7df7924c87d3820e7e9ece6fd6feee90e6e88e49baa2ff8fc8ba47b1130ac"
+    },
+    {
+      "path": "pipeline/atlas_dataset.py",
+      "sha256": "bf27a2ee989e9e9f92ac1f5a19105183edba87ffa12459c468b915c639a54e7d"
+    },
+    {
+      "path": "scripts/story/atlas_mcp.py",
+      "sha256": "3146ec189111ed24627f80e71f88ca21d014c7f40d48e6273c62e0f1ee5087d3"
+    },
+    {
+      "path": "scripts/story/query_dataset.py",
+      "sha256": "6e1eecf4fd179eeda81ec1bacb1b8dec76c35efe016cd4411ccf3e7e590c38c0"
+    }
+  ]
+}

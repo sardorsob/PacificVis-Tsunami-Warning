@@ -15,7 +15,8 @@ the estimate. That gap does not measure how much warning residents had.
 
 This is a historical study, not a live warning system. The atlas and the
 [read-only MCP server](#local-tsunami-mcp-server) use verified local files.
-The data are not included in a Git checkout.
+The complete dataset is not included in a Git checkout. Some tracked
+analysis files and viewer inputs do contain source excerpts.
 
 ## Explore the atlas
 
@@ -225,11 +226,29 @@ or prose. The shared source use is not an independent measurement or analysis.
 ## Release and reuse
 
 The local atlas bundle, raw and processed caches, and simulation assets
-remain outside Git. No deployment or public dataset is implied by the
-repository or a successful build. Before redistributing an asset or derivative,
-review exact provider terms and credit, and build a reviewed allowlist of
-permitted files. The [reuse audit](docs/data-sources.md#what-can-be-reused)
-explains what must be checked. No repository-wide license has been selected.
+remain outside Git. A successful build does not clear the files it embeds
+for redistribution. See [what the tracked files contain](docs/data-sources.md#check-a-snapshot-before-sharing-it).
+No repository-wide license has been selected.
+
+### Rehearse a code-only export
+
+Review the [five pinned files](docs/data/candidate-code.json) and their
+[limits](docs/data/candidate-guide.md). From the repository root, run
+`git rev-parse HEAD`. Substitute the full commit ID and a **new** directory
+outside the checkout in the following command. Use an existing parent
+directory you control, without symbolic links or concurrent writers.
+
+```sh
+python -m scripts.export_candidate --commit COMMIT_ID --output NEW_DIRECTORY
+```
+
+The exporter verifies the listed bytes against the specified commit and
+checks the output again after writing. It refuses an existing destination.
+If a write is interrupted, treat that directory as incomplete and use a new
+one. Check the files manually before sharing: the automated checks catch
+only some private information. The preview contains the local reader, CLI,
+MCP adapter and guide, **not** the web app, data, Git history or a release
+license. It does not alter existing history or publish anything.
 
 For current tsunami information, follow official local authorities and warning
 centers.
