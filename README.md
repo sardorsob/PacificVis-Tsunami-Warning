@@ -44,8 +44,14 @@ An absent record or layer does not establish absence of a tsunami signal.
 **Compare grids** is available locally for 40 events: the
 [eight calculated-map events](artifacts/eda/story/grid-sensitivity-v1/eight-events.md)
 and [32 additional events](artifacts/eda/story/grid-scenarios-v1/report.md)
-with published estimates or simulation playback. Available comparisons vary
-by event. Differences show sensitivity to the bathymetry (ocean depth) product,
+with published estimates or simulation playback. All 40 can compare depth
+products and [move the starting cell north](artifacts/eda/story/grid-north-v1/report.md).
+For 37, you can also compare resolutions. At Lakatoro (1999), Aitape (2002)
+and Maule (2010), the coarser starting cell contains land and water.
+The [4′ coastal experiment](artifacts/eda/story/coastal-scale-v1/report.md)
+tests a different spacing and is separate from the viewer.
+
+Differences show sensitivity to the bathymetry (ocean depth) product,
 grid resolution, or model starting cell. They are not uncertainty bounds,
 observational error estimates, or corrections to the original layer.
 

@@ -1,0 +1,7 @@
+{
+  "alignment": "southwest; 2x2 all wet",
+  "alternative_arcmin": 4,
+  "reference_arcmin": 2,
+  "solver": "periodic spherical FMM",
+  "support": "unfiltered common finite strata"
+}
