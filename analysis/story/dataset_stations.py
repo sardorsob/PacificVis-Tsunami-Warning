@@ -186,6 +186,8 @@ def station_catalog(
         key = {"event_id": event["event_id"], "station_id": sid, "records_schema_version": schema}
         if schema == "1":
             common = {
+                # Internal provider match key for _record, not a CSV column.
+                "source_id": station["source_id"],
                 "horizontal_datum": station["horizontal_datum"],
                 "vertical_reference": station["vertical_reference"],
                 "product": None,
@@ -199,6 +201,7 @@ def station_catalog(
             if station.get("product") not in PRODUCTS:
                 raise ValueError("unexpected records product")
             common = {
+                "display_station_key": station["display_station_key"],
                 "horizontal_datum": "unknown",
                 "vertical_reference": station["vertical_datum"],
                 "product": station["product"],

@@ -125,5 +125,11 @@ establishes byte identity, not permission to redistribute.
 `manifest.json` records the version, restrictions, table counts and file
 sizes and SHA-256 digests. Input names refer to the source bundle, not files
 included here. Outputs include this dictionary; the manifest cannot hash
-itself. A future change in inputs or interpretation needs a separately
+itself. Seven timing files refer to an earlier checksum for the same station
+manifest. `historical_records_fingerprints` lists each event, path, historical
+digest and current digest. Rechecking the provider-ID and distance rules
+against current stations reproduces all 1,531 place-link decisions. This
+does not establish that historical and current traces are identical.
+
+A future change in inputs or interpretation needs a separately
 reviewed version. Do not publish this directory or copy it into a web root.

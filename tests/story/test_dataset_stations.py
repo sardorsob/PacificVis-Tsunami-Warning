@@ -97,6 +97,7 @@ def _fixture(schema: str) -> tuple[dict[str, Any], dict[str, bytes], dict[str, A
     else:
         relative, data = "stations/gauge.csv.gz", b"opaque verified bytes"
         station |= {
+            "display_station_key": "coops:gauge",
             "vertical_datum": "MLLW",
             "product": "archive_window",
             "rows": 12,
@@ -163,6 +164,7 @@ def test_schema_one_projects_support_but_not_observations() -> None:
         }
     ]
     assert stations[0]["rows"] == 1
+    assert stations[0]["source_id"] == "source-a"
     assert stations[0]["vertical_reference"] == "STND"
     assert stations[0]["products"][0]["key"] == "raw_value"
     assert stations[0]["sources"] == [{"source_id": "source-a", "sha256": "a" * 64}]
@@ -177,6 +179,7 @@ def test_schema_two_preserves_all_joined_sources_and_display_coverage() -> None:
             "event_id": "synthetic",
             "station_id": "gauge",
             "records_schema_version": "2",
+            "display_station_key": "coops:gauge",
             "name": "Synthetic gauge",
             "latitude": 17.4,
             "longitude": -120.2,
