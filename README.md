@@ -46,7 +46,11 @@ An absent record or layer does not establish absence of a tsunami signal.
 and [32 additional events](artifacts/eda/story/grid-scenarios-v1/report.md)
 with published estimates or simulation playback. All 40 can compare depth
 products and [move the starting cell north](artifacts/eda/story/grid-north-v1/report.md).
-For 37, you can also compare resolutions. At Lakatoro (1999), Aitape (2002)
+For 37, **Resolution** changes the spacing within ETOPO, while
+[**Bathymetry at 6′**](artifacts/eda/story/grid-bathymetry-v1/report.md)
+compares ETOPO and GEBCO at the same spacing, starting cell and time.
+Depth processing and connected ocean routes still differ.
+At Lakatoro (1999), Aitape (2002)
 and Maule (2010), the coarser starting cell contains land and water.
 The [4′ coastal experiment](artifacts/eda/story/coastal-scale-v1/report.md)
 tests a different spacing and is separate from the viewer.

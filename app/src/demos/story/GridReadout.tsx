@@ -1,4 +1,4 @@
-import type { CellReading, PairKind } from "./gridPair";
+import { GRID_LABELS, type CellReading, type PairKind } from "./gridPair";
 
 type GridReadoutProps = { reading: CellReading | null; settled: boolean; pair: PairKind };
 
@@ -14,8 +14,8 @@ function elapsed(seconds: number): string {
 
 function gapReadout(reading: Extract<CellReading, { state: "valid" }>, pair: PairKind) {
   if (reading.direction === "equal") return <p className="grid-readout-gap">Same elapsed time</p>;
-  const earlier = reading.direction === "later" ? "ETOPO 2′"
-    : pair === "scale" ? "Coarsened 6′" : "GEBCO 6′";
+  const earlier = reading.direction === "later" ? GRID_LABELS[pair].a.button
+    : pair === "scale" ? "Coarsened 6′" : GRID_LABELS[pair].b.button;
   const minutes = roundedMinutes(Math.abs(reading.bSeconds - reading.aSeconds));
   const displayedGap = Math.abs(roundedMinutes(reading.bSeconds) - roundedMinutes(reading.aSeconds));
   // The unrounded band wins when a gap rounds up into the next band.
@@ -32,8 +32,7 @@ function gapReadout(reading: Extract<CellReading, { state: "valid" }>, pair: Pai
 
 export function GridReadout({ reading, settled, pair }: GridReadoutProps) {
   const cell = settled ? reading : null;
-  const gridA = pair === "source" ? "Reference start" : "ETOPO2v2c 2′";
-  const gridB = pair === "source" ? "North start" : pair === "scale" ? "Coarsened ETOPO2v2c 6′" : "GEBCO 2025 6′";
+  const { a, b } = GRID_LABELS[pair];
   return <div className="grid-readout">
     <strong>At this map cell · 20 km</strong>
     <div className="grid-readout-result" aria-live="polite" aria-atomic="true">
@@ -41,8 +40,8 @@ export function GridReadout({ reading, settled, pair }: GridReadoutProps) {
       {cell?.state === "valid" && <>
         <p>Approx. elapsed times and depths</p>
         <dl className="grid-readout-values">
-          <div><dt>{gridA}</dt><dd>{elapsed(cell.aSeconds)} · {depth.format(cell.aDepthM)} m</dd></div>
-          <div><dt>{gridB}</dt><dd>{elapsed(cell.bSeconds)} · {depth.format(cell.bDepthM)} m</dd></div>
+          <div><dt>{a.name}</dt><dd>{elapsed(cell.aSeconds)} · {depth.format(cell.aDepthM)} m</dd></div>
+          <div><dt>{b.name}</dt><dd>{elapsed(cell.bSeconds)} · {depth.format(cell.bDepthM)} m</dd></div>
         </dl>
         {gapReadout(cell, pair)}
       </>}

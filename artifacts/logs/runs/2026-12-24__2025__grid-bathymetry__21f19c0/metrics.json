@@ -1,0 +1,10 @@
+{
+  "common_probes_per_event": 42093,
+  "displayed": 29021257,
+  "events": 37,
+  "median_absolute_mean_min": 2.6963649411449846,
+  "median_signed_mean_min": -2.4026412275314937,
+  "prior_pairs": 117,
+  "records": 54094000,
+  "total_pairs": 154
+}

@@ -18,6 +18,7 @@ const travelUrl = id => `/__local-simulations/${id}.png`;
 const gridEvent = "us10006jbi";
 const gridIndex = "artifacts/eda/story/grid-sensitivity-v1/index.json";
 const scenarioIndex = "artifacts/eda/story/grid-scenarios-v1/index.json";
+const bathymetryIndex = "artifacts/eda/story/grid-bathymetry-v1/index.json";
 const northIndex = "artifacts/eda/story/grid-north-v1/index.json";
 const gridDirectory = "data/interim/scale-v1/approved";
 const extraGridIds = ["usp0008mdk", "usp000d3ka", "usp000d3mb", "usp000dt25",
@@ -359,7 +360,7 @@ test("all eight local diagnostics advertise and serve only their own checked pai
     logLevel: "silent" }, "serve");
   const legacy = new Set([gridEvent, ...extraGridIds]);
   assert.deepEqual(JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]")
-    .filter(({ eventId }) => legacy.has(eventId)), ownPairs);
+    .filter(({ eventId, pair }) => legacy.has(eventId) && pair !== "bathymetry"), ownPairs);
   const base = await start(t);
   for (const { eventId, pair, sha256 } of ownPairs) {
     const response = await fetch(new URL(gridUrl(eventId, pair), base));
@@ -449,7 +450,7 @@ const gridMeta = (id, pair, sha256) => ({ file: gridName(id, pair), byte_length:
 
 async function indexedGridFixture(t, makeEvents, kind = "scenario") {
   const root = await fixture(t);
-  const indexPath = join(root, kind === "north" ? northIndex : scenarioIndex);
+  const indexPath = join(root, { north: northIndex, bathymetry: bathymetryIndex, scenario: scenarioIndex }[kind]);
   const directory = join(root, gridDirectory);
   await mkdir(dirname(indexPath), { recursive: true });
   await mkdir(directory, { recursive: true });
@@ -650,4 +651,52 @@ test("pinned north metadata must be the exact legacy cohort with source only", a
     assert.deepEqual(await local.advertised(), []);
     assert.equal((await fetch(new URL(gridUrl(gridEvent, "source"), await local.listen()))).status, 404);
   });
+});
+
+test("bathymetry eligibility exactly matches the 37 reviewed scale events", async t => {
+  const { events } = JSON.parse(await readFile(join(app, "..", bathymetryIndex), "utf8"));
+  const { events: scenarios } = JSON.parse(await readFile(join(app, "..", scenarioIndex), "utf8"));
+  const legacy = [gridEvent, ...extraGridIds];
+  const eligible = [...legacy, ...scenarios.filter(e => e.pairs.scale).map(e => e.id)].sort();
+  assert.equal(eligible.length, 37);
+  assert.deepEqual(events.map(e => e.id), eligible);
+  const config = await resolveConfig({ root: app, configFile: app + "vite.samples.config.ts", logLevel: "silent" }, "serve");
+  const entries = JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]").filter(e => e.pair === "bathymetry");
+  const base = await start(t);
+  const expected = [];
+  for (const { id, pairs: { bathymetry } } of events) {
+    assert.deepEqual(bathymetry.file, gridName(id, "bathymetry"));
+    const response = await fetch(new URL(gridUrl(id, "bathymetry"), base));
+    if (!await access(join(app, "..", gridDirectory, bathymetry.file)).then(() => true, () => false)) {
+      assert.equal(response.status, 404);
+      continue;
+    }
+    assert.equal(response.status, 200, id);
+    assert.equal(digest(Buffer.from(await response.arrayBuffer())), bathymetry.sha256);
+    expected.push({ eventId: id, pair: "bathymetry", sha256: bathymetry.sha256,
+      ...(legacy.includes(id) ? {} : { independent: true }) });
+  }
+  assert.deepEqual(entries, expected);
+  for (const id of [otherScenario, ...scenarios.filter(e => !e.pairs.scale).map(e => e.id)])
+    assert.equal((await fetch(new URL(gridUrl(id, "bathymetry"), base))).status, 404);
+});
+
+test("bathymetry alone inherits each clock and fails closed on swapped bytes or changed manifest", async t => {
+  const { events } = JSON.parse(await readFile(join(app, "..", bathymetryIndex), "utf8"));
+  const local = await indexedGridFixture(t, pin => events.map(({ id }) =>
+    ({ id, pairs: { bathymetry: gridMeta(id, "bathymetry", pin) } })), "bathymetry");
+  for (const id of [gridEvent, scenarioId, otherScenario]) await local.stage(id, "bathymetry");
+  assert.deepEqual(await local.advertised(), [
+    { eventId: scenarioId, pair: "bathymetry", sha256: local.pin, independent: true },
+    { eventId: gridEvent, pair: "bathymetry", sha256: local.pin },
+  ]);
+  const base = await local.listen();
+  const get = path => fetch(new URL(path, base));
+  assert.equal((await get("/@fs" + local.indexPath)).status, 403);
+  assert.equal((await get(gridUrl(otherScenario, "bathymetry"))).status, 404);
+  await local.stage(gridEvent, "bathymetry", Buffer.alloc(gridBytes));
+  assert.equal((await get(gridUrl(gridEvent, "bathymetry"))).status, 404);
+  await writeFile(local.indexPath, local.index + "\n");
+  assert.equal((await get(gridUrl(scenarioId, "bathymetry"))).status, 404);
+  assert.deepEqual(await local.advertised(), []);
 });

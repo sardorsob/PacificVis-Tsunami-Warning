@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { availableGridPair, CELL_STRIDE, loadPair, type GridPair, type PairKind } from "./gridPair";
+import { availableGridPair, gapCheck, GRID_LABELS, CELL_STRIDE, loadPair, type GridPair, type PairKind } from "./gridPair";
 import { differencePixels } from "./GridDifference";
 import { travelElapsed, type useSimulationPlayback } from "./Simulation";
 import { centreOn, toMap, type View } from "./StoryMap";
@@ -7,13 +7,8 @@ import "./gridCompare.css";
 
 const LAST_STEP = 180;
 const INDEPENDENT_STEP = 6; // 1 h on the diagnostic's own 10-minute scale.
-const NAMES = {
-  scale: { label: "Resolution", alternate: "ETOPO 6′", source: "ETOPO2v2c · Native 2′ vs coarsened 6′" },
-  product: { label: "Grid products", alternate: "GEBCO 6′", source: "ETOPO2v2c 2′ vs GEBCO 2025 6′" },
-  source: { label: "Starting cell", alternate: "North start", source: "ETOPO2v2c 2′ · Reference vs north start" },
-} as const;
-const LEGACY_PAIRS = ["scale", "product", "source"] as const;
-const SCENARIO_PAIRS = ["product", "scale", "source"] as const;
+const LEGACY_PAIRS = ["scale", "product", "source", "bathymetry"] as const;
+const SCENARIO_PAIRS = ["product", "scale", "source", "bathymetry"] as const;
 type SnapshotView = "reference" | "alternate";
 type GridView = SnapshotView | "difference";
 type PairRequest = { eventId: string; kind: PairKind };
@@ -84,6 +79,7 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
     scale: eventId !== null && availableGridPair(eventId, "scale"),
     product: eventId !== null && availableGridPair(eventId, "product"),
     source: eventId !== null && availableGridPair(eventId, "source"),
+    bathymetry: eventId !== null && availableGridPair(eventId, "bathymetry"),
   };
   const { session, current } = currentGridSession(eventId, restoreKey, saved, loaded);
   const request = session?.request;
@@ -135,20 +131,21 @@ export function GridCompare({ comparison: c, onClose, style, scenario = false }:
   return <section className="story-panel story-clockbar story-grid-compare" aria-label="Compare grid estimates" style={style}>
     <div className="story-grid-compare__choices">
       <div className="story-grid-compare__group" role="group" aria-label="Grid pair">
-        {(scenario ? SCENARIO_PAIRS : LEGACY_PAIRS.filter(kind => kind !== "source" || c.availablePairs.source))
+        {(scenario ? SCENARIO_PAIRS : LEGACY_PAIRS.filter(kind => kind === "scale" || kind === "product" || c.availablePairs[kind]))
           .map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
           disabled={!c.availablePairs[kind]} ref={kind === c.kind ? selectedControl : undefined}
-          onClick={() => c.selectPair(kind)}>{NAMES[kind].label}</button>)}
+          onClick={() => c.selectPair(kind)}>{GRID_LABELS[kind].label}</button>)}
       </div>
       <div className="story-grid-compare__group story-grid-compare__grids" role="group" aria-label="Grid view">
-        <button type="button" aria-pressed={c.view === "reference"} onClick={() => c.selectGrid("reference")}>{c.kind === "source" ? "Reference start" : "ETOPO 2′"}</button>
-        <button type="button" aria-pressed={c.view === "alternate"} onClick={() => c.selectGrid("alternate")}>{NAMES[c.kind].alternate}</button>
+        <button type="button" aria-pressed={c.view === "reference"} onClick={() => c.selectGrid("reference")}>{GRID_LABELS[c.kind].a.button}</button>
+        <button type="button" aria-pressed={c.view === "alternate"} onClick={() => c.selectGrid("alternate")}>{GRID_LABELS[c.kind].b.button}</button>
         <button type="button" aria-pressed={c.view === "difference"} onClick={() => c.selectGrid("difference")}>Difference</button>
       </div>
       <button type="button" className="story-grid-compare__exit" onClick={onClose}>Exit grids</button>
     </div>
-    {(scenario || c.kind === "scale" || c.kind === "source") && <p className="story-grid-compare__scope">
+    {(scenario || c.kind !== "product") && <p className="story-grid-compare__scope">
       {(scenario || c.kind === "source") && <>Hypothetical point-source estimates, not publisher maps or observations.</>}
+      {c.kind === "bathymetry" && <> Same 6′ starting cell and time zero. ETOPO uses area-weighted averages of fully wet 3×3 blocks. GEBCO is filtered. Depths, masks and routes can differ. Gaps don’t measure accuracy.</>}
       {c.kind === "scale" && <> Larger cells average depths and can shift the starting cell’s center or close narrow water routes.</>}
       {c.kind === "source" && <> One ETOPO cell north of the catalog cell (~3.7 km between cell centers), same elapsed zero. Not a corrected epicentre or a rupture model.</>}
     </p>}
@@ -173,8 +170,9 @@ export function GridSnapshotLegend({ kind, date }: { kind: PairKind; date: strin
       <li><span className="story-sim-key story-sim-key--held"/> No estimate shown</li>
     </ul>
     <p><b>Two estimates, not observations.</b></p>
-    <p className="story-small">Timing, not height. Nearshore, unsupported or beyond 30 h, and {kind !== "product"
-      ? "gaps over 60 min in this pair or the ETOPO–GEBCO check" : "gaps over 1 h"} are hidden.</p>
-    <p className="story-small">{NAMES[kind].source}<br/>{date} event · Local experiment</p>
+    <p className="story-small">Timing, not height. Nearshore, unsupported or beyond 30 h, and {kind === "product"
+      ? "gaps over 1 h" : `gaps over 60 min in ${gapCheck(kind)}`} are hidden.</p>
+    <p className="story-small">{kind === "source" ? "ETOPO2v2c 2′ · Reference vs north start"
+      : kind === "scale" ? "ETOPO2v2c · Native 2′ vs coarsened 6′" : `${GRID_LABELS[kind].a.name} vs ${GRID_LABELS[kind].b.name}`}<br/>{date} event · Local experiment</p>
   </div>;
 }

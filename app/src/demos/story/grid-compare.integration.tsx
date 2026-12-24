@@ -118,8 +118,18 @@ describe("independent point-source scenarios", () => {
     expect(preview(["product", "scale", "source"], true)).toContain('aria-valuetext="1 h 0 min"');
   });
 
+  it("gates the fourth pair by event and retains the established scenario default", () => {
+    expect(preview(["product", "scale", "source", "bathymetry"])).toMatch(/aria-pressed="true"[^>]*>Grid products/);
+    const html = preview(["bathymetry"]);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Bathymetry at 6′/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Difference/);
+    expect(availableGridPair(sourceEventId)).toBe(true);
+    expect(availableGridPair(eventId, "bathymetry")).toBe(false);
+  });
+
   it("keeps a partial cohort usable and does not confuse the north start with a different grid", () => {
     const productOnly = preview(["product"]);
+    expect(productOnly).toMatch(/disabled=""[^>]*>Bathymetry at 6′/);
     expect(productOnly).toMatch(/disabled=""[^>]*>Resolution<\/button>/);
     expect(productOnly).toMatch(/disabled=""[^>]*>Starting cell<\/button>/);
 
@@ -186,7 +196,7 @@ describe("Gisborne grid comparison session", () => {
     const noop = () => {};
     const comparison: ReturnType<typeof useGridComparison> = {
       active: true, kind: "scale", view: "difference", step: 45, status: "ready", pair, image: null, entry,
-      availablePairs: { scale: true, product: true, source: false },
+      availablePairs: { scale: true, product: true, source: false, bathymetry: false },
       open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop,
     };
     const html = renderToStaticMarkup(<>

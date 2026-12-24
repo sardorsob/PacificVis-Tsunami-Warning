@@ -114,16 +114,21 @@ def open_spread(a: Sample, b: Sample) -> FloatArray:
     return gap
 
 
-def screen(a: Sample, b: Sample, gebco: Sample, outside: Mask) -> tuple[States, Row]:
+def screen(
+    a: Sample, b: Sample, gebco: Sample, outside: Mask, *, native: Sample | None = None
+) -> tuple[States, Row]:
     """Apply the fixed display support and count alternate cutoffs without displaying them."""
-    legacy = open_spread(a, gebco) <= GAP_BOUNDS[-1]
+    # D-034 always uses native ETOPO2, even when the selected A grid is coarser.
+    baseline = a if native is None else native
+    legacy = open_spread(baseline, gebco) <= GAP_BOUNDS[-1]
     gap = open_spread(a, b)
     horizon = (a.seconds <= HORIZON_SECONDS) & (b.seconds <= HORIZON_SECONDS)
     states = np.full(a.state.shape, VALID, dtype=np.uint8)
     states[~legacy | (gap > GAP_BOUNDS[-1])] = SPREAD
     states[~horizon] = HORIZON
     for code in (DISCONNECTED, COAST, NO_DATA, OUTSIDE, LAND):
-        states[(a.state == code) | (b.state == code) | (gebco.state == code)] = code
+        excluded = (a.state == code) | (b.state == code) | (gebco.state == code)
+        states[excluded | (baseline.state == code)] = code
     states[outside] = OUTSIDE
     if not np.array_equal(states == VALID, ~outside & horizon & legacy & (gap <= GAP_BOUNDS[-1])):
         raise ValueError("State histogram does not reconcile to paired eligibility")
