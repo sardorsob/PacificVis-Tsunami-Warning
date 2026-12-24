@@ -8,7 +8,11 @@ const pair: GridPair = { eventId: "test", pair: "scale", width: 1, height: 1, da
 it("names both calculated maps and explains the fixed, playback-independent minute key", () => {
   const scale = renderToStaticMarkup(<GridDifferenceKey pair={pair}/>);
   const product = renderToStaticMarkup(<GridDifferenceKey pair={{ ...pair, pair: "product" }}/>);
-  for (const key of [scale, product]) {
+  const bathymetry = renderToStaticMarkup(<GridDifferenceKey pair={{ ...pair, pair: "bathymetry" }}/>);
+  expect(bathymetry).toContain("Coarsened ETOPO2v2c 6′ and GEBCO 2025 6′");
+  expect(bathymetry).toContain("native ETOPO 2′ vs GEBCO 6′ check");
+  expect(bathymetry).not.toContain("ETOPO2v2c 2′");
+  for (const key of [scale, product, bathymetry]) {
     expect(key).toContain("0–&lt;5");
     expect(key).toContain("5–&lt;15");
     expect(key).toContain("15–&lt;30");
@@ -62,6 +66,7 @@ it("paints the fixed bands from flags, including rounded edges and withheld cell
     ...Array.from({ length: 7 }, () => [119, 126, 135, 255]),
   ]);
   expect(product).toEqual(scale);
+  expect(paint({ ...pair, pair: "bathymetry", data, width: cells.length })).toEqual(scale);
 });
 
 it("paints source direction from native flags even when both displayed seconds tie", () => {

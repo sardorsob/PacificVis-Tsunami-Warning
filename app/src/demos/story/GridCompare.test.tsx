@@ -19,7 +19,7 @@ const controls = (patch: Partial<ReturnType<typeof useGridComparison>>) => {
   const noop = () => {};
   return renderToStaticMarkup(<GridCompare comparison={{
     active: true, kind: "scale", view: "reference", step: 44, status: "ready", pair: null, image: null, entry: null,
-    availablePairs: { scale: true, product: true, source: false },
+    availablePairs: { scale: true, product: true, source: false, bathymetry: false },
     open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop, ...patch,
   }} onClose={noop}/>);
 };
@@ -65,7 +65,24 @@ it("explains how grouping depths affects the start and ocean paths in every Reso
   }
 });
 
-it("identifies both gap checks for the Resolution snapshot only", () => {
+it("keeps the same 6′ start in every Bathymetry view and names the native screening pair", () => {
+  const kind = "bathymetry";
+  for (const view of ["reference", "alternate", "difference"] as const) {
+    const html = controls({ kind, view, availablePairs: { scale: true, product: true, source: true, bathymetry: true } });
+    expect(html).toContain('aria-pressed="true">Bathymetry at 6′');
+    expect(html).toContain("ETOPO 6′");
+    expect(html).toContain("GEBCO 6′");
+    expect(html).not.toContain("ETOPO 2′");
+    for (const text of ["Same 6′ starting cell", "3×3", "area", "masks", "routes", "accuracy"]) expect(html).toContain(text);
+  }
+  const legend = renderToStaticMarkup(<GridSnapshotLegend kind={kind} date="2016-09-01"/>);
+  expect(legend).toContain("Coarsened ETOPO2v2c 6′ vs GEBCO 2025 6′");
+  expect(legend).toContain("native ETOPO 2′ vs GEBCO 6′ check");
+  expect(legend).toContain("30 h");
+  expect(legend).toContain("60 min");
+});
+
+it("identifies both gap checks for the Resolution and Bathymetry snapshots", () => {
   const scale = renderToStaticMarkup(<GridSnapshotLegend kind="scale" date="2016-09-01"/>);
   const product = renderToStaticMarkup(<GridSnapshotLegend kind="product" date="2016-09-01"/>);
   expect(scale).toContain("gaps over 60 min in this pair or the ETOPO–GEBCO check");

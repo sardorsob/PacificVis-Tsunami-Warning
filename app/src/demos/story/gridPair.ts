@@ -1,4 +1,23 @@
-export type PairKind = "scale" | "product" | "source";
+export type PairKind = "scale" | "product" | "source" | "bathymetry";
+
+const native = { button: "ETOPO 2′", name: "ETOPO2v2c 2′" };
+const coarsened = { button: "ETOPO 6′", name: "Coarsened ETOPO2v2c 6′" };
+const gebco = { button: "GEBCO 6′", name: "GEBCO 2025 6′" };
+export const GRID_LABELS = {
+  scale: { label: "Resolution", a: native, b: coarsened },
+  product: { label: "Grid products", a: native, b: gebco },
+  source: {
+    label: "Starting cell",
+    a: { button: "Reference start", name: "Reference start" },
+    b: { button: "North start", name: "North start" },
+  },
+  bathymetry: { label: "Bathymetry at 6′", a: coarsened, b: gebco },
+} as const;
+
+export function gapCheck(pair: PairKind) {
+  return pair === "bathymetry" ? "this pair or the native ETOPO 2′ vs GEBCO 6′ check" : "this pair or the ETOPO–GEBCO check";
+}
+
 export type GridPair = {
   eventId: string;
   pair: PairKind;
@@ -25,7 +44,8 @@ function approved(id: string, pair: PairKind) {
 }
 
 export function availableGridPair(eventId: string, pair?: PairKind) {
-  return !!(pair ? approved(eventId, pair) : approved(eventId, "scale") || approved(eventId, "product") || approved(eventId, "source"));
+  return !!(pair ? approved(eventId, pair) : approved(eventId, "scale") || approved(eventId, "product")
+    || approved(eventId, "source") || approved(eventId, "bathymetry"));
 }
 
 export function independentGridComparison(eventId: string) {
@@ -85,7 +105,7 @@ export function readCell(pair: GridPair, index: number): CellReading {
   const { data } = pair, offset = index * CELL_STRIDE;
   const state = checkedState(data, offset);
   if (state !== 0) return { state: "withheld", reason: state === 7 && pair.pair !== "product"
-    ? "Gap over 60 minutes in this pair or the ETOPO–GEBCO check" : REASONS[state] };
+    ? `Gap over 60 minutes in ${gapCheck(pair.pair)}` : REASONS[state] };
   const flags = data.getUint8(offset + 13), direction = (flags >> 2) & 3;
   return {
     state: "valid", aSeconds: data.getUint32(offset, true), bSeconds: data.getUint32(offset + 4, true),

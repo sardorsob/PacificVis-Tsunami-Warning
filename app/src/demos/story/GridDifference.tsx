@@ -1,4 +1,4 @@
-import { CELL_STRIDE, type GridPair } from "./gridPair";
+import { CELL_STRIDE, gapCheck, GRID_LABELS, type GridPair } from "./gridPair";
 import "./gridDifference.css";
 
 const BANDS = [
@@ -38,15 +38,16 @@ export function differencePixels({ width, height, data, pair }: GridPair): Uint8
 
 export function GridDifferenceKey({ pair }: { pair: GridPair }) {
   const source = pair.pair === "source";
+  const { a, b } = GRID_LABELS[pair.pair];
   return <section className="story-grid-difference-key" aria-label="Travel-time difference key">
-    <p><strong>{source ? "Direction of change" : "Absolute difference (minutes)"}</strong> · ETOPO2v2c 2′{source ? ", reference vs north start"
-      : pair.pair === "scale" ? " and coarsened ETOPO2v2c 6′" : " and GEBCO 2025 6′"}</p>
+    <p><strong>{source ? "Direction of change" : "Absolute difference (minutes)"}</strong> · {source ? "ETOPO2v2c 2′, reference vs north start"
+      : `${a.name} and ${pair.pair === "scale" ? "coarsened ETOPO2v2c 6′" : b.name}`}</p>
     <ul role="list">{(source ? SOURCE_DIRECTIONS : BANDS).map(({ label, color }) => <li key={label}>
       <span aria-hidden="true" style={{ backgroundColor: color }}/>{label}
     </li>)}</ul>
     <p><span className="story-grid-difference-key__held" aria-hidden="true" style={{ backgroundColor: WITHHELD }}/>
-      Gray: withheld (unsupported, beyond 30 h, or {pair.pair !== "product"
-        ? "gap over 60 min in this pair or the ETOPO–GEBCO check" : "over 60 min apart"}). White: land.</p>
+      Gray: withheld (unsupported, beyond 30 h, or {pair.pair === "product"
+        ? "over 60 min apart" : `gap over 60 min in ${gapCheck(pair.pair)}`}). White: land.</p>
     <p>{source ? "Color shows direction, not gap size. Check the lens for minutes." : "Full travel times, independent of playback. Two estimates, not observations."}</p>
   </section>;
 }

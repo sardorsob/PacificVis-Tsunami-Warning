@@ -41,7 +41,7 @@ try {
   const world = map.locator(":scope > g[transform]").first();
   const camera = () => world.getAttribute("transform");
   const historyState = () => page.evaluate(() => [location.href, history.length, window.gridCheckHistoryWrites]);
-  const pairPaths = (id, kinds = ["scale", "product", "source"]) => kinds.map(pair => `/__local-grid-pairs/${id}.${pair}.bin`);
+  const pairPaths = (id, kinds = ["scale", "product", "source", "bathymetry"]) => kinds.map(pair => `/__local-grid-pairs/${id}.${pair}.bin`);
   const checkNorth = async (id, frame) => {
     await button("Starting cell").click();
     await button("North start").click();
@@ -56,6 +56,23 @@ try {
     await button("Reference start").click();
     await snapshot.waitFor();
     assert.equal(await snapshot.inputValue(), frame);
+  };
+  const bathymetry = button("Bathymetry at 6′");
+  const checkBathymetry = async (id, slider, frame) => {
+    await bathymetry.click();
+    assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), id + " comparison overflows");
+    await button("ETOPO 6′").click();
+    await slider.waitFor();
+    assert.equal(await slider.inputValue(), frame, id);
+    await button("GEBCO 6′").click();
+    assert.equal(await slider.inputValue(), frame, id);
+    await button("Difference").click();
+    await difference.getByText("Absolute difference (minutes)").waitFor();
+    assert.match(await difference.textContent(), /ETOPO2v2c 6′.*GEBCO 2025 6′/);
+    assert.equal(await slider.count(), 0);
+    await readout.locator("p").first().waitFor();
+    const text = await readout.textContent();
+    assert(text.startsWith("No estimates: ") || /ETOPO2v2c 6′.*GEBCO 2025 6′/.test(text), id);
   };
   const selectEvent = async id => {
     await event.selectOption(id);
@@ -98,6 +115,7 @@ try {
   assert.equal(gridRequests.length, beforePan, "Inspecting the map fetched another grid pair.");
   assert.deepEqual(await historyState(), entryHistory, "Grid inspection wrote browser history.");
   await checkNorth("us10006jbi", entryFrame);
+  await checkBathymetry("us10006jbi", snapshot, entryFrame);
   assert.deepEqual(gridRequests, pairPaths("us10006jbi"));
 
   await button("Exit grids").click();
@@ -160,6 +178,7 @@ try {
       await button("ETOPO 2′").click();
     }
     await checkNorth(id, frame);
+    await checkBathymetry(id, snapshot, frame);
     if (fox) {
       await map.press("ArrowRight");
       await readout.locator("p").first().waitFor();
@@ -175,7 +194,7 @@ try {
       assert.deepEqual(await historyState(), entry.history, "Fox Islands exit wrote history.");
     }
     assert.deepEqual(gridRequests.slice(before), pairPaths(id), `${id} requested the wrong event or pairs.`);
-    console.log(`${id}: three grid pairs including north start kept the entry step${fox ? "; station lenses restored on exit" : ""}.`);
+    console.log(`${id}: four grid pairs kept the entry step${fox ? "; station lenses restored on exit" : ""}.`);
   }
   const independent = page.getByRole("slider", { name: "Independent snapshot elapsed time" });
   const mixed = new Set(["usp0009j4n", "usp000bbpf", "official20100227063411530_30"]);
@@ -212,6 +231,8 @@ try {
     await button("Forward 10 minutes").click();
     await button("Reference start").click();
     assert.equal(await independent.inputValue(), "7");
+    assert.equal(await bathymetry.isDisabled(), mixed.has(id));
+    if (!mixed.has(id)) await checkBathymetry(id, independent, "7");
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.activeElement?.textContent === "Compare grids");
     assert.equal(await panel.count(), 0);
@@ -221,9 +242,24 @@ try {
       await published.waitFor();
       assert.equal(await published.inputValue(), "7.5");
     }
-    const expected = mixed.has(id) ? ["product", "source"] : ["product", "scale", "source"];
+    const expected = mixed.has(id) ? ["product", "source"] : ["product", "scale", "source", "bathymetry"];
     assert.deepEqual(gridRequests.slice(before), expected.map(kind => `/__local-grid-pairs/${id}.${kind}.bin`));
     console.log(`${id}: independent comparisons and Escape passed.`);
+  }
+  for (const [width, height] of [[320, 740], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(new URL("/demos.html?view=explore&event=us10006jbi", base).href);
+    await open.click();
+    await bathymetry.click();
+    await snapshot.waitFor();
+    await button("GEBCO 6′").click();
+    await button("Difference").click();
+    await difference.getByText("Absolute difference (minutes)").waitFor();
+    assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), width + " comparison overflows");
+    await button("Exit grids").click();
+    await open.waitFor();
+    console.log(width, height, "bathymetry controls passed with reduced motion.");
   }
 } finally {
   await browser.close();

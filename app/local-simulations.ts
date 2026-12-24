@@ -13,6 +13,8 @@ const travelDirectory = "../data/interim/travel-time-v1/ten-minute";
 const gridPrefix = "/__local-grid-pairs/";
 const gridIndexDirectory = "../artifacts/eda/story/grid-sensitivity-v1";
 const scenarioIndexDirectory = "../artifacts/eda/story/grid-scenarios-v1";
+const bathymetryIndexDirectory = "../artifacts/eda/story/grid-bathymetry-v1";
+const bathymetryIndexPin = "005e43dddbb00921b1a770ffecc4801b87f8c164d30df45e49248dff875c4017";
 const northIndexDirectory = "../artifacts/eda/story/grid-north-v1";
 // Independently checked D-037 estimates, separate from both animation clocks.
 const scenarioIndexPin = "f049b3262a896367574da4620794d9e2a5d8a66f3daa1056ca5140fa753c486a";
@@ -33,7 +35,7 @@ const gridIndexPins = new Map([
   ["usc000f40j", "c9147a6f332ad8f2e3830c3700c7f3a55c4f5c22f433e6b671e8d5ae5d196484"],
 ]);
 
-type GridEntry = { eventId: string; pair: "scale" | "product" | "source"; sha256: string; independent?: true };
+type GridEntry = { eventId: string; pair: "scale" | "product" | "source" | "bathymetry"; sha256: string; independent?: true };
 
 function sha256(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -127,23 +129,27 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-async function checkedNorthEntries(root: string): Promise<GridEntry[]> {
-  const indexFile = join(root, northIndexDirectory, "index.json");
-  const bytes = await checkedGridFile(indexFile, northIndexPin, 128 * 1024);
+async function checkedExtensionEntries(root: string, pair: "source" | "bathymetry"): Promise<GridEntry[]> {
+  const north = pair === "source";
+  const indexFile = join(root, north ? northIndexDirectory : bathymetryIndexDirectory, "index.json");
+  const bytes = await checkedGridFile(indexFile, north ? northIndexPin : bathymetryIndexPin, 128 * 1024);
   if (!bytes) return [];
   const index: unknown = JSON.parse(bytes.toString("utf8"));
   if (!isRecord(index) || index.schema_version !== 1 || index.width !== 1720 || index.height !== 850
       || index.stride_bytes !== 14 || index.byte_order !== "little-endian"
-      || !Array.isArray(index.events) || index.events.length !== gridIndexPins.size) return [];
+      || !Array.isArray(index.events) || index.events.length !== (north ? gridIndexPins.size : 37)) return [];
   const entries: GridEntry[] = [];
   let previous = "";
   for (const event of index.events) {
-    if (!isRecord(event) || typeof event.id !== "string" || !gridIndexPins.has(event.id)
+    if (!isRecord(event) || typeof event.id !== "string" || !/^[a-z0-9_]+$/.test(event.id)
+        || (north && !gridIndexPins.has(event.id))
         || event.id <= previous || !isRecord(event.pairs) || Object.keys(event.pairs).length !== 1)
       return [];
-    const sha256 = checkedPairPin(event.pairs.source, event.id, "source");
+    const sha256 = checkedPairPin(event.pairs[pair], event.id, pair);
     if (!sha256) return [];
-    entries.push({ eventId: event.id, pair: "source", sha256 });
+    // Inherit the event's existing clock even if only this payload is staged.
+    entries.push({ eventId: event.id, pair, sha256,
+      ...(gridIndexPins.has(event.id) ? {} : { independent: true }) });
     previous = event.id;
   }
   return entries;
@@ -216,8 +222,9 @@ export function localSimulations(): Plugin {
       for (const eventId of gridIndexPins.keys()) {
         candidates.push(...await checkedLegacyEntries(appRoot, eventId).catch(() => []));
       }
-      candidates.push(...await checkedNorthEntries(appRoot).catch(() => []));
+      candidates.push(...await checkedExtensionEntries(appRoot, "source").catch(() => []));
       candidates.push(...await checkedScenarioEntries(appRoot).catch(() => []));
+      candidates.push(...await checkedExtensionEntries(appRoot, "bathymetry").catch(() => []));
       const chunk = Buffer.allocUnsafe(256 * 1024);
       for (const entry of candidates) {
         if (await isStagedGridPair(appRoot, entry, chunk)) gridEntries.push(entry);
@@ -239,11 +246,12 @@ export function localSimulations(): Plugin {
             && loopback.includes(req.socket.remoteAddress ?? "")) {
           let bytes: Buffer | undefined;
           if (grid) {
-            const match = /^([a-z0-9_]+)\.(scale|product|source)\.bin$/.exec(url.slice(gridPrefix.length));
+            const match = /^([a-z0-9_]+)\.(scale|product|source|bathymetry)\.bin$/.exec(url.slice(gridPrefix.length));
             if (match) {
               const [, eventId, pair] = match;
-              const entries = await (gridIndexPins.has(eventId)
-                ? pair === "source" ? checkedNorthEntries(config.root) : checkedLegacyEntries(config.root, eventId)
+              const extensions = pair === "bathymetry" || (pair === "source" && gridIndexPins.has(eventId));
+              const entries = await (extensions ? checkedExtensionEntries(config.root, pair)
+                : gridIndexPins.has(eventId) ? checkedLegacyEntries(config.root, eventId)
                 : checkedScenarioEntries(config.root)).catch(() => []);
               const entry = entries.find(entry => entry.eventId === eventId && entry.pair === pair);
               if (entry) bytes = await checkedGridPair(config.root, entry);

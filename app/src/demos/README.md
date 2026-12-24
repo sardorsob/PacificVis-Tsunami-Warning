@@ -35,18 +35,19 @@ remains unavailable; no contour or image is used as a substitute for it.
   times, not observed arrivals, wave heights or a UTC station clock.
   See [calculation and limits](../../../artifacts/eda/story/travel-time-v1/report.md).
   Choose **Compare grids** to pause at the current step. **Resolution**
-  groups cells from the same depth grid; **Grid products** compares ETOPO
-  and GEBCO. **Difference** shows the full travel-time gap. Move the map
+  groups cells from the same depth grid. **Grid products** compares ETOPO
+  2′ and GEBCO 6′. **Bathymetry at 6′** holds the spacing fixed. **Difference** shows the full travel-time gap. Move the map
   under lens A to read the two estimates, then **Exit grids** to return
   to the paused animation. The control requires at least one verified
   local pair. See [all eight comparisons and setup](../../../artifacts/eda/story/grid-sensitivity-v1/eight-events.md).
 - **Independent comparisons (32 additional events, local only).**
   In Map, choose **Compare grids** to pause the original animation.
-  **Grid products** and **Resolution** show differences in minutes.
+  **Grid products**, **Resolution** and [**Bathymetry at 6′**](../../../artifacts/eda/story/grid-bathymetry-v1/report.md)
+  show differences in minutes.
   **Starting cell** shows whether starting one cell north gives an earlier
   or later estimate. The snapshot clock is independent of NOAA contours
   and IH-Tsusy percentages. Three events lack an all-water coarse source
-  block, so Resolution stays disabled. See the [results and reproduction
+  block, so Resolution and Bathymetry at 6′ stay disabled. See the [results and reproduction
   steps](../../../artifacts/eda/story/grid-scenarios-v1/report.md).
 - **Station reports (41 events without NOAA contours).** In Chiniak, choose
   Station reports if the simulation is showing, then seek to 4 h. Amber brackets

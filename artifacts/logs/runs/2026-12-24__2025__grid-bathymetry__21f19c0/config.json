@@ -1,0 +1,9 @@
+{
+  "a": "ETOPO2v2c all-wet 3x3 at 6 arcmin",
+  "b": "GEBCO 2025 GMT at 6 arcmin",
+  "direction": "B minus A",
+  "max_gap_minutes": 60,
+  "max_hours": 30,
+  "native_check": "open and <=60 min",
+  "probes": "common finite, spherical stratum area, no display filters"
+}

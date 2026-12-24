@@ -63,6 +63,16 @@ describe("grid lens readout", () => {
     expect(render(valid, true, "scale")).toContain("Coarsened ETOPO2v2c 6′");
   });
 
+  it("names both 6′ grids and uses GEBCO minus ETOPO for the lens direction", () => {
+    const later = render(valid, true, "bathymetry");
+    expect(later).toContain("Coarsened ETOPO2v2c 6′");
+    expect(later).toContain("GEBCO 2025 6′");
+    expect(later).toContain("ETOPO 6′ earlier by about 10 min");
+    expect(later).not.toContain("2′");
+    const earlier = render({ ...valid, aSeconds: 2400, bSeconds: 1800, direction: "earlier" }, true, "bathymetry");
+    expect(earlier).toContain("GEBCO 6′ earlier by about 10 min");
+  });
+
   it("describes an exact tie as the same elapsed time", () => {
     expect(render({ ...valid, bSeconds: 1800, band: 0, direction: "equal" })).toContain("Same elapsed time");
   });

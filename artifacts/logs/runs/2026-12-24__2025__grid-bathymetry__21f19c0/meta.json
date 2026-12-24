@@ -1,0 +1,7 @@
+{
+  "git_sha": "21f19c0361729062ffcddb83f44de46dc3c9dfac",
+  "python": "3.12.13",
+  "revision": "uncommitted changes on this base, source hashes in inputs",
+  "run_id": "2026-12-24__2025__grid-bathymetry__21f19c0",
+  "selection": "Accepted for local sensitivity only. Equal spacing preserves differences in depth processing and connectivity. No observational validation or release."
+}
