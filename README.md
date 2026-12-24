@@ -125,6 +125,42 @@ diagnostics from [the profiling script](scripts/profile_missingness.py);
 it does not acquire or change source records. See the [artifact guide](artifacts/README.md)
 for replay receipts and evidence.
 
+## Explore the tables without the map
+
+With the verified local inputs above, build the [local dataset](docs/data/atlas-dataset.md)
+once from the repository root:
+
+```sh
+uv run --no-sync python -m scripts.story.build_dataset
+```
+
+Open `data/processed/story-dataset-v1/` for 49 events, 1,911 reports,
+1,531 places and 261 station entries with coverage. Start with `reports.csv`.
+Keep reports without a location when joining places on `event_id` and
+`site_id`. These are historical reports and estimates, not verified physical
+arrivals. The export contains no waveforms and is not for redistribution.
+
+The builder refuses to overwrite a snapshot. To check an existing copy
+against the reviewed v1 checksums, run this Python code from the repository root:
+
+```python
+import json
+from hashlib import sha256
+from pathlib import Path
+
+folder = Path("data/processed/story-dataset-v1")
+raw = (folder / "manifest.json").read_bytes()
+expected = "563bdf9bca33e477d73dca3e3065f7dd23fb8e9b1d12cb39fec61a465ba5ef76"
+if sha256(raw).hexdigest() != expected:
+    raise SystemExit("Unexpected v1 manifest")
+manifest = json.loads(raw)
+for item in manifest["outputs"]:
+    data = (folder / item["path"]).read_bytes()
+    if sha256(data).hexdigest() != item["sha256"]:
+        raise SystemExit(f"Check {item['path']}")
+print(manifest["counts"])
+```
+
 ## Relationship to the arrival-time study
 
 The paper and statistical modeling now live in the separate local sibling
