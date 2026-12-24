@@ -1,0 +1,1117 @@
+{
+  "coverage_sha256": "1de5168133799cd86134355648422c6af07f1c75ba957f3a73023b361a3336ea",
+  "finite_fault_manifest_sha256": "7e5ec1028a16bd76db9ef0c4afef4f40e3a469adaa37c9c2d6c456ebf5d120d4",
+  "groups": [
+    {
+      "anchor_event_id": "usp0007jcu",
+      "archive_static_map": null,
+      "archive_static_map_status": "no_labelled_link_in_screen",
+      "components": [
+        {
+          "attribution": {
+            "finding": "NOAA attributes the Andreanov tsunami to the 04:03 Mw 7.9 event; tide gauges and bottom-pressure records support the event account, not station picks here.",
+            "reported_latitude": 51.593,
+            "reported_longitude": -177.588,
+            "reported_minus_catalog_origin_s": 0.52,
+            "reported_origin_utc": "1996-06-10T04:03:36Z",
+            "source": "NOAA NCTR",
+            "url": "https://nctr.pmel.noaa.gov/andreanov960610.html"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp0007jcu.geojson",
+          "catalog_origin_utc": "1996-06-10T04:03:35.480Z",
+          "catalog_sha256": "9e711b8d3d956f1f73deee19d8f89cc446f8a8469ea7ddd74020f7a87e5f4ffc",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp0007jcu",
+          "component_scenario_authorized": true,
+          "earthquake_depth_km": 33,
+          "epoch_milliseconds": 834379415480,
+          "finite_fault_product_ids": [
+            "urn:usgs-product:us:finite-fault:usp0007jcu:1539796151106"
+          ],
+          "id": "usp0007jcu",
+          "latitude": 51.564,
+          "longitude": -177.632,
+          "magnitude": 7.9,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 0.0,
+          "point_eligibility": {
+            "etopo": {
+              "col": 71,
+              "elevation_m": -453.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.55000000000001,
+              "longitude": -177.61666666666667,
+              "row": 4246,
+              "state": "wet"
+            },
+            "gebco": {
+              "col": 23,
+              "elevation_m": -485.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.55000000000001,
+              "longitude": -177.65,
+              "row": 1415,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 23,
+              "elevation_m": -552.971206473312,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.55000000000001,
+              "longitude": -177.65,
+              "row": 1415,
+              "state": "wet"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.4975548181583,
+              "col": 71,
+              "elevation_m": -251.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.58333333333334,
+              "longitude": -177.61666666666667,
+              "row": 4247,
+              "state": "wet"
+            }
+          },
+          "point_scenario": {
+            "fields": {
+              "etopo": {
+                "dtype": "float64",
+                "file": "usp0007jcu/etopo.npy",
+                "finite": 38297102,
+                "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+                "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+                "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+                "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+                "seed": {
+                  "col": 71,
+                  "elevation_m": -453.0,
+                  "latitude": 51.55000000000001,
+                  "longitude": -177.61666666666667,
+                  "row": 4246
+                },
+                "seed_seconds": 0,
+                "sha256": "3128ebbef335fc1ea4c54bc5187fcb5e637e7d473961a7ac7c2078b875efa5f9",
+                "shape": [
+                  5400,
+                  10800
+                ],
+                "units": "seconds"
+              },
+              "gebco": {
+                "dtype": "float64",
+                "file": "usp0007jcu/gebco.npy",
+                "finite": 4254199,
+                "grid_sha256": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+                "lat_sha256": "5ff2e078ecbeb92026400c2ef3c919c8a3160570dc501d1fd8d67b3b576b5388",
+                "lon_sha256": "2d0d73ef5baa9aaca5ba0ff151e31912a65b148d2f01088e0d6e2193d995b08e",
+                "mask_sha256": "43507e4a5fc6b197282b5a35aa8a9fa97e9914ade4d47c5625d8c978b7f87a14",
+                "seed": {
+                  "col": 23,
+                  "elevation_m": -485.0,
+                  "latitude": 51.55000000000001,
+                  "longitude": -177.65,
+                  "row": 1415
+                },
+                "seed_seconds": 0,
+                "sha256": "22fe83a3e6ddd9dc218a5c8d8c67d45b70b139f1bc042adc867f226df3839302",
+                "shape": [
+                  1800,
+                  3600
+                ],
+                "units": "seconds"
+              },
+              "scale": {
+                "dtype": "float64",
+                "file": "usp0007jcu/scale.npy",
+                "finite": 4214058,
+                "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+                "lat_sha256": "404ff3b1f4aa58988bfb10629cc2e704d0ee6575e4bbc53042c1b353b1345f0b",
+                "lon_sha256": "dd03258689616fd4b3f6d791219be76dff65b6a3d11b1402943d4e01ef02716b",
+                "mask_sha256": "0c069e149743219b3cee51b4f32da5158559c11c6a448151d1266d199a4fde51",
+                "seed": {
+                  "col": 23,
+                  "elevation_m": -552.971206473312,
+                  "latitude": 51.55000000000001,
+                  "longitude": -177.65,
+                  "row": 1415
+                },
+                "seed_seconds": 0,
+                "sha256": "63df0b259bce8ba4e6ff30447abcccc16b5c8384bd6ba503109479003eec829c",
+                "shape": [
+                  1800,
+                  3600
+                ],
+                "units": "seconds"
+              },
+              "source": {
+                "dtype": "float64",
+                "file": "usp0007jcu/source.npy",
+                "finite": 38297102,
+                "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+                "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+                "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+                "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+                "seed": {
+                  "col": 71,
+                  "elevation_m": -251.0,
+                  "latitude": 51.58333333333334,
+                  "longitude": -177.61666666666667,
+                  "row": 4247
+                },
+                "seed_seconds": 0,
+                "sha256": "1ba079119795dfcd87a974ea9010a75a196d9356e0df8420df3264b192eeff93",
+                "shape": [
+                  5400,
+                  10800
+                ],
+                "units": "seconds"
+              }
+            },
+            "pairs": {
+              "product": {
+                "d034_projected_counts": {
+                  "display_beyond_horizon": 133819,
+                  "display_disconnected": 2510,
+                  "display_excess_spread": 1525,
+                  "display_land": 375115,
+                  "display_missing": 0,
+                  "display_mixed_or_coast": 12606,
+                  "display_outside": 186372,
+                  "display_total": 1462000,
+                  "display_valid": 750053,
+                  "selected_open_finite": 885397,
+                  "shown_120m_post_d034": 750053,
+                  "shown_120m_pre_d034": 751006,
+                  "shown_120m_pre_horizon": 883957,
+                  "shown_30m_post_d034": 748012,
+                  "shown_30m_pre_d034": 748012,
+                  "shown_30m_pre_horizon": 871192,
+                  "shown_60m_post_d034": 750053,
+                  "shown_60m_pre_d034": 750053,
+                  "shown_60m_pre_horizon": 879903
+                },
+                "status": "calculated",
+                "unfiltered_probes": {
+                  "a_only_finite_area_km2": 786646.9830515645,
+                  "a_only_finite_count": 138,
+                  "a_only_within_30h_area_km2": 1864228.4258832142,
+                  "a_only_within_30h_count": 291,
+                  "absolute_mean_min": 7.254730380116669,
+                  "absolute_p90_min": 12.955431812388754,
+                  "b_only_finite_area_km2": 1026474.5363830444,
+                  "b_only_finite_count": 160,
+                  "b_only_within_30h_area_km2": 650606.2011286218,
+                  "b_only_within_30h_count": 115,
+                  "both_finite_area_km2": 359109401.57608783,
+                  "both_finite_count": 42401,
+                  "both_finite_neither_within_30h_area_km2": 53898646.24377054,
+                  "both_finite_neither_within_30h_count": 5577,
+                  "both_within_30h_area_km2": 303944344.1998933,
+                  "both_within_30h_count": 36639,
+                  "gap_0_to_lt5_area_km2": 170045884.3759889,
+                  "gap_0_to_lt5_count": 17295,
+                  "gap_15_to_lt30_area_km2": 11059109.418862808,
+                  "gap_15_to_lt30_count": 2460,
+                  "gap_30_to_60_area_km2": 4032955.454453584,
+                  "gap_30_to_60_count": 623,
+                  "gap_5_to_lt15_area_km2": 171231407.64018375,
+                  "gap_5_to_lt15_count": 21650,
+                  "gap_gt60_area_km2": 2740044.686598761,
+                  "gap_gt60_count": 373,
+                  "neither_finite_area_km2": 149141948.81426585,
+                  "neither_finite_count": 22101,
+                  "neither_within_30h_area_km2": 203605293.08288318,
+                  "neither_within_30h_count": 27755,
+                  "signed_mean_min": 6.433115918658957,
+                  "total_area_km2": 510064471.90978825,
+                  "total_count": 64800
+                }
+              },
+              "scale": {
+                "d034_projected_counts": {
+                  "display_beyond_horizon": 131712,
+                  "display_disconnected": 2888,
+                  "display_excess_spread": 1595,
+                  "display_land": 375115,
+                  "display_missing": 0,
+                  "display_mixed_or_coast": 21643,
+                  "display_outside": 186372,
+                  "display_total": 1462000,
+                  "display_valid": 742675,
+                  "selected_open_finite": 876404,
+                  "shown_120m_post_d034": 742834,
+                  "shown_120m_pre_d034": 744472,
+                  "shown_120m_pre_horizon": 876123,
+                  "shown_30m_post_d034": 741735,
+                  "shown_30m_pre_d034": 742940,
+                  "shown_30m_pre_horizon": 864917,
+                  "shown_60m_post_d034": 742675,
+                  "shown_60m_pre_d034": 744270,
+                  "shown_60m_pre_horizon": 868149
+                },
+                "status": "calculated",
+                "unfiltered_probes": {
+                  "a_only_finite_area_km2": 2961124.385392732,
+                  "a_only_finite_count": 394,
+                  "a_only_within_30h_area_km2": 3454459.4750158885,
+                  "a_only_within_30h_count": 490,
+                  "absolute_mean_min": 8.954538805096218,
+                  "absolute_p90_min": 16.10755707911206,
+                  "b_only_finite_area_km2": 0.0,
+                  "b_only_finite_count": 0,
+                  "b_only_within_30h_area_km2": 0.0,
+                  "b_only_within_30h_count": 0,
+                  "both_finite_area_km2": 356934924.1737467,
+                  "both_finite_count": 42145,
+                  "both_finite_neither_within_30h_area_km2": 52898139.59901552,
+                  "both_finite_neither_within_30h_count": 5446,
+                  "both_within_30h_area_km2": 302354113.15076065,
+                  "both_within_30h_count": 36440,
+                  "gap_0_to_lt5_area_km2": 145675974.7545312,
+                  "gap_0_to_lt5_count": 14243,
+                  "gap_15_to_lt30_area_km2": 39926242.54557961,
+                  "gap_15_to_lt30_count": 7065,
+                  "gap_30_to_60_area_km2": 1756340.016130194,
+                  "gap_30_to_60_count": 221,
+                  "gap_5_to_lt15_area_km2": 165775231.06605658,
+                  "gap_5_to_lt15_count": 20030,
+                  "gap_gt60_area_km2": 3801135.7914490867,
+                  "gap_gt60_count": 586,
+                  "neither_finite_area_km2": 150168423.35064888,
+                  "neither_finite_count": 22261,
+                  "neither_within_30h_area_km2": 204255899.28401178,
+                  "neither_within_30h_count": 27870,
+                  "signed_mean_min": 8.95315970245937,
+                  "total_area_km2": 510064471.90978825,
+                  "total_count": 64800
+                }
+              },
+              "source": {
+                "d034_projected_counts": {
+                  "display_beyond_horizon": 131020,
+                  "display_disconnected": 2510,
+                  "display_excess_spread": 1813,
+                  "display_land": 375115,
+                  "display_missing": 0,
+                  "display_mixed_or_coast": 12606,
+                  "display_outside": 186372,
+                  "display_total": 1462000,
+                  "display_valid": 752564,
+                  "selected_open_finite": 893523,
+                  "shown_120m_post_d034": 752564,
+                  "shown_120m_pre_d034": 760193,
+                  "shown_120m_pre_horizon": 893523,
+                  "shown_30m_post_d034": 752564,
+                  "shown_30m_pre_d034": 760193,
+                  "shown_30m_pre_horizon": 893523,
+                  "shown_60m_post_d034": 752564,
+                  "shown_60m_pre_d034": 760193,
+                  "shown_60m_pre_horizon": 893523
+                },
+                "status": "calculated",
+                "unfiltered_probes": {
+                  "a_only_finite_area_km2": 0.0,
+                  "a_only_finite_count": 0,
+                  "a_only_within_30h_area_km2": 97795.77989643818,
+                  "a_only_within_30h_count": 11,
+                  "absolute_mean_min": 0.9074196571601888,
+                  "absolute_p90_min": 0.9254548070454196,
+                  "b_only_finite_area_km2": 0.0,
+                  "b_only_finite_count": 0,
+                  "b_only_within_30h_area_km2": 0.0,
+                  "b_only_within_30h_count": 0,
+                  "both_finite_area_km2": 359896048.55913943,
+                  "both_finite_count": 42539,
+                  "both_finite_neither_within_30h_area_km2": 54087475.933362916,
+                  "both_finite_neither_within_30h_count": 5609,
+                  "both_within_30h_area_km2": 305710776.8458801,
+                  "both_within_30h_count": 36919,
+                  "gap_0_to_lt5_area_km2": 359896048.55913943,
+                  "gap_0_to_lt5_count": 42539,
+                  "gap_15_to_lt30_area_km2": 0.0,
+                  "gap_15_to_lt30_count": 0,
+                  "gap_30_to_60_area_km2": 0.0,
+                  "gap_30_to_60_count": 0,
+                  "gap_5_to_lt15_area_km2": 0.0,
+                  "gap_5_to_lt15_count": 0,
+                  "gap_gt60_area_km2": 0.0,
+                  "gap_gt60_count": 0,
+                  "neither_finite_area_km2": 150168423.35064888,
+                  "neither_finite_count": 22261,
+                  "neither_within_30h_area_km2": 204255899.28401178,
+                  "neither_within_30h_count": 27870,
+                  "signed_mean_min": 0.9074196571601888,
+                  "total_area_km2": 510064471.90978825,
+                  "total_count": 64800
+                }
+              }
+            },
+            "status": "hypothetical_component_only",
+            "time_zero_utc": "1996-06-10T04:03:35.480Z"
+          },
+          "publication_or_replay_status": "held"
+        },
+        {
+          "attribution": {
+            "finding": "Not separately attributed by the sequence's NOAA event page; no inference of absence.",
+            "url": "https://nctr.pmel.noaa.gov/andreanov960610.html"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp0007jfz.geojson",
+          "catalog_origin_utc": "1996-06-10T15:24:56.000Z",
+          "catalog_sha256": "d36290d014c40ad6588c2cde32b1a11236906918976a05c2fa302ff6e6dd66a7",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp0007jfz",
+          "component_scenario_authorized": false,
+          "earthquake_depth_km": 26.3,
+          "epoch_milliseconds": 834420296000,
+          "finite_fault_product_ids": [],
+          "id": "usp0007jfz",
+          "latitude": 51.478,
+          "longitude": -176.847,
+          "magnitude": 7.3,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 40880.52,
+          "point_eligibility": {
+            "etopo": {
+              "col": 94,
+              "elevation_m": -559.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.48333333333332,
+              "longitude": -176.85,
+              "row": 4244,
+              "state": "wet"
+            },
+            "gebco": {
+              "col": 31,
+              "elevation_m": -707.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.45000000000002,
+              "longitude": -176.85,
+              "row": 1414,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 31,
+              "elevation_m": -700.2194844745799,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.44999999999999,
+              "longitude": -176.85,
+              "row": 1414,
+              "state": "wet"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.497554821695,
+              "col": 94,
+              "elevation_m": -477.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": 51.51666666666668,
+              "longitude": -176.85,
+              "row": 4245,
+              "state": "wet"
+            }
+          },
+          "publication_or_replay_status": "held"
+        }
+      ],
+      "label": "Adak, Alaska",
+      "sequence_status": "compound_unresolved"
+    },
+    {
+      "anchor_event_id": "usp000gs2d",
+      "archive_static_map": "https://www.tsunami.gov/previous.events/01-03-09-Irian_Jaya/tt.jpg",
+      "archive_static_map_status": "archived_page_link_sequence_ambiguous",
+      "components": [
+        {
+          "attribution": {
+            "finding": "Waveform inversion modeled the first shock only; second-shock tsunami phases overlap the first and were not separable for a second fault model.",
+            "reported_latitude": -0.408,
+            "reported_longitude": 132.886,
+            "reported_minus_catalog_origin_s": -0.65,
+            "reported_origin_utc": "2009-01-03T19:43:50Z",
+            "source": "Fujii, Satake and Nishimae (2011), sections 1 and 3.2",
+            "url": "https://link.springer.com/article/10.1007/s00024-010-0220-z"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp000gs2d.geojson",
+          "catalog_origin_utc": "2009-01-03T19:43:50.650Z",
+          "catalog_sha256": "47e0b5c068ba09e92067209cbda52134af55da0256a1b60c494dc855e50cd049",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000gs2d",
+          "component_scenario_authorized": false,
+          "earthquake_depth_km": 17,
+          "epoch_milliseconds": 1231011830650,
+          "finite_fault_product_ids": [
+            "urn:usgs-product:us:finite-fault:usp000gs2d:1539808193987"
+          ],
+          "id": "usp000gs2d",
+          "latitude": -0.414,
+          "longitude": 132.885,
+          "magnitude": 7.7,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 0.0,
+          "point_eligibility": {
+            "etopo": {
+              "col": 9386,
+              "elevation_m": -99.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -0.4166666666666714,
+              "longitude": 132.88333333333333,
+              "row": 2687,
+              "state": "wet"
+            },
+            "gebco": {
+              "col": 3128,
+              "elevation_m": 26.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -0.44999999999998863,
+              "longitude": 132.85000000000002,
+              "row": 895,
+              "state": "dry"
+            },
+            "scale": {
+              "col": 3128,
+              "elevation_m": null,
+              "eligible_with_etopo_reference": false,
+              "latitude": -0.45000000000000284,
+              "longitude": 132.85000000000002,
+              "row": 895,
+              "state": "mixed"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.4975548184125,
+              "col": 9386,
+              "elevation_m": -683.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -0.38333333333333997,
+              "longitude": 132.88333333333333,
+              "row": 2688,
+              "state": "wet"
+            }
+          },
+          "publication_or_replay_status": "held"
+        },
+        {
+          "attribution": {
+            "finding": "The paper lists the second shock and discusses overlap, but does not resolve second-component arrivals or fit a separate fault model.",
+            "reported_latitude": -0.707,
+            "reported_longitude": 133.361,
+            "reported_minus_catalog_origin_s": -0.29,
+            "reported_origin_utc": "2009-01-03T22:33:40Z",
+            "source": "Fujii, Satake and Nishimae (2011), sections 1 and 3.2",
+            "url": "https://link.springer.com/article/10.1007/s00024-010-0220-z"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp000gs3t.geojson",
+          "catalog_origin_utc": "2009-01-03T22:33:40.290Z",
+          "catalog_sha256": "ec37340ce1ff78fdcf3512097b542ab3006b5847f97307a45b460ab480a53dd6",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000gs3t",
+          "component_scenario_authorized": false,
+          "earthquake_depth_km": 23,
+          "epoch_milliseconds": 1231022020290,
+          "finite_fault_product_ids": [],
+          "id": "usp000gs3t",
+          "latitude": -0.691,
+          "longitude": 133.305,
+          "magnitude": 7.4,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 10189.64,
+          "point_eligibility": {
+            "etopo": {
+              "col": 9399,
+              "elevation_m": 130.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -0.6833333333333371,
+              "longitude": 133.31666666666666,
+              "row": 2679,
+              "state": "dry"
+            },
+            "gebco": {
+              "col": 3133,
+              "elevation_m": -520.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -0.6499999999999915,
+              "longitude": 133.35000000000002,
+              "row": 893,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 3133,
+              "elevation_m": null,
+              "eligible_with_etopo_reference": false,
+              "latitude": -0.6500000000000057,
+              "longitude": 133.35000000000002,
+              "row": 893,
+              "state": "mixed"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.4975548184125,
+              "col": 9399,
+              "elevation_m": -79.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -0.6500000000000057,
+              "longitude": 133.31666666666666,
+              "row": 2680,
+              "state": "wet"
+            }
+          },
+          "publication_or_replay_status": "held"
+        }
+      ],
+      "label": "Manokwari, Indonesia",
+      "sequence_status": "compound_unresolved"
+    },
+    {
+      "anchor_event_id": "usp000h2g9",
+      "archive_static_map": "https://www.tsunami.gov/previous.events/10-07-09/ttLarge.jpg",
+      "archive_static_map_status": "archived_page_link_sequence_ambiguous",
+      "components": [
+        {
+          "attribution": {
+            "finding": "First of two NOAA-attributed tsunamis; DART 55012 inversion distinguishes two waves, and NOAA's MOST results simulate both together.",
+            "reported_latitude": -13.006,
+            "reported_longitude": 166.51,
+            "reported_minus_catalog_origin_s": -0.47,
+            "reported_origin_utc": "2009-10-07T22:03:14Z",
+            "source": "NOAA NCTR",
+            "url": "https://nctr.pmel.noaa.gov/vanuatu20091007/"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp000h2g9.geojson",
+          "catalog_origin_utc": "2009-10-07T22:03:14.470Z",
+          "catalog_sha256": "697d644c48621b70e97a3991b9a02796ffeda76a4aef597fc315aedeb6c2ab33",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000h2g9",
+          "component_scenario_authorized": false,
+          "earthquake_depth_km": 45,
+          "epoch_milliseconds": 1254952994470,
+          "finite_fault_product_ids": [
+            "urn:usgs-product:us:finite-fault:usp000h2g9:1539808259060"
+          ],
+          "id": "usp000h2g9",
+          "latitude": -13.006,
+          "longitude": 166.51,
+          "magnitude": 7.7,
+          "magnitude_type": "mww",
+          "offset_from_first_component_s": 0.0,
+          "point_eligibility": {
+            "etopo": {
+              "col": 10395,
+              "elevation_m": -177.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -13.016666666666666,
+              "longitude": 166.51666666666665,
+              "row": 2309,
+              "state": "wet"
+            },
+            "gebco": {
+              "col": 3465,
+              "elevation_m": -357.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -13.049999999999997,
+              "longitude": 166.55,
+              "row": 769,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 3465,
+              "elevation_m": -149.67406884211832,
+              "eligible_with_etopo_reference": true,
+              "latitude": -13.049999999999997,
+              "longitude": 166.55,
+              "row": 769,
+              "state": "wet"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.497554818335,
+              "col": 10395,
+              "elevation_m": -357.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -12.983333333333334,
+              "longitude": 166.51666666666665,
+              "row": 2310,
+              "state": "wet"
+            }
+          },
+          "publication_or_replay_status": "held"
+        },
+        {
+          "attribution": {
+            "finding": "Second of two NOAA-attributed tsunamis; stronger source in NOAA's DART inversion, not a new independently timed station replay.",
+            "reported_latitude": -12.517,
+            "reported_longitude": 166.382,
+            "reported_minus_catalog_origin_s": -0.24,
+            "reported_origin_utc": "2009-10-07T22:18:51Z",
+            "source": "NOAA NCTR",
+            "url": "https://nctr.pmel.noaa.gov/vanuatu20091007/"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp000h2gd.geojson",
+          "catalog_origin_utc": "2009-10-07T22:18:51.240Z",
+          "catalog_sha256": "1545c8fad3c1820612b1030d102e4d9279a028823b24c3ca5a87f82288cf3c75",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000h2gd",
+          "component_scenario_authorized": false,
+          "earthquake_depth_km": 35,
+          "epoch_milliseconds": 1254953931240,
+          "finite_fault_product_ids": [],
+          "id": "usp000h2gd",
+          "latitude": -12.517,
+          "longitude": 166.382,
+          "magnitude": 7.8,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 936.77,
+          "point_eligibility": {
+            "etopo": {
+              "col": 10391,
+              "elevation_m": -2913.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -12.516666666666666,
+              "longitude": 166.38333333333333,
+              "row": 2324,
+              "state": "wet"
+            },
+            "gebco": {
+              "col": 3463,
+              "elevation_m": -3390.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -12.549999999999997,
+              "longitude": 166.35000000000002,
+              "row": 774,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 3463,
+              "elevation_m": -3413.2140477819926,
+              "eligible_with_etopo_reference": true,
+              "latitude": -12.549999999999997,
+              "longitude": 166.35000000000002,
+              "row": 774,
+              "state": "wet"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.4975548185116,
+              "col": 10391,
+              "elevation_m": -2961.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -12.483333333333334,
+              "longitude": 166.38333333333333,
+              "row": 2325,
+              "state": "wet"
+            }
+          },
+          "publication_or_replay_status": "held"
+        }
+      ],
+      "label": "Sola, Vanuatu",
+      "sequence_status": "compound_unresolved"
+    },
+    {
+      "anchor_event_id": "usp000h5np",
+      "archive_static_map": "https://www.tsunami.gov/previous.events/01-03-10_Solomon/Images/SolomonTT.jpg",
+      "archive_static_map_status": "archived_page_link_sequence_ambiguous",
+      "components": [
+        {
+          "attribution": {
+            "finding": "Not separately attributed by the sequence's NOAA event page; no inference of absence.",
+            "url": "https://nctr.pmel.noaa.gov/solomon20100103/"
+          },
+          "catalog_archive": "data/raw/usgs/compound-v1/usp000h5nd.geojson",
+          "catalog_origin_utc": "2010-01-03T21:48:02.870Z",
+          "catalog_retrieval_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=usp000h5nd",
+          "catalog_retrieved_date": "2026-12-24",
+          "catalog_sha256": "148f22f7a430cdf03d1b7c35c652137c910aa31872377b0d26d9bd1b208bd13e",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000h5nd",
+          "component_scenario_authorized": false,
+          "earthquake_depth_km": 10,
+          "epoch_milliseconds": 1262555282870,
+          "finite_fault_product_ids": [],
+          "id": "usp000h5nd",
+          "latitude": -8.726,
+          "longitude": 157.487,
+          "magnitude": 6.6,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 0.0,
+          "point_eligibility": {
+            "etopo": {
+              "col": 10124,
+              "elevation_m": 98.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -8.716666666666669,
+              "longitude": 157.48333333333335,
+              "row": 2438,
+              "state": "dry"
+            },
+            "gebco": {
+              "col": 3374,
+              "elevation_m": -603.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -8.75,
+              "longitude": 157.45000000000005,
+              "row": 812,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 3374,
+              "elevation_m": null,
+              "eligible_with_etopo_reference": false,
+              "latitude": -8.75,
+              "longitude": 157.45,
+              "row": 812,
+              "state": "mixed"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.4975548185116,
+              "col": 10124,
+              "elevation_m": -77.0,
+              "eligible_with_etopo_reference": false,
+              "latitude": -8.683333333333337,
+              "longitude": 157.48333333333335,
+              "row": 2439,
+              "state": "wet"
+            }
+          },
+          "publication_or_replay_status": "held"
+        },
+        {
+          "attribution": {
+            "finding": "NOAA attributes the tsunami to the 22:36 Mw 7.1 event, with DART 55023/55012 records and Honiara reporting; MOST inferred a source from DART, not a catalog point.",
+            "reported_latitude": -8.8,
+            "reported_longitude": 157.37,
+            "reported_minus_catalog_origin_s": 2.36,
+            "reported_origin_utc": "2010-01-03T22:36:28Z",
+            "source": "NOAA NCTR",
+            "url": "https://nctr.pmel.noaa.gov/solomon20100103/"
+          },
+          "catalog_archive": "data/raw/usgs/screen-v1/usp000h5np.geojson",
+          "catalog_origin_utc": "2010-01-03T22:36:25.640Z",
+          "catalog_sha256": "506a198265af20160593dae7850be59f2e7d02fb62b613bd30951cb06f33b181",
+          "catalog_url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000h5np",
+          "component_scenario_authorized": true,
+          "earthquake_depth_km": 10,
+          "epoch_milliseconds": 1262558185640,
+          "finite_fault_product_ids": [],
+          "id": "usp000h5np",
+          "latitude": -8.783,
+          "longitude": 157.354,
+          "magnitude": 7.1,
+          "magnitude_type": "mwc",
+          "offset_from_first_component_s": 2902.77,
+          "point_eligibility": {
+            "etopo": {
+              "col": 10120,
+              "elevation_m": -643.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -8.783333333333331,
+              "longitude": 157.35000000000002,
+              "row": 2436,
+              "state": "wet"
+            },
+            "gebco": {
+              "col": 3373,
+              "elevation_m": -1108.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -8.75,
+              "longitude": 157.35000000000002,
+              "row": 812,
+              "state": "wet"
+            },
+            "scale": {
+              "col": 3373,
+              "elevation_m": -326.5324630589575,
+              "eligible_with_etopo_reference": true,
+              "latitude": -8.75,
+              "longitude": 157.35000000000002,
+              "row": 812,
+              "state": "wet"
+            },
+            "source": {
+              "candidate_seed_distance_m": 3706.4975548185116,
+              "col": 10120,
+              "elevation_m": -103.0,
+              "eligible_with_etopo_reference": true,
+              "latitude": -8.75,
+              "longitude": 157.35000000000002,
+              "row": 2437,
+              "state": "wet"
+            }
+          },
+          "point_scenario": {
+            "fields": {
+              "etopo": {
+                "dtype": "float64",
+                "file": "usp000h5np/etopo.npy",
+                "finite": 38297102,
+                "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+                "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+                "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+                "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+                "seed": {
+                  "col": 10120,
+                  "elevation_m": -643.0,
+                  "latitude": -8.783333333333331,
+                  "longitude": 157.35000000000002,
+                  "row": 2436
+                },
+                "seed_seconds": 0,
+                "sha256": "c42a2c0ed660794fa48ecbcce293c446a2d1c1739f4ce14336bab8c81582248c",
+                "shape": [
+                  5400,
+                  10800
+                ],
+                "units": "seconds"
+              },
+              "gebco": {
+                "dtype": "float64",
+                "file": "usp000h5np/gebco.npy",
+                "finite": 4254199,
+                "grid_sha256": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+                "lat_sha256": "5ff2e078ecbeb92026400c2ef3c919c8a3160570dc501d1fd8d67b3b576b5388",
+                "lon_sha256": "2d0d73ef5baa9aaca5ba0ff151e31912a65b148d2f01088e0d6e2193d995b08e",
+                "mask_sha256": "43507e4a5fc6b197282b5a35aa8a9fa97e9914ade4d47c5625d8c978b7f87a14",
+                "seed": {
+                  "col": 3373,
+                  "elevation_m": -1108.0,
+                  "latitude": -8.75,
+                  "longitude": 157.35000000000002,
+                  "row": 812
+                },
+                "seed_seconds": 0,
+                "sha256": "6833fc4d9f9c5d91203141c994314f22fef362de1659e53dc99c2c7380780d43",
+                "shape": [
+                  1800,
+                  3600
+                ],
+                "units": "seconds"
+              },
+              "scale": {
+                "dtype": "float64",
+                "file": "usp000h5np/scale.npy",
+                "finite": 4214058,
+                "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+                "lat_sha256": "404ff3b1f4aa58988bfb10629cc2e704d0ee6575e4bbc53042c1b353b1345f0b",
+                "lon_sha256": "dd03258689616fd4b3f6d791219be76dff65b6a3d11b1402943d4e01ef02716b",
+                "mask_sha256": "0c069e149743219b3cee51b4f32da5158559c11c6a448151d1266d199a4fde51",
+                "seed": {
+                  "col": 3373,
+                  "elevation_m": -326.5324630589575,
+                  "latitude": -8.75,
+                  "longitude": 157.35000000000002,
+                  "row": 812
+                },
+                "seed_seconds": 0,
+                "sha256": "2088ac56d4cfa9756faf0bb472b43dc67c9928fc0099e8b937eb7084f7c72ed1",
+                "shape": [
+                  1800,
+                  3600
+                ],
+                "units": "seconds"
+              },
+              "source": {
+                "dtype": "float64",
+                "file": "usp000h5np/source.npy",
+                "finite": 38297102,
+                "grid_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+                "lat_sha256": "4f227685d4e80f0bf1e1d6b795dcdb0dda52af853d35c7a609d1ac96d0ba17b3",
+                "lon_sha256": "40456049ef3c3382f99d230739bd299f75d5cfc09a12a98e06c2bbd120363857",
+                "mask_sha256": "4ae47d1e5a24c499b9565c2ddbae8c75039c39e9bf80ff66ba8932269a4dd58f",
+                "seed": {
+                  "col": 10120,
+                  "elevation_m": -103.0,
+                  "latitude": -8.75,
+                  "longitude": 157.35000000000002,
+                  "row": 2437
+                },
+                "seed_seconds": 0,
+                "sha256": "2834deab38d67b9f7458ca62c89325c88ad4f77c7d1ba0e4022aba3fca074fc2",
+                "shape": [
+                  5400,
+                  10800
+                ],
+                "units": "seconds"
+              }
+            },
+            "pairs": {
+              "product": {
+                "d034_projected_counts": {
+                  "display_beyond_horizon": 105703,
+                  "display_disconnected": 2510,
+                  "display_excess_spread": 2302,
+                  "display_land": 375115,
+                  "display_missing": 0,
+                  "display_mixed_or_coast": 12606,
+                  "display_outside": 186372,
+                  "display_total": 1462000,
+                  "display_valid": 777392,
+                  "selected_open_finite": 885397,
+                  "shown_120m_post_d034": 777392,
+                  "shown_120m_pre_d034": 778655,
+                  "shown_120m_pre_horizon": 883513,
+                  "shown_30m_post_d034": 776071,
+                  "shown_30m_pre_d034": 776071,
+                  "shown_30m_pre_horizon": 873180,
+                  "shown_60m_post_d034": 777392,
+                  "shown_60m_pre_d034": 777392,
+                  "shown_60m_pre_horizon": 881747
+                },
+                "status": "calculated",
+                "unfiltered_probes": {
+                  "a_only_finite_area_km2": 786646.9830515645,
+                  "a_only_finite_count": 138,
+                  "a_only_within_30h_area_km2": 1638352.0844511506,
+                  "a_only_within_30h_count": 201,
+                  "absolute_mean_min": 9.48500345123569,
+                  "absolute_p90_min": 14.803505711851418,
+                  "b_only_finite_area_km2": 1026474.5363830444,
+                  "b_only_finite_count": 160,
+                  "b_only_within_30h_area_km2": 720672.591650303,
+                  "b_only_within_30h_count": 105,
+                  "both_finite_area_km2": 359109401.57608783,
+                  "both_finite_count": 42401,
+                  "both_finite_neither_within_30h_area_km2": 42761162.02244225,
+                  "both_finite_neither_within_30h_count": 9552,
+                  "both_within_30h_area_km2": 315256450.76896536,
+                  "both_within_30h_count": 32734,
+                  "gap_0_to_lt5_area_km2": 94614086.75492409,
+                  "gap_0_to_lt5_count": 9936,
+                  "gap_15_to_lt30_area_km2": 27665799.165270038,
+                  "gap_15_to_lt30_count": 4562,
+                  "gap_30_to_60_area_km2": 4068247.814056009,
+                  "gap_30_to_60_count": 621,
+                  "gap_5_to_lt15_area_km2": 230809675.7608121,
+                  "gap_5_to_lt15_count": 27037,
+                  "gap_gt60_area_km2": 1951592.0810256114,
+                  "gap_gt60_count": 245,
+                  "neither_finite_area_km2": 149141948.81426585,
+                  "neither_finite_count": 22101,
+                  "neither_within_30h_area_km2": 192448996.46472144,
+                  "neither_within_30h_count": 31760,
+                  "signed_mean_min": 8.372667355155105,
+                  "total_area_km2": 510064471.90978825,
+                  "total_count": 64800
+                }
+              },
+              "scale": {
+                "d034_projected_counts": {
+                  "display_beyond_horizon": 103042,
+                  "display_disconnected": 2888,
+                  "display_excess_spread": 2084,
+                  "display_land": 375115,
+                  "display_missing": 0,
+                  "display_mixed_or_coast": 21643,
+                  "display_outside": 186372,
+                  "display_total": 1462000,
+                  "display_valid": 770856,
+                  "selected_open_finite": 876404,
+                  "shown_120m_post_d034": 770885,
+                  "shown_120m_pre_d034": 773157,
+                  "shown_120m_pre_horizon": 876151,
+                  "shown_30m_post_d034": 769586,
+                  "shown_30m_pre_d034": 770725,
+                  "shown_30m_pre_horizon": 866397,
+                  "shown_60m_post_d034": 770856,
+                  "shown_60m_pre_d034": 772656,
+                  "shown_60m_pre_horizon": 872329
+                },
+                "status": "calculated",
+                "unfiltered_probes": {
+                  "a_only_finite_area_km2": 2961124.385392732,
+                  "a_only_finite_count": 394,
+                  "a_only_within_30h_area_km2": 2883219.199537487,
+                  "a_only_within_30h_count": 300,
+                  "absolute_mean_min": 10.749882029073556,
+                  "absolute_p90_min": 19.370940575531495,
+                  "b_only_finite_area_km2": 0.0,
+                  "b_only_finite_count": 0,
+                  "b_only_within_30h_area_km2": 0.0,
+                  "b_only_within_30h_count": 0,
+                  "both_finite_area_km2": 356934924.1737467,
+                  "both_finite_count": 42145,
+                  "both_finite_neither_within_30h_area_km2": 41656287.50350192,
+                  "both_finite_neither_within_30h_count": 9378,
+                  "both_within_30h_area_km2": 314011583.65387905,
+                  "both_within_30h_count": 32635,
+                  "gap_0_to_lt5_area_km2": 58365926.4688933,
+                  "gap_0_to_lt5_count": 6679,
+                  "gap_15_to_lt30_area_km2": 90112904.5198276,
+                  "gap_15_to_lt30_count": 13448,
+                  "gap_30_to_60_area_km2": 2959900.644391716,
+                  "gap_30_to_60_count": 474,
+                  "gap_5_to_lt15_area_km2": 203549131.7722798,
+                  "gap_5_to_lt15_count": 21318,
+                  "gap_gt60_area_km2": 1947060.768354287,
+                  "gap_gt60_count": 226,
+                  "neither_finite_area_km2": 150168423.35064888,
+                  "neither_finite_count": 22261,
+                  "neither_within_30h_area_km2": 193169669.05637178,
+                  "neither_within_30h_count": 31865,
+                  "signed_mean_min": 10.749381285860904,
+                  "total_area_km2": 510064471.90978825,
+                  "total_count": 64800
+                }
+              },
+              "source": {
+                "d034_projected_counts": {
+                  "display_beyond_horizon": 103292,
+                  "display_disconnected": 2510,
+                  "display_excess_spread": 2304,
+                  "display_land": 375115,
+                  "display_missing": 0,
+                  "display_mixed_or_coast": 12606,
+                  "display_outside": 186372,
+                  "display_total": 1462000,
+                  "display_valid": 779801,
+                  "selected_open_finite": 893523,
+                  "shown_120m_post_d034": 779801,
+                  "shown_120m_pre_d034": 787548,
+                  "shown_120m_pre_horizon": 893523,
+                  "shown_30m_post_d034": 779801,
+                  "shown_30m_pre_d034": 787548,
+                  "shown_30m_pre_horizon": 893523,
+                  "shown_60m_post_d034": 779801,
+                  "shown_60m_pre_d034": 787548,
+                  "shown_60m_pre_horizon": 893523
+                },
+                "status": "calculated",
+                "unfiltered_probes": {
+                  "a_only_finite_area_km2": 0.0,
+                  "a_only_finite_count": 0,
+                  "a_only_within_30h_area_km2": 77702.84269492739,
+                  "a_only_within_30h_count": 7,
+                  "absolute_mean_min": 0.7690427554650252,
+                  "absolute_p90_min": 0.7778081284621294,
+                  "b_only_finite_area_km2": 0.0,
+                  "b_only_finite_count": 0,
+                  "b_only_within_30h_area_km2": 0.0,
+                  "b_only_within_30h_count": 0,
+                  "both_finite_area_km2": 359896048.55913943,
+                  "both_finite_count": 42539,
+                  "both_finite_neither_within_30h_area_km2": 43001245.70572288,
+                  "both_finite_neither_within_30h_count": 9604,
+                  "both_within_30h_area_km2": 316817100.01072156,
+                  "both_within_30h_count": 32928,
+                  "gap_0_to_lt5_area_km2": 359896048.55913943,
+                  "gap_0_to_lt5_count": 42539,
+                  "gap_15_to_lt30_area_km2": 0.0,
+                  "gap_15_to_lt30_count": 0,
+                  "gap_30_to_60_area_km2": 0.0,
+                  "gap_30_to_60_count": 0,
+                  "gap_5_to_lt15_area_km2": 0.0,
+                  "gap_5_to_lt15_count": 0,
+                  "gap_gt60_area_km2": 0.0,
+                  "gap_gt60_count": 0,
+                  "neither_finite_area_km2": 150168423.35064888,
+                  "neither_finite_count": 22261,
+                  "neither_within_30h_area_km2": 193169669.05637178,
+                  "neither_within_30h_count": 31865,
+                  "signed_mean_min": 0.7690427554650252,
+                  "total_area_km2": 510064471.90978825,
+                  "total_count": 64800
+                }
+              }
+            },
+            "status": "hypothetical_component_only",
+            "time_zero_utc": "2010-01-03T22:36:25.640Z"
+          },
+          "publication_or_replay_status": "held"
+        }
+      ],
+      "label": "Gizo, Solomon Islands",
+      "sequence_status": "compound_unresolved"
+    }
+  ],
+  "method": "D037 periodic longitude four-neighbor FMM; never relocate; not sequence simulation",
+  "probe_contract": "1 degree strata; +0.55 degree centers; spherical km\u00b2",
+  "schema_version": 1
+}
