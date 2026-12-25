@@ -1,24 +1,44 @@
-# Pacific Tsunami Warning Time
+# Tsunami Propagation Explorer
 
-How close were estimated tsunami arrival times to the times reported along
-the coast? This interactive Pacific tsunami atlas covers
-**49 historical events from 1996 to 2018**. Explore tsunami travel time maps
-and arrival reports, then check where coastal tide gauge records and
-deep-ocean DART buoy data are available.
+How does the shape of the seafloor change the time a tsunami takes to cross the Pacific?
+Explore **49 historical earthquakes from 1996 to 2018** in an interactive map
+developed for the **PacificVis 2027 Visual Data Storytelling Contest**.
+
+**[Launch the explorer](https://tsunami-propagation-explorer.vercel.app/)** · [Search events](https://tsunami-propagation-explorer.vercel.app/events/) · [Sources and methods](https://tsunami-propagation-explorer.vercel.app/credits.html) · [Local MCP guide](https://tsunami-propagation-explorer.vercel.app/mcp/)
+
+[![Tsunami Propagation Explorer showing Pacific earthquake locations](app/arcade-railway/atlas-card.png)](https://tsunami-propagation-explorer.vercel.app/)
+
+**For historical exploration only. Never use these maps for warnings or evacuation decisions.**
+
+## Try a comparison
+
+Open [Tōhoku, Japan, 11 March 2011](https://tsunami-propagation-explorer.vercel.app/events/2011-03-11-tohoku-japan-054624/).
+Select **Open travel time map**, advance the clock, then open **Compare grids**.
+Choose **Fine grids 2′** to compare ETOPO and GEBCO at the same spacing.
+Switch to **Difference** to see where the estimates diverge. A gap between models
+cannot tell you which one was closer to the historical arrival.
+
+For a different question, open [Haida Gwaii, Canada](https://tsunami-propagation-explorer.vercel.app/events/2012-10-28-haida-gwaii-canada-030408/).
+Here you can compare offshore depths in metres. There is no travel clock.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Explore the public maps | [Open the website](https://tsunami-propagation-explorer.vercel.app/) or [build it from a clean checkout](#public-arcade-map) |
+| Compare station records and arrival reports | [Run the research edition](#open-locally) with verified local inputs |
+| Check a published estimate against a report | [Reproduce the Crescent City example](#query-the-tsunami-dataset-from-the-command-line) |
+| Query the research snapshot offline | [Local MCP server](#local-tsunami-mcp-server) or [CSV tables](#explore-the-tables-without-the-map) |
+| Review data provenance and permissions | [Sources and reproduction](#sources-and-reproduction) |
+
+## Research edition
 
 For the 2011 Tōhoku tsunami, the US National Tsunami Warning Center (NTWC)
 listed **15:23 UTC** as the estimate for Crescent City, California, and
 **15:34 UTC** as the reported arrival. The report was 11 minutes later than
 the estimate. That gap does not measure how much warning residents had.
 
-[Open the public map](#public-arcade-atlas) · [Open the research edition](#open-locally) · [Reproduce the comparison](#query-the-tsunami-dataset-from-the-command-line) · [Check the data sources](#sources-and-reproduction)
-
-This is a historical study, not a live warning system. The atlas and the
-[read-only MCP server](#local-tsunami-mcp-server) use verified local files.
-The complete dataset is not included in a Git checkout. Some tracked
-analysis files and viewer inputs do contain source excerpts.
-
-## Explore the atlas
+The research viewer and [read-only MCP server](#local-tsunami-mcp-server)
+use verified local files. The complete dataset is not included in a Git checkout.
+Some tracked analysis files and viewer inputs contain source excerpts.
 
 Start at **All events**. The guided tour opens with the 2011 Tōhoku tsunami.
 Select an event to open **Map**, use **Compare** to read station records
@@ -85,7 +105,7 @@ comparison. None of these values establishes validated physical onset, wave
 height, inundation, or actionable warning lead time. The continuous NOAA
 PMEL/NCTR field remains unavailable; no contour or image substitutes for it.
 
-## Public Arcade atlas
+## Public Arcade map
 
 The public edition opens directly on **All events**. The [211 reviewed
 map files](app/atlas/maps) cover 49 locations. There are 208 travel-time
@@ -112,7 +132,7 @@ npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 
 Open [the public preview](http://127.0.0.1:4173/). Shared links to
 `/demos.html?view=explore&event=…` open the same app. The build checks
-the event index, decoded map checksums and output inventory. Keep
+the event index, decoded map checksums, guide links, sitemap and output inventory. Keep
 `app/dist/samples`, `app/demo-public` and the research checkout private.
 
 ## Open locally
@@ -137,7 +157,7 @@ With the verified local inputs in place:
 npm --workspace app run samples -- --host 127.0.0.1 --port 4208 --strictPort --no-open
 ```
 
-Open [the local atlas](http://127.0.0.1:4208/demos.html). The
+Open [the local explorer](http://127.0.0.1:4208/demos.html). The
 [local static-build recipe](app/src/demos/README.md#build-and-open-locally)
 excludes development-only playback assets. The
 [appearance gallery](app/src/samples/README.md) uses fictional layout examples;
@@ -155,7 +175,7 @@ uv run --no-sync python -m pipeline.provenance artifacts/provenance/story-source
 npm run check
 ```
 
-The frontend checks above are portable. For the accepted atlas bundle, run
+The frontend checks above are portable. For the accepted research bundle, run
 `npm --workspace app run test:demos` separately; it requires the real local
 bundle and fails explicitly if it is missing.
 
@@ -276,7 +296,7 @@ response size, use the command line for complete station coverage records.
 
 The paper and statistical modeling now live in the separate local sibling
 `Tsunami-Arrival-Time-Research`. The two repositories share reviewed source
-data at Git base `0eeb3a4`. The atlas keeps the acquisition ledgers—including
+data at Git base `0eeb3a4`. The explorer keeps the acquisition ledgers—including
 the historical `paper-source-manifest*` filenames—and source-factual
 processing. It does not contain or display the paper's fitted results, figures,
 or prose. The shared source use is not an independent measurement or analysis.
