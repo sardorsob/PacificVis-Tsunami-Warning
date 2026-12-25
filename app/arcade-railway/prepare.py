@@ -40,8 +40,9 @@ legacy = json.loads((root / "artifacts/eda/story/grid-sensitivity-v1/index.json"
     "cohort"
 ]
 pins = {}
+(out / "Dockerfile").write_bytes((here / "Dockerfile").read_bytes())
 with ZipFile(zipname) as z:
-    for f in ["Dockerfile", ".dockerignore", "railway.toml"]:
+    for f in [".dockerignore", "railway.toml"]:
         (out / f).write_bytes(z.read(f))
     manifest = json.loads(z.read("checksums.json"))
     check(
