@@ -95,15 +95,15 @@ def snapshot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     folder = tmp_path.resolve() / "snapshot"
     digest = write_snapshot(folder)
-    monkeypatch.setattr(atlas_dataset, "DATASET_DIR", folder)
-    monkeypatch.setattr(atlas_dataset, "MANIFEST_SHA256", digest)
+    monkeypatch.setattr(atlas_dataset, "V1_DATASET_DIR", folder)
+    monkeypatch.setattr(atlas_dataset, "V1_MANIFEST_SHA256", digest)
     return folder
 
 
 def test_loads_reviewed_snapshot(snapshot: Path) -> None:
     from pipeline import atlas_dataset
 
-    assert atlas_dataset.load().describe()["counts"] == {
+    assert atlas_dataset.load("v1").describe()["counts"] == {
         "events": 2, "reports": 3, "places": 1, "stations": 2, "coverage": 2
     }
 
@@ -111,7 +111,7 @@ def test_loads_reviewed_snapshot(snapshot: Path) -> None:
 def test_event_search_preserves_types_and_metadata(snapshot: Path) -> None:
     from pipeline import atlas_dataset
 
-    atlas = atlas_dataset.load()
+    atlas = atlas_dataset.load("v1")
     assert atlas.describe()["counts"]["reports"] == 3
     result = atlas.events("tOhOku")
     assert result["dataset_version"] == "story-dataset-v1"
@@ -130,7 +130,7 @@ def test_event_search_preserves_types_and_metadata(snapshot: Path) -> None:
 def test_pages_keep_native_report_clocks_and_order(snapshot: Path) -> None:
     from pipeline import atlas_dataset
 
-    atlas = atlas_dataset.load()
+    atlas = atlas_dataset.load("v1")
     assert atlas.reports("002")["total"] == 0
     with pytest.raises(ValueError) as exc:
         atlas.reports("private-token")
@@ -153,7 +153,7 @@ def test_pages_keep_native_report_clocks_and_order(snapshot: Path) -> None:
 def test_station_and_place_keys_preserve_native_coverage(snapshot: Path) -> None:
     from pipeline import atlas_dataset
 
-    atlas = atlas_dataset.load()
+    atlas = atlas_dataset.load("v1")
     place = atlas.places("001")["rows"][0]
     assert (place["site_id"], place["record_station_id"], place["longitude"]) == (
         "009", "046", -179.5
@@ -172,7 +172,7 @@ def test_station_and_place_keys_preserve_native_coverage(snapshot: Path) -> None
 def test_validation_rejects_out_of_range_and_wrong_types(snapshot: Path) -> None:
     from pipeline import atlas_dataset
 
-    atlas = atlas_dataset.load()
+    atlas = atlas_dataset.load("v1")
     for limit, offset in [(True, 0), (0, 0), (51, 0), (1, True), (1, -1)]:
         with pytest.raises(ValueError):
             atlas.places("001", limit=limit, offset=offset)
@@ -190,7 +190,7 @@ def test_rejects_changed_bytes(snapshot: Path, name: str) -> None:
     raw = path.read_bytes()
     path.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
     with pytest.raises(ValueError) as exc:
-        atlas_dataset.load()
+        atlas_dataset.load("v1")
     assert str(snapshot) not in str(exc.value)
 
 
@@ -200,11 +200,11 @@ def test_rejects_missing_or_symlinked_file(snapshot: Path) -> None:
     path = snapshot / "events.csv"
     moved = path.rename(snapshot.parent / path.name)
     with pytest.raises(ValueError) as exc:
-        atlas_dataset.load()
+        atlas_dataset.load("v1")
     assert str(snapshot) not in str(exc.value)
     path.symlink_to(moved)
     with pytest.raises(ValueError):
-        atlas_dataset.load()
+        atlas_dataset.load("v1")
 
 
 def test_rejects_symlinked_parent(snapshot: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -212,9 +212,9 @@ def test_rejects_symlinked_parent(snapshot: Path, monkeypatch: pytest.MonkeyPatc
 
     alias = snapshot.parent / "alias"
     alias.symlink_to(snapshot.parent, target_is_directory=True)
-    monkeypatch.setattr(atlas_dataset, "DATASET_DIR", alias / snapshot.name)
+    monkeypatch.setattr(atlas_dataset, "V1_DATASET_DIR", alias / snapshot.name)
     with pytest.raises(ValueError):
-        atlas_dataset.load()
+        atlas_dataset.load("v1")
 
 
 def test_rejects_invalid_typed_cell_in_verified_bytes(
@@ -224,9 +224,9 @@ def test_rejects_invalid_typed_cell_in_verified_bytes(
 
     path = snapshot / "events.csv"
     path.write_bytes(path.read_bytes().replace(b",true,", b",private-token,", 1))
-    monkeypatch.setattr(atlas_dataset, "MANIFEST_SHA256", _pin(snapshot))
+    monkeypatch.setattr(atlas_dataset, "V1_MANIFEST_SHA256", _pin(snapshot))
     with pytest.raises(ValueError) as exc:
-        atlas_dataset.load()
+        atlas_dataset.load("v1")
     assert "private-token" not in str(exc.value)
 
 
@@ -241,7 +241,7 @@ def test_rejects_bad_output_entries_even_with_a_matching_manifest_pin(
     manifest["outputs"][0][key] = value
     raw = json.dumps(manifest).encode()
     path.write_bytes(raw)
-    monkeypatch.setattr(atlas_dataset, "MANIFEST_SHA256", hashlib.sha256(raw).hexdigest())
+    monkeypatch.setattr(atlas_dataset, "V1_MANIFEST_SHA256", hashlib.sha256(raw).hexdigest())
     with pytest.raises(ValueError) as exc:
-        atlas_dataset.load()
+        atlas_dataset.load("v1")
     assert "private-token" not in str(exc.value)

@@ -25,10 +25,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         prog="python -m scripts.story.query_dataset",
         description="Query the local, verified Atlas dataset. Results are JSON.",
     )
+    parser.add_argument(
+        "--dataset",
+        choices=("v1", "v2"),
+        default="v2",
+        help="verified local snapshot (default v2, original v1)",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("describe", help="show the dataset version, restrictions and counts")
     events = commands.add_parser("events", help="list or search events")
     events.add_argument("--query", metavar="TEXT", help="filter events by text")
+    events.add_argument("--limit", type=_limit, help="return 1–50 events (default all)")
+    events.add_argument("--offset", type=_offset, default=0, help="skip matches (default 0)")
     for command, help_text in (
         ("reports", "list an event's source reports"),
         ("places", "list an event's places"),
@@ -55,12 +63,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     from pipeline import atlas_dataset
 
     try:
-        atlas = atlas_dataset.load()
+        atlas = atlas_dataset.load(args.dataset)
         match args.command:
             case "describe":
                 result = atlas.describe()
             case "events":
-                result = atlas.events(query=args.query)
+                result = atlas.events(query=args.query, limit=args.limit, offset=args.offset)
             case "reports":
                 result = atlas.reports(
                     args.event_id, source=args.source, limit=args.limit, offset=args.offset

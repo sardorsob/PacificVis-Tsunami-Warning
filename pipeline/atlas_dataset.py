@@ -7,6 +7,7 @@ import math
 import os
 import stat
 import unicodedata
+from collections import Counter
 from collections.abc import Callable
 from contextlib import ExitStack
 from copy import deepcopy
@@ -14,10 +15,9 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, cast
 
-DATASET_DIR = Path(__file__).absolute().parents[1] / "data/processed/story-dataset-v1"
-MANIFEST_SHA256 = "563bdf9bca33e477d73dca3e3065f7dd23fb8e9b1d12cb39fec61a465ba5ef76"
-V1_DATASET_DIR = DATASET_DIR
-V1_MANIFEST_SHA256 = MANIFEST_SHA256
+V1_DATASET_DIR = Path(__file__).absolute().parents[1] / "data/processed/story-dataset-v1"
+V1_MANIFEST_SHA256 = "563bdf9bca33e477d73dca3e3065f7dd23fb8e9b1d12cb39fec61a465ba5ef76"
+V2_DATASET_DIR = V1_DATASET_DIR.with_name("story-dataset-v2")
 V2_MANIFEST_SHA256 = "69bf6fbe373b0f53dc287e3e1ae5bcd79d2d276dc29df25abd2705aeee50747a"
 _OUTPUTS = {
     "DATA_DICTIONARY.md",
@@ -29,7 +29,7 @@ _OUTPUTS = {
 }
 _MAX_QUERY_LENGTH = 128
 
-# Values have different shapes across tables and across the two native coverage schemas.
+# Values have different shapes across tables and across native coverage schemas.
 type Row = dict[str, Any]
 
 
@@ -87,6 +87,18 @@ _CSV = {
         (int, "rows"),
         (_json, "products sources"),
     ),
+}
+
+
+_V2_CSV = {
+    **_CSV,
+    "events": {
+        **_CSV["events"],
+        **_columns(
+            (str, "cohort noaa_event_id map_family"), (int, "report_count"), (_json, "map_modes")
+        ),
+    },
+    "reports": {**_CSV["reports"], "ncei_fields": _json},
 }
 
 
@@ -177,8 +189,8 @@ class Atlas:
 
     def __init__(self, manifest: Row, tables: dict[str, list[Row]], coverage: list[Row]) -> None:
         if (
-            manifest["dataset_version"] != "story-dataset-v1"
-            or manifest["schema_version"] != "1"
+            (manifest["dataset_version"], manifest["schema_version"])
+            not in {("story-dataset-v1", "1"), ("story-dataset-v2", "2")}
             or manifest["evidence_state"] != "internal_descriptive_only"
             or manifest["restrictions"]["public_release_allowed"] is not False
             or manifest["restrictions"]["arrival_comparison_allowed"] is not False
@@ -204,15 +216,46 @@ class Atlas:
             if any(key[0] not in self._events for key in _index(tables[name], "event_id", field)):
                 raise ValueError("Missing atlas event key.")
 
+        sites = {(row["event_id"], row["site_id"]) for row in tables["places"]}
+        if any(
+            row["site_id"] is not None and (row["event_id"], row["site_id"]) not in sites
+            for row in tables["reports"]
+        ):
+            raise ValueError("Unknown report position.")
         stations = _index(tables["stations"], "event_id", "station_id")
         self._coverage = _index(coverage, "event_id", "station_id")
+        schemas = {"1", "2"}
+        if self._schema == "2":
+            schemas.add("kamchatka-2025")
+            self._validate_extension()
         if stations.keys() != self._coverage.keys() or any(
             key[0] not in self._events
-            or row["records_schema_version"] not in ("1", "2")
+            or row["records_schema_version"] not in schemas
             or row["records_schema_version"] != self._coverage[key]["records_schema_version"]
             for key, row in stations.items()
         ):
             raise ValueError("Invalid station coverage keys.")
+
+    def _validate_extension(self) -> None:
+        events = self._tables["events"]
+        report_counts = Counter(row["event_id"] for row in self._tables["reports"])
+        station_counts = Counter(row["event_id"] for row in self._tables["stations"])
+        for event in events:
+            eid = event["event_id"]
+            if (
+                event["cohort"] not in {"original", "extension"}
+                or event["report_count"] != report_counts[eid]
+                or event["stations"] != station_counts[eid]
+                or (event["cohort"] == "extension") != (event["noaa_event_id"] is not None)
+            ):
+                raise ValueError("Event inventory mismatch.")
+        for key, entry in self._coverage.items():
+            if entry["records_schema_version"] == "kamchatka-2025" and (
+                key[0] != "us6000qw60"
+                or entry["time_basis"] != "unknown"
+                or entry["playback_allowed"] is not False
+            ):
+                raise ValueError("Invalid station inventory.")
 
     def _response(self, **fields: Any) -> Row:
         return deepcopy({**self._metadata, **fields})
@@ -222,37 +265,61 @@ class Atlas:
             raise ValueError("Unknown event ID.")
 
     def describe(self) -> Row:
-        return self._response(schema_version=self._schema, counts=self._counts)
+        result = self._response(schema_version=self._schema, counts=self._counts)
+        if self._schema == "2":
+            result["cohorts"] = dict(Counter(e["cohort"] for e in self._tables["events"]))
+            result["limitations"] = [
+                "The selections differ. Report counts cannot establish trends.",
+                "A report can lack a duration. Arrival and maximum components are separate.",
+                "Kamchatka station files are inventory only. The time basis is unresolved.",
+            ]
+        return result
 
-    def events(self, query: str | None = None) -> Row:
+    def events(self, query: str | None = None, limit: int | None = None, offset: int = 0) -> Row:
         rows = self._tables["events"]
         if query is not None:
             if type(query) is not str or len(query) > _MAX_QUERY_LENGTH:
                 raise ValueError("Search query must be text of at most 128 characters.")
             needle = _fold(query.strip())
-            rows = [
-                row
-                for row in rows
-                if needle in _fold(row["label"]) or needle in _fold(row["event_id"])
-            ]
-        return self._response(rows=rows, total=len(rows))
+            rows = [row for row in rows if self._matches(row, needle)]
+        if limit is None and type(offset) is int and offset == 0:
+            return self._response(rows=rows, total=len(rows))
+        return self._slice(rows, 20 if limit is None else limit, offset)
+
+    def _matches(self, row: Row, needle: str) -> bool:
+        label = _fold(row["label"])
+        identifier = _fold(row["event_id"])
+        if self._schema == "1":
+            return needle in label or needle in identifier
+        if needle == identifier or needle == row["noaa_event_id"]:
+            return True
+        # Match year and date on the origin, never an incidental run of digits in an ID.
+        if needle and not needle.isdecimal() and needle in identifier:
+            return True
+        return all(
+            word in label or row["origin_time_utc"].startswith(word) or word == identifier
+            for word in needle.split()
+        )
+
+    def _slice(self, rows: list[Row], limit: int, offset: int) -> Row:
+        if type(limit) is not int or not 1 <= limit <= 50:
+            raise ValueError("Limit must be an integer between 1 and 50.")
+        if type(offset) is not int or offset < 0:
+            raise ValueError("Offset must be a nonnegative integer.")
+        return self._response(
+            rows=rows[offset : offset + limit], total=len(rows), offset=offset, limit=limit
+        )
 
     def _page(
         self, table: str, event_id: str, limit: int, offset: int, source: str | None = None
     ) -> Row:
         self._require_event(event_id)
-        if type(limit) is not int or not 1 <= limit <= 50:
-            raise ValueError("Limit must be an integer between 1 and 50.")
-        if type(offset) is not int or offset < 0:
-            raise ValueError("Offset must be a nonnegative integer.")
         rows = [
             row
             for row in self._tables[table]
             if row["event_id"] == event_id and (source is None or row["source"] == source)
         ]
-        return self._response(
-            rows=rows[offset : offset + limit], total=len(rows), offset=offset, limit=limit
-        )
+        return self._slice(rows, limit, offset)
 
     def reports(
         self, event_id: str, source: str | None = None, limit: int = 20, offset: int = 0
@@ -274,16 +341,25 @@ class Atlas:
         return self._response(coverage=self._coverage[event_id, station_id])
 
 
-def load() -> Atlas:
+def load(version: str = "v2") -> Atlas:
     """Load only the pinned local dataset; do not rebuild, fetch, or follow redirects."""
+    if version not in ("v1", "v2"):
+        raise ValueError("Select v1 or v2.")
     try:
-        manifest, files = _verified_snapshot(DATASET_DIR, MANIFEST_SHA256)
-        tables = {name: _rows(files[f"{name}.csv"], columns) for name, columns in _CSV.items()}
+        if version == "v1":
+            manifest, files = verified_v1()
+            schema = _CSV
+        else:
+            manifest, files = _verified_snapshot(V2_DATASET_DIR, V2_MANIFEST_SHA256)
+            schema = _V2_CSV
+        if manifest["dataset_version"] != "story-dataset-" + version:
+            raise ValueError("Unexpected snapshot version.")
+        tables = {name: _rows(files[f"{name}.csv"], columns) for name, columns in schema.items()}
         coverage = cast(list[Row], _json(files["coverage.json"]))
         return Atlas(manifest, tables, coverage)
     except FileNotFoundError:
         raise ValueError(
-            "Atlas snapshot is incomplete or missing; see the local build recipe."
+            f"Atlas {version} snapshot missing or incomplete. See the local dataset build recipe."
         ) from None
     except (
         AttributeError,

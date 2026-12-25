@@ -15,8 +15,8 @@ MODULE = "scripts.story.atlas_mcp"
 def _bootstrap(folder: Path, digest: str) -> str:
     return (
         "import runpy; from pathlib import Path; from pipeline import atlas_dataset; "
-        f"atlas_dataset.DATASET_DIR = Path({str(folder)!r}); "
-        f"atlas_dataset.MANIFEST_SHA256 = {digest!r}; "
+        f"atlas_dataset.V1_DATASET_DIR = Path({str(folder)!r}); "
+        f"atlas_dataset.V1_MANIFEST_SHA256 = {digest!r}; "
         f"runpy.run_module({MODULE!r}, run_name='__main__')"
     )
 
@@ -42,7 +42,7 @@ def test_missing_snapshot_never_starts_the_server(tmp_path: Path) -> None:
     pytest.importorskip("mcp")
     folder = tmp_path.resolve() / "missing"
     result = subprocess.run(
-        [sys.executable, "-B", "-c", _bootstrap(folder, "")],
+        [sys.executable, "-B", "-c", _bootstrap(folder, ""), "--dataset", "v1"],
         cwd=ROOT,
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -62,7 +62,7 @@ def test_sdk_stdio_round_trip(tmp_path: Path) -> None:
     folder = tmp_path.resolve() / "snapshot"
     params = mcp.StdioServerParameters(
         command=sys.executable,
-        args=["-B", "-c", _bootstrap(folder, write_snapshot(folder))],
+        args=["-B", "-c", _bootstrap(folder, write_snapshot(folder)), "--dataset", "v1"],
         cwd=ROOT,
     )
 

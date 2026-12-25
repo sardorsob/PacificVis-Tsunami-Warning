@@ -35,7 +35,7 @@ def test_invalid_options_produce_stderr_only(
     from scripts.story.query_dataset import main
 
     with pytest.raises(SystemExit) as stopped:
-        main(args)
+        main(["--dataset", "v1", *args])
     captured = capsys.readouterr()
     assert stopped.value.code == 2
     assert captured.out == ""
@@ -51,8 +51,8 @@ def snapshot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     folder = tmp_path.resolve() / "snapshot"
     digest = write_snapshot(folder)
-    monkeypatch.setattr(atlas_dataset, "DATASET_DIR", folder)
-    monkeypatch.setattr(atlas_dataset, "MANIFEST_SHA256", digest)
+    monkeypatch.setattr(atlas_dataset, "V1_DATASET_DIR", folder)
+    monkeypatch.setattr(atlas_dataset, "V1_MANIFEST_SHA256", digest)
     return folder
 
 
@@ -81,7 +81,7 @@ def test_command_writes_one_json_result(
 ) -> None:
     from scripts.story.query_dataset import main
 
-    assert main(args) == 0
+    assert main(["--dataset", "v1", *args]) == 0
     captured = capsys.readouterr()
     response = json.loads(captured.out)
     assert {key: response[key] for key in expected} == expected
@@ -96,7 +96,7 @@ def test_coverage_returns_a_complete_json_record(
 ) -> None:
     from scripts.story.query_dataset import main
 
-    assert main(["coverage", "001", "045"]) == 0
+    assert main(["--dataset", "v1", "coverage", "001", "045"]) == 0
     captured = capsys.readouterr()
     assert json.loads(captured.out)["coverage"] == {
         "event_id": "001",
@@ -122,7 +122,7 @@ def test_query_errors_are_actionable_without_a_traceback(
 ) -> None:
     from scripts.story.query_dataset import main
 
-    assert main(args) != 0
+    assert main(["--dataset", "v1", *args]) != 0
     captured = capsys.readouterr()
     assert captured.out == ""
     assert message in captured.err.lower()
@@ -137,8 +137,8 @@ def test_missing_dataset_produces_a_safe_error(
     from scripts.story.query_dataset import main
 
     missing = tmp_path.resolve() / "missing"
-    monkeypatch.setattr(atlas_dataset, "DATASET_DIR", missing)
-    assert main(["describe"]) != 0
+    monkeypatch.setattr(atlas_dataset, "V1_DATASET_DIR", missing)
+    assert main(["--dataset", "v1", "describe"]) != 0
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "dataset" in captured.err.lower()

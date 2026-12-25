@@ -1,5 +1,6 @@
 """Serve the verified local Atlas snapshot to a trusted MCP client over stdio."""
 
+import argparse
 import asyncio
 import logging
 import sys
@@ -10,6 +11,14 @@ from pipeline import atlas_dataset
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dataset",
+        choices=("v1", "v2"),
+        default="v2",
+        help="verified local snapshot (default v2, original v1)",
+    )
+    args = parser.parse_args()
     try:
         # Keep the CLI and type checks independent of the optional SDK.
         server_module = import_module("mcp.server")
@@ -20,7 +29,7 @@ def main() -> int:
         return 1
 
     try:
-        atlas = atlas_dataset.load()
+        atlas = atlas_dataset.load(args.dataset)
     except ValueError as error:
         print(f"Atlas MCP: {error}", file=sys.stderr)
         return 1
@@ -28,7 +37,8 @@ def main() -> int:
     server = server_module.Server(
         "local-tsunami-atlas",
         instructions=(
-            "Internal descriptive historical data, not a warning system. "
+            f"Local {args.dataset} historical data only. Never use for warnings. "
+            "Use describe for coverage. Distinguish reports, durations, maxima and estimates. "
             "Use only a trusted local client; clients may forward responses. "
             "Public release and arrival comparison are not allowed."
         ),
@@ -69,23 +79,40 @@ def main() -> int:
     register(
         "events",
         atlas.events,
-        "List events or search their labels and IDs.",
-        {"query": {"type": ["string", "null"], "maxLength": 128, "default": None}},
+        "List events or search labels and IDs. V2 also accepts year, UTC date or NOAA event ID. "
+        "Use limit and offset for smaller replies.",
+        {
+            "query": {"type": ["string", "null"], "maxLength": 128, "default": None},
+            "limit": {"type": ["integer", "null"], "minimum": 1, "maximum": 50},
+            "offset": page["offset"],
+        },
     )
     register(
         "reports",
         atlas.reports,
         "Page an event's source reports, retaining native clocks and source flags. "
-        "Published estimates are not observations.",
+        "Arrival and maximum components differ. A report may lack timing.",
         {**page, "source": {"enum": ["ntwc", "ncei", None], "default": None}},
         "event_id",
     )
-    register("places", atlas.places, "Page an event's places.", page, "event_id")
-    register("stations", atlas.stations, "Page an event's stations.", page, "event_id")
+    register(
+        "places",
+        atlas.places,
+        "Page reported positions. A location may have multiple entries.",
+        page,
+        "event_id",
+    )
+    register(
+        "stations",
+        atlas.stations,
+        "Page station inventories. An empty page means no files here.",
+        page,
+        "event_id",
+    )
     register(
         "coverage",
         atlas.coverage,
-        "Get one complete native coverage record; it may be large.",
+        "Get one native coverage record. It may be large. Check the time basis.",
         {**event, "station_id": {"type": "string", "description": "ID returned by stations."}},
         "event_id",
         "station_id",
