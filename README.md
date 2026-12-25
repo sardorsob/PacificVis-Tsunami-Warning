@@ -11,7 +11,7 @@ listed **15:23 UTC** as the estimate for Crescent City, California, and
 **15:34 UTC** as the reported arrival. The report was 11 minutes later than
 the estimate. That gap does not measure how much warning residents had.
 
-[Open the map](#open-locally) · [Reproduce the comparison](#query-the-tsunami-dataset-from-the-command-line) · [Check the data sources](#sources-and-reproduction)
+[Open the public map](#public-arcade-atlas) · [Open the research edition](#open-locally) · [Reproduce the comparison](#query-the-tsunami-dataset-from-the-command-line) · [Check the data sources](#sources-and-reproduction)
 
 This is a historical study, not a live warning system. The atlas and the
 [read-only MCP server](#local-tsunami-mcp-server) use verified local files.
@@ -85,6 +85,36 @@ comparison. None of these values establishes validated physical onset, wave
 height, inundation, or actionable warning lead time. The continuous NOAA
 PMEL/NCTR field remains unavailable; no contour or image substitutes for it.
 
+## Public Arcade atlas
+
+The public edition opens directly on **All events**. The [211 reviewed
+map files](app/atlas/maps) cover 49 locations. There are 208 travel-time
+comparisons across 46 events. Haida Gwaii, Tocopilla and Hojancha show
+offshore depths only. Station traces, Lens B, reported arrivals and regional
+wave playback remain in the local research edition. See the
+[methods and credits](app/arcade-railway/credits.html) for interpretation and limits.
+
+For Vercel, import this Git repository and set **Root Directory** to
+`app`. Leave the install, build and output settings at their defaults.
+[app/vercel.json](app/vercel.json) selects Vite, runs `npm ci --include=dev`
+and `npm run build`, and publishes only `dist-arcade`. No credentials,
+database, container or manual data upload are needed.
+
+To preview the same static site from a clean checkout, use Node.js 24,
+npm and Python 3 with its standard library. From the repository root, run
+
+```sh
+cd app
+npm ci --include=dev
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+Open [the public preview](http://127.0.0.1:4173/). Shared links to
+`/demos.html?view=explore&event=…` open the same app. The build checks
+the event index, decoded map checksums and output inventory. Keep
+`app/dist/samples`, `app/demo-public` and the research checkout private.
+
 ## Open locally
 
 Use Python 3.12, `uv` 0.11.26, Node.js 24.18.0, and npm 11.16.0.
@@ -94,9 +124,9 @@ uv sync --locked
 npm ci
 ```
 
-The full atlas needs a verified local schema-2 index and its referenced files
+The research edition needs a verified local schema-2 index and its referenced files
 under `app/demo-public/data/`. A Git checkout does not include that bundle,
-the local simulation frames, or the calculated grids. Follow
+the local simulation frames, or the original full-resolution calculations. Follow
 [Prepare the evidence](app/src/demos/README.md#prepare-the-evidence) for
 checked replay and export instructions. Do not substitute fixtures for missing
 science or serve the raw archive.
@@ -253,8 +283,9 @@ or prose. The shared source use is not an independent measurement or analysis.
 
 ## Release and reuse
 
-The local atlas bundle, raw and processed caches, and simulation assets
-remain outside Git. A successful build does not clear the files it embeds
+Git includes the public display grids. The local research bundle, raw and
+processed caches, and simulation frames remain outside Git.
+A successful build does not clear the files it embeds
 for redistribution. See [what the tracked files contain](docs/data-sources.md#check-a-snapshot-before-sharing-it).
 No repository-wide license has been selected.
 
