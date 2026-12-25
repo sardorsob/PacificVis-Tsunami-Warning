@@ -1,6 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Preserve the reviewed compressed map payloads and their pinned index.
+app/atlas/maps/*.bin binary
+app/atlas/screened.json -text
+
 # Matplotlib emits SVG path continuations with meaningful trailing spaces.
 *.svg whitespace=-trailing-space
 
