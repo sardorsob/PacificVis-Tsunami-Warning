@@ -12,10 +12,10 @@ def main() -> None:
     index = json.loads((AUDIT / "local-only/stations.index").read_text())
     with (AUDIT / "audit/records.csv").open() as stream:
         products = {(r["event"], r["station"]): int(r["minutes"]) for r in csv.DictReader(stream)}
-    selectors = {}
+    selectors: dict[str, list[dict[str, object]]] = {}
     for event, bundle in index.items():
         points = {p["id"]: p for p in bundle["points"]}
-        gauges = []
+        gauges: list[dict[str, object]] = []
         for station in bundle["manifest"]["stations"]:
             code = station["station_id"]
             point = points[code]
