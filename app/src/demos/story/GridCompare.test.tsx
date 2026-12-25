@@ -19,7 +19,7 @@ const controls = (patch: Partial<ReturnType<typeof useGridComparison>>) => {
   const noop = () => {};
   return renderToStaticMarkup(<GridCompare comparison={{
     active: true, kind: "scale", view: "reference", step: 44, status: "ready", pair: null, image: null, entry: null,
-    availablePairs: { scale: true, product: true, source: false, bathymetry: false },
+    point: undefined, extendedFine: false, availablePairs: { scale: true, product: true, source: false, bathymetry: false, coastal: false, point: false, fine: false },
     open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop, ...patch,
   }} onClose={noop}/>);
 };
@@ -68,7 +68,7 @@ it("explains how grouping depths affects the start and ocean paths in every Reso
 it("keeps the same 6′ start in every Bathymetry view and names the native screening pair", () => {
   const kind = "bathymetry";
   for (const view of ["reference", "alternate", "difference"] as const) {
-    const html = controls({ kind, view, availablePairs: { scale: true, product: true, source: true, bathymetry: true } });
+    const html = controls({ kind, view, availablePairs: { scale: true, product: true, source: true, bathymetry: true, coastal: false, point: false, fine: false } });
     expect(html).toContain('aria-pressed="true">Bathymetry at 6′');
     expect(html).toContain("ETOPO 6′");
     expect(html).toContain("GEBCO 6′");

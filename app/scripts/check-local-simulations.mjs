@@ -142,7 +142,8 @@ test("a non-loopback HTTP Host is refused even on a loopback connection", async 
 test("Vite dev cannot serve the raw inputs, unchecked PNGs or original player as files", async t => {
   const root = await fixture(t);
   const base = await start(t, join(root, "app"));
-  for (const name of ["data/raw/fixture.dat", "data/interim/tsusy-player/usp0007jcu.png",
+  for (const name of ["artifacts/eda/story/regional-qc-v1/audit.json",
+    "artifacts/eda/story/regional-probes-v1/haida-baseline.csv", "data/raw/fixture.dat", "data/interim/tsusy-player/usp0007jcu.png",
     "data/interim/tsusy-player/index.html", `${travelDir}/usp000d3ka.png`]) {
     const file = join(root, name);
     await mkdir(dirname(file), { recursive: true });
@@ -360,7 +361,7 @@ test("all eight local diagnostics advertise and serve only their own checked pai
     logLevel: "silent" }, "serve");
   const legacy = new Set([gridEvent, ...extraGridIds]);
   assert.deepEqual(JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]")
-    .filter(({ eventId, pair }) => legacy.has(eventId) && pair !== "bathymetry"), ownPairs);
+    .filter(({ eventId, pair }) => legacy.has(eventId) && pair !== "bathymetry" && pair !== "fine"), ownPairs);
   const base = await start(t);
   for (const { eventId, pair, sha256 } of ownPairs) {
     const response = await fetch(new URL(gridUrl(eventId, pair), base));
@@ -661,7 +662,7 @@ test("bathymetry eligibility exactly matches the 37 reviewed scale events", asyn
   assert.equal(eligible.length, 37);
   assert.deepEqual(events.map(e => e.id), eligible);
   const config = await resolveConfig({ root: app, configFile: app + "vite.samples.config.ts", logLevel: "silent" }, "serve");
-  const entries = JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]").filter(e => e.pair === "bathymetry");
+  const entries = JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]").filter(e => !e.alternative && e.pair === "bathymetry");
   const base = await start(t);
   const expected = [];
   for (const { id, pairs: { bathymetry } } of events) {
@@ -699,4 +700,131 @@ test("bathymetry alone inherits each clock and fails closed on swapped bytes or 
   await writeFile(local.indexPath, local.index + "\n");
   assert.equal((await get(gridUrl(scenarioId, "bathymetry"))).status, 404);
   assert.deepEqual(await local.advertised(), []);
+});
+
+test("coastal and component payloads cannot enter the standard comparison routes", async t => {
+  const index = join(app, "../artifacts/eda/story/grid-alternatives-v1/index.json");
+  const { events } = JSON.parse(await readFile(index, "utf8"));
+  const config = await resolveConfig({ root: app, configFile: app + "vite.samples.config.ts", logLevel: "silent" }, "serve");
+  const entries = JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]").filter(e => ["coast", "component"].includes(e.alternative));
+  const base = await start(t);
+  const get = name => fetch(new URL("/__local-grid-alternatives/" + name, base));
+  const expected = [];
+  for (const { id, pairs, component_only } of events) {
+    for (const [pair, meta] of Object.entries(pairs)) {
+      assert.equal((await fetch(new URL(gridUrl(id, pair), base))).status, 404);
+      const file = join(app, "../data/interim/grid-alternatives-v1/approved", meta.file);
+      const response = await get(meta.file);
+      if (!await access(file).then(() => true, () => false)) {
+        assert.equal(response.status, 404);
+        continue;
+      }
+      assert.equal(response.status, 200);
+      assert.equal(digest(Buffer.from(await response.arrayBuffer())), meta.sha256);
+      assert.equal((await fetch(new URL("/@fs" + file, base))).status, 403);
+      expected.push({ eventId: id, pair, sha256: meta.sha256, independent: true,
+        alternative: component_only ? "component" : "coast" });
+    }
+  }
+  const order = (a,b) => (a.eventId + a.pair).localeCompare(b.eventId + b.pair);
+  assert.deepEqual(entries.sort(order), expected.sort(order));
+  assert.equal((await fetch(new URL("/@fs" + index, base))).status, 403);
+  for (const name of ["usp0009j4n.coastal.bin", "usp0008rpa.product.bin", "usp0007jcu.fine.bin",
+    "us10006jbi.product.bin", "usp0007jcu.product.bin?extra"])
+    assert.equal((await get(name)).status, 404);
+});
+
+test("37 fine alternatives have independent file pins, retain clocks and cannot enter standard routes", async t => {
+  const index = join(app, "../artifacts/eda/story/grid-review-v1/fine.json");
+  const fine = JSON.parse(await readFile(index, "utf8"));
+  const bathy = JSON.parse(await readFile(join(app, "..", bathymetryIndex), "utf8"));
+  assert.deepEqual(Object.keys(fine), bathy.events.map(e => e.id));
+  const config = await resolveConfig({ root: app, configFile: app + "vite.samples.config.ts", logLevel: "silent" }, "serve");
+  const entries = JSON.parse(config.define?.__LOCAL_GRID_PAIRS__ ?? "[]").filter(e => e.alternative === "fine");
+  const base = await start(t);
+  const expected = [];
+  for (const [eventId, meta] of Object.entries(fine)) {
+    const name = eventId + ".fine.bin";
+    const file = join(app, "../data/interim/fine-coverage-v1/first", name);
+    const response = await fetch(new URL("/__local-grid-alternatives/" + name, base));
+    assert.equal((await fetch(new URL(gridUrl(eventId, "fine"), base))).status, 404);
+    if (!await access(file).then(() => true, () => false)) {
+      assert.equal(response.status, 404);
+      continue;
+    }
+    assert.equal(response.status, 200);
+    assert.equal(digest(Buffer.from(await response.arrayBuffer())), meta.sha256);
+    assert.equal((await fetch(new URL("/@fs" + file, base))).status, 403);
+    expected.push({ eventId, pair: "fine", sha256: meta.sha256, alternative: "fine",
+      ...([gridEvent, ...extraGridIds].includes(eventId) ? {} : { independent: true }) });
+  }
+  assert.deepEqual(entries, expected);
+  assert.equal((await fetch(new URL("/@fs" + index, base))).status, 403);
+});
+
+test("four point-only maps require exact bytes and stay off standard routes", async t => {
+  const path = "artifacts/eda/story/point-grids-v1/index.json";
+  const index = JSON.parse(await readFile(join(app, "..", path), "utf8"));
+  const base = await start(t);
+  assert.deepEqual(Object.keys(index), ["official20010623203314130_33", "usp0008rpa", "usp000gs2d", "usp000h2g9"]);
+  for (const [id, meta] of Object.entries(index)) {
+    const name = id + ".point.bin";
+    const file = join(app, "../data/interim/point-grids-v1/first", name);
+    const url = new URL("/__local-grid-alternatives/" + name, base);
+    assert.equal((await fetch(new URL(gridUrl(id, "point"), base))).status, 404);
+    assert.equal((await fetch(new URL(gridUrl(id, "product"), base))).status, 404);
+    const response = await fetch(url);
+    if (await access(file).then(() => true, () => false)) {
+      assert.equal(response.status, 200);
+      assert.equal(digest(Buffer.from(await response.arrayBuffer())), meta.sha256);
+      assert.equal((await fetch(new URL("/@fs" + file, base))).status, 403);
+    } else assert.equal(response.status, 404);
+  }
+  assert.equal((await fetch(new URL("/@fs" + join(app, "..", path), base))).status, 403);
+});
+
+test("regional fields require pinned local data and cannot use travel-time routes", async t => {
+  const index = "artifacts/eda/story/regional-wave-v1/index.json";
+  const folder = "data/interim/regional-wave-v1/paired";
+  const pins = JSON.parse(await readFile(join(app, "..", index), "utf8"));
+  const root = await fixture(t);
+  const file = id => join(root, folder, id + ".bin");
+  const ids = Object.keys(pins);
+  assert.deepEqual(ids, ["usp000fshy", "usp000jrsw", "usp000juhz"]);
+  await mkdir(join(root, folder), { recursive: true });
+  await mkdir(dirname(join(root, index)), { recursive: true });
+  await copyFile(join(app, "..", index), join(root, index));
+  const staged = [];
+  for (const id of ids) {
+    const source = join(app, "..", folder, id + ".bin");
+    if (await access(source).then(() => true, () => false)) {
+      await copyFile(source, file(id)); staged.push(id);
+    }
+  }
+  const options = { root: join(root, "app"), configFile: app + "vite.samples.config.ts", logLevel: "silent" };
+  const base = await start(t, options.root);
+  const url = id => new URL("/__local-regional-waves/" + id + ".bin", base);
+  for (const id of ids) {
+    const response = await fetch(url(id));
+    assert.equal(response.status, staged.includes(id) ? 200 : 404);
+    if (response.ok) assert.equal(digest(Buffer.from(await response.arrayBuffer())), pins[id].sha256);
+    assert.equal((await fetch(new URL(gridUrl(id, "product"),base))).status,404);
+    assert.equal((await fetch(url(id) + "?extra")).status,404);
+    assert.equal((await fetch(url(id),{method:"POST"})).status,404);
+  }
+  assert.equal((await fetch(url("usp0008rpa"))).status,404);
+  for (const host of ["0.0.0.0","example.org"]) {
+    const exposed = await resolveConfig({...options,server:{host}}, "serve");
+    assert.equal(exposed.define?.__LOCAL_REGIONAL_WAVES__, undefined);
+  }
+  if (staged.length) {
+    const id=staged[0], original=await readFile(file(id));
+    assert.equal((await fetch(new URL("/@fs"+file(id),base))).status,403);
+    const changed=Buffer.from(original); changed[10]^=1;
+    await writeFile(file(id),changed);
+    assert.equal((await fetch(url(id))).status,404);
+    await writeFile(file(id),original);
+    await writeFile(join(root,index),"{}");
+    assert.equal((await fetch(url(id))).status,404);
+  }
 });

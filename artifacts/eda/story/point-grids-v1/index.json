@@ -1,0 +1,130 @@
+{
+  "official20010623203314130_33": {
+    "counts": {
+      "beyond_horizon": 38235,
+      "disconnected": 2805,
+      "excess_spread": 785,
+      "land": 373951,
+      "missing": 0,
+      "mixed_or_coast": 11682,
+      "outside": 186372,
+      "valid": 848170
+    },
+    "id": "official20010623203314130_33",
+    "latitude": -16.265,
+    "longitude": -73.641,
+    "native_check": "dry source, receiver water only",
+    "origin_utc": "2001-06-23T20:33:14.130Z",
+    "release": "withheld",
+    "seeds": {
+      "etopo2": [
+        2212,
+        3190
+      ],
+      "gebco2": [
+        2212,
+        3190
+      ]
+    },
+    "sha256": "596c349e026ed16b9efcbd4d4b5ec1cabf5fb9766a09153475cfc22574cd1963",
+    "support_sha256": "7718e6ec63206c87ce926d53f91250f25a224c27f5ce8ecde1c9fb5134acd7f3"
+  },
+  "usp0008rpa": {
+    "counts": {
+      "beyond_horizon": 121330,
+      "disconnected": 2510,
+      "excess_spread": 2426,
+      "land": 375494,
+      "missing": 0,
+      "mixed_or_coast": 12363,
+      "outside": 186372,
+      "valid": 761505
+    },
+    "id": "usp0008rpa",
+    "latitude": -2.961,
+    "longitude": 141.926,
+    "native_check": "required",
+    "origin_utc": "1998-07-17T08:49:13.280Z",
+    "release": "withheld",
+    "seeds": {
+      "etopo2": [
+        2611,
+        9657
+      ],
+      "gebco2": [
+        2611,
+        9657
+      ],
+      "gebco6": [
+        870,
+        3219
+      ]
+    },
+    "sha256": "cd5efb5490f87a21dd20cb7ca1e27d570e1dcd5b7ff17d7edc48b8a276862a26",
+    "support_sha256": "7718e6ec63206c87ce926d53f91250f25a224c27f5ce8ecde1c9fb5134acd7f3"
+  },
+  "usp000gs2d": {
+    "counts": {
+      "beyond_horizon": 108719,
+      "disconnected": 2805,
+      "excess_spread": 1945,
+      "land": 373949,
+      "missing": 0,
+      "mixed_or_coast": 10921,
+      "outside": 186372,
+      "valid": 777289
+    },
+    "id": "usp000gs2d",
+    "latitude": -0.414,
+    "longitude": 132.885,
+    "native_check": "dry source, receiver water only",
+    "origin_utc": "2009-01-03T19:43:50.650Z",
+    "release": "withheld",
+    "seeds": {
+      "etopo2": [
+        2687,
+        9386
+      ],
+      "gebco2": [
+        2687,
+        9386
+      ]
+    },
+    "sha256": "7ed13fe5ed9b2c3ebb48eb4fd620a86547b8898eafe7f1732bbc504fa714f3af",
+    "support_sha256": "7718e6ec63206c87ce926d53f91250f25a224c27f5ce8ecde1c9fb5134acd7f3"
+  },
+  "usp000h2g9": {
+    "counts": {
+      "beyond_horizon": 86456,
+      "disconnected": 2510,
+      "excess_spread": 2802,
+      "land": 375494,
+      "missing": 0,
+      "mixed_or_coast": 12363,
+      "outside": 186372,
+      "valid": 796003
+    },
+    "id": "usp000h2g9",
+    "latitude": -13.006,
+    "longitude": 166.51,
+    "native_check": "required",
+    "origin_utc": "2009-10-07T22:03:14.470Z",
+    "release": "withheld",
+    "seeds": {
+      "etopo2": [
+        2309,
+        10395
+      ],
+      "gebco2": [
+        2309,
+        10395
+      ],
+      "gebco6": [
+        769,
+        3465
+      ]
+    },
+    "sha256": "07272e2f8bb2014a29794bdac21bf16a3b0e68a566d4ec17b83783cc3b46b769",
+    "support_sha256": "7718e6ec63206c87ce926d53f91250f25a224c27f5ce8ecde1c9fb5134acd7f3"
+  }
+}

@@ -264,6 +264,21 @@ it("offers independent grids in Explore without waiting for either publisher’s
   } finally { vi.unstubAllGlobals(); }
 });
 
+it.each(["usp0007jcu", "usp000h5np"])("offers a separate component trigger only with the alternative tag for %s", async id => {
+  const entry = byId(id), map = await open(entry);
+  const phone = { w: 320, h: 700 };
+  vi.stubGlobal("__LOCAL_SIMULATION_IDS__", [id]);
+  try {
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [{ eventId: id, pair: "product", independent: true }]);
+    expect(stage(entry, map, 7.5, "story", phone)).not.toContain(">Compare grids</button>");
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [{ eventId: id, pair: "product", independent: true, alternative: "component" }]);
+    const html = stage(entry, map, 7.5, "story", phone);
+    expect(html).toContain(">Compare component grids</button>");
+    expect(html).not.toContain(">Compare grids</button>");
+    expect(stage(entry, map, 7.5, "story", phone, null, { simulationMode: false })).not.toContain(">Compare component grids</button>");
+  } finally { vi.unstubAllGlobals(); }
+});
+
 describe("every listed event opens", () => {
   it("opens all 49 index entries through the app's loading path, with nothing to repair, and draws each on the stage", async () => {
     const kinds = { records: 0, schema2: 0, layers: 0, none: 0 };

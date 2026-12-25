@@ -5,12 +5,31 @@ import type { FileHandle } from "node:fs/promises";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
+const wavePrefix = "/__local-regional-waves/";
+const waveIds = ["usp000juhz", "usp000fshy", "usp000jrsw"];
+
+async function regionalWave(root: string, id: string) {
+  if (!waveIds.includes(id)) return;
+  const index = await checkedGridFile(join(root, "../artifacts/eda/story/regional-wave-v1/index.json"),
+    "d8531cb89574df589ca53a09a88f444e0b402917dba96e819d9aadf321e48b0f", 16384);
+  if (!index) return;
+  const { sha256, bytes, width, height, bounds, minutes, interval, release } = JSON.parse(index.toString("utf8"))[id];
+  if (release !== "withheld" || interval !== 5 || bytes !== width * height * 9 * minutes / 5) return;
+  const payload = await checkedGridFile(join(root, "../data/interim/regional-wave-v1/paired", id + ".bin"), sha256, bytes, true);
+  if (payload) return { payload, meta: { id, width, height, bounds, minutes, sha256 } };
+}
+
 const prefix = "/__local-simulations/";
 // The reviewed pixel audit pin in scripts/story/assess_tsusy.py.
 const pixelsPin = "7fd96d137463ed7d1a4fe4e9be393ac7648b9e9a4c97a99ea2c7c4756bd7cdc2";
 const travelPixelsPin = "bfd5350c3f5093f274982141fb4997fbf40af42a49b0332475470b95923906fb";
 const travelDirectory = "../data/interim/travel-time-v1/ten-minute";
 const gridPrefix = "/__local-grid-pairs/";
+const alternativePrefix = "/__local-grid-alternatives/";
+const alternativeDirectory = "../data/interim/grid-alternatives-v1/approved";
+const fineDirectory = "../data/interim/fine-coverage-v1/first";
+const finePin = "7419d3512108e19b28f5f9b6e6f1c1e4f95b1b63210fdc8b543a0e05d3adc617";
+const alternativeIndexPin = "ecf13c7c446743ff81742ff01598f688b9c031715268e2f7a072dbe541273e9b";
 const gridIndexDirectory = "../artifacts/eda/story/grid-sensitivity-v1";
 const scenarioIndexDirectory = "../artifacts/eda/story/grid-scenarios-v1";
 const bathymetryIndexDirectory = "../artifacts/eda/story/grid-bathymetry-v1";
@@ -35,7 +54,7 @@ const gridIndexPins = new Map([
   ["usc000f40j", "c9147a6f332ad8f2e3830c3700c7f3a55c4f5c22f433e6b671e8d5ae5d196484"],
 ]);
 
-type GridEntry = { eventId: string; pair: "scale" | "product" | "source" | "bathymetry"; sha256: string; independent?: true };
+type GridEntry = { eventId: string; pair: "scale" | "product" | "source" | "bathymetry" | "coastal" | "fine" | "point"; sha256: string; independent?: true; alternative?: "component" | "coast" | "fine" | "point" };
 
 function sha256(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -180,8 +199,73 @@ async function checkedScenarioEntries(root: string): Promise<GridEntry[]> {
   return entries;
 }
 
+// This allowlist never grants access through the standard comparison URL.
+const coastalIds = new Set(["official20100227063411530_30", "usp000bbpf", "usp0009j4n"]);
+
+async function checkedAlternatives(root: string): Promise<GridEntry[]> {
+  const file = join(root, "../artifacts/eda/story/grid-alternatives-v1/index.json");
+  const bytes = await checkedGridFile(file, alternativeIndexPin, 128 * 1024);
+  if (!bytes) return [];
+  const index: unknown = JSON.parse(bytes.toString("utf8"));
+  if (!isRecord(index) || index.schema_version !== 1 || index.width !== 1720 || index.height !== 850
+      || index.stride_bytes !== 14 || index.byte_order !== "little-endian" || !Array.isArray(index.events)) return [];
+  const components = new Set(["usp0007jcu", "usp000h5np"]);
+  const coastal = new Set(coastalIds);
+  const entries: GridEntry[] = [];
+  for (const event of index.events) {
+    if (!isRecord(event) || typeof event.id !== "string" || !isRecord(event.pairs)) return [];
+    const eventId = event.id;
+    const component = components.delete(eventId);
+    if ((!component && !coastal.delete(eventId)) || component !== event.component_only) return [];
+    const kinds: GridEntry["pair"][] = component ? ["product", "scale", "source", "bathymetry"]
+      : eventId === "usp0009j4n" ? ["fine"] : ["coastal", "fine"];
+    if (Object.keys(event.pairs).length !== kinds.length) return [];
+    for (const pair of kinds) {
+      const sha256 = checkedPairPin(event.pairs[pair], eventId, pair);
+      if (!sha256) return [];
+      entries.push({ eventId, pair, sha256, independent: true, alternative: component ? "component" : "coast" });
+    }
+  }
+  return components.size || coastal.size ? [] : entries;
+}
+
+// The complete-cohort fine maps share their event's established playback clock.
+async function checkedFineEntries(root: string): Promise<GridEntry[]> {
+  const file = join(root, "../artifacts/eda/story/grid-review-v1/fine.json");
+  const bytes = await checkedGridFile(file, finePin, 128 * 1024);
+  if (!bytes) return [];
+  const index: unknown = JSON.parse(bytes.toString("utf8"));
+  if (!isRecord(index) || Object.keys(index).length !== 37) return [];
+  const entries: GridEntry[] = [];
+  for (const [eventId, meta] of Object.entries(index)) {
+    if (!/^[a-z0-9_]+$/.test(eventId) || !isRecord(meta) || meta.id !== eventId
+        || typeof meta.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(meta.sha256)) return [];
+    entries.push({ eventId, pair: "fine", sha256: meta.sha256, alternative: "fine",
+      ...(gridIndexPins.has(eventId) ? {} : { independent: true }) });
+  }
+  return entries;
+}
+
+async function checkedPoints(root: string): Promise<GridEntry[]> {
+  const bytes = await checkedGridFile(join(root, "../artifacts/eda/story/point-grids-v1/index.json"),
+    "6ae465d0a199aa8a794d754ea6a88ee8195df6e16c3310d1469cebf383b9e06f", 8192);
+  if (!bytes) return [];
+  const index: unknown = JSON.parse(bytes.toString("utf8"));
+  if (!isRecord(index) || Object.keys(index).length !== 4) return [];
+  const entries: GridEntry[] = [];
+  for (const eventId of ["official20010623203314130_33", "usp0008rpa", "usp000gs2d", "usp000h2g9"]) {
+    const meta = index[eventId];
+    if (!isRecord(meta) || meta.id !== eventId || typeof meta.sha256 !== "string"
+        || !/^[a-f0-9]{64}$/.test(meta.sha256) || meta.release !== "withheld") return [];
+    entries.push({ eventId, pair: "point", independent: true, sha256: meta.sha256, alternative: "point" });
+  }
+  return entries;
+}
+
 function gridPairPath(root: string, entry: GridEntry) {
-  return join(root, gridDirectory, `${entry.eventId}.${entry.pair}.bin`);
+  const directory = entry.alternative === "point" ? "../data/interim/point-grids-v1/first"
+    : entry.alternative === "fine" ? fineDirectory : entry.alternative ? alternativeDirectory : gridDirectory;
+  return join(root, directory, `${entry.eventId}.${entry.pair}.bin`);
 }
 
 function checkedGridPair(root: string, entry: GridEntry) {
@@ -217,6 +301,12 @@ export function localSimulations(): Plugin {
         const ids = verified.filter(id => id !== undefined);
         if (ids.length) define.__LOCAL_TRAVEL_IDS__ = JSON.stringify(ids);
       }
+      const waves = [];
+      for (const id of waveIds) {
+        const wave = await regionalWave(appRoot, id);
+        if (wave) waves.push(wave.meta);
+      }
+      if (waves.length) define.__LOCAL_REGIONAL_WAVES__ = JSON.stringify(waves);
       const gridEntries: GridEntry[] = [];
       const candidates: GridEntry[] = [];
       for (const eventId of gridIndexPins.keys()) {
@@ -225,6 +315,9 @@ export function localSimulations(): Plugin {
       candidates.push(...await checkedExtensionEntries(appRoot, "source").catch(() => []));
       candidates.push(...await checkedScenarioEntries(appRoot).catch(() => []));
       candidates.push(...await checkedExtensionEntries(appRoot, "bathymetry").catch(() => []));
+      candidates.push(...await checkedAlternatives(appRoot).catch(() => []));
+      candidates.push(...await checkedPoints(appRoot).catch(() => []));
+      candidates.push(...await checkedFineEntries(appRoot).catch(() => []));
       const chunk = Buffer.allocUnsafe(256 * 1024);
       for (const entry of candidates) {
         if (await isStagedGridPair(appRoot, entry, chunk)) gridEntries.push(entry);
@@ -235,8 +328,10 @@ export function localSimulations(): Plugin {
     configureServer({ middlewares, config }) {
       middlewares.use(async (req, res, next) => {
         const url = req.url ?? "";
-        const grid = url.startsWith(gridPrefix);
-        if (!grid && !url.startsWith(prefix)) return next();
+        const alternative = url.startsWith(alternativePrefix);
+        const grid = alternative || url.startsWith(gridPrefix);
+        const wave = url.startsWith(wavePrefix);
+        if (!wave && !grid && !url.startsWith(prefix)) return next();
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
         const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
@@ -245,12 +340,20 @@ export function localSimulations(): Plugin {
             && loopback.includes(req.socket.localAddress ?? "")
             && loopback.includes(req.socket.remoteAddress ?? "")) {
           let bytes: Buffer | undefined;
-          if (grid) {
-            const match = /^([a-z0-9_]+)\.(scale|product|source|bathymetry)\.bin$/.exec(url.slice(gridPrefix.length));
+          if (wave) {
+            const match = /^([a-z0-9]+)\.bin$/.exec(url.slice(wavePrefix.length));
+            if (match) bytes = (await regionalWave(config.root, match[1]))?.payload;
+          } else if (grid) {
+            const path = url.slice(alternative ? alternativePrefix.length : gridPrefix.length);
+            const match = /^([a-z0-9_]+)\.(scale|product|source|bathymetry|coastal|fine|point)\.bin$/.exec(path);
             if (match) {
               const [, eventId, pair] = match;
               const extensions = pair === "bathymetry" || (pair === "source" && gridIndexPins.has(eventId));
-              const entries = await (extensions ? checkedExtensionEntries(config.root, pair)
+              const entries = await (alternative && pair === "point" ? checkedPoints(config.root)
+                : alternative && pair === "fine" && !coastalIds.has(eventId)
+                ? checkedFineEntries(config.root)
+                : alternative ? checkedAlternatives(config.root)
+                : extensions ? checkedExtensionEntries(config.root, pair)
                 : gridIndexPins.has(eventId) ? checkedLegacyEntries(config.root, eventId)
                 : checkedScenarioEntries(config.root)).catch(() => []);
               const entry = entries.find(entry => entry.eventId === eventId && entry.pair === pair);
@@ -261,7 +364,7 @@ export function localSimulations(): Plugin {
             if (match) bytes = await checkedSimulation(config.root, match[1]).catch(() => undefined);
           }
           if (bytes) {
-            res.writeHead(200, { "Content-Type": grid ? "application/octet-stream" : "image/png",
+            res.writeHead(200, { "Content-Type": grid || wave ? "application/octet-stream" : "image/png",
               "Content-Length": bytes.length });
             return res.end(bytes);
           }

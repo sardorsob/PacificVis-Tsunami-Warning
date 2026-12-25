@@ -67,6 +67,32 @@ try {
     await button("Map").tap();
     await page.waitForFunction(() => document.querySelector('input[type="range"]:enabled')?.value === "1");
   }
+  await picker("Event").selectOption("usp000j3mq");
+  await button("Compare grids").waitFor();
+  await slider.fill("7");
+  if (await button("Add lens B").count()) await button("Add lens B").tap();
+  for (const [width, height] of [[320, 451], [320, 568], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await button("Compare grids").tap();
+    const fine = button("Fine grids 2′");
+    await fine.focus();
+    await page.waitForFunction(() => {
+      const el = document.activeElement, box = el.getBoundingClientRect();
+      return el.textContent === "Fine grids 2′" && box.height >= 44
+        && box.top >= document.querySelector(".story-sheet__top").getBoundingClientRect().bottom
+        && box.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth;
+    });
+    await fine.tap();
+    await button("GEBCO 2′").tap();
+    await slider.waitFor();
+    assert.equal(await slider.inputValue(), "7");
+    await button("Difference").tap();
+    await page.getByText(/Filtered GEBCO 2025 2′/).first().waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement.textContent === "Compare grids");
+    assert.equal(await slider.inputValue(), "7");
+    await page.locator(".story-b-caption").waitFor();
+  }
   assert.deepEqual(errors, []);
   console.log("Mobile WebKit passed navigation, focus, lens placement, picker size and paused frame checks.");
 } finally {
