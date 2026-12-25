@@ -28,7 +28,24 @@ for(const [engine,width,height] of [["chromium",1440,900],["webkit",390,844],["w
         locationName:page===1?"Test harbor":"Second gauge",maxWaveArrMin:42,maxWaveArrDay:11,maxWaveArrHour:5};
       return r.fulfill({json:{page,totalPages:2,totalItems:2,items:[item]}});
     });
+    await p.goto(base+"/");
+    await click("Compare events");
+    await p.locator("dialog.duel[open]").waitFor();
+    assert(await p.locator("dialog.duel").evaluate(d=>d.clientWidth===innerWidth && d.clientHeight===innerHeight && d.scrollWidth<=innerWidth));
+    await click("Close");
+    assert.equal(hits,0);
     await p.goto(base+"/demos.html?view=explore&event="+event);
+    await p.locator(".lens-data .record-chart").waitFor();
+    assert.equal(await p.locator(".lens-tiles i").count(),81);
+    assert.equal(await p.locator(".lens-data .lens-bins span").count(),60);
+    assert.deepEqual(await p.locator(".story-views>button").allTextContents(),
+      ["Map","Compare records","Compare events","Reported times","Help","Share"]);
+    assert(await p.locator(".story-views>button").evaluateAll(bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1)));
+    if(width===1440){
+      await p.mouse.move(420,135);
+      await p.locator(".lens-data h2").filter({hasText:"Pointer"}).first().waitFor();
+      await p.mouse.move(120,80);
+    }
     await click("Compare events");
     const dialog=p.locator("dialog.duel");
     const ready=()=>dialog.locator('svg image[href^="blob"]').nth(1).waitFor();
@@ -44,10 +61,13 @@ for(const [engine,width,height] of [["chromium",1440,900],["webkit",390,844],["w
     await p.keyboard.press("Escape");
     await dialog.waitFor({state:"hidden"});
     await p.waitForFunction(()=>document.activeElement.textContent==="Compare events");
-    assert.equal(hits,0);
+    assert.equal(hits,1);
     if(await p.getByRole("button",{name:"Expand panel"}).isVisible())await click("Expand panel");
-    await click("Station records");
     await click("Add lens B");
+    await p.locator(".lens-data .record-chart").nth(1).waitFor();
+    await click("Make primary");
+    await p.locator(".lens-data").first().getByText(/Crescent City/).first().waitFor();
+    await click("Station records");
     await p.locator(".story-card .record-chart").nth(1).waitFor();
     await click("Compare records");
     await p.locator(".story--paired .story-card .record-chart").nth(1).waitFor();

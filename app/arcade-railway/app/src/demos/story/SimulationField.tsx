@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { availableGridPair, loadPair, HEIGHT, WIDTH, LEFT, TOP, PIXEL_M } from "./gridPair";
+import { type GridPair, availableGridPair, loadPair, HEIGHT, WIDTH, LEFT, TOP, PIXEL_M } from "./gridPair";
 
 const UNAVAILABLE = 255;
 export const calculatedTravel = (id: string) => availableGridPair(id);
@@ -32,7 +32,7 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
   const [held, between, both] = new Uint32Array(Uint8Array.of(
     161, 167, 174, 255, 255, 202, 102, 255, 36, 151, 227, 255,
   ).buffer);
-  return { max, async paint(level: number) {
+  return { pair, max, async paint(level: number) {
     const limit = clampLevel(level, max);
     const front = Math.max(0, limit - 4);
     palette.fill(0);
@@ -49,8 +49,8 @@ export async function loadSimulationRaster(eventId: string, signal: AbortSignal)
 }
 
 type Request = { eventId: string; attempt: number };
-type Result = { request: Request; blob: Blob; max: number; level: number } | { request: Request; blob: null };
-type SimulationField = { image: ReactNode; status: "idle" | "loading" | "ready" | "error";
+type Result = { request: Request; blob: Blob; pair:GridPair; max: number; level: number } | { request: Request; blob: null };
+type SimulationField = { pair:GridPair|null; image: ReactNode; status: "idle" | "loading" | "ready" | "error";
   max: number; displayedLevel: number | null; retry: () => void };
 
 export function useSimulationField(eventId: string | null, level: number): SimulationField {
@@ -89,7 +89,7 @@ export function useSimulationField(eventId: string | null, level: number): Simul
           busy = false;
           if (drawing === target) {
             last = drawing;
-            setResult({ request, blob, max: raster.max, level: drawing });
+            setResult({ request, blob, pair:raster.pair, max: raster.max, level: drawing });
           } else schedule(target);
         }, fail);
       };
@@ -112,7 +112,7 @@ export function useSimulationField(eventId: string | null, level: number): Simul
   const image = useMemo(() => blob ? <image key={displayedLevel} ref={attach} transform={`scale(${PIXEL_M})`} x={LEFT / PIXEL_M} y={TOP / PIXEL_M} width={WIDTH} height={HEIGHT}
     aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [blob, attach, displayedLevel]);
   return {
-    image, status: request === null ? "idle" : current === null ? "loading" : current.blob ? "ready" : "error",
+    pair:current?.blob?current.pair:null, image, status: request === null ? "idle" : current === null ? "loading" : current.blob ? "ready" : "error",
     max: current?.blob ? current.max : 0,
     displayedLevel,
     retry: () => { if (current?.blob === null) setAttempt(value => value === request?.attempt ? value + 1 : value); },

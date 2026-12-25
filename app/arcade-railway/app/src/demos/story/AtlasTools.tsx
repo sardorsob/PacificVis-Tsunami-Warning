@@ -20,7 +20,8 @@ function tour(entry: EventEntry) {
       "Move the time slider or use its arrow keys. The colours show where a wave could have travelled by that time. With reduced motion, the play control advances one step at a time."],
       ["Compare travel times", "Open the grid comparison. Switch between the two estimates at the same time, then choose Difference to see the gap. Check the legend for the direction of the difference. A finer grid can change an estimate without making it more accurate. Escape closes the comparison."]);
   }
-  if (entry.records) pages.push(["Inspect station records", "Choose Station records and select a gauge. When a second gauge is available, use Add lens B to keep one in view, then Make primary to swap them. Compare aligns records in UTC. Each gauge measures height from its own local reference level."]);
+  if (family!=="depth") pages.push(["Read the lens", "Hover over the map or tap to centre Lens A. The small squares show a 9 × 9 neighbourhood of 40 km cells. The histogram groups the later of the two estimates by hour. On phones, expand the panel and scroll for lens details."]);
+  if (entry.records) pages.push(["Inspect station records", "Choose Station records and select a gauge. When a second gauge is available, use Add lens B to keep one in view, then Make primary to swap them. Compare records aligns both graphs in UTC. Each gauge measures height from its own local reference level."]);
   if(import.meta.env.MODE==="static"){
     if(family!=="depth")pages.push(["Compare two earthquakes","Choose Compare events to align both maps by elapsed time. Pick a different earthquake in either menu. Zoom each map separately and drag to follow a coastline."]);
     pages.push(["Check a reported time","Choose Reported times to search NOAA gauge reports. The initial wave and the largest wave can reach a gauge at different times."]);

@@ -25,8 +25,11 @@ effect = original[original.index(start) : original.index(end, original.index(sta
 )
 effect = effect.replace(
     "if(manifest.schema_version===null)return;",
-    'if(manifest.schema_version===null||state.view==="times"||(simulationMode&&state.view==="story"))return;',
-).replace("[manifest,state.selectedStationId", "[manifest,simulationMode,state.view,state.selectedStationId")
+    'if(manifest.schema_version===null||state.view==="times")return;',
+).replace(
+    "state.pinnedStationId?[state.pinnedStationId]",
+    '(state.view==="paired"||story.compare)&&state.pinnedStationId?[state.pinnedStationId]',
+).replace("[manifest,state.selectedStationId", "[manifest,state.view,story.compare,state.selectedStationId")
 s = s.replace(end, effect + end)
 s = s.replace(
     "const readSimulation=()=>canSimulate;",
@@ -135,3 +138,77 @@ for name in ("PairedView", "ClockColumn"):
         f.read_text().replace("Internal descriptive evidence only.", "Historical records only.")
         .replace("{manifest.bundle_id} · internal descriptive evidence only.", "NOAA CO-OPS · Historical water levels.")
     )
+
+# Use the exact pair that painted the visible frame. No second map fetch or clock.
+f = out / "story/Simulation.tsx"
+s = f.read_text().replace("const { image, status, max,", "const { pair, image, status, max,")
+f.write_text(s.replace("return { level, playing, seek,", "return { pair, level, playing, seek,"))
+
+f = out / "story/StoryView.tsx"
+s = 'import {LensEvidence} from "./LensEvidence";\n' + f.read_text()
+s = s.replace("mag={B_LENS_MAG}", "mag={LENS_MAG}")
+s = s.replace(
+    '  const L = simulating && layout.mode',
+    """  // Reserve a clear inset above the left card, away from the playback bar.
+  if(bStation && layout.mode==="wide"){
+    layout.bR=Math.min(layout.r, (layout.record.top-48)/2);
+    layout.bSlot=[layout.record.left+layout.bR+12,layout.bR+14];
+    layout.bArmBottom=layout.armBottom;
+  }
+  const L = simulating && layout.mode""",
+).replace('cine = !modelMap && clock.playing && motionOK && wide && !bStation;', 'cine = false;')
+s = s.replace(
+    '    </svg>\n    <div className="story-zoom"',
+    """      {probing&&probe&&<circle cx={probe[0]} cy={probe[1]} r={8} stroke="white" strokeWidth={2} fill="none" pointerEvents="none"/>}
+    </svg>
+    <div className="story-zoom"
+    """,
+)
+s = s.replace(
+    "  const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {",
+    """  const [probe,setProbe]=useState<Pt|null>(null);
+  const probing=simulating && !grid.active && !regionalMeta(eventId);
+  const inspect=(p:Pt):Pt=>{
+    if(bStation && lensAt(p)==="B")return bStation.xy;
+    const scale=Math.hypot(p[0]-L.cx,p[1]-L.cy)<=L.r?LENS_MAG:1;
+    return toMap(view,L.cx+(p[0]-L.cx)/scale,L.cy+(p[1]-L.cy)/scale);
+  };
+  const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
+    setProbe(null);""",
+).replace(
+    "    if (!fingers.current.has(e.pointerId)) return;",
+    """    if (!fingers.current.has(e.pointerId)) {
+      if(probing && e.pointerType==="mouse" && !e.buttons)setProbe(local(e));
+      return;
+    }""",
+).replace(
+    "    if (!d?.moved) { if (d?.g)",
+    """    if(d && !d.moved && probing && e.type==="pointerup"){
+      const pt=inspect(local(e)), id=capture(pt,reach(view),stations);
+      if(id)focusStation(id,true);
+      else glide(centreOn(view,pt,L.cx,L.cy),true);
+      return;
+    }
+    if (!d?.moved) { if (d?.g)""",
+).replace(
+    "onPointerDown={onPointerDown}",
+    "onPointerLeave={()=>setProbe(null)} onPointerDown={onPointerDown}",
+).replace(
+    "  const arms = !modelMap && <Arms",
+    """  const arms = probing ? <LensEvidence a={ocean?null:aSel} b={b} origin={origin}
+    pair={simulation.pair} point={probe?inspect(probe):centre} hover={!!probe}
+    level={simulation.displayedLevel??0} retry={props.onRetryStation} evidence={props.onOpenEvidence}
+    swap={canSwap?swapLenses:undefined}
+    location={probe?stations.find(s=>s.id===capture(inspect(probe),reach(view),stations))?.name:undefined}
+    styles={{ record: armBox(L.record), support: armBox(L.support,L.bArmBottom), read:L.read }}/>
+    : !modelMap && <Arms""",
+).replace("wide && !modelMap && <><line", "wide && (!modelMap||probing) && <><line")
+s = s.replace(
+    "        {modelMap && <>{!grid.active && simLegend}",
+    "        {probing && arms}\n        {modelMap && <>{!grid.active && simLegend}",
+).replace("        {arms}\n        {compare}", "        {!probing && arms}\n        {compare}")
+s = s.replace(
+    'simulating ? "Lens B shows the same simulation at the pinned station."',
+    'simulating ? "A follows the map. B stays pinned. Tap B to swap stations."',
+)
+f.write_text(s)
