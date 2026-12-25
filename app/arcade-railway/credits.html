@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods and sources · Pacific Tsunami Atlas</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods and sources · Tsunami Propagation Explorer</title>
 <style>
 html{color-scheme:dark;background:#060e23}
 body{margin:0 auto;padding:clamp(12px,4vw,48px);max-width:70ch;color:#fff4d5;font:1rem/1.6 system-ui;overflow-wrap:anywhere}
@@ -13,14 +13,15 @@ nav a,summary{padding:10px 0;cursor:pointer}
 :focus-visible{outline:3px solid #ffbf4b;outline-offset:4px}
 pre{font-size:.9rem}
 </style>
-<main><nav><a href="/demos.html?view=events">← All events</a><strong>Pacific Tsunami Atlas</strong></nav>
+<main><nav><a href="/demos.html?view=events">← All events</a><strong>Tsunami Propagation Explorer</strong></nav>
 <h1>Methods, sources and limitations</h1>
-<p>This independent historical atlas is for exploration only. Do not use it for navigation, safety at sea, warnings or evacuation decisions. No agency endorses the results.</p>
+<p>Developed for the PacificVis 2027 Visual Data Storytelling Contest. <a href="https://github.com/sardorsob/Tsunami-Propagation">View the source code on GitHub</a>.</p>
+<p>These maps show historical scenarios. Do not use them for navigation, safety at sea, warnings or evacuation decisions. No agency endorses the results.</p>
 <h2>How to read the map</h2>
 <p>Start at the star marking the earthquake. Move the clock forward to see the estimated travel time across the ocean. A colour change tells you when the model reaches a location. It cannot tell you how high the water rose or when someone received a warning.</p>
-<p>In a grid comparison, keep the clock fixed and switch grids. Choose Difference to see where the estimates diverge. Check the legend before interpreting the colours. A blank cell means the atlas has no estimate to show there.</p>
+<p>In a grid comparison, keep the clock fixed and switch grids. Choose Difference to see where the estimates diverge. Check the legend before interpreting the colours. A blank cell means the map has no estimate to show there.</p>
 <h2>49 locations</h2>
-<p>USGS ComCat, retrieved 31 October 2026, supplies the earthquake locations and UTC origins. Place labels are project descriptions. Station records, reported times, published contours, provider animations and regional wave fields are unavailable in this edition.</p>
+<p><a href="https://earthquake.usgs.gov/data/comcat/">USGS ComCat</a>, retrieved 31 October 2026, supplies the earthquake locations and UTC origins. Place labels are project descriptions. Station records, reported times, published contours, provider animations and regional wave fields are unavailable in this edition.</p>
 <h2>Travel estimates at 46 locations</h2>
 <p>The project calculated 208 grid comparisons. Standard estimates use 40 event locations. Two comparisons of event sequences isolate a single component, and four use only a hypothetical earthquake point source. These simplified clocks cannot reconstruct the full event. A difference between grids does not establish accuracy.</p>
 <p>The Equal Earth map is centered on 160° W. Timing fields sample even rows and columns of the original projected display at 40 km spacing. Travel seconds are rounded up separately before subtraction. Differences under one second may disappear. The playback advances in ten-minute steps through 30 hours. Zoom does not increase data resolution. Withheld cells are unknown, never zero.</p>

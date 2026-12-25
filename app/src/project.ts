@@ -8,7 +8,7 @@ export interface ProjectStatus {
 }
 
 export const projectStatus: ProjectStatus = {
-  title: "Pacific Tsunami Warning Time",
+  title: "Tsunami Propagation Explorer",
   phase: "feasibility",
   selectedEvent: null,
   thesis:

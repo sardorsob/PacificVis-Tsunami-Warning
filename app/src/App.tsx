@@ -20,7 +20,7 @@ export function App() {
   const place = places[active];
   const atlas = import.meta.env.VITE_ATLAS_URL;
   return <main>
-    <header><p>FIELD GUIDE　 /　 1996–2018</p><h1>Pacific Tsunami Atlas</h1></header>
+    <header><p>FIELD GUIDE　 /　 1996–2018</p><h1>Tsunami Propagation Explorer</h1></header>
     <figure>
       <svg viewBox="-990 -735 2070 1410" role="img" aria-label={`Pacific Ocean, centred on 160° west. Selected earthquake near ${place.name}, ${place.country}.`}>
         <defs><clipPath id="land"><path d={land} transform="scale(.0001)" clipRule="evenodd"/></clipPath></defs>

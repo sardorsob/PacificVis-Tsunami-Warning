@@ -61,7 +61,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
     <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
     <button type="button" aria-haspopup="dialog" onClick={()=>open(true)}>Share</button>
     {sharing !== null && <dialog onClose={()=>setSharing(null)} className="atlas-guide" ref={dialog} aria-labelledby="guide-title" onKeyDown={e=>e.stopPropagation()}>
-      <header><span>{sharing ? "PACIFIC TSUNAMI ATLAS" : `FIELD GUIDE · ${step + 1} / ${pages.length}`}</span>
+      <header><span>{sharing ? "TSUNAMI PROPAGATION EXPLORER" : `FIELD GUIDE · ${step + 1} / ${pages.length}`}</span>
         <button type="button" onClick={()=>dialog.current?.close()}>Close</button></header>
       <p>{entry.label}</p>
       <h2 id="guide-title" ref={title} tabIndex={-1}>{sharing ? "Share this event" : pages[step][0]}</h2>
@@ -79,8 +79,15 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
           ? <button type="button" onClick={()=>move(step+1)}>Next</button>
           : <button type="button" onClick={()=>dialog.current?.close()}>Finish</button>}
       </footer></>}
-      <p>Historical exploration only. Never use this atlas for warnings or evacuation decisions.</p>
-      <a href="/credits.html">Methods, sources and limitations</a>
+      <p>Historical exploration only. Never use these maps for warnings or evacuation decisions.</p>
+      <nav aria-label="Project resources">
+        <a href="/credits.html">Methods, sources and limitations</a>
+        {import.meta.env.MODE === "static" && <>
+          <a href="/events/">Event guides</a>
+          <a href="/mcp/">Local MCP setup</a>
+        </>}
+        <a href="https://github.com/sardorsob/Tsunami-Propagation" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub ↗</a>
+      </nav>
     </dialog>}
   </>;
 }

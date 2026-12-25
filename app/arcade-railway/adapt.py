@@ -130,7 +130,7 @@ s = replace(
 """,
 )
 s = (
-    s.replace("Pacific · ${events[0]", "Pacific Tsunami Atlas · ${events[0]")
+    s.replace("Pacific · ${events[0]", "Tsunami Propagation Explorer · ${events[0]")
     .replace("Listed for this earthquake", "Selected earthquake")
     .replace("{lead}{arms}{panel}{column}", "{lead}{panel}{arms}{column}")
     .replace("NTWC · NCEI. Equal Earth", "USGS ComCat. Equal Earth")
@@ -138,8 +138,8 @@ s = (
         "Internal descriptive evidence only.", '<a href="/credits.html">Sources and limitations</a>'
     )
 )
-s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <><p className="story-small">Historical atlas only. Never use it for warnings or evacuation decisions.</p>
-    <div className="atlas-actions"><AtlasTools entry={selected} overview/></div></>;
+s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <><p className="story-small">Historical maps only. Never use it for warnings or evacuation decisions.</p>
+    <div className="atlas-actions"><AtlasTools entry={selected} overview/><a className="project-github" href="https://github.com/sardorsob/Tsunami-Propagation" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub ↗</a></div></>;
 """)
 write("story/EventsView.tsx", 'import {AtlasTools} from "./AtlasTools";\n' + s)
 s = read("story/StoryView.tsx")

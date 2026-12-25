@@ -13,12 +13,12 @@ page = pub / "demos.html"
 markup = page.read_text()
 assert markup.count("</head>") == 1
 card = """<meta property="og:type" content="website"/>
-<meta property="og:title" content="Pacific Tsunami Atlas"/>
+<meta property="og:title" content="Tsunami Propagation Explorer"/>
 <meta property="og:description" content="Explore 49 historical earthquakes across the Pacific."/>
 <meta property="og:image" content="/atlas-card.png"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="Pacific map with stars at Tōhoku, Gisborne and Maule."/>
+<meta property="og:image:alt" content="Tsunami Propagation Explorer, with historical earthquake locations across the Pacific."/>
 <meta name="twitter:card" content="summary_large_image"/>
 """
 page.write_text(markup.replace("</head>", card + "</head>"))
