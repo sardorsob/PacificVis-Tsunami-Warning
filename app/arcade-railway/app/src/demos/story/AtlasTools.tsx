@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EventEntry } from "../types";
 import { source } from "../publicData";
 import "./AtlasTools.css";
@@ -24,7 +24,10 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (sharing !== null) dialog.current?.showModal();
+  }, [sharing]);
   const [message, setMessage] = useState("");
   const address = useRef<HTMLInputElement>(null);
   const link = new URL("/demos.html", location.origin);
@@ -52,13 +55,12 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
     pause?.();
     setSharing(share);
     setMessage("");
-    dialog.current?.showModal();
     move(0);
   };
   return <>
     <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
     <button type="button" aria-haspopup="dialog" onClick={()=>open(true)}>Share</button>
-    <dialog className="atlas-guide" ref={dialog} aria-labelledby="guide-title" onKeyDown={e=>e.stopPropagation()}>
+    {sharing !== null && <dialog onClose={()=>setSharing(null)} className="atlas-guide" ref={dialog} aria-labelledby="guide-title" onKeyDown={e=>e.stopPropagation()}>
       <header><span>{sharing ? "PACIFIC TSUNAMI ATLAS" : `FIELD GUIDE · ${step + 1} / ${pages.length}`}</span>
         <button type="button" onClick={()=>dialog.current?.close()}>Close</button></header>
       <p>{entry.label}</p>
@@ -79,6 +81,6 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
       </footer></>}
       <p>Historical exploration only. Never use this atlas for warnings or evacuation decisions.</p>
       <a href="/credits.html">Methods, sources and limitations</a>
-    </dialog>
+    </dialog>}
   </>;
 }
