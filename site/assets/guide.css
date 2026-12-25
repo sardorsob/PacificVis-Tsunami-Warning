@@ -1,0 +1,91 @@
+:root {
+  color-scheme:dark;
+  --ink:#fff4d5;
+  --cyan:#65f3eb;
+  --amber:#ffbf4b;
+  --panel:#112544;
+  --line:#466284;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+* {box-sizing:border-box}
+body {margin:auto;max-width:1120px;padding:0 32px;background:#08152c;color:#d2e0f0;font:17px/1.55 system-ui,sans-serif}
+a {color:var(--cyan);text-underline-offset:4px}
+a:hover {color:white}
+:focus-visible {outline:3px solid white;outline-offset:3px}
+.skip {position:absolute;left:8px;top:-100px;background:#08152c;padding:12px;z-index:1}
+.skip:focus {top:8px}
+header,footer,.brand,.strip,figcaption,dl {display:flex;align-items:center;gap:18px}
+header,footer,nav,.eyebrow,figure,dl,code {font:14px/1.45 var(--mono)}
+header {border-bottom:2px solid var(--line);padding:20px 0}
+header a,footer a,nav a {display:flex;align-items:center;min-height:44px;text-decoration:none}
+.brand {margin-right:auto;gap:10px;color:var(--ink);font-size:18px;font-weight:bold;line-height:1.2}
+.launch,nav a,label {box-shadow:2px 3px #020a18;border:1px solid var(--line);border-radius:3px;padding:9px 13px}
+.launch,.launch:hover {background:var(--amber);border-color:#ffda83;color:#07162d;font-weight:bold}
+.launch:hover {background:#ffda83}
+.layout {display:grid;grid-template-columns:184px minmax(0,1fr);gap:5%;margin:40px 0}
+nav {position:sticky;top:24px;display:grid;gap:9px}
+nav a,label {color:var(--ink);background:var(--panel)}
+nav a {white-space:pre}
+nav a::before {content:"";width:8px;height:8px;background:currentColor;margin-right:10px}
+nav a:hover,label:hover {border-color:var(--cyan)}
+body:not(:has(section:target)) nav a:first-child,
+body:has(#travel:target) nav [href="#travel"],
+body:has(#grids:target) nav [href="#grids"],
+body:has(#reports:target) nav [href="#reports"],
+body:has(#mcp:target) nav [href="#mcp"],
+body:has(#sources:target) nav [href="#sources"],
+label:has(:checked) {background:var(--cyan);border-color:var(--cyan);color:#08152c;font-weight:bold}
+section {scroll-margin-top:24px}
+section+section {margin-top:36px;padding-top:32px;border-top:1px solid var(--line)}
+h1,h2 {font:bold clamp(25px,3vw,34px)/1.2 var(--mono);color:var(--ink);margin:0;letter-spacing:-.055em;text-wrap:balance}
+h1 {text-shadow:2px 2px #185886}
+h2 {font-size:clamp(22px,2.5vw,28px)}
+.eyebrow {color:var(--amber);text-transform:uppercase;letter-spacing:.09em;margin-bottom:10px;font-weight:bold}
+p {margin:14px 0 20px;max-width:74ch}
+li {margin:10px 0}
+figure,dl {margin:0;background:var(--panel);border:1px solid var(--line);box-shadow:4px 4px #020a18}
+fieldset {border:0;padding:0;margin:0;min-width:0}
+legend,input {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.strip,figcaption {padding:10px 16px;flex-wrap:wrap}
+.strip {gap:9px;border-bottom:1px solid var(--line)}
+.strip span {margin-right:auto;color:var(--ink);letter-spacing:.06em}
+label {cursor:pointer;min-width:68px;min-height:44px;display:grid;place-items:center;padding:6px}
+label:has(:focus-visible) {outline:3px solid white;outline-offset:3px}
+fieldset img {width:100%;height:auto;display:none}
+fieldset:has([value="2"]:checked) .early,
+fieldset:has([value="6"]:checked) .middle,
+fieldset:has([value="10"]:checked) .late {display:block}
+@supports not selector(:has(*)) {
+  .middle {display:block}
+  label {display:none}
+  .strip::after {content:"6 h"}
+}
+figcaption {font-size:13px;border-top:1px solid var(--line)}
+figcaption span::before {content:"";display:inline-block;width:11px;height:11px;margin-right:8px;background:#2497e3}
+figcaption span:nth-child(2)::before {background:#b6f4ff}
+figcaption span:last-child::before {background:#ffca66}
+dl {flex-wrap:wrap;padding:18px;justify-content:space-around}
+dd {margin:4px 0 0;font-weight:bold;color:var(--amber);font-size:21px}
+code {color:var(--ink);overflow-wrap:anywhere}
+footer {justify-content:space-between;border-top:1px solid var(--line);padding:16px 0 30px}
+@media(max-width:840px) {
+  body {padding:0 18px;font-size:16px}
+  header {flex-wrap:wrap;gap:8px 18px;padding:14px 0}
+  .layout {display:block;margin:20px 0}
+  nav {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;font-size:13px}
+  nav a {padding:6px 9px;justify-content:center;flex:1 0 auto}
+  nav a::before {display:none}
+}
+@media(max-width:640px) {
+  nav a span {display:none}
+  nav a {padding-inline:5px}
+  .eyebrow {font-size:12px;letter-spacing:.05em}
+  .brand {width:100%;max-width:100%;font-size:16px}
+  .launch {margin-left:auto}
+  .strip,figcaption {font-size:12px;padding:10px;gap:9px}
+  .strip span {width:100%}
+  label {flex:1}
+  dl {justify-content:flex-start;gap:14px 24px}
+  dd {font-size:17px}
+  ul,ol {padding-left:22px}
+}

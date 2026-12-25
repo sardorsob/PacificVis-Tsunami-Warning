@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tsunami Propagation Explorer | Pacific travel time guide</title>
+  <meta name="description" content="Follow the 2011 Tōhoku tsunami across the Pacific in three modeled maps. Compare seafloor grids, interpret arrival reports and query historical data with local MCP.">
+  <link rel="canonical" href="https://sardorsob.github.io/Tsunami-Propagation/">
+  <link rel="icon" href="assets/wave.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/guide.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tsunami Propagation Explorer · Pacific travel time guide">
+  <meta property="og:description" content="Compare the Pacific at 2, 6 and 10 hours after the Tōhoku earthquake. Learn how to read the models and investigate historical reports.">
+  <meta property="og:url" content="https://sardorsob.github.io/Tsunami-Propagation/">
+  <meta property="og:image" content="https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg">
+  <meta property="og:image:alt" content="Modeled travel across the Pacific six hours after the Tōhoku earthquake">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"How to read Pacific tsunami travel time maps",
+    "url":"https://sardorsob.github.io/Tsunami-Propagation/",
+    "inLanguage":"en",
+    "image":"https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg",
+    "about":{"@type":"WebApplication","name":"Tsunami Propagation Explorer","url":"https://tsunami-propagation-explorer.vercel.app/","applicationCategory":"EducationalApplication","operatingSystem":"Web browser"}
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to guide</a>
+<header>
+  <a class="brand" href="./"><img src="assets/wave.svg" alt="" width="40" height="40">Tsunami Propagation Explorer</a>
+  <a href="https://github.com/sardorsob/Tsunami-Propagation">GitHub ↗</a>
+  <a class="launch" href="https://tsunami-propagation-explorer.vercel.app/">Launch explorer ↗</a>
+</header>
+<div class="layout">
+  <aside>
+    <nav aria-label="Guide sections">
+      <a href="#travel">Travel<span> times</span></a>
+      <a href="#grids"><span>Depth </span>Grids</a>
+      <a href="#reports"><span>Arrival </span>Reports</a>
+      <a href="#mcp"><span>Local </span>MCP</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section id="travel">
+      <div class="eyebrow">PacificVis 2027 · Field guide</div>
+      <h1>How far can a tsunami travel in six hours?</h1>
+      <p>On 11 March 2011 at 05:46 UTC, an earthquake struck off Tōhoku, Japan.
+      Follow the modeled tsunami across the Pacific at 2, 6 and 10 hours.</p>
+      <figure>
+        <fieldset>
+          <legend>Time since the Tōhoku earthquake</legend>
+          <div class="strip">
+            <span>11 MAR 2011 · TŌHOKU</span>
+            <label><input type="radio" name="clock" value="2">2 h</label>
+            <label><input type="radio" name="clock" value="6" checked>6 h</label>
+            <label><input type="radio" name="clock" value="10">10 h</label>
+          </div>
+          <img class="early" src="assets/tohoku-2.jpg" width="1344" height="780" alt="At two hours, both models show a curved front east of Japan in the northwest Pacific.">
+          <img class="middle" src="assets/tohoku-6.jpg" width="1344" height="780" alt="At six hours, the modeled front crosses the central North Pacific, west of North America.">
+          <img class="late" src="assets/tohoku-10.jpg" width="1344" height="780" alt="At ten hours, the modeled front extends to parts of western North America and south across the Pacific.">
+        </fieldset>
+        <figcaption>
+          <span>Both grids · earlier</span><span>Both · last 50 min</span><span>One grid only</span>
+        </figcaption>
+      </figure>
+      <p>Pale blue marks where the second model reached a location in the last 50 minutes. Gold marks places that only one has reached so far.
+      The colours show modeled timing. They cannot tell you wave height or when to evacuate.</p>
+      <p><a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=official20110311054624120_30">Open the Tōhoku map ↗</a> · <a href="https://tsunami-propagation-explorer.vercel.app/events/">Search 49 earthquakes ↗</a></p>
+    </section>
+    <section id="grids">
+      <h2>Why do depth grids disagree?</h2>
+      <p>A tsunami generally travels faster in deeper water. Two maps of the same ocean can
+      give a ridge different depths or place a narrow coastal passage in different cells.
+      Those choices affect the routes the model can follow.</p>
+      <ol>
+        <li>Open the Tōhoku map and pause the clock. Select <strong>Compare grids</strong>.</li>
+        <li>Choose <strong>Fine grids 2′</strong> to compare ETOPO and filtered GEBCO at the same spacing.</li>
+        <li>Select <strong>Difference</strong> and move the lens. Check the legend for which estimate is earlier. A blank cell has no displayed estimate.</li>
+      </ol>
+      <p>The explorer covers 49 earthquakes from 1996 to 2018. Of the 46 travel time cases,
+      two isolate a single shock and four use only an earthquake point source.
+      <a href="https://tsunami-propagation-explorer.vercel.app/events/2012-10-28-haida-gwaii-canada-030408/">Haida Gwaii</a>,
+      Tocopilla and Hojancha show offshore depth only.</p>
+    </section>
+    <section id="reports">
+      <h2>How close was the arrival estimate?</h2>
+      <p>For the Tōhoku tsunami, the US National Tsunami Warning Center listed these times for
+      Crescent City, California, on 11 March 2011.</p>
+      <dl>
+        <div><dt>Estimate</dt><dd>15:23 UTC</dd></div>
+        <div><dt>Reported arrival</dt><dd>15:34 UTC</dd></div>
+        <div><dt>Difference</dt><dd>+11 min</dd></div>
+      </dl>
+      <p>The reported arrival was 11 minutes later than the published estimate.
+      This comparison uses the two entries in one historical report. Neither comes from
+      the map above. To determine how much time residents had to respond, we would also
+      need to know when they received a warning.</p>
+      <a href="https://github.com/sardorsob/Tsunami-Propagation#query-the-tsunami-dataset-from-the-command-line">Reproduce this comparison ↗</a>
+    </section>
+    <section id="mcp">
+      <h2>Query tsunami data with local MCP</h2>
+      <p>The research edition includes a read-only Model Context Protocol server.
+      Its six tools cover the dataset description, earthquakes, reports, places, stations and record coverage.</p>
+      <p>With the verified v1 snapshot and a fully local client and model, call
+      <code>events</code> with <code>{"query":"Tohoku"}</code>.
+      Then pass its event ID to <code>stations</code> to check which instruments have records.</p>
+      <p>The snapshot requires separate research inputs. The public site offers no hosted MCP endpoint.
+      Keep results on your own computer.</p>
+      <a href="https://tsunami-propagation-explorer.vercel.app/mcp/">Local installation and examples ↗</a> ·
+      <a href="https://tsunami-propagation-explorer.vercel.app/developers/">Developer guide ↗</a>
+    </section>
+    <section id="sources">
+      <h2>Sources and methods</h2>
+      <ul>
+        <li><a href="https://earthquake.usgs.gov/data/comcat/">USGS ComCat</a> supplies earthquake locations and UTC origins.</li>
+        <li><a href="https://doi.org/10.7289/V5J1012Q">NOAA ETOPO2v2c (2006)</a> and
+        <a href="https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29">GEBCO 2025</a> supply ocean depths.
+        The project calculated the travel times and shaded relief independently.</li>
+        <li><a href="https://www.naturalearthdata.com/">Natural Earth</a> supplies land and modern boundaries.
+        Maps use the Equal Earth projection centered on 160° W.</li>
+      </ul>
+      <p><a href="https://tsunami-propagation-explorer.vercel.app/methods/">Methods</a> ·
+      <a href="https://tsunami-propagation-explorer.vercel.app/data/">Data coverage</a> ·
+      <a href="https://tsunami-propagation-explorer.vercel.app/credits.html">Credits and limitations</a> ·
+      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/docs/data-sources.md">Source inventory and reuse terms</a></p>
+      <p>Developed for the PacificVis 2027 Visual Data Storytelling Contest. For historical exploration only.
+      Never use these maps for warnings or evacuation decisions.</p>
+    </section>
+  </main>
+</div>
+<footer><a href="#travel">Back to top ↑</a><a href="https://github.com/sardorsob/Tsunami-Propagation">Source code ↗</a></footer>
+</body>
+</html>
