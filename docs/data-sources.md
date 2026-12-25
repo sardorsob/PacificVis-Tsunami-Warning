@@ -61,7 +61,10 @@ to republish. They use a different denominator from the original Tōhoku proof.
 | Model outputs, row-level targets, evaluation splits and private run stores | Outside the atlas distribution. Keep the reserved outcomes sealed. |
 
 Raw caches, processed tables, rendered demo inputs and local simulations
-are not installed by cloning the repository. The local catalog has 49 events
+are not installed by cloning the repository. The [v2 research snapshot](data/atlas-dataset-v2.md)
+covers all 106 public event IDs. It adds 1,683 NCEI reports and 86 station
+inventory entries for Kamchatka. Provider rights and station time bases
+remain unresolved. The original viewer catalog has 49 events
 with reported-time files, 14 with station records and eight with published
 contours. The station and contour subsets can overlap. See the
 [demo data guide](data/demo-bundle.md) for the distinctions between layers.

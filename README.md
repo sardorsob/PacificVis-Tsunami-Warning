@@ -9,7 +9,7 @@ developed for the **PacificVis 2027 Visual Data Storytelling Contest**.
 | What you can explore | Coverage | Access |
 | --- | --- | --- |
 | [Public tsunami map data](https://sardorsob.github.io/Tsunami-Propagation/data/) | 106 earthquakes from 1996 to 2026. Compare travel estimates for 97 and offshore depths for nine. | Open in a browser or use the [469 map files](app/atlas/maps). |
-| [Local tsunami MCP server](https://sardorsob.github.io/Tsunami-Propagation/mcp/) | Six read-only tools for 49 earthquakes through 2018, 1,911 reports and station coverage. | Requires the [verified research snapshot](docs/data/atlas-dataset.md), a local client and a local model. |
+| [Local tsunami MCP server](https://sardorsob.github.io/Tsunami-Propagation/mcp/) | Six read-only tools for 106 earthquakes, 3,594 reports and 347 station entries. | Requires the [verified v2 snapshot](docs/data/atlas-dataset-v2.md), a local client and a local model. |
 
 [![Tsunami Propagation Explorer showing Pacific earthquake locations](app/arcade-railway/atlas-card.png)](https://tsunami-propagation-explorer.vercel.app/)
 
@@ -122,7 +122,7 @@ The [469 map files](app/atlas/maps) include 460 travel-time comparisons
 across 97 earthquakes and nine depth-only maps. The [2019–2026 extension](docs/data/modern-events.md)
 adds 57 earthquakes, including [Kamchatka in July 2025](https://tsunami-propagation-explorer.vercel.app/events/2025-07-29-kamchatka-peninsula-russia-232452/)
 and [Sanriku in April 2026](https://tsunami-propagation-explorer.vercel.app/events/2026-04-20-sanriku-japan-075258/).
-The original 49-event research dataset and local MCP snapshot remain separate. Station traces, Lens B, reported arrivals
+The local v2 dataset and MCP use the same 106 event IDs. Station traces, Lens B, reported arrivals
 and regional wave playback remain in the local research edition. See the
 [methods and credits](app/arcade-railway/credits.html) for interpretation and limits.
 
@@ -252,28 +252,39 @@ for replay receipts and evidence.
 
 ## Explore the tables without the map
 
-With the verified local inputs above, build the [historical tsunami dataset](docs/data/atlas-dataset.md)
-once from the repository root. If you already have the snapshot, skip this step:
+The [v2 research snapshot](docs/data/atlas-dataset-v2.md) contains 106
+events, 3,594 reports, 3,212 place entries and 347 station entries with
+coverage. The original 49 and the 57 later events follow different selection
+rules. The combined totals cannot establish a trend in tsunami frequency.
+
+Start with the [verified v1 inputs](docs/data/atlas-dataset.md#provenance-and-limitations)
+and [extension catalogs, NOAA pages and Kamchatka files](docs/data/modern-events.md#reproduce-the-extension).
+A public checkout alone cannot supply them. Both builders run offline.
+Skip the first command if you already have the original v1 snapshot.
+Neither command overwrites an existing package.
 
 ```sh
 uv run --no-sync python -m scripts.story.build_dataset
+uv run --no-sync python -m scripts.story.build_dataset_v2
 ```
 
-Open `data/processed/story-dataset-v1/` for 49 events, 1,911 reports,
-1,531 places and 261 station entries with coverage. Start with `reports.csv`.
-Keep reports without a location when joining places on `event_id` and
-`site_id`. These are historical reports and estimates, not verified physical
-arrivals. The export contains no waveforms and is not for redistribution.
+Open `data/processed/story-dataset-v2/reports.csv`. Keep reports without a
+position when joining places on `event_id` and `site_id`. A report can
+contain only a maximum-wave time or a field survey. Only 217 of the 1,683
+newer reports contain a complete positive travel duration. Read
+`ncei_fields` for the separate arrival, maximum and travel components.
+These local tables contain no waveforms and cannot be redistributed.
 
-The builder refuses to overwrite a snapshot. Use the `describe` command below
-to verify an existing copy. The [data dictionary](docs/data/atlas-dataset.md)
-explains why a nearby station is not necessarily the reporting instrument.
-The reviewed v1 manifest has SHA-256
-`563bdf9bca33e477d73dca3e3065f7dd23fb8e9b1d12cb39fec61a465ba5ef76`.
+The reviewed v2 manifest has SHA-256
+`69bf6fbe373b0f53dc287e3e1ae5bcd79d2d276dc29df25abd2705aeee50747a`.
+The reader verifies it and every output before returning results.
+Use `python -m scripts.story.query_dataset --dataset v1 describe` for the
+[frozen 49-event release](docs/data/atlas-dataset.md). A missing or changed
+v2 stops the default query.
 
 ## Query the tsunami dataset from the command line
 
-With the v1 snapshot in place, run these commands from the repository root
+With the v2 snapshot in place, run these commands from the repository root
 on macOS or Linux with Python 3.12 or 3.13. The reader checks the manifest
 and every output before returning JSON. It needs neither the web app nor
 third-party packages.
@@ -284,7 +295,7 @@ python -m scripts.story.query_dataset events --query Tohoku
 python -m scripts.story.query_dataset reports official20110311054624120_30 --source ntwc --offset 43 --limit 1
 ```
 
-The last command selects the Crescent City row in v1. Check that
+The last command selects the Crescent City row in both versions. Check that
 `site_id` is `coops:9419750` and `reported_minus_estimate_minutes` is `11.0`.
 The offset is a position in this snapshot, not a permanent station ID.
 Search accepts `Tohoku` or `Tōhoku`. Use the returned event ID to distinguish
@@ -296,7 +307,18 @@ python -m scripts.story.query_dataset stations official20110311054624120_30
 python -m scripts.story.query_dataset coverage official20110311054624120_30 9419750
 ```
 
-`reports`, `places` and `stations` take a zero-based `--offset` and a
+To find the 2025 Kamchatka earthquake and check DART 21419, run
+
+```sh
+python -m scripts.story.query_dataset events --query "Kamchatka 2025-07-29"
+python -m scripts.story.query_dataset reports us6000qw60 --source ncei --limit 5
+python -m scripts.story.query_dataset stations us6000qw60 --offset 60 --limit 10
+python -m scripts.story.query_dataset coverage us6000qw60 21419
+```
+
+V2 search also accepts a UTC year or date and an extension NOAA event ID.
+`events` returns all matches by default. Use `--limit 20 --offset 0` for a
+shorter reply. `reports`, `places` and `stations` take a zero-based `--offset` and a
 `--limit` of 1–50 (default 20). Only reports accept `--source ntwc` or
 `--source ncei`. A known event can have zero stations. An unknown ID
 returns an error. Keep station IDs as strings, even when they look numeric.
@@ -323,6 +345,13 @@ the arguments to `["-m", "scripts.story.atlas_mcp"]`. The client starts and
 stops the process. Try `events` with `{"query":"Tohoku"}`, then `stations`
 with `{"event_id":"official20110311054624120_30"}`. If a client limits
 response size, use the command line for complete station coverage records.
+
+For the 106-event snapshot, call `events` with
+`{"query":"Kamchatka 2025-07-29"}`, then `coverage` with
+`{"event_id":"us6000qw60","station_id":"21419"}`. The 86 new station
+entries describe source files whose clock basis remains unresolved. Do
+not align them to UTC. To replay v1 instead, start the server with
+`["-m", "scripts.story.atlas_mcp", "--dataset", "v1"]`.
 
 ## Relationship to the arrival-time study
 

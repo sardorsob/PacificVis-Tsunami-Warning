@@ -37,12 +37,12 @@ POINT_LIMITS = {
 MCP = f"""
 <h1>Local tsunami MCP server</h1>
 <p>Use the Model Context Protocol (MCP) to explore historical tsunami reports with a local
-research assistant. The server covers the original 49 events through 2018. It reads a verified snapshot on your computer over standard
+research assistant. The v2 snapshot covers 106 selected earthquakes from 1996 through October 2026, with 3,594 reports and 347 station entries. It reads a verified snapshot on your computer over standard
 input and output. This website has no hosted MCP endpoint.</p>
 <h2>Before you connect</h2>
 <p>You need Python 3.12 or 3.13, uv, the
 <a href="{REPO}">project checkout</a> and the
-<a href="{REPO}/blob/main/docs/data/atlas-dataset.md">verified v1 snapshot</a>.
+<a href="{REPO}/blob/main/docs/data/atlas-dataset-v2.md">verified v2 snapshot</a>.
 The public checkout and map files alone cannot supply the research dataset.
 Keep the client and model fully local. Do not forward results to hosted services.</p>
 <h2>Set up a local client</h2>
@@ -61,6 +61,14 @@ and use <code>coverage</code> to check a station's available records.</p>
 <p>After initialization, inspect the tool schemas with <code>tools/list</code>. Pass the following parameters to <code>tools/call</code> on the local client.</p>
 <pre><code>{{"name":"events","arguments":{{"query":"Tohoku"}}}}</code></pre>
 <p>The local lookup accepts Tōhoku and Tohoku. Use the returned ID to request reports. Keep reported times, published estimates and model clocks separate.</p>
+<h2>Find a newer event</h2>
+<p>Several earthquakes match Kamchatka in 2025. Include the UTC date to select the 29 July event.</p>
+<pre><code>{{"name":"events","arguments":{{"query":"Kamchatka 2025-07-29"}}}}</code></pre>
+<pre><code>{{"name":"stations","arguments":{{"event_id":"us6000qw60","offset":60,"limit":10}}}}</code></pre>
+<pre><code>{{"name":"coverage","arguments":{{"event_id":"us6000qw60","station_id":"21419"}}}}</code></pre>
+<p>These 86 station files have an unresolved time basis. Keep their timestamps separate from UTC. The 57 newer earthquakes follow different selection rules from the original 49.
+Only 217 of the 1,683 newer reports include a complete positive duration. Maximum-wave times and arrival components remain separate.</p>
+<p>To replay the original 49 events, add <code>--dataset v1</code> to the server command. Use <code>describe</code> to confirm the version.</p>
 <p>All six queries are read-only. A nearby gauge may differ from the instrument behind
 a report. An arrival estimate alone cannot tell you when a warning reached residents.</p>
 <p><a href="{REPO}#local-tsunami-mcp-server">Setup and command-line examples on GitHub ↗</a></p>
@@ -90,7 +98,7 @@ def metadata(path, title, description, kind="WebPage"):
 <meta property="og:image" content="{SITE}/atlas-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{NAME} · Pacific earthquake locations, 1996–2018">
+<meta property="og:image:alt" content="{NAME} · Pacific earthquake locations, 1996–2026">
 <meta name="twitter:card" content="summary_large_image">"""
 
 
@@ -143,7 +151,7 @@ def publish(public: Path, index: Path):
     write(
         "/mcp/",
         "Tsunami data MCP server for local research",
-        "Connect a local MCP client to six read-only queries for historical tsunami events, arrival reports, places and station coverage.",
+        "Use six local MCP tools to explore 106 historical earthquakes, 3,594 reports, places and station coverage.",
         MCP,
         "TechArticle",
     )

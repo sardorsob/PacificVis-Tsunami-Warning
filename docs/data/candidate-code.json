@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "docs/data/candidate-guide.md",
-      "sha256": "623967665c7b57001fec42c7c15751c42265a7139bf68c31d671cfaa54763857"
+      "sha256": "3d0739ceb882f0d5af55dff9d1b8b04f7898a8918d3d399fdd00e0fade1d21e5"
     },
     {
       "path": "pipeline/__init__.py",
@@ -11,15 +11,15 @@
     },
     {
       "path": "pipeline/atlas_dataset.py",
-      "sha256": "bf27a2ee989e9e9f92ac1f5a19105183edba87ffa12459c468b915c639a54e7d"
+      "sha256": "1e7556223caaa9700b9418ad9e4dffa268e1f23e6fccc17e9eae330f2b83df23"
     },
     {
       "path": "scripts/story/atlas_mcp.py",
-      "sha256": "3146ec189111ed24627f80e71f88ca21d014c7f40d48e6273c62e0f1ee5087d3"
+      "sha256": "839bbfe4a0c57314e85ce8508dc5b7876e5ad3b0046095644957f41aa9760158"
     },
     {
       "path": "scripts/story/query_dataset.py",
-      "sha256": "6e1eecf4fd179eeda81ec1bacb1b8dec76c35efe016cd4411ccf3e7e590c38c0"
+      "sha256": "ceb0340504c2fb2e94604da803ac86cefbc7cbf5084d19a4d260bc2c1e75bcad"
     }
   ]
 }

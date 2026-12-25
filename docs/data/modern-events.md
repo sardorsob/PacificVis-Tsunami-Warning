@@ -4,8 +4,9 @@
 or open [Kamchatka on 29 July 2025](https://tsunami-propagation-explorer.vercel.app/events/2025-07-29-kamchatka-peninsula-russia-232452/).
 The public explorer adds 57 earthquakes to the original 49. The latest
 selected event occurred near Port-Olry, Vanuatu, on 24 October 2026.
-The [research dataset](atlas-dataset.md) and local MCP server still cover
-the original 49. The two selections use different inclusion criteria.
+The [v2 research dataset](atlas-dataset-v2.md) and local MCP server include
+both cohorts. The [original v1 snapshot](atlas-dataset.md) remains available
+for the first 49. The two selections use different inclusion criteria.
 Counting earthquakes across them would give a misleading picture of trends.
 
 ## How the events were selected
@@ -88,7 +89,10 @@ report rows and provider animations stay out of the public package.
 
 Use the project Python environment. The [source queries and checksums](../../scripts/story/modern_catalog.py)
 refer to a specific snapshot. Live responses can change. A changed checksum
-requires review before reuse. The grid runs also require the original
+requires review before reuse. For the local v2 tables, only the first three source checks below are
+needed alongside the frozen v1 package. Those commands can request
+missing inputs from the providers. The v2 builder itself stays offline.
+The grid runs also require the original
 [local ETOPO and GEBCO inputs](regional-reuse.md) and the
 [pinned 2′ tiles](../../artifacts/eda/story/fine-relief-v1/tiles.json).
 Start with an empty data/interim/extension-v1 directory. Each full grid
