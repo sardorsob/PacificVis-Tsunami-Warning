@@ -32,7 +32,7 @@ body:not(:has(section:target)) nav a:first-child,
 body:has(#travel:target) nav [href="#travel"],
 body:has(#grids:target) nav [href="#grids"],
 body:has(#reports:target) nav [href="#reports"],
-body:has(#mcp:target) nav [href="#mcp"],
+body:has(#events:target) nav [href="#events"],
 body:has(#sources:target) nav [href="#sources"],
 label:has(:checked) {background:var(--cyan);border-color:var(--cyan);color:#08152c;font-weight:bold}
 section {scroll-margin-top:24px}
@@ -51,13 +51,36 @@ legend,input {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
 .strip span {margin-right:auto;color:var(--ink);letter-spacing:.06em}
 label {cursor:pointer;min-width:68px;min-height:44px;display:grid;place-items:center;padding:6px}
 label:has(:focus-visible) {outline:3px solid white;outline-offset:3px}
-fieldset img {width:100%;height:auto;display:none}
-fieldset:has([value="2"]:checked) .early,
-fieldset:has([value="6"]:checked) .middle,
-fieldset:has([value="10"]:checked) .late {display:block}
+.places {display:flex;gap:8px;padding:12px 16px 0}
+.places label {flex:1}
+figure {display:flex;flex-direction:column}
+.case,.case :where(img,span) {display:none}
+figure:has([value="tohoku"]:checked) .tohoku,
+figure:has([value="maule"]:checked) .maule,
+figure:has([value="samoa"]:checked) .samoa,
+figure:has([value="gisborne"]:checked) .gisborne,
+figure:has([value="chiniak"]:checked) .chiniak {display:contents}
+.case img {width:100%;height:auto}
+figure:has([value="2"]:checked) .hour-2,
+figure:has([value="6"]:checked) .hour-6,
+figure:has([value="10"]:checked) .hour-10 {display:block}
+.origin {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:8px 16px;color:var(--ink)}
+.origin strong {color:var(--amber)}
+.case p {order:1;font:16px/1.5 system-ui,sans-serif;margin:0;padding:4px 16px 16px}
+.case p a {display:inline-block;padding:10px 0;min-height:44px}
+details {border-top:1px solid var(--line)}
+summary {cursor:pointer;padding:13px 0;color:var(--cyan);font:bold 15px/1.4 var(--mono)}
+#events ul {padding:0;list-style:none;margin:0 0 12px}
+#events li {margin:0}
+#events li a {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+ gap:4px 12px;background:var(--panel);border-bottom:1px solid var(--line);min-height:44px;padding:10px 14px;
+ text-decoration:none;color:var(--ink)}
+#events li a:hover {text-decoration:underline}
+#events time {font:14px var(--mono);color:var(--cyan)}
 @supports not selector(:has(*)) {
-  .middle {display:block}
-  label {display:none}
+  .tohoku {display:block}
+  .hour-6 {display:block}
+  .places,label {display:none}
   .strip::after {content:"6 h"}
 }
 figcaption {font-size:13px;border-top:1px solid var(--line)}
@@ -83,8 +106,12 @@ footer {justify-content:space-between;border-top:1px solid var(--line);padding:1
   .brand {width:100%;max-width:100%;font-size:16px}
   .launch {margin-left:auto}
   .strip,figcaption {font-size:12px;padding:10px;gap:9px}
-  .strip span {width:100%}
-  label {flex:1}
+  .places {padding:10px 10px 0;gap:6px;flex-wrap:wrap;font-size:13px}
+  .places label {flex-basis:27%}
+  .origin {font-size:13px;padding:8px 10px}
+  .strip span {margin-right:auto}
+  .strip label {flex:0 0 44px;min-width:44px;padding:2px}
+  .case p {padding:4px 10px 12px}
   dl {justify-content:flex-start;gap:14px 24px}
   dd {font-size:17px}
   ul,ol {padding-left:22px}

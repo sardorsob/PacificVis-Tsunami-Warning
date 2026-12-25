@@ -151,8 +151,9 @@ checkout private.
 ### GitHub Pages field guide
 
 The [field guide](https://sardorsob.github.io/Tsunami-Propagation/) lives in
-[`site/`](site). Its three maps show the public Tōhoku travel model at 2, 6 and
-10 hours, with the same camera position. The guide works without JavaScript.
+[`site/`](site). Compare Tōhoku, Maule, the Samoa Islands, Gisborne and Chiniak
+at 2, 6 and 10 hours on the same Pacific map. The guide links to all 49
+earthquakes and works without JavaScript.
 Preview it with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`.
 
 GitHub Pages serves the root of the `gh-pages` branch. After committing and
