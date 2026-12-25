@@ -1,18 +1,21 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE),mobile=process.argv.includes('--mobile'),browser=await (mobile?pw.webkit:pw.chromium).launch(),base='http://127.0.0.1:4400';
+const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE),mobile=process.argv.includes('--mobile'),browser=await (mobile?pw.webkit:pw.chromium).launch(),base=process.argv.includes('--static')?'http://127.0.0.1:4173':'http://127.0.0.1:4400';
 const page=await browser.newPage({...(mobile?pw.devices['iPhone 13']:{}),viewport:mobile?{width:390,height:664}:{width:1366,height:768},deviceScaleFactor:1,reducedMotion:'reduce'});
 page.setDefaultTimeout(10000);
 const q=s=>page.locator(s),btn=name=>page.getByRole('button',{name,exact:true}),hit=async a=>mobile?a.tap():a.click(),wait=n=>page.waitForTimeout(n),pick=page.getByRole('combobox',{name:'Event',exact:true}),snap=async n=>page.screenshot({path:'./'+n+(mobile?'m':'d')+'.png'}),go=id=>page.goto(base+'/demos.html?view=explore&event='+id),trigger=q('.story-grid-trigger'),range=q('.story-clockbar input[type=range]:enabled'),shot=()=>range.inputValue();
 await page.route(/^https?:/,r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
-page.on('pageerror',e=>console.log('ERROR',e.message));page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
+page.on('pageerror',e=>{process.exitCode=1;console.error('ERROR',e.message)});page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
 const labels=['Grid products','Resolution','Starting cell','Bathymetry at 6′','Fine grids 2′','Coastal 4′','Point source 2′'];
 const names=['product','scale','source','bathymetry','fine','coastal','point'],requests=[];
 page.on('response',r=>{if(r.url().endsWith('.bin'))requests.push(r.url().split('/').at(-1))});
 try{
 await page.goto(base+'/demos.html?view=events');
 await pick.waitFor();const ids=await pick.locator('option').evaluateAll(l=>l.map(e=>e.value));assert.equal(new Set(ids).size,49);
-const expected=JSON.parse((await import('node:fs')).readFileSync('./build/app/src/demos/screened.json')).events;
+const index=process.argv.includes('--static')
+  ? new URL('../../atlas/screened.json',import.meta.url)
+  : './build/app/src/demos/screened.json';
+const expected=JSON.parse((await import('node:fs')).readFileSync(index)).events;
 const click=a=>a.evaluate(e=>e.click());
 for(const id of ids){const e=expected.find(x=>x.id===id),depth=e.family==='depth',start=Date.now();
 try{
@@ -36,7 +39,8 @@ await page.keyboard.press('Escape');await trigger.waitFor();
 await page.waitForFunction(()=>document.activeElement.matches('.story-grid-trigger'));
 assert.deepEqual(kinds.sort(),e.modes.slice().sort());if(!depth)assert.equal(await shot(),before);assert.equal(await pick.inputValue(),id);
 console.log('PASS',Date.now()-start,id,type,kinds.join(','));
-}catch(e){console.log('FAIL',id,e.message.slice(0,350));await snap(id);await page.goto(base+'/demos.html?view=events');}
+}catch(e){process.exitCode=1;console.log('FAIL',id,e.message.slice(0,350));await snap(id);await page.goto(base+'/demos.html?view=events');}
 }
+assert.equal(new Set(requests).size,211);
 console.log('files',requests.length,new Set(requests).size)
 }finally{await browser.close()}

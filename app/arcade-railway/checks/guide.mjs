@@ -1,11 +1,11 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE),mobile=process.argv.includes('--mobile'),browser=await (mobile?pw.webkit:pw.chromium).launch(),base='http://127.0.0.1:4413';
+const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE),mobile=process.argv.includes('--mobile'),browser=await (mobile?pw.webkit:pw.chromium).launch(),base=process.argv.includes('--static')?'http://127.0.0.1:4173':'http://127.0.0.1:4413';
 const page=await browser.newPage({...(mobile?pw.devices['iPhone 13']:{}),viewport:mobile?{width:320,height:568}:{width:1366,height:768},deviceScaleFactor:1,reducedMotion:'reduce'});
 page.setDefaultTimeout(5000);
 const q=s=>page.locator(s),btn=name=>page.getByRole('button',{name,exact:true}),hit=async a=>mobile?a.tap():a.click(),wait=n=>page.waitForTimeout(n),pick=page.getByRole('combobox',{name:'Event',exact:true}),snap=async n=>{if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/${n}${mobile?"m":"d"}.png`})},go=id=>page.goto(base+'/demos.html?view=explore&event='+id),trigger=q('.story-grid-trigger'),range=q('.story-clockbar input[type=range]:enabled'),shot=()=>range.inputValue();
 await page.route(/^https?:/,r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
-page.on('pageerror',e=>console.log('ERROR',e.message));page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
+page.on('pageerror',e=>{process.exitCode=1;console.error('ERROR',e.message)});page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
 
 try {
   await page.goto(base);
