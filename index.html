@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tsunami Propagation Explorer | Pacific travel time guide</title>
-  <meta name="description" content="Follow the 2011 Tōhoku tsunami across the Pacific in three modeled maps. Compare seafloor grids, interpret arrival reports and query historical data with local MCP.">
+  <title>Across the Pacific | Tsunami travel times for 49 earthquakes</title>
+  <meta name="description" content="Explore 49 Pacific earthquakes from 1996 to 2018. Compare modeled tsunami travel at 2, 6 and 10 hours from Japan, Chile, Samoa, New Zealand and Alaska.">
   <link rel="canonical" href="https://sardorsob.github.io/Tsunami-Propagation/">
   <link rel="icon" href="assets/wave.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/guide.css">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Tsunami Propagation Explorer · Pacific travel time guide">
-  <meta property="og:description" content="Compare the Pacific at 2, 6 and 10 hours after the Tōhoku earthquake. Learn how to read the models and investigate historical reports.">
+  <meta property="og:title" content="Across the Pacific · One ocean, 49 earthquakes">
+  <meta property="og:description" content="Five starting points, one clock. Compare modeled tsunami travel across the Pacific and explore the records behind 49 earthquakes.">
   <meta property="og:url" content="https://sardorsob.github.io/Tsunami-Propagation/">
   <meta property="og:image" content="https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg">
   <meta property="og:image:alt" content="Modeled travel across the Pacific six hours after the Tōhoku earthquake">
@@ -18,8 +18,8 @@
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
-    "@type":"TechArticle",
-    "headline":"How to read Pacific tsunami travel time maps",
+    "@type":"Article",
+    "headline":"Across the Pacific · One ocean, 49 earthquakes",
     "url":"https://sardorsob.github.io/Tsunami-Propagation/",
     "inLanguage":"en",
     "image":"https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg",
@@ -40,69 +40,213 @@
       <a href="#travel">Travel<span> times</span></a>
       <a href="#grids"><span>Depth </span>Grids</a>
       <a href="#reports"><span>Arrival </span>Reports</a>
-      <a href="#mcp"><span>Local </span>MCP</a>
+      <a href="#events">All 49<span> events</span></a>
       <a href="#sources">Sources</a>
     </nav>
   </aside>
   <main id="main" tabindex="-1">
     <section id="travel">
-      <div class="eyebrow">PacificVis 2027 · Field guide</div>
-      <h1>How far can a tsunami travel in six hours?</h1>
-      <p>On 11 March 2011 at 05:46 UTC, an earthquake struck off Tōhoku, Japan.
-      Follow the modeled tsunami across the Pacific at 2, 6 and 10 hours.</p>
-      <figure>
-        <fieldset>
-          <legend>Time since the Tōhoku earthquake</legend>
-          <div class="strip">
-            <span>11 MAR 2011 · TŌHOKU</span>
-            <label><input type="radio" name="clock" value="2">2 h</label>
-            <label><input type="radio" name="clock" value="6" checked>6 h</label>
-            <label><input type="radio" name="clock" value="10">10 h</label>
-          </div>
-          <img class="early" src="assets/tohoku-2.jpg" width="1344" height="780" alt="At two hours, both models show a curved front east of Japan in the northwest Pacific.">
-          <img class="middle" src="assets/tohoku-6.jpg" width="1344" height="780" alt="At six hours, the modeled front crosses the central North Pacific, west of North America.">
-          <img class="late" src="assets/tohoku-10.jpg" width="1344" height="780" alt="At ten hours, the modeled front extends to parts of western North America and south across the Pacific.">
+      <div class="eyebrow">PacificVis 2027 · 1996–2018</div>
+      <h1>One ocean, 49 earthquakes</h1>
+      <p>How far can a tsunami travel in six hours? Start at the gold star off Japan,
+      then move the starting point to Chile, Samoa, New Zealand or Alaska.
+      Switch earthquakes to compare them at the same elapsed time.</p>
+      <figure aria-label="Modeled tsunami travel across the Pacific">
+        <fieldset class="places">
+          <legend>Choose an earthquake</legend>
+          <label><input type="radio" name="place" value="tohoku" checked>Tōhoku</label>
+          <label><input type="radio" name="place" value="maule">Maule</label>
+          <label><input type="radio" name="place" value="samoa">Samoa</label>
+          <label><input type="radio" name="place" value="gisborne">Gisborne</label>
+          <label><input type="radio" name="place" value="chiniak">Chiniak</label>
         </fieldset>
+        <fieldset class="strip">
+          <legend>Elapsed time since the earthquake</legend>
+          <span>Modeled travel</span>
+          <label><input type="radio" name="clock" value="2">2 h</label>
+          <label><input type="radio" name="clock" value="6" checked>6 h</label>
+          <label><input type="radio" name="clock" value="10">10 h</label>
+        </fieldset>
+        <div class="case tohoku">
+          <div class="origin"><strong>Tōhoku, Japan</strong> <time datetime="2011-03-11T05:46:24.120Z">11 Mar 2011 UTC</time></div>
+          <img class="hour-2" src="assets/tohoku-2.jpg" width="1344" height="940" alt="Tōhoku, 2 hours after the earthquake. A narrow crescent extends east from Japan.">
+          <img class="hour-6" src="assets/tohoku-6.jpg" width="1344" height="940" alt="Tōhoku, 6 hours after the earthquake. The front arcs across the North Pacific, west of North America.">
+          <img class="hour-10" src="assets/tohoku-10.jpg" width="1344" height="940" alt="Tōhoku, 10 hours after the earthquake. The front reaches parts of western North America and extends into the South Pacific.">
+          <p>
+            <span class="hour-2">Follow the crescent east from Japan. Switch to Maule and look for the crescent on the other side of the Pacific.</span>
+            <span class="hour-6">The front arcs east across the North Pacific. Switch to Maule to see how the arc changes when the earthquake starts off Chile.</span>
+            <span class="hour-10">The front reaches parts of western North America. Farther south, it still has open ocean to cross.</span>
+            <a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=official20110311054624120_30">Open Tōhoku map ↗</a></p>
+        </div>
+        <div class="case maule">
+          <div class="origin"><strong>Maule, Chile</strong> <time datetime="2010-02-27T06:34:11.530Z">27 Feb 2010 UTC</time></div>
+          <img class="hour-2" src="assets/maule-2.jpg" width="1344" height="940" alt="Maule, 2 hours after the earthquake. The front hugs the coast of Chile.">
+          <img class="hour-6" src="assets/maule-6.jpg" width="1344" height="940" alt="Maule, 6 hours after the earthquake. An arc runs west from South America into the southeast Pacific.">
+          <img class="hour-10" src="assets/maule-10.jpg" width="1344" height="940" alt="Maule, 10 hours after the earthquake. The front extends northwest toward Central America and west across the South Pacific.">
+          <p>
+            <span class="hour-2">The front hugs the coast of Chile. Compare the short distance to land with the open water to the west.</span>
+            <span class="hour-6">The arc opens west into the Pacific. Switch to Samoa to see how the front spreads with open water on more sides.</span>
+            <span class="hour-10">Trace the front northwest toward Central America, then follow its long western edge across the South Pacific.</span>
+            <a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=official20100227063411530_30">Open Maule map ↗</a></p>
+        </div>
+        <div class="case samoa">
+          <div class="origin"><strong>Samoa Islands region</strong> <time datetime="2009-09-29T17:48:10.990Z">29 Sep 2009 UTC</time></div>
+          <img class="hour-2" src="assets/samoa-2.jpg" width="1344" height="940" alt="Samoa, 2 hours after the earthquake. The front surrounds the islands near the epicentre.">
+          <img class="hour-6" src="assets/samoa-6.jpg" width="1344" height="940" alt="Samoa, 6 hours after the earthquake. A broad ring surrounds the epicentre and bends near Australia and New Zealand.">
+          <img class="hour-10" src="assets/samoa-10.jpg" width="1344" height="940" alt="Samoa, 10 hours after the earthquake. The front spans the central Pacific from the far north to waters south of New Zealand.">
+          <p>
+            <span class="hour-2">The front wraps around the islands near the star. Compare its shape with the crescent off Japan.</span>
+            <span class="hour-6">The front nearly circles the star. Off Chile, the continent blocks the route east.</span>
+            <span class="hour-10">Look north and south of the star. The front now spans much of the central Pacific and extends south of New Zealand.</span>
+            <a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=usp000h1ys">Open Samoa map ↗</a></p>
+        </div>
+        <div class="case gisborne">
+          <div class="origin"><strong>Gisborne, New Zealand</strong> <time datetime="2016-09-01T16:37:57.300Z">01 Sep 2016 UTC</time></div>
+          <img class="hour-2" src="assets/gisborne-2.jpg" width="1344" height="940" alt="Gisborne, 2 hours after the earthquake. The front spreads east of New Zealand and curves around the coast.">
+          <img class="hour-6" src="assets/gisborne-6.jpg" width="1344" height="940" alt="Gisborne, 6 hours after the earthquake. The front extends north into the central Pacific, with a gold fringe in places.">
+          <img class="hour-10" src="assets/gisborne-10.jpg" width="1344" height="940" alt="Gisborne, 10 hours after the earthquake. The front reaches the North Pacific while a narrow gold band remains visible to the northwest.">
+          <p>
+            <span class="hour-2">The front spreads east into open water. On the other side of the star, it curves around New Zealand.</span>
+            <span class="hour-6">Look for gold along the edge of the blue band. In those places, only one grid puts the arrival within six hours.</span>
+            <span class="hour-10">The front extends into the North Pacific. Look northwest of the star for a narrow band where the grids still disagree.</span>
+            <a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=us10006jbi">Open Gisborne map ↗</a></p>
+        </div>
+        <div class="case chiniak">
+          <div class="origin"><strong>Chiniak, Alaska</strong> <time datetime="2018-01-23T09:31:40.890Z">23 Jan 2018 UTC</time></div>
+          <img class="hour-2" src="assets/chiniak-2.jpg" width="1344" height="940" alt="Chiniak, 2 hours after the earthquake. A shallow arc forms south of the Alaskan coast.">
+          <img class="hour-6" src="assets/chiniak-6.jpg" width="1344" height="940" alt="Chiniak, 6 hours after the earthquake. A broad front stretches across the North Pacific and curves south.">
+          <img class="hour-10" src="assets/chiniak-10.jpg" width="1344" height="940" alt="Chiniak, 10 hours after the earthquake. The front spans the ocean between East Asia and western North America.">
+          <p>
+            <span class="hour-2">The front spreads south from the Gulf of Alaska. Compare the curve of the coast with the arc below it.</span>
+            <span class="hour-6">Compare the long southern edge of this front with the ring around Samoa. Both have had six hours to spread.</span>
+            <span class="hour-10">Follow the front between East Asia and western North America. Switch to Tōhoku to trace a different path across the same waters.</span>
+            <a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=us2000cmy3">Open Chiniak map ↗</a></p>
+        </div>
         <figcaption>
           <span>Both grids · earlier</span><span>Both · last 50 min</span><span>One grid only</span>
         </figcaption>
       </figure>
-      <p>Pale blue marks where the second model reached a location in the last 50 minutes. Gold marks places that only one has reached so far.
-      The colours show modeled timing. They cannot tell you wave height or when to evacuate.</p>
-      <p><a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=official20110311054624120_30">Open the Tōhoku map ↗</a> · <a href="https://tsunami-propagation-explorer.vercel.app/events/">Search 49 earthquakes ↗</a></p>
+      <p>Each map pairs two estimates of when a tsunami could reach a location.
+      The pale blue band marks where the later estimate falls within the last 50 minutes.
+      Gold marks places only one calculation has reached. Gray means the map withholds an estimate.</p>
+      <p>These five earthquakes come from a <a href="#events">collection of 49</a>.
+      Even with the same amount of time on the clock, the front takes a different shape
+      depending on where the journey begins.</p>
     </section>
     <section id="grids">
-      <h2>Why do depth grids disagree?</h2>
-      <p>A tsunami generally travels faster in deeper water. Two maps of the same ocean can
-      give a ridge different depths or place a narrow coastal passage in different cells.
-      Those choices affect the routes the model can follow.</p>
-      <ol>
-        <li>Open the Tōhoku map and pause the clock. Select <strong>Compare grids</strong>.</li>
-        <li>Choose <strong>Fine grids 2′</strong> to compare ETOPO and filtered GEBCO at the same spacing.</li>
-        <li>Select <strong>Difference</strong> and move the lens. Check the legend for which estimate is earlier. A blank cell has no displayed estimate.</li>
-      </ol>
-      <p>The explorer covers 49 earthquakes from 1996 to 2018. Of the 46 travel time cases,
-      two isolate a single shock and four use only an earthquake point source.
-      <a href="https://tsunami-propagation-explorer.vercel.app/events/2012-10-28-haida-gwaii-canada-030408/">Haida Gwaii</a>,
-      Tocopilla and Hojancha show offshore depth only.</p>
+      <h2>What changes if the earthquake stays put?</h2>
+      <p>Return to Gisborne, off New Zealand. A tsunami generally travels faster in deeper water.
+      So what happens when a map smooths over a ridge or closes a narrow passage?</p>
+      <p>For the 2016 earthquake, we kept the starting point fixed and grouped nine cells
+      of the ETOPO depth grid into one. The travel times differed by <strong>7.11 minutes</strong>
+      on average across 42,145 ocean locations where both calculations returned a time.</p>
+      <p>That average uses the size of the ocean area each location represents and counts
+      differences in either direction. It includes locations beyond the display limits.
+      It tells us how much the calculation changed, but cannot establish which grid came closer to reality.</p>
+      <p><a href="https://tsunami-propagation-explorer.vercel.app/demos.html?view=explore&amp;event=us10006jbi">Open Gisborne</a>
+      and choose <strong>Compare grids → Resolution → Difference</strong>.
+      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/artifacts/eda/story/grid-sensitivity-v1/report.md">See the calculation ↗</a></p>
     </section>
     <section id="reports">
       <h2>How close was the arrival estimate?</h2>
-      <p>For the Tōhoku tsunami, the US National Tsunami Warning Center listed these times for
+      <p>To check an estimate against a report, follow the 2011 Tōhoku tsunami to California.
+      The US National Tsunami Warning Center listed these times for
       Crescent City, California, on 11 March 2011.</p>
       <dl>
         <div><dt>Estimate</dt><dd>15:23 UTC</dd></div>
         <div><dt>Reported arrival</dt><dd>15:34 UTC</dd></div>
         <div><dt>Difference</dt><dd>+11 min</dd></div>
       </dl>
-      <p>The reported arrival was 11 minutes later than the published estimate.
-      This comparison uses the two entries in one historical report. Neither comes from
-      the map above. To determine how much time residents had to respond, we would also
+      <p>The report places the arrival 11 minutes after the center’s estimate.
+      The two times come from the same historical record. To determine how much time residents had to respond, we would also
       need to know when they received a warning.</p>
+      <a href="https://www.tsunami.gov/previous.events/?p=03-11-11_Honshu">NOAA event archive ↗</a> ·
       <a href="https://github.com/sardorsob/Tsunami-Propagation#query-the-tsunami-dataset-from-the-command-line">Reproduce this comparison ↗</a>
     </section>
-    <section id="mcp">
-      <h2>Query tsunami data with local MCP</h2>
+    <section id="events">
+      <h2>Explore all 49 earthquakes</h2>
+      <p>Choose another starting point. Of the 46 earthquakes with travel estimates,
+      two isolate one shock in a sequence and four use an earthquake alone as a point source.
+      Three other locations have offshore depth maps only. Dates and times use UTC.</p>
+      <details><summary>1996–1999 · 4 earthquakes</summary>
+        <ul>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/1996-06-10-adak-alaska-040335/">Adak, Alaska · Single shock <time datetime="1996-06-10T04:03:35.480Z">1996-06-10</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/1998-05-03-ishigaki-japan-233021/">Ishigaki, Japan <time datetime="1998-05-03T23:30:21.910Z">1998-05-03</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/1998-07-17-aitape-papua-new-guinea-084913/">Aitape, Papua New Guinea · Point source <time datetime="1998-07-17T08:49:13.280Z">1998-07-17</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/1999-11-26-lakatoro-vanuatu-132115/">Lakatoro, Vanuatu <time datetime="1999-11-26T13:21:15.570Z">1999-11-26</time></a></li>
+        </ul>
+      </details>
+      <details><summary>2000–2009 · 23 earthquakes</summary>
+        <ul>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2001-06-23-atico-peru-203314/">Atico, Peru · Point source <time datetime="2001-06-23T20:33:14.130Z">2001-06-23</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2002-09-08-aitape-papua-new-guinea-184423/">Aitape, Papua New Guinea <time datetime="2002-09-08T18:44:23.710Z">2002-09-08</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2003-01-20-kirakira-solomon-islands-084306/">Kirakira, Solomon Islands <time datetime="2003-01-20T08:43:06.070Z">2003-01-20</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2003-01-22-cuyutlan-mexico-020634/">Cuyutlán, Mexico <time datetime="2003-01-22T02:06:34.610Z">2003-01-22</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2003-09-25-tokachi-oki-japan-195006/">Tokachi-Oki, Japan <time datetime="2003-09-25T19:50:06.360Z">2003-09-25</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2003-11-17-rat-islands-alaska-064306/">Rat Islands, Alaska <time datetime="2003-11-17T06:43:06.800Z">2003-11-17</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2004-09-05-shingu-japan-100707/">Shingū, Japan <time datetime="2004-09-05T10:07:07.820Z">2004-09-05 10:07</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2004-09-05-shingu-japan-145718/">Shingū, Japan <time datetime="2004-09-05T14:57:18.610Z">2004-09-05 14:57</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2004-11-28-nemuro-japan-183214/">Nemuro, Japan <time datetime="2004-11-28T18:32:14.130Z">2004-11-28</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2004-12-23-tasman-sea-region-145904/">Tasman Sea region <time datetime="2004-12-23T14:59:04.410Z">2004-12-23</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2005-06-15-big-lagoon-california-025054/">Big Lagoon, California <time datetime="2005-06-15T02:50:54.190Z">2005-06-15</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2006-05-03-tonga-islands-region-152640/">Tonga Islands region <time datetime="2006-05-03T15:26:40.290Z">2006-05-03</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2006-11-15-kuril-islands-russia-111413/">Kuril Islands, Russia <time datetime="2006-11-15T11:14:13.570Z">2006-11-15</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2007-01-13-kuril-islands-russia-042321/">Kuril Islands, Russia <time datetime="2007-01-13T04:23:21.160Z">2007-01-13</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2007-08-15-san-vicente-de-canete-peru-234057/">San Vicente de Cañete, Peru <time datetime="2007-08-15T23:40:57.890Z">2007-08-15</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2007-11-14-tocopilla-chile-154050/">Tocopilla, Chile · Depth only <time datetime="2007-11-14T15:40:50.530Z">2007-11-14</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2008-04-09-isangel-vanuatu-124612/">Isangel, Vanuatu <time datetime="2008-04-09T12:46:12.720Z">2008-04-09</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2009-01-03-manokwari-indonesia-194350/">Manokwari, Indonesia · Point source <time datetime="2009-01-03T19:43:50.650Z">2009-01-03</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2009-01-15-east-of-the-kuril-islands-174939/">East of the Kuril Islands <time datetime="2009-01-15T17:49:39.070Z">2009-01-15</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2009-02-11-sarangani-philippines-173450/">Sarangani, Philippines <time datetime="2009-02-11T17:34:50.490Z">2009-02-11</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2009-03-19-ohonua-tonga-181740/">‘Ohonua, Tonga <time datetime="2009-03-19T18:17:40.470Z">2009-03-19</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2009-09-29-samoa-islands-region-174810/">Samoa Islands region <time datetime="2009-09-29T17:48:10.990Z">2009-09-29</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2009-10-07-sola-vanuatu-220314/">Sola, Vanuatu · Point source <time datetime="2009-10-07T22:03:14.470Z">2009-10-07</time></a></li>
+        </ul>
+      </details>
+      <details><summary>2010–2018 · 22 earthquakes</summary>
+        <ul>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2010-01-03-gizo-solomon-islands-223625/">Gizo, Solomon Islands · Single shock <time datetime="2010-01-03T22:36:25.640Z">2010-01-03</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2010-02-27-maule-chile-063411/">Maule, Chile <time datetime="2010-02-27T06:34:11.530Z">2010-02-27</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2010-12-21-bonin-islands-japan-171940/">Bonin Islands, Japan <time datetime="2010-12-21T17:19:40.660Z">2010-12-21</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2010-12-25-isangel-vanuatu-131637/">Isangel, Vanuatu <time datetime="2010-12-25T13:16:37.000Z">2010-12-25</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2011-03-11-tohoku-japan-054624/">Tōhoku, Japan <time datetime="2011-03-11T05:46:24.120Z">2011-03-11</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2011-06-24-fox-islands-alaska-030939/">Fox Islands, Alaska <time datetime="2011-06-24T03:09:39.470Z">2011-06-24</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2011-07-06-kermadec-islands-region-190318/">Kermadec Islands region <time datetime="2011-07-06T19:03:18.260Z">2011-07-06</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2011-10-21-kermadec-islands-region-175716/">Kermadec Islands region <time datetime="2011-10-21T17:57:16.100Z">2011-10-21</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2012-02-02-port-vila-vanuatu-133440/">Port-Vila, Vanuatu <time datetime="2012-02-02T13:34:40.650Z">2012-02-02</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2012-08-27-puerto-el-triunfo-el-salvador-043719/">Puerto El Triunfo, El Salvador <time datetime="2012-08-27T04:37:19.430Z">2012-08-27</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2012-08-31-sulangan-philippines-124733/">Sulangan, Philippines <time datetime="2012-08-31T12:47:33.380Z">2012-08-31</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2012-09-05-hojancha-costa-rica-144207/">Hojancha, Costa Rica · Depth only <time datetime="2012-09-05T14:42:07.800Z">2012-09-05</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2012-10-28-haida-gwaii-canada-030408/">Haida Gwaii, Canada · Depth only <time datetime="2012-10-28T03:04:08.820Z">2012-10-28</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2013-02-06-santa-cruz-islands-solomon-islands-011225/">Santa Cruz Islands, Solomon Islands <time datetime="2013-02-06T01:12:25.830Z">2013-02-06</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2013-02-08-lata-solomon-islands-152638/">Lata, Solomon Islands <time datetime="2013-02-08T15:26:38.470Z">2013-02-08</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2014-04-12-kirakira-solomon-islands-201439/">Kirakira, Solomon Islands <time datetime="2014-04-12T20:14:39.300Z">2014-04-12</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2014-04-13-kirakira-solomon-islands-123619/">Kirakira, Solomon Islands <time datetime="2014-04-13T12:36:19.230Z">2014-04-13</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2014-10-09-southern-east-pacific-rise-021431/">Southern East Pacific Rise <time datetime="2014-10-09T02:14:31.440Z">2014-10-09</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2015-09-16-illapel-chile-225432/">Illapel, Chile <time datetime="2015-09-16T22:54:32.860Z">2015-09-16</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2016-09-01-gisborne-new-zealand-163757/">Gisborne, New Zealand <time datetime="2016-09-01T16:37:57.300Z">2016-09-01</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2016-12-08-kirakira-solomon-islands-173846/">Kirakira, Solomon Islands <time datetime="2016-12-08T17:38:46.280Z">2016-12-08</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2018-01-23-chiniak-alaska-093140/">Chiniak, Alaska <time datetime="2018-01-23T09:31:40.890Z">2018-01-23</time></a></li>
+        </ul>
+      </details>
+      <p><a href="https://tsunami-propagation-explorer.vercel.app/events/">Search by place, date or grid ↗</a></p>
+    </section>
+    <section id="sources">
+      <h2>Sources and methods</h2>
+      <ul>
+        <li><a href="https://earthquake.usgs.gov/data/comcat/">USGS ComCat</a> supplies earthquake locations and UTC origins.</li>
+        <li><a href="https://doi.org/10.7289/V5J1012Q">NOAA ETOPO2v2c (2006)</a> and
+        <a href="https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29">GEBCO 2025</a> supply ocean depths.
+        The five examples pair ETOPO at 2 arcminutes with GEBCO at 6 arcminutes. We calculated travel times and shaded relief independently.</li>
+        <li><a href="https://www.naturalearthdata.com/">Natural Earth</a> supplies land and modern boundaries.
+        Maps use the Equal Earth projection centered on 160° W.</li>
+      </ul>
+      <p><a href="https://tsunami-propagation-explorer.vercel.app/methods/">Methods</a> ·
+      <a href="https://tsunami-propagation-explorer.vercel.app/data/">Data coverage</a> ·
+      <a href="https://tsunami-propagation-explorer.vercel.app/credits.html">Credits and limitations</a> ·
+      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/docs/data-sources.md">Source inventory and reuse terms</a></p>
+      <details id="mcp">
+      <summary>Query tsunami data with local MCP</summary>
       <p>The research edition includes a read-only Model Context Protocol server.
       Its six tools cover the dataset description, earthquakes, reports, places, stations and record coverage.</p>
       <p>With the verified v1 snapshot and a fully local client and model, call
@@ -112,21 +256,7 @@
       Keep results on your own computer.</p>
       <a href="https://tsunami-propagation-explorer.vercel.app/mcp/">Local installation and examples ↗</a> ·
       <a href="https://tsunami-propagation-explorer.vercel.app/developers/">Developer guide ↗</a>
-    </section>
-    <section id="sources">
-      <h2>Sources and methods</h2>
-      <ul>
-        <li><a href="https://earthquake.usgs.gov/data/comcat/">USGS ComCat</a> supplies earthquake locations and UTC origins.</li>
-        <li><a href="https://doi.org/10.7289/V5J1012Q">NOAA ETOPO2v2c (2006)</a> and
-        <a href="https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29">GEBCO 2025</a> supply ocean depths.
-        The project calculated the travel times and shaded relief independently.</li>
-        <li><a href="https://www.naturalearthdata.com/">Natural Earth</a> supplies land and modern boundaries.
-        Maps use the Equal Earth projection centered on 160° W.</li>
-      </ul>
-      <p><a href="https://tsunami-propagation-explorer.vercel.app/methods/">Methods</a> ·
-      <a href="https://tsunami-propagation-explorer.vercel.app/data/">Data coverage</a> ·
-      <a href="https://tsunami-propagation-explorer.vercel.app/credits.html">Credits and limitations</a> ·
-      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/docs/data-sources.md">Source inventory and reuse terms</a></p>
+      </details>
       <p>Developed for the PacificVis 2027 Visual Data Storytelling Contest. For historical exploration only.
       Never use these maps for warnings or evacuation decisions.</p>
     </section>
