@@ -10,11 +10,11 @@ const root = new URL("../dist-arcade/", import.meta.url);
 const read = name => readFile(new URL(name, root));
 const sha = data => createHash("sha256").update(data).digest("hex");
 const index = await readFile(new URL("../atlas/screened.json", import.meta.url));
-assert.equal(sha(index), "bc4b4fdfa9ae61e4a219ffa66773cd72263c3ec0e3e7acb2c558a19998c60ad9");
+assert.equal(sha(index), "317551d76817a2ad2d610ad6f2a3261f6130f3059c48f061dff8f8c5a96e8704");
 const { events, pins } = JSON.parse(index);
 const maps = events.flatMap(e => e.modes.map(mode => e.id + "." + mode + ".bin"));
-assert.equal(new Set(events.map(e => e.id)).size, 49);
-assert.equal(maps.length, 211);
+assert.equal(new Set(events.map(e => e.id)).size, 106);
+assert.equal(maps.length, 469);
 assert.deepEqual(maps.sort(), Object.keys(pins).sort());
 
 const site = "https://tsunami-propagation-explorer.vercel.app";
@@ -54,6 +54,10 @@ for (const [i, event] of events.entries()) {
   assert.equal(guide.includes("Open travel time map"), event.family !== "depth");
   assert(guide.includes('/eventpage/' + event.id + '/'));
   assert(guide.includes(event.utc));
+  if (event.noaa) {
+    assert(guide.includes("/tsunami/event-more-info/" + event.noaa + '"'));
+    assert(guide.includes("NOAA lists " + event.reports + " report"));
+  }
   assert.equal(guide.includes("Compare offshore depths"), event.family === "depth");
   assert.equal(guide.match(/<li>/g).length, event.modes.length);
 }

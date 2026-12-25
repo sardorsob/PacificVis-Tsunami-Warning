@@ -21,7 +21,7 @@ try {
     await hit(dialog.getByRole('link',{name:'Event guides'}));
     await q('.directory').waitFor();
     const links=q('.directory a');
-    assert.equal(await links.count(),49);
+    assert.equal(await links.count(),106);
     const search=page.getByRole('searchbox');
     await search.fill('no such event');
     assert.equal(await q('.directory a:visible').count(),0);

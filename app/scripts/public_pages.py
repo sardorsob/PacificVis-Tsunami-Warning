@@ -37,7 +37,7 @@ POINT_LIMITS = {
 MCP = f"""
 <h1>Local tsunami MCP server</h1>
 <p>Use the Model Context Protocol (MCP) to explore historical tsunami reports with a local
-research assistant. The server reads a verified snapshot on your computer over standard
+research assistant. The server covers the original 49 events through 2018. It reads a verified snapshot on your computer over standard
 input and output. This website has no hosted MCP endpoint.</p>
 <h2>Before you connect</h2>
 <p>You need Python 3.12 or 3.13, uv, the
@@ -166,12 +166,12 @@ def publish(public: Path, index: Path):
     write(
         "/data/",
         "Map coverage and data sources",
-        "Coverage of 211 public grid comparisons and the difference between modeled travel times and historical reports.",
-        """<div class="kicker">Pacific · 1996–2018</div><h1>What the maps cover</h1>
-        <p>The project selected 49 earthquakes. This selection is not a complete tsunami catalog.</p>
-        <h2>208 travel-time comparisons</h2>
-        <p>40 locations use the standard model, two isolate one shock in a sequence and four start at a hypothetical earthquake point.</p>
-        <h2>Three depth comparisons</h2><p>Haida Gwaii, Tocopilla and Hojancha have offshore depth maps only.</p>
+        "Coverage of 469 public grid comparisons and the difference between modeled travel times and historical reports.",
+        """<div class="kicker">Pacific · 1996–2026</div><h1>What the maps cover</h1>
+        <p>Explore 106 selected earthquakes. The first 49 come from the historical study. For 2019–2026, we matched 57 Pacific tsunami entries in NOAA’s database to reviewed USGS earthquakes of magnitude 6.5 or greater. Coverage ends with the 24 October 2026 event. Both collections are selective.</p>
+        <h2>460 travel-time comparisons</h2>
+        <p>91 locations use the standard model, two isolate one shock in a sequence and four start at a hypothetical earthquake point.</p>
+        <h2>Nine depth comparisons</h2><p>At nine locations, only offshore depths are available. For six recent earthquakes, the starting cell falls on land or lacks data in at least one grid. We keep the original earthquake location.</p>
         <a class="action" href="/events/">Explore the directory →</a>
         <h2>Sources and reuse</h2>
         <p>USGS ComCat supplies earthquake locations and UTC origins. Depth products come from NOAA ETOPO2v2c and GEBCO 2025.
@@ -238,6 +238,18 @@ def publish(public: Path, index: Path):
         }[family]
         if family == "point":
             limit += " " + POINT_LIMITS[event["id"]]
+        observation = ""
+        if "noaa" in event:
+            count = event["reports"]
+            unit = "report" if count == 1 else "reports"
+            observation = f"""<h2>Historical source</h2>
+<p>USGS magnitude {event["magnitude"]:.1f} (Mww). NOAA lists {count} {unit} for this tsunami.
+Across the catalog, reports can describe a maximum wave or a field survey. A report count does not tell us how many arrivals were timed.</p>
+<p><a href="https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/{event['noaa']}">NOAA tsunami record {event["noaa"]} ↗</a></p>"""
+            if depth:
+                limit = "The earthquake falls outside shared water cells on the two starting grids. " + limit
+            else:
+                limit += " Each clock starts at a single earthquake point. It omits the extent of the rupture and any other shocks."
         description = f"{title}. {limit.split('.')[0]}."
         directory.append(
             f'<li data-id="{event["id"]}" data-family="{family}" data-modes="{" ".join(event["modes"])}">'
@@ -260,14 +272,14 @@ def publish(public: Path, index: Path):
 <h2>Earthquake origin</h2>
 <p>Latitude {event["lat"]}° · Longitude {event["lon"]}°<br>
 <time datetime="{event["utc"]}">{event["utc"]}</time><br>
-<a href="https://earthquake.usgs.gov/earthquakes/eventpage/{event["id"]}/">USGS ComCat · {event["id"]} ↗</a></p>
+<a href="https://earthquake.usgs.gov/earthquakes/eventpage/{event["id"]}/">USGS ComCat · {event["id"]} ↗</a></p>{observation}
 <p><a href="/credits.html">Depth data, calculation methods and limitations</a></p>{related}""",
         )
     write(
         "/events/",
-        "Pacific earthquakes, 1996–2018",
-        "Browse 49 Pacific earthquakes by place and UTC date. Explore travel time models for 46 events and offshore depths for three more.",
-        """<div class="kicker">1996–2018 · 49 events</div><h1>Find an event</h1>
+        "Pacific earthquakes, 1996–2026",
+        "Browse 106 Pacific earthquakes by place and UTC date. Explore travel time models for 97 events and offshore depths for nine more.",
+        """<div class="kicker">1996–2026 · 106 events</div><h1>Find an event</h1>
         <form role="search" hidden>
         <label>Place, UTC date or event ID<input type="search" id="event-search" name="q" placeholder="Try Japan 2011" maxlength="128"></label>
         <label>Map type<select name="family"><option value="">All</option><option value="travel">All travel times</option></select></label>

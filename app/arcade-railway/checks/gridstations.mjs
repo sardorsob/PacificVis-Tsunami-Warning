@@ -11,11 +11,12 @@ const names=['product','scale','source','bathymetry','fine','coastal','point'],r
 page.on('response',r=>{if(r.url().endsWith('.bin'))requests.push(r.url().split('/').at(-1))});
 try{
 await page.goto(base+'/demos.html?view=events');
-await pick.waitFor();const ids=await pick.locator('option').evaluateAll(l=>l.map(e=>e.value));assert.equal(new Set(ids).size,49);
+await pick.waitFor();const ids=await pick.locator('option').evaluateAll(l=>l.map(e=>e.value));
 const index=process.argv.includes('--static')
   ? new URL('../../atlas/screened.json',import.meta.url)
   : './build/app/src/demos/screened.json';
 const expected=JSON.parse((await import('node:fs')).readFileSync(index)).events;
+assert.deepEqual([...new Set(ids)].sort(),expected.map(e=>e.id).sort());
 const click=a=>a.evaluate(e=>e.click());
 for(const id of ids){const e=expected.find(x=>x.id===id),depth=e.family==='depth',start=Date.now();
 try{
@@ -41,6 +42,6 @@ assert.deepEqual(kinds.sort(),e.modes.slice().sort());if(!depth)assert.equal(awa
 console.log('PASS',Date.now()-start,id,type,kinds.join(','));
 }catch(e){process.exitCode=1;console.log('FAIL',id,e.message.slice(0,350));await snap(id);await page.goto(base+'/demos.html?view=events');}
 }
-assert.equal(new Set(requests).size,211);
+assert.deepEqual([...new Set(requests)].sort(),expected.flatMap(e=>e.modes.map(m=>e.id+"."+m+".bin")).sort());
 console.log('files',requests.length,new Set(requests).size)
 }finally{await browser.close()}

@@ -34,7 +34,7 @@ try {
   await page.getByRole("link", {name:/GitHub/}).waitFor();
   await snap("overview");
   const labels = await page.getByRole("combobox", {name:"Event",exact:true}).locator("option").allTextContents();
-  assert.equal(new Set(labels).size, 49);
+  assert.equal(new Set(labels).size, events.length);
   assert.deepEqual(labels.filter(s => s.includes("Shingū")).map(s => s.match(/\d\d:\d\d UTC/)?.[0]), ["10:07 UTC","14:57 UTC"]);
   const open = async () => {
     await hit(button("Search"));
@@ -44,7 +44,7 @@ try {
   const field = page.getByRole("searchbox");
   const matches = q(".find-map");
   assert(await field.evaluate(el => document.activeElement === el));
-  assert.equal(await matches.count(),49);
+  assert.equal(await matches.count(),events.length);
   for (const [term, count] of [["Japan tsunami 2011",1],["Tohoku",1],["2010 chile",1],["Aitape",2],
     ["Kirakira",4],["usp000bbpf",1],["Shingu 2004",2]]) {
     await field.fill(term);
@@ -63,7 +63,7 @@ try {
   const family = page.getByRole("combobox", {name:"Map type", exact:true});
   const comparison = page.getByRole("combobox", {name:"Grid comparison", exact:true});
   await family.selectOption("depth");
-  assert.equal(await matches.count(),3);
+  assert.equal(await matches.count(),9);
   await comparison.selectOption("fine");
   assert.equal(await matches.count(),0);
   await page.getByText(/No matches/).waitFor();
@@ -102,12 +102,12 @@ try {
   await hit(q(".back"));
   await page.waitForURL(base + "/events/");
   await family.selectOption("travel");
-  assert.equal(await q(".directory li:visible").count(),46);
+  assert.equal(await q(".directory li:visible").count(),97);
   await family.selectOption("depth");
   await comparison.selectOption("fine");
   await page.getByText(/No matches/).waitFor();
   await hit(button("Clear"));
-  await page.getByText("49 of 49 events").waitFor();
+  await page.getByText("106 of 106 events").waitFor();
   await field.fill("Tocopilla");
   await hit(q(".directory li:visible a").first());
   await page.getByRole("link", {name:/Compare offshore depths/}).waitFor();
@@ -121,7 +121,7 @@ try {
   const noScript = await browser.newPage({javaScriptEnabled:false});
   await noScript.goto(base);
   await noScript.locator('main a[href="/events/"]').first().click();
-  assert.equal(await noScript.locator(".directory li").count(),49);
+  assert.equal(await noScript.locator(".directory li").count(),events.length);
   await noScript.locator(".directory li a").first().click();
   assert.equal(await noScript.locator("main .action").getAttribute("href"),mapPath(events[0].id));
   for (const path of ["/events/unknown/","/missing.bin","/data/events.json","/stations.index","/api/mcp","/mcp/tools"]) {
