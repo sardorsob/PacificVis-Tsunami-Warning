@@ -54,6 +54,9 @@ def build(root: Path) -> None:
         shutil.copyfile(arcade / name, work / name)
         subprocess.run([sys.executable, str(work / name), str(root)], check=True)
 
+    demos = project / "src/demos"
+    shutil.copyfile(app / "scripts/noaa.ts", demos / "stationData.ts")
+    shutil.copyfile(atlas / "gauges.json", demos / "gauges.json")
     subprocess.run(["tsc", "-p", "tsconfig.public.json"], cwd=project, check=True)
     subprocess.run(
         ["vite", "build", "--mode", "static", "--config", "vite.public.ts"],

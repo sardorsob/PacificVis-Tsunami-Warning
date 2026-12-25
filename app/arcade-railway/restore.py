@@ -23,6 +23,10 @@ end = "  useEffect(()=>{const restore=()=>{const {entry:next"
 effect = original[original.index(start) : original.index(end, original.index(start))].replace(
     "loadStation(manifest", "loadTrace(manifest"
 )
+effect = effect.replace(
+    "if(manifest.schema_version===null)return;",
+    'if(manifest.schema_version===null||state.view==="times"||(simulationMode&&state.view==="story"))return;',
+).replace("[manifest,state.selectedStationId", "[manifest,simulationMode,state.view,state.selectedStationId")
 s = s.replace(end, effect + end)
 s = s.replace(
     "const readSimulation=()=>canSimulate;",
@@ -92,7 +96,7 @@ s = s.replace(
 )
 s = s.replace(
     "    {!entry.layers && <p",
-    '    {entry.records && <p className="story-small">Local review · NOAA CO-OPS · One-minute levels are preliminary. Six-minute levels are verified. Heights use station-local datums.</p>}\n    {!entry.layers && <p',
+    '    {entry.records && <p className="story-small">NOAA CO-OPS · Raw water levels include tides. One-minute data are preliminary. Heights use station-local datums.</p>}\n    {!entry.layers && <p',
 )
 f.write_text(s)
 
@@ -124,3 +128,10 @@ for name in ("PairedView", "ArrivalsView"):
     f = out / f"story/{name}.tsx"
     pause = "pause={clock.playing ? toggle : undefined}" if name == "PairedView" else ""
     f.write_text(f.read_text().replace("<ViewSwitch view=", "<ViewSwitch entry={props.entry} " + pause + " view="))
+
+for name in ("PairedView", "ClockColumn"):
+    f = out / f"story/{name}.tsx"
+    f.write_text(
+        f.read_text().replace("Internal descriptive evidence only.", "Historical records only.")
+        .replace("{manifest.bundle_id} · internal descriptive evidence only.", "NOAA CO-OPS · Historical water levels.")
+    )

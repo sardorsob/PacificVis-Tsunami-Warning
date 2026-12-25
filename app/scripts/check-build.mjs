@@ -12,6 +12,18 @@ const sha = data => createHash("sha256").update(data).digest("hex");
 const index = await readFile(new URL("../atlas/screened.json", import.meta.url));
 assert.equal(sha(index), "317551d76817a2ad2d610ad6f2a3261f6130f3059c48f061dff8f8c5a96e8704");
 const { events, pins } = JSON.parse(index);
+const gauges = JSON.parse(await readFile(new URL("../atlas/gauges.json", import.meta.url)));
+assert.equal(Object.keys(gauges).length, 14);
+assert.equal(Object.values(gauges).flat().length, 233);
+for (const [event, list] of Object.entries(gauges)) {
+  assert(events.some(e => e.id === event));
+  assert(list.length >= 2 && new Set(list.map(g => g.id)).size === list.length);
+  for (const g of list) {
+    assert.deepEqual(Object.keys(g).sort(), ["id","lat","lon","minutes","name","x","y"]);
+    assert(/^\d{7}$/.test(g.id) && [1,6].includes(g.minutes));
+    assert(Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180 && [g.x,g.y].every(Number.isFinite));
+  }
+}
 const maps = events.flatMap(e => e.modes.map(mode => e.id + "." + mode + ".bin"));
 assert.equal(new Set(events.map(e => e.id)).size, 106);
 assert.equal(maps.length, 469);

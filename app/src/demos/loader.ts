@@ -26,6 +26,7 @@ function time(value: unknown) { text(value); utcMicros(value); }
 function interval(value: Obj) { time(value.start_utc); time(value.end_utc_exclusive); requireValue(utcMicros(value.start_utc as string)<utcMicros(value.end_utc_exclusive as string),"invalid half-open interval"); }
 export function safeSourceUrl(value: string | null): string | null {
   if(value===null) return null;
+  if(import.meta.env.MODE==="static" && value.startsWith("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?") && !/[#\s]/.test(value))return value;
   try { const u=new URL(value); return u.protocol==="https:"&&!u.username&&!u.password&&!u.search&&!u.hash&&!/\s/.test(value) ? value : null; } catch { return null; }
 }
 function asset(value: unknown): Asset {

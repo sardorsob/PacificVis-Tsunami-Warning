@@ -149,7 +149,7 @@ export function SliceEvidencePanel({ manifest, station, records, onClose }: Slic
       </section>
       <section aria-label="Station file rows" className="evidence__section">
         <h3>Station file rows</h3>
-        <p>Every row of the station file, in file order, blank rows included. Values are as published; QC is shown, never used to filter, and a flagged zero stays zero. {sliceCounts(records.counts)}.</p>
+        <p>Rows in the display window, in source order, blank rows included. Values are as published; QC is shown, never used to filter, and a flagged zero stays zero. {sliceCounts(records.counts)}.</p>
         <PageControls {...page} count={records.rows.length} label="Station file rows" onPage={next => setPosition({ identity, page: next })} />
         <p>Scroll sideways to inspect all columns.</p>
         <div className="evidence__table-region" role="region" aria-label="Station file rows — horizontally scrollable" tabIndex={0}>
@@ -165,7 +165,7 @@ export function SliceEvidencePanel({ manifest, station, records, onClose }: Slic
           ["Product", SLICE_PRODUCT_LABEL[station.product]], ["Units", station.units], ["Vertical datum", station.vertical_datum],
           ["Coverage of the display window", `${(station.coverage_fraction * 100).toFixed(1)}% (fraction ${station.coverage_fraction})`], ["Coverage rule", station.coverage_rule_id],
           ["Longest supported stretch (minutes)", station.longest_supported_minutes.toLocaleString("en-US")], ["Rows", station.rows.toLocaleString("en-US")],
-          ["Bundle", manifest.bundle_id], ["Evidence state", manifest.evidence_state],
+          ...(import.meta.env.MODE==="static" ? [["Provider","NOAA CO-OPS"]] as [string,string][] : [["Bundle", manifest.bundle_id], ["Evidence state", manifest.evidence_state]] as [string,string][]),
         ]} />
         {(station.sources ?? [station.source]).map(file => {
           const link = file.url && safeSourceUrl(file.url);
@@ -174,7 +174,7 @@ export function SliceEvidencePanel({ manifest, station, records, onClose }: Slic
             <p>{link ? <a href={link} target="_blank" rel="noopener noreferrer">Open the source file (new tab)</a> : "Source link unavailable"}.</p>
           </div>;
         })}
-        <p>The source hash is a provenance fingerprint, not proof of scientific validity. Bundle integrity is relative to its local manifest, not a signature against whole-manifest replacement.</p>
+        {import.meta.env.MODE==="static" ? <p>The hash identifies the NOAA response used here. A later request may return revised observations.</p> : <p>The source hash is a provenance fingerprint, not proof of scientific validity. Bundle integrity is relative to its local manifest, not a signature against whole-manifest replacement.</p>}
       </section>
     </div>
   </dialog>;
