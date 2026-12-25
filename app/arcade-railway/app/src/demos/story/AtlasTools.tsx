@@ -1,3 +1,4 @@
+import { EventComparison } from "./EventComparison";
 import { useEffect, useRef, useState } from "react";
 import type { EventEntry } from "../types";
 import { source } from "../publicData";
@@ -23,6 +24,8 @@ function tour(entry: EventEntry) {
 }
 
 export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; overview?: boolean; pause?: () => void }) {
+  const trigger=useRef<HTMLButtonElement>(null);
+  const [comparing,setComparing]=useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
@@ -58,6 +61,8 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
     move(0);
   };
   return <>
+    {!overview && source(entry.event_id).family!=="depth" && <button type="button" aria-haspopup="dialog" ref={trigger} onClick={()=>{pause?.();setComparing(true);}}>Compare events</button>}
+    {comparing && <EventComparison initial={entry.event_id} close={()=>{setComparing(false);trigger.current?.focus({preventScroll:true});}}/>}
     {overview && import.meta.env.MODE === "static" && <EventSearch/>}
     <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
     <button type="button" aria-haspopup="dialog" onClick={()=>open(true)}>Share</button>

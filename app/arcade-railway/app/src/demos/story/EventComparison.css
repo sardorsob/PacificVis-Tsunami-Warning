@@ -1,0 +1,23 @@
+.story .atlas-guide.duel {width:min(1180px,calc(100vw - 16px)); padding:clamp(8px,1.6vw,22px); max-height:calc(100dvh - 16px)}
+.story .duel h2 {font-size:clamp(16px,3vw,23px);margin:0}
+.duel-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.duel section {min-width:0}
+.duel label,.duel-controls,.duel-clock {display:flex;align-items:center;gap:6px;color:var(--cab-cyan);font:bold 1rem var(--cab-mono)}
+.story .duel select {width:0;min-width:0;flex:auto;min-height:44px;font:1rem system-ui;color:white;background:#102344;border:1px solid #829aba}
+.duel-clock {margin:10px 0;flex-wrap:wrap;gap:12px}
+.story .duel-clock input {flex:1;min-width:100px;width:auto;padding:0;margin:0;accent-color:var(--cab-cyan)}
+.story .duel-clock button {background:var(--cab-amber);color:#081934}
+.duel-map {position:relative;background:#082951;margin:6px 0;border:1px solid #6e91af}
+.duel-map svg {display:block;width:100%;aspect-ratio:346/170;cursor:grab}
+.duel-map :is(span,.duel-retry) {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:#081934;padding:6px;white-space:nowrap}
+.duel-controls small {margin-right:auto;font:13px/1.4 system-ui;color:white;white-space:normal}
+.story .duel .duel-controls button {padding:3px}
+.story .duel p {font-size:14px;margin:8px 0 0}
+.duel b {color:#72dbff}.duel strong {color:var(--cab-amber)}
+@media(max-width:760px){.duel-pair {grid-template-columns:minmax(0,1fr)}.story .duel-clock {gap:6px}.story .duel-clock input {min-width:68px}}
+.story .story-views .duel button {flex:none;min-width:44px;padding:5px 9px;font-size:14px}
+.story .story-views .duel-clock button {background:var(--cab-amber);color:#081934}
+.story .duel-head {position:sticky;top:-9px;background:var(--cab-face);z-index:1;padding:2px 0}
+.story .story-views .duel p {white-space:normal;overflow-wrap:anywhere}
+.story .duel .duel-map,.story .duel .duel-map svg {overflow:hidden}
+.story .duel .duel-pair {overflow:clip;padding:4px}
