@@ -4,15 +4,15 @@ import { createServer } from 'node:http';
 import { gzipSync,gunzipSync } from 'node:zlib';
 const root=new URL('public/',import.meta.url);
 const manifest=JSON.parse(readFileSync(new URL('checksums.json',import.meta.url)));
-const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',bin:'application/octet-stream'};
+const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',png:'image/png',webp:'image/webp',bin:'application/octet-stream'};
 const assets=new Map();
-if(!lstatSync(root).isDirectory() || readdirSync(root).length!==218 || Object.keys(manifest).length!==218)throw Error('Unexpected public inventory');
+if(!lstatSync(root).isDirectory() || readdirSync(root).length!==219 || Object.keys(manifest).length!==219)throw Error('Unexpected public inventory');
 for(const name of readdirSync(root)){
   const url=new URL(name,root);
-  if(!/^(?:demos\.html|credits\.html|(?:demos|land-50m|borders-50m|relief)-[a-zA-Z0-9_-]+\.(?:js|css|webp)|[a-z0-9_]+\.(?:product|source|scale|bathymetry|coastal|fine|point|depth)\.bin)$/.test(name)||!lstatSync(url).isFile())throw Error("Unexpected asset");
+  if(!/^(?:demos\.html|credits\.html|atlas-card\.png|(?:demos|land-50m|borders-50m|relief)-[a-zA-Z0-9_-]+\.(?:js|css|webp)|[a-z0-9_]+\.(?:product|source|scale|bathymetry|coastal|fine|point|depth)\.bin)$/.test(name)||!lstatSync(url).isFile())throw Error("Unexpected asset");
   const buf=readFileSync(url),ext=name.split('.').pop();
   if(createHash('sha256').update(buf).digest('hex')!==manifest[name])throw Error("Asset integrity failure");
-  const packed=ext==='bin'?buf:ext==='webp'?null:gzipSync(buf);
+  const packed=ext==='bin'?buf:(ext==='webp'||ext==='png')?null:gzipSync(buf);
   assets.set('/'+name,{raw:ext==='bin'?null:buf,packed,type:types[ext]});
 }
 assets.set('/',assets.get('/demos.html'));
@@ -31,4 +31,3 @@ const server=createServer((req,res)=>{
   res.end(req.method==='HEAD'?undefined:body);
 });
 server.listen(Number(process.env.PORT||8080),process.env.HOST||'127.0.0.1',()=>console.log('Arcade ready',server.address().port));
-
