@@ -107,11 +107,16 @@ PMEL/NCTR field remains unavailable; no contour or image substitutes for it.
 
 ## Public Arcade map
 
-The public edition opens directly on **All events**. The [211 reviewed
-map files](app/atlas/maps) cover 49 locations. There are 208 travel-time
-comparisons across 46 events. Haida Gwaii, Tocopilla and Hojancha show
-offshore depths only. Station traces, Lens B, reported arrivals and regional
-wave playback remain in the local research edition. See the
+The public edition opens on **All events**. Select **Search** to find an
+earthquake by place, UTC date or USGS ID. Try `2011 Japan`, `Tohoku` or
+`Shingū 2004`. The last example has two events on the same day. Check the UTC
+time before opening a map. Filter by map type and grid comparison, then
+choose a result to open the map or **Details** to read about the event.
+
+The [211 reviewed map files](app/atlas/maps) cover 49 locations. There are
+208 travel-time comparisons across 46 events. Haida Gwaii, Tocopilla and
+Hojancha show offshore depths only. Station traces, Lens B, reported arrivals
+and regional wave playback remain in the local research edition. See the
 [methods and credits](app/arcade-railway/credits.html) for interpretation and limits.
 
 For Vercel, import this Git repository and set **Root Directory** to
@@ -130,10 +135,18 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Open [the public preview](http://127.0.0.1:4173/). Shared links to
-`/demos.html?view=explore&event=…` open the same app. The build checks
-the event index, decoded map checksums, guide links, sitemap and output inventory. Keep
-`app/dist/samples`, `app/demo-public` and the research checkout private.
+Open [the public preview](http://127.0.0.1:4173/) or browse the
+[event directory](http://127.0.0.1:4173/events/). The directory, event
+details, [methods](http://127.0.0.1:4173/methods/),
+[data coverage](http://127.0.0.1:4173/data/),
+[developer guide](http://127.0.0.1:4173/developers/) and
+[local MCP setup](http://127.0.0.1:4173/mcp/) work without JavaScript.
+Search and the interactive map require JavaScript.
+
+Shared links to `/demos.html?view=explore&event=…` open the same app. The build
+checks the event index, page links, sitemap, decoded map checksums and output
+inventory. Keep `app/dist/samples`, `app/demo-public` and the research
+checkout private.
 
 ## Open locally
 

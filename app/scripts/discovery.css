@@ -1,0 +1,66 @@
+/* Keep the standalone pages and pre-mount fallback separate from the Arcade canvas. */
+.archive,.atlas-fallback {
+  color-scheme:dark; color:#fff4d5; background:#060e23; font:1rem/1.6 system-ui,sans-serif;
+  margin:auto; max-width:62rem; padding:clamp(14px,4vw,42px);
+  overflow-wrap:anywhere; --mono:Menlo,Consolas,"Liberation Mono",monospace;
+}
+.archive {min-height:100vh}
+:is(.archive,.atlas-fallback) {
+  & * {box-sizing:border-box}
+  & [hidden] {display:none}
+  & nav {display:flex;align-items:center;gap:0 1.25rem;flex-wrap:wrap;margin-bottom:1rem}
+  & nav a, & .back {display:inline-flex;align-items:center;min-height:44px}
+  & .home {font:bold 1.05rem var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-right:auto;text-decoration:none;color:#fff4d5}
+  & main {
+    padding:clamp(15px,4.5vw,44px);
+    border:2px solid #6784ab; border-radius:5px;
+    background:linear-gradient(115deg,#65f3eb 0 36%,#04091d 36% 40%,#fff4d5 40% 56%,#04091d 56% 60%,#ffbf4b 60%) top left / 100px 5px no-repeat,
+      repeating-conic-gradient(#698ec1 0 25%,transparent 0 50%) top right / 6px 6px repeat-x,#111e3b;
+    box-shadow:inset 2px 0 #293c61,inset -2px -3px #0a112a, 0 0 0 2px #04091d, 2px 3px #526792,5px 6px #04091d
+  }
+  & p {max-width:69ch}
+  & a,& summary {color:#65f3eb;text-underline-offset:.2em}
+  & summary {cursor:pointer;min-height:44px}
+  & a:hover {color:#fff4d5}
+  & :focus-visible {outline:3px solid #fff4d5;outline-offset:3px}
+  & h1,& h2,& h3 {font-family:var(--mono);line-height:1.15;text-wrap:balance}
+  & h1 {font-size:clamp(1.65rem,4vw,2.8rem);margin:0 0 .8rem;text-shadow:3px 3px #185886}
+  & h2 {color:#65f3eb;font-size:1.25rem;margin:1.8rem 0 .65rem}
+  & .kicker,& [role=status] {color:#ffbf4b;font:bold .92rem/1.5 var(--mono);margin:.9rem 0}
+  & .kicker {text-transform:uppercase;letter-spacing:.08em}
+  & time {color:#d7e3ff;font:.95rem var(--mono)}
+  & pre {white-space:pre-wrap;padding:1em;background:#060e23;border-left:3px solid #6784ab}
+  & footer {color:#c4d4ee;font-size:.92rem;margin:1.6rem 0}
+  & .action, & button {display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border:1px solid #ffd47e;
+    border-radius:4px;background:#ffbf4b;box-shadow:inset 0 -3px #c48028,0 2px #04091d;
+    color:#07162d;font:bold 1rem/1.4 var(--mono);text-decoration:none;cursor:pointer}
+  & .action:hover, & button:hover {color:#07162d;background:#ffdc8f}
+  & .comparisons {padding:0;list-style:none}
+  & .comparisons li {border-top:1px solid #40587d;padding:.7rem 0}
+  & form {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:1.6rem}
+  & form [role=status] {grid-column:1/-1;margin:0 0 .8rem}
+  & label {min-width:0;font-size:.95rem}
+  & :is(input,select) {display:block;width:100%;min-width:0;margin-top:5px;padding:8px;border-radius:3px;border:1px solid #86a1c9;background:#060e23;color:#fff4d5;font:1rem system-ui;min-height:44px;height:44px}
+  & .directory {list-style:none;padding:0;margin:0}
+  & .directory li:not([hidden]) {display:flex;align-items:center;gap:8px;border-top:1px solid #4c6789}
+  & .directory li:hover {background:#1b3050}
+  & .directory a {display:grid;flex:1;align-items:center;gap:6px 1rem;grid-template-columns:1fr auto;padding:14px 4px;text-decoration:none}
+  & .directory strong {font:bold 1rem/1.4 var(--mono)}
+  & .directory span {color:#ffbf4b;font-size:.9rem}
+}
+@media (max-width:760px) {
+  .archive form {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.8rem;gap:10px}
+  .archive form button {grid-column:2;justify-self:end}
+  .archive form [role=status] {grid-column:1;grid-row:3;align-self:center;margin:0}
+  .archive .directory {margin-top:12px}
+  .archive form label:first-child {grid-column:1/-1}
+  .archive .directory a {grid-template-columns:1fr}
+  :is(.archive,.atlas-fallback) .home {width:100%}
+}
+@media (max-width:470px) {
+  .archive form label {font-size:.85rem}
+  .archive .kicker {margin:0 0 .6rem}
+  .archive form [role=status] {font-size:.82rem}
+  .archive .directory time {font-size:.79rem}
+  :is(.archive,.atlas-fallback) nav {gap:0 .85rem;font-size:.95rem}
+}

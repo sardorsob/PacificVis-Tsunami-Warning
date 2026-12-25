@@ -1,3 +1,4 @@
+import { eventPath, mapPath } from "../arcade-railway/app/src/demos/catalog.js";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
@@ -21,7 +22,8 @@ const text = async name => (await read(name)).toString();
 const listing = await text("events/index.html");
 const guides = [...listing.matchAll(/href="(\/events\/[a-z0-9-]+\/)"/g)].map(m => m[1]);
 assert.equal(new Set(guides).size, events.length);
-const paths = ["/", "/credits.html", "/mcp/", "/events/", ...guides];
+assert.deepEqual(guides, events.map(eventPath));
+const paths = ["/", "/credits.html", "/mcp/", "/methods/", "/data/", "/developers/", "/events/", ...guides];
 const names = paths.map(path => path.slice(1) + (path.endsWith("/") ? "index.html" : ""));
 const sitemap = await text("sitemap.xml");
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(),
@@ -33,19 +35,29 @@ for (const [i, path] of paths.entries()) {
   assert(page.includes('rel="canonical" href="' + site + path + '"'), path);
   assert(page.includes('property="og:image" content="' + site + '/atlas-card.png"'));
   assert(page.includes("https://github.com/sardorsob/Tsunami-Propagation"));
+  assert(page.includes("<h1>") && !page.includes("noindex"), path);
+  assert.equal(page.match(/<title>/g)?.length, 1, path);
+  const json = JSON.parse(page.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  assert.equal(json.url, site + path);
+  assert(json.description && json.name);
+  for (const link of page.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+    const target = link[1].split("?")[0];
+    if (target.startsWith("/")) assert(paths.includes(target) || target === "/demos.html", path + " → " + target);
+  }
   titles.add(page.match(/<title>(.+?)<\/title>/)[1]);
 }
 assert.equal(titles.size, paths.length);
 for (const [i, event] of events.entries()) {
   const guide = await text(guides[i].slice(1) + "index.html");
-  assert(guide.includes('href="/demos.html?view=explore&amp;event=' + event.id + '"'));
+  assert(guide.includes('href="' + mapPath(event.id).replace("&", "&amp;") + '"'));
+  assert.equal(guide.includes("Open travel time map"), event.family !== "depth");
   assert(guide.includes('/eventpage/' + event.id + '/'));
   assert(guide.includes(event.utc));
   assert.equal(guide.includes("Compare offshore depths"), event.family === "depth");
   assert.equal(guide.match(/<li>/g).length, event.modes.length);
 }
 const entries = await readdir(root, { withFileTypes: true, recursive: true });
-const expected = new Set([...maps, ...names, "event-search.js", "demos.html", "atlas-card.png", "robots.txt", "sitemap.xml"]);
+const expected = new Set([...maps, ...names, "404.html", "catalog.js", "discovery.css", "event-search.js", "demos.html", "atlas-card.png", "robots.txt", "sitemap.xml"]);
 const generated = ["demos.js", "demos.css", "land-50m.js", "borders-50m.js", "relief.webp"];
 for (const file of entries) {
   const path = relative(fileURLToPath(root), join(file.parentPath, file.name)).split(sep).join("/");
@@ -66,4 +78,4 @@ for (const name of maps) {
   assert.equal(decoded.length, size, name);
   assert.equal(sha(decoded), pins[name], name);
 }
-console.log("Verified public-only output, 49 events and 211 map checksums.");
+console.log(`Verified public-only output, ${paths.length} pages, ${events.length} events and ${maps.length} map checksums.`);

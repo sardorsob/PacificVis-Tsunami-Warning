@@ -4,11 +4,17 @@ import type { Coastline } from "./story/layers";
 
 export const events = screened.events;
 export const source = (id:string) => events.find(e=>e.id===id)!;
+// The public picker omits magnitude. Distinguish shocks that share a name and UTC date.
+function pickerLabel(e: typeof events[number]) {
+  const sameDate = events.some(other => other.id !== e.id && other.label === e.label
+    && other.utc.slice(0, 10) === e.utc.slice(0, 10));
+  return sameDate ? `${e.label} · ${e.utc.slice(11, 16)} UTC` : e.label;
+}
 export const coast:Coastline={parts:[],closed:[false],landScale:"110m"};
 export const index:EventsIndex={
   schema_version:"2", evidence_state:"internal_descriptive_only", default_event_id:"official20110311054624120_30",
   events:events.map(e=>({
-    event_id:e.id,origin_time_utc:e.utc,label:e.label,latitude:e.lat,longitude:e.lon,
+    event_id:e.id,origin_time_utc:e.utc,label:pickerLabel(e),latitude:e.lat,longitude:e.lon,
     magnitude:Number.NaN,magnitude_type:"unavailable",records:null,layers:null,arrivals:null,
     x:Math.round((e.x-430.25)*40000),y:Math.round((212.75-e.y)*40000)
   }))

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { EventEntry } from "../types";
 import { source } from "../publicData";
 import "./AtlasTools.css";
+import { EventSearch } from "./EventSearch";
+import { eventPath, mapPath } from "../catalog.js";
 
 function tour(entry: EventEntry) {
   const { family } = source(entry.event_id);
@@ -30,9 +32,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
   }, [sharing]);
   const [message, setMessage] = useState("");
   const address = useRef<HTMLInputElement>(null);
-  const link = new URL("/demos.html", location.origin);
-  link.searchParams.set("view","explore");
-  link.searchParams.set("event",entry.event_id);
+  const link = new URL(mapPath(entry.event_id), location.origin);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link.href);
@@ -58,6 +58,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
     move(0);
   };
   return <>
+    {overview && import.meta.env.MODE === "static" && <EventSearch/>}
     <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
     <button type="button" aria-haspopup="dialog" onClick={()=>open(true)}>Share</button>
     {sharing !== null && <dialog onClose={()=>setSharing(null)} className="atlas-guide" ref={dialog} aria-labelledby="guide-title" onKeyDown={e=>e.stopPropagation()}>
@@ -83,6 +84,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
       <nav aria-label="Project resources">
         <a href="/credits.html">Methods, sources and limitations</a>
         {import.meta.env.MODE === "static" && <>
+          <a href={eventPath(source(entry.event_id))}>Event details and comparisons</a>
           <a href="/events/">Event guides</a>
           <a href="/mcp/">Local MCP setup</a>
         </>}

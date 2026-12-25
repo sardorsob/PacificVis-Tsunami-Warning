@@ -12,6 +12,8 @@ from pathlib import Path
 SITE = "https://tsunami-propagation-explorer.vercel.app"
 REPO = "https://github.com/sardorsob/Tsunami-Propagation"
 NAME = "Tsunami Propagation Explorer"
+NAV = f"""<nav aria-label="Project"><a class="home" href="/">{NAME}</a>
+<a href="/events/">Events</a><a href="/methods/">Methods</a><a href="/data/">Data</a><a href="/developers/">Developers</a></nav>"""
 LINKS = f"""<nav aria-label="Explore the project"><a href="/">Interactive map</a>
 <a href="/events/">Event guides</a><a href="/credits.html">Sources</a>
 <a href="/mcp/">Local MCP setup</a><a href="{REPO}">GitHub ↗</a></nav>"""
@@ -55,14 +57,30 @@ The client starts the process and the server verifies the snapshot.</li></ol>
 Use the returned event ID with <code>reports</code> and <code>places</code> to locate a report.
 Try <code>stations</code> with <code>{{"event_id":"official20110311054624120_30"}}</code>
 and use <code>coverage</code> to check a station's available records.</p>
+<h2>Example MCP call</h2>
+<p>After initialization, inspect the tool schemas with <code>tools/list</code>. Pass the following parameters to <code>tools/call</code> on the local client.</p>
+<pre><code>{{"name":"events","arguments":{{"query":"Tohoku"}}}}</code></pre>
+<p>The local lookup accepts Tōhoku and Tohoku. Use the returned ID to request reports. Keep reported times, published estimates and model clocks separate.</p>
 <p>All six queries are read-only. A nearby gauge may differ from the instrument behind
 a report. An arrival estimate alone cannot tell you when a warning reached residents.</p>
 <p><a href="{REPO}#local-tsunami-mcp-server">Setup and command-line examples on GitHub ↗</a></p>
 """
 
 
-def metadata(path, title, description):
-    return f"""<link rel="canonical" href="{SITE}{path}">
+def metadata(path, title, description, kind="WebPage"):
+    schema = {
+        "@context": "https://schema.org",
+        "@type": kind,
+        "name": title,
+        "url": SITE + path,
+        "description": description,
+        "inLanguage": "en",
+    }
+    if path != "/":
+        schema["isPartOf"] = {"@type": "WebSite", "name": NAME, "url": SITE + "/"}
+    structured = json.dumps(schema).replace("<", r"\u003c")
+    return f"""<script type="application/ld+json">{structured}</script>
+<link rel="canonical" href="{SITE}{path}">
 <meta property="og:url" content="{SITE}{path}">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:type" content="website">
@@ -78,10 +96,14 @@ def metadata(path, title, description):
 def publish(public: Path, index: Path):
     credits = public / "credits.html"
     original = credits.read_text()
-    style = original.split("<style>")[1].split("</style>")[0]
+    scripts = Path(__file__).resolve().parent
+    for filename in ("event-search.js", "discovery.css"):
+        shutil.copyfile(scripts / filename, public / filename)
+    catalog = scripts.parent / "arcade-railway/app/src/demos/catalog.js"
+    shutil.copyfile(catalog, public / "catalog.js")
     paths = ["/"]
 
-    def write(path, title, description, body):
+    def write(path, title, description, body, kind="WebPage"):
         credit = (
             ""
             if path == "/credits.html"
@@ -89,7 +111,14 @@ def publish(public: Path, index: Path):
         )
         if path in paths:
             raise ValueError(f"Duplicate page {path}")
-        paths.append(path)
+        if path == "/404.html":
+            tags = '<meta name="robots" content="noindex">'
+        else:
+            paths.append(path)
+            tags = metadata(path, title, description, kind)
+        back = '<a class="back" href="/">← All events</a>'
+        if path.startswith("/events/"):
+            back = "" if path == "/events/" else '<a class="back" href="/events/">← All events</a>'
         dest = public / path.lstrip("/")
         if path.endswith("/"):
             dest = dest / "index.html"
@@ -98,24 +127,11 @@ def publish(public: Path, index: Path):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} | {NAME}</title>
 <meta name="description" content="{escape(description)}">
-{metadata(path, title, description)}
-<style>{style}
-li {{margin-block:.5em}}
-code {{color:#ffdf94}}
-.open {{display:inline-block;background:#ffbf4b;color:#07162d;padding:12px 16px;
-font:bold 1rem monospace;text-decoration:none;border-radius:4px;box-shadow:0 4px #77491b}}
-.open:hover {{background:#65f3eb}}
-#event-search {{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:12px;
-background:#060e23;border:1px solid #6784ab;color:#fff4d5;font:inherit;border-radius:4px}}
-.directory {{padding:0;list-style:none}}
-.directory a {{display:block;padding:10px 0;border-bottom:1px solid #6784ab}}
-.directory small {{display:block;color:#fff4d5}}
-footer {{margin-top:2rem}}
-</style></head><body><main>
-<nav><a href="/">← All events</a><strong>{NAME}</strong></nav>
-{body}
-<footer>{LINKS}{credit}</footer>
-</main></body></html>""")
+{tags}
+<link rel="stylesheet" href="/discovery.css"></head><body class="archive">
+{NAV}<main>{back}{body}</main>
+<footer>Historical exploration only. Do not use for warnings, navigation or evacuation decisions.
+{LINKS}{credit}</footer></body></html>""")
 
     write(
         "/credits.html",
@@ -128,14 +144,82 @@ footer {{margin-top:2rem}}
         "Tsunami data MCP server for local research",
         "Connect a local MCP client to six read-only queries for historical tsunami events, arrival reports, places and station coverage.",
         MCP,
+        "TechArticle",
     )
-    directory = []
-    for event in json.loads(index.read_text())["events"]:
-        place = event["label"]
-        slug = unicodedata.normalize("NFKD", place).encode("ascii", "ignore").decode()
+    write(
+        "/methods/",
+        "Reading tsunami travel time maps",
+        "How to compare modeled travel times, starting cells and offshore depth across Pacific earthquake scenarios.",
+        """<h1>How to read the maps</h1>
+        <p>Start at the star marking the earthquake. Choose a grid and advance the clock.
+        The changing colors show where the model estimates the wave could have travelled in that time.</p>
+        <h2>Compare two estimates</h2>
+        <p>Keep the clock fixed and switch grids. Select Difference to see where the estimates disagree.
+        The comparison can change the depth product, grid spacing or starting cell.
+        Check the legend for the pair and subtraction order. A smaller difference cannot establish accuracy.</p>
+        <h2>Check what the map can show</h2>
+        <p>Blank cells have no estimate. Depth-only maps compare the seafloor and have no travel clock.
+        A model time does not measure wave height, an observed arrival or when a warning reached a community.</p>
+        <a href="/credits.html">Calculation details, sources and limitations →</a>""",
+        "TechArticle",
+    )
+    write(
+        "/data/",
+        "Map coverage and data sources",
+        "Coverage of 211 public grid comparisons and the difference between modeled travel times and historical reports.",
+        """<div class="kicker">Pacific · 1996–2018</div><h1>What the maps cover</h1>
+        <p>The project selected 49 earthquakes. This selection is not a complete tsunami catalog.</p>
+        <h2>208 travel-time comparisons</h2>
+        <p>40 locations use the standard model, two isolate one shock in a sequence and four start at a hypothetical earthquake point.</p>
+        <h2>Three depth comparisons</h2><p>Haida Gwaii, Tocopilla and Hojancha have offshore depth maps only.</p>
+        <a class="action" href="/events/">Explore the directory →</a>
+        <h2>Sources and reuse</h2>
+        <p>USGS ComCat supplies earthquake locations and UTC origins. Depth products come from NOAA ETOPO2v2c and GEBCO 2025.
+        See the <a href="/credits.html">methods and credits</a> for versions, processing and limits.</p>
+        <p>Station traces, reported arrival times, published contours and regional simulations stay in the research edition.
+        This site does not offer those files for download.</p>""",
+    )
+    events = json.loads(index.read_text())["events"]
+    example = escape(events[0]["id"])
+    write(
+        "/developers/",
+        "Developer guide",
+        "Link to the map by USGS event ID and learn about the separate local research tools.",
+        f"""<div class="kicker">Developers</div><h1>Link to an event</h1>
+        <p>Choose an event in the <a href="/events/">directory</a> to find its USGS ID. Use Share on the map to copy its default view.
+        The link leaves out playback time and comparison settings.</p>
+        <pre><code>/demos.html?view=explore&amp;event={example}</code></pre>
+        <a href="/demos.html?view=explore&amp;event={example}">Open the {escape(events[0]["label"])} example →</a>
+        <h2>Local research tools</h2>
+        <p>The site serves static pages and map files. There is no hosted query API or MCP endpoint.</p>
+        <a href="/mcp/">Set up the six local MCP queries →</a>""",
+        "TechArticle",
+    )
+    write(
+        "/404.html",
+        "Page not found",
+        "Find another event.",
+        '<h1>Event or page unavailable</h1><a href="/events/">Find an event in the directory →</a>',
+    )
+
+    def guide_path(event):
+        slug = unicodedata.normalize("NFKD", event["label"]).encode("ascii", "ignore").decode()
         slug = re.sub("[^a-z0-9]+", "-", slug.lower()).strip("-")
         utc = datetime.fromisoformat(event["utc"].replace("Z", "+00:00"))
-        path = f"/events/{utc:%Y-%m-%d}-{slug}-{utc:%H%M%S}/"
+        return f"/events/{utc:%Y-%m-%d}-{slug}-{utc:%H%M%S}/"
+
+    directory = []
+    for event in events:
+        place = event["label"]
+        utc = datetime.fromisoformat(event["utc"].replace("Z", "+00:00"))
+        path = guide_path(event)
+        related = " · ".join(
+            f'<a href="{guide_path(other)}">{other["utc"][:19].replace("T", " ")} UTC</a>'
+            for other in events
+            if other["id"] != event["id"] and other["label"] == place
+        )
+        if related:
+            related = f"<h2>Other earthquakes near {escape(place)}</h2>{related}"
         label = f"{place} · {utc:%d %B %Y}"
         family = event["family"]
         depth = family == "depth"
@@ -156,7 +240,10 @@ footer {{margin-top:2rem}}
             limit += " " + POINT_LIMITS[event["id"]]
         description = f"{title}. {limit.split('.')[0]}."
         directory.append(
-            f'<li><a href="{path}">{escape(label)}<small>{utc:%H:%M:%S} UTC · {kind}</small></a></li>'
+            f'<li data-id="{event["id"]}" data-family="{family}" data-modes="{" ".join(event["modes"])}">'
+            f'<a href="{path}"><strong>{escape(place)}</strong>'
+            f'<time datetime="{event["utc"]}">{utc:%Y-%m-%d %H:%M:%S} UTC</time>'
+            f'<span>{kind}</span></a></li>'
         )
         options = "".join(f"<li>{MODES[m]}</li>" for m in event["modes"])
         action = "Compare offshore depths" if depth else "Open travel time map"
@@ -166,39 +253,44 @@ footer {{margin-top:2rem}}
             description,
             f"""
 <h1>{escape(place)}</h1><p>{utc:%d %B %Y · %H:%M:%S} UTC · {kind}</p>
-<p><a class="open" href="/demos.html?view=explore&amp;event={event["id"]}">{action} →</a></p>
+<p><a class="action open" href="/demos.html?view=explore&amp;event={event["id"]}">{action} →</a></p>
 <h2>What to look for</h2><p>{limit}</p>
-<ul>{options}</ul>
+<ul class="comparisons">{options}</ul>
 <p>These historical models cannot establish wave height, observed arrival or time to evacuate.</p>
 <h2>Earthquake origin</h2>
 <p>Latitude {event["lat"]}° · Longitude {event["lon"]}°<br>
 <time datetime="{event["utc"]}">{event["utc"]}</time><br>
 <a href="https://earthquake.usgs.gov/earthquakes/eventpage/{event["id"]}/">USGS ComCat · {event["id"]} ↗</a></p>
-<p><a href="/credits.html">Depth data, calculation methods and limitations</a></p>""",
+<p><a href="/credits.html">Depth data, calculation methods and limitations</a></p>{related}""",
         )
-    shutil.copyfile(Path(__file__).with_name("event-search.js"), public / "event-search.js")
     write(
         "/events/",
         "Pacific earthquakes, 1996–2018",
         "Browse 49 Pacific earthquakes by place and UTC date. Explore travel time models for 46 events and offshore depths for three more.",
-        "<h1>Pacific earthquakes, 1996–2018</h1><p>Choose a location to explore its model and sources. All dates use UTC.</p>"
-        '<label hidden>Search by place or year<input type="search" id="event-search" placeholder="Try Tohoku or Japan 2011"></label>'
-        '<div id="matches" role="status"></div><script defer src="/event-search.js"></script><ul class="directory">'
+        """<div class="kicker">1996–2018 · 49 events</div><h1>Find an event</h1>
+        <form role="search" hidden>
+        <label>Place, UTC date or event ID<input type="search" id="event-search" name="q" placeholder="Try Japan 2011" maxlength="128"></label>
+        <label>Map type<select name="family"><option value="">All</option><option value="travel">All travel times</option></select></label>
+        <label>Grid comparison<select name="mode"><option value="">All</option></select></label>
+        <button type="reset">Clear</button><p id="matches" role="status"></p></form>
+        <ul class="directory">"""
         + "".join(directory)
-        + "</ul>",
+        + '</ul><script type="module" src="/event-search.js"></script>',
+        "CollectionPage",
     )
 
     page = public / "demos.html"
     html = page.read_text()
     description = html.split('<meta name="description" content="')[1].split('"')[0]
-    schema = {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/"}
     html = html.replace(
         "</head>",
-        metadata("/", NAME, description)
-        + f'<script type="application/ld+json">{json.dumps(schema)}</script></head>',
+        metadata("/", NAME, description, "WebSite")
+        + '<link rel="stylesheet" href="/discovery.css"></head>',
     )
     html = html.replace(
-        '<div id="root"></div>', f'<div id="root"><h1>{NAME}</h1><p>{description}</p>{LINKS}</div>'
+        '<div id="root"></div>',
+        f'<div id="root"><div class="atlas-fallback"><main><h1>{NAME}</h1><p>{description}</p>'
+        f'{LINKS}<p>Enable JavaScript for the interactive map.</p></main></div></div>',
     )
     page.write_text(html)
     (public / "index.html").write_text(html)

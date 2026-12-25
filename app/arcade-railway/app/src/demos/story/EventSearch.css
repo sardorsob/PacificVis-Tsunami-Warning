@@ -1,0 +1,20 @@
+.story .atlas-actions:has(.atlas-find) {gap:5px}
+.story .atlas-actions:has(.atlas-find) button {padding-inline:7px}
+.story .atlas-actions .atlas-find {display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--cab-cyan)}
+.story dialog.atlas-search {width:min(35rem,calc(100vw - 20px));padding:clamp(12px,3vw,22px)}
+.atlas-search .find-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.story .atlas-search select {width:100%;min-width:0;min-height:44px;border:1px solid #84a0c7;border-radius:3px;background:#112040;color:var(--cab-ivory);padding:4px;font:1rem system-ui}
+.find-count {display:flex;justify-content:space-between;align-items:center;margin:8px 0;color:var(--cab-amber);font:bold .9rem var(--cab-mono)}
+.story .find-list {padding:0;margin:0;max-height:min(43dvh,26rem);overflow:auto;overscroll-behavior:contain;list-style:none}
+.find-list li {display:flex;align-items:center;gap:4px;border-top:1px solid #4c6789}
+.story .atlas-search .find-list a {padding:10px 6px;min-height:44px;box-sizing:border-box}
+.story .atlas-search .find-list a:focus-visible {outline-offset:-3px}
+.story .atlas-search .find-map {display:grid;flex:1;gap:2px;line-height:1.35;text-decoration:none}
+.find-map:hover,.find-map:focus-visible {background:#20365b}
+.find-map strong {font:bold 1rem/1.35 var(--cab-mono)}
+.find-map span {color:var(--cab-ivory);font-size:.9rem}
+.find-map span:last-child {color:var(--cab-amber)}
+@media(max-width:380px) {
+  .story .atlas-find svg {display:none}
+  .atlas-search .find-filters {grid-template-columns:1fr}
+}
