@@ -29,3 +29,13 @@
 .story .atlas-guide :focus-visible {outline:3px solid white;outline-offset:2px}
 .atlas-actions {display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .story .atlas-guide input {display:block;box-sizing:border-box;width:100%;min-height:44px;background:#04091d;color:white;border:1px solid #84a0c7;margin:10px 0;padding:6px;font:1rem system-ui}
+.story .story-credits a {display:inline-flex;align-items:center;min-height:44px}
+.story :is(.atlas-actions,.atlas-guide) button {
+  background:#293f63;
+  color:var(--cab-ivory);
+  border:1px solid #86a1c9;
+  border-radius:4px;
+  box-shadow:inset 0 -3px #172744, 0 2px var(--cab-ink);
+}
+.story :is(.atlas-actions,.atlas-guide) button:hover {border-color:var(--cab-cyan)}
+.story .atlas-guide > button {background:var(--cab-cyan);color:var(--cab-ink);box-shadow:none}
