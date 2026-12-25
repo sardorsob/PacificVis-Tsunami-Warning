@@ -147,16 +147,15 @@ def screen(
     return states, stats
 
 
-def sample_grid(
+def sample_display(
     grid: BathymetryGrid,
     field: FloatArray,
     source_states: States,
     lon: FloatArray,
     lat: FloatArray,
-) -> tuple[Sample, FloatArray, Row]:
-    """Sample actual containing pixels, periodizing only longitude, plus the UL03 probes."""
+) -> Sample:
+    """Sample containing display cells without assuming a probe registration."""
     wet = source_states == WET
-    missing = source_states == MISSING
     valid = np.isfinite(lon) & np.isfinite(lat)
     row, col = containing_pixels(grid, lon[valid], lat[valid])
     codes = source_states[row, col]
@@ -174,6 +173,20 @@ def sample_grid(
     )
     elapsed, depth = np.full(lon.shape, np.inf), np.full(lon.shape, np.nan)
     elapsed[valid], depth[valid] = time, -grid.elevation_m[row, col]
+    return Sample(elapsed, depth, state)
+
+
+def sample_grid(
+    grid: BathymetryGrid,
+    field: FloatArray,
+    source_states: States,
+    lon: FloatArray,
+    lat: FloatArray,
+) -> tuple[Sample, FloatArray, Row]:
+    """Sample actual containing pixels, periodizing only longitude, plus the UL03 probes."""
+    wet = source_states == WET
+    missing = source_states == MISSING
+    sample = sample_display(grid, field, source_states, lon, lat)
     probe_lon, probe_lat, area = probe_axes()
     probes, totals = probe_product(
         grid.lon, grid.lat, wet, missing, field, probe_lon, probe_lat, area
@@ -185,7 +198,7 @@ def sample_grid(
     totals["mixed_count"], totals["mixed_area_km2"] = int(mixed.sum()), float(area[mixed].sum())
     totals["dry_count"] = int(totals["dry_count"] or 0) - int(mixed.sum())
     totals["dry_area_km2"] = float(totals["dry_area_km2"] or 0) - float(area[mixed].sum())
-    return Sample(elapsed, depth, state), probes, totals
+    return sample, probes, totals
 
 
 def check_source(

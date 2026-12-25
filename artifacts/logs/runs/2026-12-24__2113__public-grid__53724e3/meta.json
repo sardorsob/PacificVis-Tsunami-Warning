@@ -1,0 +1,7 @@
+{
+  "git_sha": "53724e3b835168f7b4aed6a9c943e06c61a14c66",
+  "python": "3.12.13",
+  "revision": "uncommitted recovery worktree on base, script hashes in inputs",
+  "run_id": "2026-12-24__2113__public-grid__53724e3",
+  "selection": "Offline only. Hold historic attribution, omitted tails, failed thresholds and public release. Preserve standard gates."
+}

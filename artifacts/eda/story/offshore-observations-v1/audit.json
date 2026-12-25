@@ -1,0 +1,41 @@
+{
+  "actual_model_inputs": {
+    "artifacts/eda/story/atico-pilot-v1/etopo2.csv": "b8bc67ede9d462f16315a35296395aec49cd81f43a3dde0d3e387470728360c0",
+    "artifacts/eda/story/atico-pilot-v1/etopo4.csv": "a2c7b82f079bf5f34d48a5c0bfa973c91aa0809e261fc8ad51f16929dae20e2b",
+    "artifacts/eda/story/atico-pilot-v1/gebco2.csv": "d99ec8f406b2a79f69c77f1e9fff5f7c4052f1c1d886993b7b2c18da57d75e86",
+    "artifacts/eda/story/atico-pilot-v1/half.csv": "049be9da9eed9e41ebd445544a902c50a8efddf00cb92c984dd1e560c66d3fb9",
+    "artifacts/eda/story/sift-wave-v1/haida-product.csv": "d620ba2f12528511a1b35c46976f05fac5a71894e4bf9c090652c7904e0a6191",
+    "artifacts/eda/story/sift-wave-v1/haida-time.csv": "6383b7f9155f4f6e2b4804fd52bb43e7b9e38211729eb674fe4c8a738dd1446f",
+    "artifacts/eda/story/sift-wave-v1/haida.csv": "d222a60c9cc9f2d2a682405728779782e375e97bd5e9d8f79858d4e380e904cd",
+    "artifacts/eda/story/sift-wave-v1/hojancha-product.csv": "d7cd0f2721c53715062578ef372ed083be1d6ced37029be5cd3aa24eef6c9c27",
+    "artifacts/eda/story/sift-wave-v1/hojancha-time.csv": "2766041965b6ae4774bc587b98d905fddb3497950538fd03b124be44f913cf8e",
+    "artifacts/eda/story/sift-wave-v1/hojancha.csv": "f3b6e740813aac4d087e9bab6fafa26bc74108b98a97b0107c8fc5305da686d1",
+    "artifacts/eda/story/sift-wave-v1/tocopilla-product.csv": "ed4bba7a963d50c83c1f0c2b8567c78bec05ddab8ee3b1685eb6cd50da4a6e09",
+    "artifacts/eda/story/sift-wave-v1/tocopilla-time.csv": "4aa8b5041ea4cd2ef8c15275d9172d416f68f2abfd9487aab05f7ee270adf8a8",
+    "artifacts/eda/story/sift-wave-v1/tocopilla.csv": "6f77c11254171256f4efdbbf21e7bc04075aacd15f21f79adca3587db026df0c"
+  },
+  "catalog_sha256": "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986",
+  "eligibility_rule": "Require verified deployment, matching probe and clock, QC and independent source evidence",
+  "eligible": 0,
+  "inputs": {
+    "artifacts/eda/story/pacific-coverage-v1/deployments.csv": "a45179d7455546af6a78147c5aecf6c09b63f65d8133456158098a1bb8114d9b",
+    "artifacts/eda/story/pacific-coverage-v1/record-qc.csv": "fc19d7c30784658be3cbc9e855b73610c3d15f74b0f5b9ea922886278ce1e554",
+    "artifacts/eda/story/pacific-observations-v1/dart-receipts.csv": "f03b5bf4106c44f58f6a465128036fdea4b5423d1667f15ea06d970e25671856",
+    "artifacts/eda/story/pacific-observations-v1/dart-windows.csv": "e05952dbf021dd676b8930d81c307d7313a9982b830e8271cbcbc1b9b69e7eea",
+    "artifacts/eda/story/pacific-observations-v1/water-levels.csv": "f6e65b70ffb8b72651fb2af42e6b2fbff4e2a006a3904ec4c2d89d052f950721",
+    "artifacts/provenance/paper-source-manifest-v5.csv": "79e17037640902ae29881140d7e31b174a9fe998d3eb1e05c4e3bc8d43dc246e"
+  },
+  "matching_policy": "only colocated points; no adjustment to tide datum or model time",
+  "mode": "modelled vertical displacement vs measured level, not an onset score",
+  "outputs": {
+    "events.csv": "764b643c51fe956079a8e34f44cb991284c1f9ba693ac2a0305d8441457bc74b",
+    "windows.csv": "c913d8ed30b70d76cdd3806852f739537c60aaf5e4c407da37019bee795342b3"
+  },
+  "raw_files": 240,
+  "reference_window_s": [
+    -3600,
+    1440
+  ],
+  "station_identities": "provider codes recur across products, days and routes",
+  "time_policy": "UTC search anchored to catalog origin, not a historical solver clock"
+}

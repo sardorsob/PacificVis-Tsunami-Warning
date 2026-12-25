@@ -1,0 +1,16 @@
+{
+  "artifacts/eda/story/fine-relief-v1/tiles.json": "26374835fdce2b4707a084335874ab9c19c7b71900d61f10410351e7f34474bf",
+  "artifacts/eda/story/grid-alternatives-v1/index.json": "ecf13c7c446743ff81742ff01598f688b9c031715268e2f7a072dbe541273e9b",
+  "artifacts/eda/story/grid-inventory-v1/receipts.csv": "3ff04a139e0368ca0da0898b51fb80317361f13eabc1e8bf20922ff7895cce68",
+  "artifacts/eda/story/sift-pilot-v1/inputs.json": "d8a38d0612ed938d69f7a21e2c08d5960c4bfe2b9361c6624012124b6557f46c",
+  "scripts/story/coverage_review.py": "030c954cdc8e5ac3dc65d197da1e516c67a3146edea3f30c535779febfa8c7ce",
+  "scripts/story/fine_coverage.py": "22250868dfd8cc457ce82ded073baa9cb5aa3b6b65875b83a5309f0183300ac2",
+  "scripts/story/grid_inventory.py": "a12bd2c5511b0fe0d84f437d8e941346ea816e968463e6c94d23f24bd9b764fb",
+  "scripts/story/sift_forcing.py": "4a0a75093c9cd9debd9fc70ff36c18dadd20fb71a01beae84a7f35a4785c0ed7",
+  "scripts/story/sift_pilot.py": "013ac4f394bf31700c0bcefdb7522cd0ad4719c5f6caca07016ae2096e010d82",
+  "scripts/story/sift_wave.py": "d1214cd8362c5932614e2f1a556cc67fbd52a63d8b61f39279875bdb4fe2a95d",
+  "tests/story/test_coverage_review.py": "dbb19b690d8f42362f35fb78955428b9a5e7065a86dc73bdf798f8d00659316a",
+  "tests/story/test_grid_inventory.py": "dcb115dc2a653ed77ca75297f3a33ac18f7cb00ddc4d5c4b58f73b7e776f6abc",
+  "tests/story/test_sift_pilot.py": "e854df4b33ab352008d6884671273d6a47d1528542f40783382221234195281c",
+  "tests/story/test_sift_wave.py": "61d79f939edbdc22c6c9f8f1ae7e6a048c873ccb914c05f2500fd7232f51f29a"
+}

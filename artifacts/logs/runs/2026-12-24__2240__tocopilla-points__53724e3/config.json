@@ -1,0 +1,10 @@
+{
+  "solver": "GeoClaw 5.14.0",
+  "window_s": 3600,
+  "report_step_s": 60,
+  "source": "candidate CS Z73 1.65 m",
+  "thresholds_cm": "1,5",
+  "grids": "ETOPO 4,2 and GEBCO 2",
+  "max_relative_gap": 0.2,
+  "release": "withheld"
+}

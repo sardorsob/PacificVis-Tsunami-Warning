@@ -1,0 +1,121 @@
+{
+  "bounds_e_n": [
+    217,
+    237,
+    45,
+    61
+  ],
+  "coordinates": "Historical inventory; no serial number or position columns in annual files",
+  "current_pilot_last_sample_s": 1440,
+  "deployment_inventory": "https://www.ngdc.noaa.gov/hazard/json/dart_inventory.json",
+  "event_id": "usp000juhz",
+  "inputs": {
+    "catalog": "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986",
+    "event_screen": "764b643c51fe956079a8e34f44cb991284c1f9ba693ac2a0305d8441457bc74b",
+    "index": "c575eb5785ace6bffd48a26f935e1d9e9ecce390e8f468b09226507aa9cc08f7",
+    "inventory": "bf61f3da7acee726f9193ea920b5d234eeffdf0fdbf9879d5d793d240bb69f1f",
+    "pilot": "fe31c425b683f4e756947449ca00b512d15b12e31eb116ba69765dc8f29e5865",
+    "receipt": "7d55f50efad1fb68d06a180b9f48d28101d2a1c017233c1f84da8493bcee1ace"
+  },
+  "interval_s": [
+    -3600,
+    5400
+  ],
+  "origin_utc": "2012-10-28T03:04:08.820Z",
+  "qc": "Numeric presence only; no per-sample quality code, clock or drift verification",
+  "redistribution": "unreviewed; local only",
+  "reference": "https://nctr.pmel.noaa.gov/queencharlotte20121027/",
+  "stations": {
+    "46404": {
+      "annual_url": "https://www.ndbc.noaa.gov/data/historical/dart/46404t2012.txt.gz",
+      "deployment_id": "46404_20121007to20150308",
+      "distinct_timestamps": 162,
+      "eligible": false,
+      "file_total_rows": 9208,
+      "first_24min_unique_minutes": 24,
+      "inventory_reporting_class": "report_15sec",
+      "latitude_n": 45.8525,
+      "longitude_360": 231.22,
+      "longitude_e": -128.78,
+      "missing_flags": {
+        "9999.000": 6
+      },
+      "mode_overlap": {
+        "1_vs_2": {
+          "disagree": 4,
+          "max_abs_difference_m": "0.002",
+          "numeric_pairs": 4,
+          "shared_utc": 10
+        },
+        "1_vs_3": {
+          "disagree": 0,
+          "max_abs_difference_m": null,
+          "numeric_pairs": 0,
+          "shared_utc": 0
+        },
+        "2_vs_3": {
+          "disagree": 4,
+          "max_abs_difference_m": "0.089",
+          "numeric_pairs": 4,
+          "shared_utc": 4
+        }
+      },
+      "nearest_pilot_probe_km": 735.368,
+      "origin_bracket_s": [
+        -8.82,
+        51.18
+      ],
+      "sha256": "053b530d2375292038dc2f233b55ae61426e91c2586382a3352e1bccf58bfa5b",
+      "source_role": "candidate_unconfirmed",
+      "south_margin_degrees": 0.8525,
+      "window_rows": 176
+    },
+    "46419": {
+      "annual_url": "https://www.ndbc.noaa.gov/data/historical/dart/46419t2012.txt.gz",
+      "deployment_id": "46419_20120613to20150307",
+      "distinct_timestamps": 162,
+      "eligible": false,
+      "file_total_rows": 56471,
+      "first_24min_unique_minutes": 24,
+      "inventory_reporting_class": "report_15min",
+      "latitude_n": 48.76861,
+      "longitude_360": 230.37317,
+      "longitude_e": -129.62683,
+      "missing_flags": {
+        "9999.000": 6
+      },
+      "mode_overlap": {
+        "1_vs_2": {
+          "disagree": 4,
+          "max_abs_difference_m": "0.003",
+          "numeric_pairs": 4,
+          "shared_utc": 10
+        },
+        "1_vs_3": {
+          "disagree": 0,
+          "max_abs_difference_m": null,
+          "numeric_pairs": 0,
+          "shared_utc": 0
+        },
+        "2_vs_3": {
+          "disagree": 4,
+          "max_abs_difference_m": "0.429",
+          "numeric_pairs": 4,
+          "shared_utc": 4
+        }
+      },
+      "nearest_pilot_probe_km": 412.966,
+      "origin_bracket_s": [
+        -8.82,
+        51.18
+      ],
+      "sha256": "d60a1a89c80db598a51763072922adcfbc02a508e31e4dfeab4f8720911b423f",
+      "source_role": "source_fit_excluded",
+      "south_margin_degrees": 3.76861,
+      "window_rows": 176
+    }
+  },
+  "stop": "exclusive",
+  "units": "Water column in m. No detiding, conversion to eta, or arrival estimation",
+  "windows_sha256": "4d91bcf7f87cc2956668c6a4f95f05c306f894491757d751d972f97a2fdab8d9"
+}

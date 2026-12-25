@@ -1,0 +1,10 @@
+{
+  "solver": "GeoClaw 5.14.0",
+  "window_s": 1440,
+  "report_step_s": 60,
+  "source": "SASZ and USGS FSP separate",
+  "thresholds_cm": "1,5",
+  "grids": "ETOPO 4,2 and GEBCO 2",
+  "max_relative_gap": 0.2,
+  "release": "withheld"
+}

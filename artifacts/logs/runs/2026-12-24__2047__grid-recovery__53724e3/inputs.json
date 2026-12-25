@@ -1,0 +1,18 @@
+{
+  "files": {
+    "artifacts/eda/story/fine-relief-v1/tiles.json": "26374835fdce2b4707a084335874ab9c19c7b71900d61f10410351e7f34474bf",
+    "scripts/story/build_grid_alternatives.py": "60f9d10f7981556c23f87aaac12466934506f34887b2c98b9ddd6bf760c37593",
+    "scripts/story/export_grid_pairs.py": "0a37177a9e90d9221c7a0bb407402ac1803e7fe4c261f55c7552aeae8a7d458d",
+    "scripts/story/fine_relief.py": "cdd02aa4962881f2d0809753b566d5cde8e45e761b952f71327431fc5c8ccf84",
+    "scripts/story/recovery_support.py": "6e8387a3b9c7660dacc55bda8b8a39890fe7393db72dd594c251b99003455d11"
+  },
+  "pins": {
+    "catalog": "1ec0d8ad3e4f570c87a6c681ae067ecc57ca16ca15e22cdd911df95a81985986",
+    "components": "d53fe07e505c4a00b2cd7e363f5f1d46124599981b9d493b5d7e21018f0f7c91",
+    "etopo": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+    "gebco2_manifest": "26374835fdce2b4707a084335874ab9c19c7b71900d61f10410351e7f34474bf",
+    "gebco6": "88045b5a43f8306230bfefe366c8728ee3253185d820168b1973e6af2995f4f2",
+    "models": "b417abb947a6dcc169971ae21e699c5d27bf51c9be684714bbc4cfc611c060f7",
+    "samples": "25583130e8041545ce41bf996a17a4e9689bf551e0e93173b863d8ee1cb83c01"
+  }
+}

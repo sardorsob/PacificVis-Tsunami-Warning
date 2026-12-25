@@ -1,0 +1,50 @@
+event_id,label,catalog_utc,playback,standard_count,interactive,fine_mean_abs_min,fine_display,other_local,offline_point,offshore_pilot,passing_probes_resolution_product_time_of_3,validation,release,point_only
+official20010623203314130_33,"Atico, Peru",2001-06-23T20:33:14.130Z,IH_Tsusy,0,true,not_in_40,not_in_40,none,none,none,not_run,no_independent_arrival_validation,withheld,official20010623203314130_33/gebco2_minus_etopo2
+official20030925195006360_27,"Tokachi-Oki, Japan",2003-09-25T19:50:06.360Z,IH_Tsusy,4,true,3.206746375758148,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+official20100227063411530_30,"Maule, Chile",2010-02-27T06:34:11.530Z,NOAA_NCEI,2,true,4.734807418277517,local,coastal;fine,none,none,not_run,no_independent_arrival_validation,withheld,none
+official20110311054624120_30,"Tōhoku, Japan",2011-03-11T05:46:24.120Z,NOAA_NCEI,4,true,3.0584860727422627,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+us10006jbi,"Gisborne, New Zealand",2016-09-01T16:37:57.300Z,calculated_FMM,4,true,2.1237956688937296,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+us20003k7a,"Illapel, Chile",2015-09-16T22:54:32.860Z,NOAA_NCEI,4,true,2.6462623734038235,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+us20007z80,"Kirakira, Solomon Islands",2016-12-08T17:38:46.280Z,IH_Tsusy,4,true,2.607690087213503,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+us2000cmy3,"Chiniak, Alaska",2018-01-23T09:31:40.890Z,IH_Tsusy,4,true,3.1361263073119607,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usb000sk6k,Southern East Pacific Rise,2014-10-09T02:14:31.440Z,IH_Tsusy,4,true,2.343394316326839,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usc000f1s0,"Santa Cruz Islands, Solomon Islands",2013-02-06T01:12:25.830Z,NOAA_NCEI,4,true,2.767257456201097,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usc000f40j,"Lata, Solomon Islands",2013-02-08T15:26:38.470Z,calculated_FMM,4,true,2.7817752460400924,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usc000phx5,"Kirakira, Solomon Islands",2014-04-12T20:14:39.300Z,IH_Tsusy,4,true,2.533323874813979,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usc000piqj,"Kirakira, Solomon Islands",2014-04-13T12:36:19.230Z,IH_Tsusy,4,true,2.5403020624658064,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp0007jcu,"Adak, Alaska",1996-06-10T04:03:35.480Z,IH_Tsusy,0,true,not_in_40,not_in_40,bathymetry;product;scale;source,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp0008mdk,"Ishigaki, Japan",1998-05-03T23:30:21.910Z,calculated_FMM,4,true,3.260142930502642,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp0008rpa,"Aitape, Papua New Guinea",1998-07-17T08:49:13.280Z,IH_Tsusy,0,true,not_in_40,not_in_40,none,usp0008rpa/gebco6_minus_etopo2,none,not_run,no_independent_arrival_validation,withheld,usp0008rpa/gebco2_minus_etopo2
+usp0009j4n,"Lakatoro, Vanuatu",1999-11-26T13:21:15.570Z,IH_Tsusy,2,true,2.3892656123199414,local,fine,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000bbpf,"Aitape, Papua New Guinea",2002-09-08T18:44:23.710Z,IH_Tsusy,2,true,3.4059326524734908,local,coastal;fine,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000bnvq,"Kirakira, Solomon Islands",2003-01-20T08:43:06.070Z,IH_Tsusy,4,true,2.715961400374572,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000bnyr,"Cuyutlán, Mexico",2003-01-22T02:06:34.610Z,IH_Tsusy,4,true,3.000713649716156,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000cd1n,"Rat Islands, Alaska",2003-11-17T06:43:06.800Z,IH_Tsusy,4,true,3.2035768642714877,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000d3ka,"Shingū, Japan",2004-09-05T10:07:07.820Z,calculated_FMM,4,true,3.1181644580120245,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000d3mb,"Shingū, Japan",2004-09-05T14:57:18.610Z,calculated_FMM,4,true,3.1063366834072883,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000d9h1,"Nemuro, Japan",2004-11-28T18:32:14.130Z,IH_Tsusy,4,true,4.465658827191876,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000db93,Tasman Sea region,2004-12-23T14:59:04.410Z,IH_Tsusy,4,true,2.5345274185093682,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000dt25,"Big Lagoon, California",2005-06-15T02:50:54.190Z,calculated_FMM,4,true,2.9986491507413495,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000eg5g,Tonga Islands region,2006-05-03T15:26:40.290Z,IH_Tsusy,4,true,2.0165851159330215,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000exfn,"Kuril Islands, Russia",2006-11-15T11:14:13.570Z,NOAA_NCEI,4,true,3.0907974296397964,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000f2ab,"Kuril Islands, Russia",2007-01-13T04:23:21.160Z,NOAA_NCEI,4,true,3.236371731529594,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000fjta,"San Vicente de Cañete, Peru",2007-08-15T23:40:57.890Z,NOAA_NCEI,4,true,2.2434650092304778,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000fshy,"Tocopilla, Chile",2007-11-14T15:40:50.530Z,IH_Tsusy,0,false,not_in_40,not_in_40,none,none,tocopilla,1;1;1,no_independent_arrival_validation,withheld,none
+usp000g3eq,"Isangel, Vanuatu",2008-04-09T12:46:12.720Z,IH_Tsusy,4,true,2.556650286748673,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000gs2d,"Manokwari, Indonesia",2009-01-03T19:43:50.650Z,IH_Tsusy,0,true,not_in_40,not_in_40,none,none,none,not_run,no_independent_arrival_validation,withheld,usp000gs2d/gebco2_minus_etopo2
+usp000gsmz,East of the Kuril Islands,2009-01-15T17:49:39.070Z,IH_Tsusy,4,true,3.276939711812662,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000gtnc,"Sarangani, Philippines",2009-02-11T17:34:50.490Z,IH_Tsusy,4,true,2.940193713409113,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000gv5p,"‘Ohonua, Tonga",2009-03-19T18:17:40.470Z,IH_Tsusy,4,true,1.8670277349074866,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000h1ys,Samoa Islands region,2009-09-29T17:48:10.990Z,NOAA_NCEI,4,true,1.9404610496050776,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000h2g9,"Sola, Vanuatu",2009-10-07T22:03:14.470Z,IH_Tsusy,0,true,not_in_40,not_in_40,none,usp000h2g9/etopo6_minus_etopo2;usp000h2g9/gebco6_minus_etopo2;usp000h2g9/gebco6_minus_etopo6;usp000h2gd/etopo6_minus_etopo2;usp000h2gd/gebco2_minus_etopo2;usp000h2gd/gebco6_minus_etopo2;usp000h2gd/gebco6_minus_etopo6,none,not_run,no_independent_arrival_validation,withheld,usp000h2g9/gebco2_minus_etopo2
+usp000h5np,"Gizo, Solomon Islands",2010-01-03T22:36:25.640Z,IH_Tsusy,0,true,not_in_40,not_in_40,bathymetry;product;scale;source,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000hr97,"Bonin Islands, Japan",2010-12-21T17:19:40.660Z,IH_Tsusy,4,true,3.012375538134394,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000hrw0,"Isangel, Vanuatu",2010-12-25T13:16:37.000Z,IH_Tsusy,4,true,2.463523612735105,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000j3mq,"Fox Islands, Alaska",2011-06-24T03:09:39.470Z,calculated_FMM,4,true,2.8529634146954503,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000j48h,Kermadec Islands region,2011-07-06T19:03:18.260Z,IH_Tsusy,4,true,2.0157150350876574,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000j9nm,Kermadec Islands region,2011-10-21T17:57:16.100Z,IH_Tsusy,4,true,1.9450869103779485,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000jeag,"Port-Vila, Vanuatu",2012-02-02T13:34:40.650Z,calculated_FMM,4,true,2.5740467610329483,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000jqvm,"Puerto El Triunfo, El Salvador",2012-08-27T04:37:19.430Z,IH_Tsusy,4,true,2.857310408188127,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000jr83,"Sulangan, Philippines",2012-08-31T12:47:33.380Z,IH_Tsusy,4,true,2.967756250351673,local,none,none,none,not_run,no_independent_arrival_validation,withheld,none
+usp000jrsw,"Hojancha, Costa Rica",2012-09-05T14:42:07.800Z,IH_Tsusy,0,false,not_in_40,not_in_40,none,none,hojancha,0;0;0,no_independent_arrival_validation,withheld,none
+usp000juhz,"Haida Gwaii, Canada",2012-10-28T03:04:08.820Z,IH_Tsusy,0,false,not_in_40,not_in_40,none,none,haida,3;2;3,no_independent_arrival_validation,withheld,none

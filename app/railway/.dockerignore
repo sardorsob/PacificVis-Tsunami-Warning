@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!checksums.json
+!server.mjs
+!public/
+!public/*

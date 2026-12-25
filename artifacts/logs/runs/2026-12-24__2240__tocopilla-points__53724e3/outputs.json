@@ -1,0 +1,13 @@
+{
+  "artifacts/eda/story/point-grids-v1/events.csv": "0bed8a48aa1330ec0e6f5d226e49489fadc3e31d18ceaa5b516c855539aafedc",
+  "artifacts/eda/story/point-grids-v1/index.json": "6ae465d0a199aa8a794d754ea6a88ee8195df6e16c3310d1469cebf383b9e06f",
+  "artifacts/eda/story/point-grids-v1/report.md": "20e2782b5c2f9574e75dc2c7ea2067e3cee5c3b59d69387c0395f67a98fce94e",
+  "artifacts/eda/story/tocopilla-long-v1/report.md": "2dea4eba9a9ae74cd82bf91a92d918f4595fb456c276217d9d6d4f6a217616b9",
+  "artifacts/eda/story/tocopilla-long-v1/sources.json": "99365c8d7b771a6fee460bffdfa060dd96f2da4b7c056802bfac94f92e653818",
+  "artifacts/eda/story/tocopilla-long-v1/tocopilla-long-product.csv": "2457dcc1d1db53bb82b5100832567bd39abfa7adee1ddabdedf7e7cb2366bff7",
+  "artifacts/eda/story/tocopilla-long-v1/tocopilla-long-product.json": "124ed8be008fc3ac824aee13ead9895d0d488b27707f4176f4c45f36bc1339cc",
+  "artifacts/eda/story/tocopilla-long-v1/tocopilla-long-time.csv": "6f72b281b7e8e863850cc811429af2b7b6ec8d7582954c36234e67e462aa55cf",
+  "artifacts/eda/story/tocopilla-long-v1/tocopilla-long-time.json": "ffd7a2448a7a64fa662699ffa01305da86dc9e49b369e8875573b8a99a014647",
+  "artifacts/eda/story/tocopilla-long-v1/tocopilla-long.csv": "f523a6b5ace66e6a3092ec8b8dd734492b72a7399e5ed3bf4ec3e3f824211ba8",
+  "artifacts/eda/story/tocopilla-long-v1/tocopilla-long.json": "924f33665bd39b4365016e910031206c92faa17c037290ea152f723e05508e9e"
+}

@@ -1,0 +1,234 @@
+{
+  "subject": "Independent, conditional Atico 2001 distributed-source sensitivity",
+  "classification": "Caution: uncertain first patch, rise shape and mesh response",
+  "source": "USGS Hayes (NEIC, 2014), FSP created 2017-02-03. Product ID in source.json.",
+  "datum": "FSP horizontal and depth reference unknown. Model sea level zero.",
+  "terms": "unknown",
+  "rise": "FSP cosine law retained in metadata only. Used a symmetric quadratic rise.",
+  "local_dz_definition": "Final moving-bottom samples within 0.05 deg of offshore probe",
+  "branch": "Independent of published contours, archive displacements and historical MOST.",
+  "reference_mw": 8.38,
+  "hypocentral_centroid_lat_lon_depth_km": [
+    -16.26,
+    -73.64,
+    33.0
+  ],
+  "spatial_grid": "Uniform 2\u2032 and 4\u2032, fixed 2\u2032 dtopography. Extrapolation all sides.",
+  "geometry": "FSP 22\u00d715 centers, lat/lon degrees, centroid depth positive down km to m",
+  "activation": "TRUP/RISE s, slip m, rake degrees; longitude wrapped to 0\u2013360 E.",
+  "kinematics": "Retain all FSP delays. Quadratic rise in place of unspecified cosine split.",
+  "uncertainty": "Vertical Okada, common Poisson assumption; no horizontal-slope correction.",
+  "rigidity": "Match each rounded row moment in N m via mu=Mo/(area*slip); no slip scaling.",
+  "moment_fraction_over_header": 0.006652635729932577,
+  "convention": "SF_MOMENT treated as N m from header sum agreement; field label lacks unit.",
+  "clock": "Elapsed since FSP time zero only. First row starts 3.4 s before hypocentral cell.",
+  "limitation": "Independent solver, no catalog time reassignment or historical validation.",
+  "displacement": "2\u2032 vertical bottom change, 0\u2013208 s at 2 s, linear between 1 mm TT3 samples",
+  "timing_limit": "Fastest 1.8 s rise underresolved. Half-CFL refines solver only.",
+  "registration": "ETOPO2v2c or GMT GEBCO 2025 2\u2032 center relief integrated on uniform grids",
+  "equation": "GeoClaw nonlinear shallow water, extrapolation, sea level 0 m, no Coriolis",
+  "friction": "Manning 0.025; wet/dry threshold 0.001 m, g=9.81 m/s\u00b2, R=6367500 m",
+  "bounds": "Open-boundary initial-depth wave-speed screen only; reflection untested.",
+  "local_warning": "Probe-local initial deformation affects 1 cm picks. No arrival inference.",
+  "event_clock": "Unknown correspondence to observation, archive, bulletin or provider clocks",
+  "csv": "Offshore signed eta m, linear interpolation of wet samples at 0..1440 s by 60 s",
+  "service": "Research only. No calibration, historical validation or release.",
+  "order": "Each variant vs ETOPO 2\u2032, target CFL 0.75 on a common 1-minute sample clock",
+  "controls": "4\u2032 mesh, GEBCO 2025 2\u2032, or ETOPO 2\u2032 with target CFL and ramp step halved",
+  "screen": "First |eta| >= threshold; missing crossing means caution. Same as SIFT pilot.",
+  "normalized_gap": "L-infinity difference / max(0.01 m, ETOPO 2\u2032 peak absolute eta)",
+  "thresholds_m": [
+    0.01,
+    0.05
+  ],
+  "gap_limit_s": 60,
+  "relative_limit": 0.2,
+  "nearest_probe_boundary_lower_km": 604.3287882282705,
+  "runs": {
+    "etopo4": {
+      "csv_sha256": "a2c7b82f079bf5f34d48a5c0bfa973c91aa0809e261fc8ad51f16929dae20e2b",
+      "max_depth_speed_path_km": 422.23166922910934,
+      "comparison": {
+        "p1": {
+          "first_crossings_s": [
+            [
+              1080,
+              1080
+            ],
+            [
+              1080,
+              1080
+            ]
+          ],
+          "normalized_linf": 0.15255920325518993,
+          "peak_abs_m": [
+            0.19095055,
+            0.20789693
+          ],
+          "status": "within pilot tolerances"
+        },
+        "p2": {
+          "first_crossings_s": [
+            [
+              1080,
+              1080
+            ],
+            [
+              1140,
+              1140
+            ]
+          ],
+          "normalized_linf": 0.22038341006937787,
+          "peak_abs_m": [
+            0.27752117,
+            0.35597135
+          ],
+          "status": "caution"
+        },
+        "p3": {
+          "first_crossings_s": [
+            [
+              1440,
+              1440
+            ],
+            [
+              1440,
+              null
+            ]
+          ],
+          "normalized_linf": 0.1437981356960451,
+          "peak_abs_m": [
+            0.05082476,
+            0.04920335
+          ],
+          "status": "caution"
+        }
+      }
+    },
+    "etopo2": {
+      "csv_sha256": "b8bc67ede9d462f16315a35296395aec49cd81f43a3dde0d3e387470728360c0",
+      "max_depth_speed_path_km": 422.23166922910934,
+      "comparison": {}
+    },
+    "gebco2": {
+      "csv_sha256": "d99ec8f406b2a79f69c77f1e9fff5f7c4052f1c1d886993b7b2c18da57d75e86",
+      "max_depth_speed_path_km": 417.23591348300783,
+      "comparison": {
+        "p1": {
+          "first_crossings_s": [
+            [
+              1080,
+              1080
+            ],
+            [
+              1080,
+              1080
+            ]
+          ],
+          "normalized_linf": 0.05177373230090506,
+          "peak_abs_m": [
+            0.21074125,
+            0.20789693
+          ],
+          "status": "within pilot tolerances"
+        },
+        "p2": {
+          "first_crossings_s": [
+            [
+              1080,
+              1080
+            ],
+            [
+              1140,
+              1140
+            ]
+          ],
+          "normalized_linf": 0.0526537318242044,
+          "peak_abs_m": [
+            0.3474651,
+            0.35597135
+          ],
+          "status": "within pilot tolerances"
+        },
+        "p3": {
+          "first_crossings_s": [
+            [
+              1440,
+              1440
+            ],
+            [
+              1440,
+              null
+            ]
+          ],
+          "normalized_linf": 0.1884987505932015,
+          "peak_abs_m": [
+            0.05847812,
+            0.04920335
+          ],
+          "status": "caution"
+        }
+      }
+    },
+    "half": {
+      "csv_sha256": "049be9da9eed9e41ebd445544a902c50a8efddf00cb92c984dd1e560c66d3fb9",
+      "max_depth_speed_path_km": 422.23166922910934,
+      "comparison": {
+        "p1": {
+          "first_crossings_s": [
+            [
+              1080,
+              1080
+            ],
+            [
+              1080,
+              1080
+            ]
+          ],
+          "normalized_linf": 0.09612008219649992,
+          "peak_abs_m": [
+            0.20949512,
+            0.20789693
+          ],
+          "status": "within pilot tolerances"
+        },
+        "p2": {
+          "first_crossings_s": [
+            [
+              1080,
+              1080
+            ],
+            [
+              1140,
+              1140
+            ]
+          ],
+          "normalized_linf": 0.1023774244753124,
+          "peak_abs_m": [
+            0.3433202,
+            0.35597135
+          ],
+          "status": "within pilot tolerances"
+        },
+        "p3": {
+          "first_crossings_s": [
+            [
+              1440,
+              1440
+            ],
+            [
+              1440,
+              null
+            ]
+          ],
+          "normalized_linf": 0.21825404164553833,
+          "peak_abs_m": [
+            0.05994218,
+            0.04920335
+          ],
+          "status": "caution"
+        }
+      }
+    }
+  }
+}

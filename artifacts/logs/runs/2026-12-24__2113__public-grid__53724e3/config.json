@@ -1,0 +1,13 @@
+{
+  "duration_s": 1500,
+  "fine_fmm": "periodic, four neighbors, 37 new + 3 coastal",
+  "interval_s": 60,
+  "max_norm": 0.2,
+  "maximum_crossing_gap_s": 60,
+  "mesh_minutes": "4,2",
+  "probe_cm": "1,5",
+  "relief": "ETOPO2v2c and GMT GEBCO 2025 2 arcmin",
+  "slip": "assumed simultaneous 1s ramp, coefficients in meters",
+  "solver": "GeoClaw 5.14.0",
+  "unit_decode": "SIFT 1.1 trial, incomplete traces withheld outside stored interval"
+}

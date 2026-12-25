@@ -1,0 +1,9 @@
+{
+  "direction": "B minus A",
+  "max_gap_minutes": 60,
+  "max_hours": 30,
+  "method": "four-neighbor spherical FMM, periodic longitude",
+  "native": "open ETOPO2 and GEBCO6 within 60 min",
+  "probes": 64800,
+  "selection": "Local alternatives only. Retain all standard exclusions. No clock reassignment, source relocation, validation or release."
+}

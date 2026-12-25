@@ -1,0 +1,42 @@
+{
+  "1612340-metadata.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/1612340.json",
+    "utc": "2026-12-24T21:24:20.528364+00:00",
+    "sha256": "5de80ecfd1c5dd7610ecd03ae7ae7b6f8e9ec906511ac38ffa7432a33c32f662"
+  },
+  "1612340-water_level.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=1612340&product=water_level&begin_date=20010623&end_date=20010624&datum=MLLW&units=metric&time_zone=gmt&format=json&application=TsunamiAtlasResearch",
+    "utc": "2026-12-24T21:24:21.536969+00:00",
+    "sha256": "169da7e34d0c3430c53a30ba744a83bd8728c583bf4c3fdcd8741295a12b3254"
+  },
+  "1612340-predictions.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=1612340&product=predictions&begin_date=20010623&end_date=20010624&datum=MLLW&units=metric&time_zone=gmt&format=json&application=TsunamiAtlasResearch",
+    "utc": "2026-12-24T21:24:22.457634+00:00",
+    "sha256": "3da201bfd4e103afecf2b11021a2da890c73a75dd23afd6cc0a9e21466dafa81"
+  },
+  "1612340-one_minute_water_level.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=1612340&product=one_minute_water_level&begin_date=20010623&end_date=20010624&datum=MLLW&units=metric&time_zone=gmt&format=json&application=TsunamiAtlasResearch",
+    "utc": "2026-12-24T21:24:23.310043+00:00",
+    "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f"
+  },
+  "1617760-metadata.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/1617760.json",
+    "utc": "2026-12-24T21:24:24.165659+00:00",
+    "sha256": "aedd79501cae08e5b870179d317e4ed9255c6e7b3e5f59b8c02c778a8575aaea"
+  },
+  "1617760-water_level.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=1617760&product=water_level&begin_date=20010623&end_date=20010624&datum=MLLW&units=metric&time_zone=gmt&format=json&application=TsunamiAtlasResearch",
+    "utc": "2026-12-24T21:24:25.174371+00:00",
+    "sha256": "85171b461c327a1a52ca893496e56785e754b8b45aac9f70318951d84179e422"
+  },
+  "1617760-predictions.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=1617760&product=predictions&begin_date=20010623&end_date=20010624&datum=MLLW&units=metric&time_zone=gmt&format=json&application=TsunamiAtlasResearch",
+    "utc": "2026-12-24T21:24:26.094684+00:00",
+    "sha256": "23dae967868fe66a059e92a9f8beddfa8de7e37754513181ae70d3aa5eb57a49"
+  },
+  "1617760-one_minute_water_level.json": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=1617760&product=one_minute_water_level&begin_date=20010623&end_date=20010624&datum=MLLW&units=metric&time_zone=gmt&format=json&application=TsunamiAtlasResearch",
+    "utc": "2026-12-24T21:24:26.950881+00:00",
+    "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f"
+  }
+}

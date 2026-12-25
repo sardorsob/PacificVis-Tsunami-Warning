@@ -1,0 +1,214 @@
+{
+  "parent_sha256": {
+    "source.json": "940460c429cb2650521394cc0eb269ae6cc5ab67e5fb0339509de4b84e26474c",
+    "half.csv": "049be9da9eed9e41ebd445544a902c50a8efddf00cb92c984dd1e560c66d3fb9",
+    "half.json": "e47018427b031232cf8da52ef79acd23d6eef9e80906436687c99ea5fa701548",
+    "comparisons.json": "9b8ecca222d94833131b713c655a07719db98dc801a016c55532468a9fc4fee3"
+  },
+  "refined_trace_sha256": "d21e406f5fbc68ed3b68cfb225ec447610bfbe9329db596aa1e94509d8c9bf6f",
+  "order": "0.5 s knots vs existing 2 s knots. All comparisons against half-CFL ETOPO 2\u2032.",
+  "source_duration_s": 208,
+  "latest_completion_s": 207.6,
+  "minimum_rise_s": 1.8,
+  "steps_per_shortest_rise": [
+    3.6,
+    0.9
+  ],
+  "model_duration_s": 1500,
+  "last_sample_s": 1440,
+  "sampling": "Linear interpolation of continuously wet samples at 60 s; eight decimals in m.",
+  "duration": "Sum of 60 s intervals with left |eta| >= threshold. Last sample has no interval.",
+  "clock": "FSP elapsed zero. Offshore sample exceedances are diagnostic only.",
+  "peak": "First absolute peak on sample grid; signed difference of absolute maxima in m.",
+  "controls": "Target CFL 0.375; first step 0.1 s; moving-topography step cap 0.4 s.",
+  "tolerance": "Both 1 cm and 5 cm crossings required; gap <=60 s, normalized max gap <=0.2.",
+  "limitations": "Quadratic rise and original rupture-time ambiguity remain. No validation.",
+  "reports": {
+    "p1": {
+      "screen": {
+        "first_crossings_s": [
+          [
+            1080,
+            1080
+          ],
+          [
+            1080,
+            1080
+          ]
+        ],
+        "normalized_linf": 0.005095297685215784,
+        "peak_abs_m": [
+          0.20932014,
+          0.20949512
+        ],
+        "status": "within pilot tolerances"
+      },
+      "peak_sample_s": [
+        1260,
+        1260
+      ],
+      "peak_abs_gap_m": -0.000174980000000019,
+      "max_trace_gap_m": 0.0010674400000000028,
+      "duration": [
+        {
+          "threshold_m": 0.01,
+          "refined": {
+            "first_s": 1080,
+            "last_s": 1440,
+            "count": 7,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 360
+          },
+          "baseline": {
+            "first_s": 1080,
+            "last_s": 1440,
+            "count": 7,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 360
+          }
+        },
+        {
+          "threshold_m": 0.05,
+          "refined": {
+            "first_s": 1080,
+            "last_s": 1320,
+            "count": 5,
+            "exceeds_at_last_sample": false,
+            "left_sampled_support_s": 300
+          },
+          "baseline": {
+            "first_s": 1080,
+            "last_s": 1320,
+            "count": 5,
+            "exceeds_at_last_sample": false,
+            "left_sampled_support_s": 300
+          }
+        }
+      ]
+    },
+    "p2": {
+      "screen": {
+        "first_crossings_s": [
+          [
+            1080,
+            1080
+          ],
+          [
+            1140,
+            1140
+          ]
+        ],
+        "normalized_linf": 0.0067171404420712484,
+        "peak_abs_m": [
+          0.3422202,
+          0.3433202
+        ],
+        "status": "within pilot tolerances"
+      },
+      "peak_sample_s": [
+        1200,
+        1200
+      ],
+      "peak_abs_gap_m": -0.0011000000000000454,
+      "max_trace_gap_m": 0.0023061299999999896,
+      "duration": [
+        {
+          "threshold_m": 0.01,
+          "refined": {
+            "first_s": 1080,
+            "last_s": 1440,
+            "count": 7,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 360
+          },
+          "baseline": {
+            "first_s": 1080,
+            "last_s": 1440,
+            "count": 7,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 360
+          }
+        },
+        {
+          "threshold_m": 0.05,
+          "refined": {
+            "first_s": 1140,
+            "last_s": 1440,
+            "count": 5,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 240
+          },
+          "baseline": {
+            "first_s": 1140,
+            "last_s": 1440,
+            "count": 5,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 240
+          }
+        }
+      ]
+    },
+    "p3": {
+      "screen": {
+        "first_crossings_s": [
+          [
+            1440,
+            1440
+          ],
+          [
+            1440,
+            1440
+          ]
+        ],
+        "normalized_linf": 0.005396200138199921,
+        "peak_abs_m": [
+          0.06026564,
+          0.05994218
+        ],
+        "status": "within pilot tolerances"
+      },
+      "peak_sample_s": [
+        1440,
+        1440
+      ],
+      "peak_abs_gap_m": 0.0003234600000000046,
+      "max_trace_gap_m": 0.0003234600000000046,
+      "duration": [
+        {
+          "threshold_m": 0.01,
+          "refined": {
+            "first_s": 1440,
+            "last_s": 1440,
+            "count": 1,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 0
+          },
+          "baseline": {
+            "first_s": 1440,
+            "last_s": 1440,
+            "count": 1,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 0
+          }
+        },
+        {
+          "threshold_m": 0.05,
+          "refined": {
+            "first_s": 1440,
+            "last_s": 1440,
+            "count": 1,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 0
+          },
+          "baseline": {
+            "first_s": 1440,
+            "last_s": 1440,
+            "count": 1,
+            "exceeds_at_last_sample": true,
+            "left_sampled_support_s": 0
+          }
+        }
+      ]
+    }
+  }
+}

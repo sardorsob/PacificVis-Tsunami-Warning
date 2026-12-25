@@ -1,0 +1,33 @@
+{
+  "publisher": "GEBCO Bathymetric Compilation Group (2025), distributed by GMT",
+  "url": "https://oceania.generic-mapping-tools.org/server/earth/earth_gebco/earth_gebco_02m_p/",
+  "terms": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
+  "retrieved_utc": "2026-12-24",
+  "definition": "https://oceania.generic-mapping-tools.org/gmt_data_server.txt",
+  "version": "earth_gebco_02m_p 2025-08-11",
+  "filter": "Gaussian Cartesian, 10.5 km full width",
+  "registration": "pixel, geographic longitude/latitude degrees, global 2 arcminutes",
+  "units": "signed elevation metres",
+  "vertical_datum": "unknown",
+  "nodata": "no fill observed; reject -32768",
+  "sha256": {
+    "N30E000.earth_gebco_02m_p.jp2": "c3eca85f39e160169c586ed53b220dc95bdc047b1afabceee6f2230fffa34ab4",
+    "N30E060.earth_gebco_02m_p.jp2": "a4807e927031a8512192efa9c51e30ec6addbe5485d5d93f6d6f14dd6b7e2d6d",
+    "N30E120.earth_gebco_02m_p.jp2": "7cb9a3e9239cdfba8c003f305eea28c82abe4401d890710dfa0b1cdd6047e5cb",
+    "N30W060.earth_gebco_02m_p.jp2": "ae66edccace1c080837b52fecdc26be7de7c9682471b554033a176ddc23c0377",
+    "N30W120.earth_gebco_02m_p.jp2": "7fc2ddf9ea4b56f5d395d58b5968521e9cc1904ce595dbe9d012c8bb088fca13",
+    "N30W180.earth_gebco_02m_p.jp2": "4bf752188ba65b00f52de85fb98f847b5d0f662023c384a0bb06525f6b3d17ba",
+    "S30E000.earth_gebco_02m_p.jp2": "a1ba0e4c49081f25243f78d2c43763c1709bcf17707c1341b26514a7674f9b32",
+    "S30E060.earth_gebco_02m_p.jp2": "1a2a905c468578aef1ed3e78ae6907a6709fce171e47fe18c2323da756855175",
+    "S30E120.earth_gebco_02m_p.jp2": "e121846e1fd666395e52fc8026126684443956fd4edfba29d210f4139aea03fb",
+    "S30W060.earth_gebco_02m_p.jp2": "21e8c30a4b654f0a45db764dc982651752d735910a4613e9f675efc8b9a87bd6",
+    "S30W120.earth_gebco_02m_p.jp2": "02651f693d696cf968c2322d49d08fed2a1ac02542f7a58e0919d22d9c7119bc",
+    "S30W180.earth_gebco_02m_p.jp2": "59e273200f6617c8da6f54756f608608ba21a132938f7eb8883b867a83a85e79",
+    "S90E000.earth_gebco_02m_p.jp2": "90098c40e694f334e29b40c22a4f3de6af0d07cd52d43341b6ca01cfa5190472",
+    "S90E060.earth_gebco_02m_p.jp2": "95fe44b6ec1c7d644bdd7beebf4e747c66ad7bc9216891551c7a58707f35df57",
+    "S90E120.earth_gebco_02m_p.jp2": "91d4ce959c3bcc18a0f59ae24ab369e341c02a3243f7f2baae0b878b0b1aa9c9",
+    "S90W060.earth_gebco_02m_p.jp2": "34e18d57891fa01647f6db39fcfafc94edf0b2414aab97b232d9aad531d68376",
+    "S90W120.earth_gebco_02m_p.jp2": "847519414e64ac0d9fbaa9f506cdbea34850a66eef32e0ebe09fe441ac61fca8",
+    "S90W180.earth_gebco_02m_p.jp2": "54f0c49f8a09ee0bfc37250a397c0207663f9c1dff73ffe40c6b80f4e58ab6cb"
+  }
+}

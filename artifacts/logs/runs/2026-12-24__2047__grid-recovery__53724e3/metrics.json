@@ -1,0 +1,13 @@
+{
+  "coastal_maps": 5,
+  "component_maps": 8,
+  "interactive_events": 42,
+  "offline_contrasts": 12,
+  "offline_fields": 15,
+  "possible_pairs": 196,
+  "sample_locations": 1600,
+  "standard_events": 40,
+  "standard_pairs": 154,
+  "unsupported_events": 3,
+  "valid_display_records": 10109928
+}

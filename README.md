@@ -52,19 +52,29 @@ compares ETOPO and GEBCO at the same spacing, starting cell and time.
 Depth processing and connected ocean routes still differ.
 At Lakatoro (1999), Aitape (2002)
 and Maule (2010), the coarser starting cell contains land and water.
-The [4′ coastal experiment](artifacts/eda/story/coastal-scale-v1/report.md)
-tests a different spacing and is separate from the viewer.
+[**Fine grids 2′**](artifacts/eda/story/grid-review-v1/report.md) compares
+ETOPO and filtered GEBCO at 2′ for all 40 events. Aitape (2002) and Maule also
+have a [4′ coastal alternative](artifacts/eda/story/grid-alternatives-v1/report.md).
+These local alternatives leave the standard total at 154 of 196 pairs.
 
 Differences show sensitivity to the bathymetry (ocean depth) product,
 grid resolution, or model starting cell. They are not uncertainty bounds,
 observational error estimates, or corrections to the original layer.
 
-Nine events have playback but no grid comparison. For four, at least one
+**All 49 events have a local interactive comparison.** Of these, 46 compare travel times. In addition
+to the 40 standard events and two single components, [Compare point grids](artifacts/eda/story/point-grids-v1/report.md)
+isolates an earthquake at Atico, Manokwari, Sola and Aitape (1998).
+For Haida Gwaii, Tocopilla and Hojancha, [Compare regional waves](artifacts/eda/story/regional-wave-v1/report.md)
+shows modeled offshore sea-level change under two bathymetry products.
+These three scenarios cannot establish historical arrival times.
+
+Nine events have playback without a standard grid comparison. For four, at least one
 grid places the epicenter in a land cell. The [USGS files](artifacts/eda/story/finite-fault-v1/report.md)
 include [offshore samples](artifacts/eda/story/offshore-source-v1/report.md),
 but those samples do not tell us where to start a wave. Four more involve
 [multiple earthquakes](artifacts/eda/story/compound-source-v1/report.md).
-At [Aitape in 1998](artifacts/eda/story/aitape-source-v1/report.md), a delayed
+For Adak and Gizo, **Compare component grids** isolates one earthquake
+on its own clock. At [Aitape in 1998](artifacts/eda/story/aitape-source-v1/report.md), a delayed
 underwater landslide complicates the timing.
 
 Published estimates, individual source reports, and sampled records are

@@ -1,0 +1,18 @@
+{
+  "event_id": "official20010623203314130_33",
+  "retrieved_utc": "2026-12-24",
+  "publisher": "NOAA PMEL",
+  "geometry": {"file":"gica.pdf","url":"https://www.govinfo.gov/content/pkg/GOVPUB-C55-PURL-LPS99400/pdf/GOVPUB-C55-PURL-LPS99400.pdf#page=57","sha256":"4cbba1c631f620a766c7855fd360f5c3b947a5279eeb2b040ebd765ddb86acb7","table":"B4"},
+  "weights": {"file":"neah.pdf","url":"https://nctr.pmel.noaa.gov/Pdf/sim_reports/SIMNeahBayWA.pdf#page=15","sha256":"d7343852c4f94e3059426d96a71d0d88e5eea8a6699436b1830de3f77efd9468","crosscheck":"https://nctr.pmel.noaa.gov/peru_pmel.html"},
+  "coordinate_order":"bottom edge center longitude east and latitude north in degrees",
+  "crs":"unknown",
+  "vertical_datum":"unknown",
+  "terms":"unknown",
+  "clock":"independent simultaneous one-second ramp",
+  "columns":["longitude","latitude","strike_deg","dip_deg","upper_depth_km","coefficient"],
+  "rows":{
+    "sasza15":[287.3417,-16.5620,310,19,20.45,5.70],
+    "sasza16":[288.0626,-17.2060,316,20,21.28,1.98],
+    "saszb16":[287.7443,-17.4992,316,19,5.00,2.90]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "solver": "GeoClaw 5.14.0",
+  "minutes": "89,119,99,149",
+  "pressure_cadence_s": 15,
+  "baseline_minutes": "60,30,120",
+  "source": "candidate SIFT",
+  "density": 1025,
+  "gravity": 9.81,
+  "release": "withheld"
+}

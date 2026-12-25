@@ -1,0 +1,28 @@
+{
+  "mode": "etopo2",
+  "arcmin": 2,
+  "target_cfl": 0.75,
+  "ramp_max_step_s": 0.8,
+  "topo_sha256": "616147a71752fa0820e7872d64a46a78b0ccc5cb51e8518e2c0153c860ba9818",
+  "input_sha256": "cff5e7344e251c29f0ccd51ef86128658c4194e806090687575cc3efe085a664",
+  "dtopo_sha256": "43f89ec99477e12c5ce04c0a7117506a2c9690ffad258c66d7738b439635715b",
+  "solver_sha256": "28163f4169f1617a5169d9f98b0257d297eed67bffb39885e4491e6a19ad98dc",
+  "source_sha256": "34fb451642a52be47c58913070a58e902a99873d834f46892b68555086303443",
+  "bounds_deg_e_n": [
+    278,
+    292,
+    -25,
+    -11
+  ],
+  "horizon_s": 1500,
+  "depth_min_m": [
+    4156.983,
+    4680.19,
+    4677.354
+  ],
+  "native_step_range_s_probe1": [
+    0.2,
+    9.137000000000171
+  ],
+  "native_max_depth_m": 8077.0
+}
