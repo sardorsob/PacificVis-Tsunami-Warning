@@ -16,7 +16,7 @@ NAV = f"""<nav aria-label="Project"><a class="home" href="/">{NAME}</a>
 <a href="/events/">Events</a><a href="/methods/">Methods</a><a href="/data/">Data</a><a href="/developers/">Developers</a></nav>"""
 LINKS = f"""<nav aria-label="Explore the project"><a href="/">Interactive map</a>
 <a href="/events/">Event guides</a><a href="/credits.html">Sources</a>
-<a href="/mcp/">Local MCP setup</a><a href="{REPO}">GitHub ↗</a></nav>"""
+<a href="https://sardorsob.github.io/Tsunami-Propagation/">Field guide ↗</a><a href="/mcp/">Local MCP setup</a><a href="{REPO}">GitHub ↗</a></nav>"""
 MODES = {
     "bathymetry": "Bathymetry at 6′ · compare ETOPO and GEBCO at equal spacing.",
     "scale": "Resolution · keep ETOPO and change the spacing from 2′ to 6′.",

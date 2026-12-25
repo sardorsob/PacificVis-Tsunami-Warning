@@ -85,6 +85,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
         <a href="/credits.html">Methods, sources and limitations</a>
         {import.meta.env.MODE === "static" && <>
           <a href={eventPath(source(entry.event_id))}>Event details and comparisons</a>
+          <a href="https://sardorsob.github.io/Tsunami-Propagation/" target="_blank" rel="noopener noreferrer" aria-label="Field guide on GitHub Pages (opens in a new tab)">Field guide ↗</a>
           <a href="/events/">Event guides</a>
           <a href="/mcp/">Local MCP setup</a>
         </>}

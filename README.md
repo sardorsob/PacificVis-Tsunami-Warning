@@ -4,7 +4,7 @@ How does the shape of the seafloor change the time a tsunami takes to cross the 
 Explore **49 historical earthquakes from 1996 to 2018** in an interactive map
 developed for the **PacificVis 2027 Visual Data Storytelling Contest**.
 
-**[Launch the explorer](https://tsunami-propagation-explorer.vercel.app/)** · [Search events](https://tsunami-propagation-explorer.vercel.app/events/) · [Sources and methods](https://tsunami-propagation-explorer.vercel.app/credits.html) · [Local MCP guide](https://tsunami-propagation-explorer.vercel.app/mcp/)
+**[Launch the explorer](https://tsunami-propagation-explorer.vercel.app/)** · **[Field guide on GitHub Pages](https://sardorsob.github.io/Tsunami-Propagation/)** · [Search events](https://tsunami-propagation-explorer.vercel.app/events/) · [Sources and methods](https://tsunami-propagation-explorer.vercel.app/credits.html) · [Local MCP guide](https://tsunami-propagation-explorer.vercel.app/mcp/)
 
 [![Tsunami Propagation Explorer showing Pacific earthquake locations](app/arcade-railway/atlas-card.png)](https://tsunami-propagation-explorer.vercel.app/)
 

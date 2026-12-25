@@ -135,7 +135,7 @@ s = (
     .replace("{lead}{arms}{panel}{column}", "{lead}{panel}{arms}{column}")
     .replace("NTWC · NCEI. Equal Earth", "USGS ComCat. Equal Earth")
     .replace(
-        "Internal descriptive evidence only.", '{import.meta.env.MODE === "static" && <><a href="/events/">Event directory</a> · </>}<a href="/credits.html">Sources and limitations</a>'
+        "Internal descriptive evidence only.", '{import.meta.env.MODE === "static" && <><a href="https://sardorsob.github.io/Tsunami-Propagation/" target="_blank" rel="noopener noreferrer">Field guide ↗</a> · <a href="/events/">Event directory</a> · </>}<a href="/credits.html">Sources and limitations</a>'
     )
 )
 s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <><p className="story-small">Historical maps only. Never use it for warnings or evacuation decisions.</p>

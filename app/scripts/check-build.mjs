@@ -35,6 +35,7 @@ for (const [i, path] of paths.entries()) {
   assert(page.includes('rel="canonical" href="' + site + path + '"'), path);
   assert(page.includes('property="og:image" content="' + site + '/atlas-card.png"'));
   assert(page.includes("https://github.com/sardorsob/Tsunami-Propagation"));
+  assert(page.includes('href="https://sardorsob.github.io/Tsunami-Propagation/"'), path);
   assert(page.includes("<h1>") && !page.includes("noindex"), path);
   assert.equal(page.match(/<title>/g)?.length, 1, path);
   const json = JSON.parse(page.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
