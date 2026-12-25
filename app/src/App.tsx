@@ -24,6 +24,7 @@ export function App() {
     <figure>
       <svg viewBox="-990 -735 2070 1410" role="img" aria-label={`Pacific Ocean, centred on 160° west. Selected earthquake near ${place.name}, ${place.country}.`}>
         <defs><clipPath id="land"><path d={land} transform="scale(.0001)" clipRule="evenodd"/></clipPath></defs>
+        <path d={land} transform="scale(.0001)" fill="#c5dae3" fillRule="evenodd"/>
         <image href={relief} x="-1730" y="-850" width="3460" height="1700" clipPath="url(#land)" preserveAspectRatio="none"/>
         {places.map((p,i)=><g key={p.id} transform={`translate(${p.x} ${p.y})`}>
           {active===i && <circle r="98" fill="#65f3eb33" stroke="#65f3eb" strokeWidth="7"/>}
