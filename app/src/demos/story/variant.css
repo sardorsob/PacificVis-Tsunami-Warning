@@ -97,6 +97,7 @@
   .story-grid-compare__group, .story-grid-compare__time, .story-card__source > div,
   .story-alert, .story-card__error, .story-step__links, [role="alert"]
 ) > button:not(.story-link),
+.story .atlas-actions .project-github,
 .story button:is(.story-play, .story-step__play, .story-grid-trigger,
   .story-grid-compare__exit, .story-sheet__handle, .story-lens-focus) {
   --cap: #2a4268;
@@ -113,7 +114,7 @@
   padding-inline: 8px;
   touch-action: manipulation;
 
-  &:where(.story-play, .story-step__play, .events-open, .story-step__nav button + button) {
+  &:where(.story-play, .story-step__play, .events-open, .project-github, .story-step__nav button + button) {
     --cap: var(--cab-amber);
     --lip: #fff0ac;
     --edge: #ae561a;
@@ -135,12 +136,12 @@
     text-underline-offset: 3px;
   }
   @media (hover: hover) {
-    &:enabled:not([aria-disabled="true"], [aria-pressed="true"]):hover {
+    &:is(:enabled, :any-link):not([aria-disabled="true"], [aria-pressed="true"]):hover {
       filter: brightness(1.14);
       border-color: var(--cab-ivory);
     }
   }
-  &:enabled:not([aria-disabled="true"]):active {
+  &:is(:enabled, :any-link):not([aria-disabled="true"]):active {
     box-shadow: inset 2px 4px #02081d66, 0 0 0 1px var(--cab-ink);
     @media (prefers-reduced-motion: no-preference) { translate: 0 2px; }
   }

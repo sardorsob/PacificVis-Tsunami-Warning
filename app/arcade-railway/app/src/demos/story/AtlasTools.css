@@ -45,16 +45,15 @@
   flex-wrap:wrap;
   gap:0 14px;
 }
-.story .atlas-actions .project-github {
+.story .atlas-actions a.project-github {
   display:inline-flex;
   align-items:center;
   min-height:44px;
-  padding-inline:6px;
+  border:1px solid var(--cab-ink);
+  padding-inline:5px;
   font-size:13px;
   min-width:44px;
-  color:var(--cab-ivory);
   font-family:var(--cab-mono);
   text-decoration:none;
 }
-.story .project-github:is(:hover,:focus-visible) {text-decoration:underline}
-.story .project-github:focus-visible {outline:2px solid var(--cab-amber)}
+.story .project-github:focus-visible {outline:3px solid white;outline-offset:3px}
