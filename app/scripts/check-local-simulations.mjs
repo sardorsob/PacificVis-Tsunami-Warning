@@ -27,17 +27,29 @@ const gridIndexFor = id => id === gridEvent ? gridIndex : join(dirname(gridIndex
 const gridName = (id, pair) => `${id}.${pair}.bin`;
 const gridUrl = (id, pair) => `/__local-grid-pairs/${gridName(id, pair)}`;
 
+// Node runs after hooks in registration order. Close all Vite servers before
+// removing their fixture, including when a test starts more than one server.
+const cleanups = new WeakMap();
+function defer(t, action) {
+  if (!cleanups.has(t)) {
+    const stack = new AsyncDisposableStack();
+    cleanups.set(t, stack);
+    t.after(() => stack.disposeAsync());
+  }
+  cleanups.get(t).defer(action);
+}
+
 async function start(t, root = app, host = "127.0.0.1", config = "vite.samples.config.ts") {
   const server = await createServer({ root, configFile: app + config,
     server: { host, port: 0, open: false, ws: false }, logLevel: "silent" });
-  t.after(() => server.close());
+  defer(t, () => server.close());
   await server.listen();
   return server.resolvedUrls.local[0];
 }
 
 async function fixture(t) {
   const root = await realpath(await mkdtemp(join(tmpdir(), "atlas-samples-")));
-  t.after(() => rm(root, { recursive: true, force: true }));
+  defer(t, () => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "app"));
   await writeFile(join(root, "package.json"), '{"type":"module","workspaces":["app"]}');
   return root;
@@ -480,7 +492,7 @@ async function indexedGridFixture(t, makeEvents, kind = "scenario") {
     (await resolveConfig(config, "serve")).define?.__LOCAL_GRID_PAIRS__ ?? "[]");
   const listen = async () => {
     const server = await createServer(options);
-    t.after(() => server.close());
+    defer(t, () => server.close());
     await server.listen();
     return new URL(server.resolvedUrls.local[0]);
   };
