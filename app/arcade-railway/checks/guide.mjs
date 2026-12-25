@@ -77,6 +77,42 @@ try {
   await hit(q('summary'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await hit(page.getByRole('link',{name:'← All events'}));await tour.waitFor();
+  if (process.argv.includes('--static')) {
+    // The SVG definition can be correct while WebKit still paints the last comparison.
+    // Check the screen itself at a fixed, broad travel front.
+    await go("us6000qw60&t=8");
+    await range.waitFor();
+    const blueArea = async () => {
+      const png = await page.screenshot();
+      return page.evaluate(async bytes => {
+        const image = await createImageBitmap(new Blob([Uint8Array.from(bytes)], {type:"image/png"}));
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        image.close();
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let count = 0;
+        for (let i=0; i<pixels.length; i+=4) {
+          if (pixels[i] === 36 && pixels[i+1] === 151 && pixels[i+2] === 227) count++;
+        }
+        return count;
+      }, [...png]);
+    };
+    await wait(500);
+    const level = await shot(), before = await blueArea();
+    assert(before > 1000, "Missing travel layer");
+    await hit(trigger);
+    await q(".story-grid-compare").waitFor();
+    await wait(500);
+    assert(await blueArea() < before / 2, "Comparison did not replace travel layer");
+    await page.keyboard.press("Escape");
+    await trigger.waitFor();
+    await wait(500);
+    assert.equal(await shot(), level);
+    assert(await blueArea() > before * .95, "Travel layer did not repaint after comparison");
+  }
   await page.emulateMedia({reducedMotion:'no-preference'});
   await go('official20110311054624120_30&t=2');
   await trigger.waitFor();

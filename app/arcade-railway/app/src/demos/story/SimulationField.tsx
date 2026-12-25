@@ -100,6 +100,7 @@ export function useSimulationField(eventId: string | null, level: number): Simul
   }, [request]);
 
   const blob = current?.blob;
+  const displayedLevel = current?.blob ? current.level : null;
   const attach = useCallback((node: SVGImageElement | null) => {
     if (!node || !blob) return;
     const url = URL.createObjectURL(blob);
@@ -107,12 +108,13 @@ export function useSimulationField(eventId: string | null, level: number): Simul
     return () => URL.revokeObjectURL(url);
   }, [blob]);
   // Keep the image in native cells: metre-sized SVG images can be clipped in a magnified <use>.
-  const image = useMemo(() => blob ? <image ref={attach} transform={`scale(${PIXEL_M})`} x={LEFT / PIXEL_M} y={TOP / PIXEL_M} width={WIDTH} height={HEIGHT}
-    aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [blob, attach]);
+  // WebKit can retain the previous raster in SVG use instances when only href changes.
+  const image = useMemo(() => blob ? <image key={displayedLevel} ref={attach} transform={`scale(${PIXEL_M})`} x={LEFT / PIXEL_M} y={TOP / PIXEL_M} width={WIDTH} height={HEIGHT}
+    aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [blob, attach, displayedLevel]);
   return {
     image, status: request === null ? "idle" : current === null ? "loading" : current.blob ? "ready" : "error",
     max: current?.blob ? current.max : 0,
-    displayedLevel: current?.blob ? current.level : null,
+    displayedLevel,
     retry: () => { if (current?.blob === null) setAttempt(value => value === request?.attempt ? value + 1 : value); },
   };
 }
