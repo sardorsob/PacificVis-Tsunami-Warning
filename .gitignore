@@ -25,6 +25,8 @@ __pycache__/
 
 node_modules/
 app/dist/
+app/dist-arcade/
+app/.atlas-build-*/
 app/demo-public/
 *.tsbuildinfo
 coverage/

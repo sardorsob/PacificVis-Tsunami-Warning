@@ -10,8 +10,8 @@
     "dev": "vite",
     "samples": "vite --config vite.samples.config.ts",
     "samples:build": "tsc --noEmit && vite build --config vite.samples.config.ts",
-    "build": "tsc --noEmit && vite build && node scripts/check-build.mjs",
-    "preview": "vite preview",
+    "build": "python3 scripts/build_atlas.py && node scripts/check-build.mjs",
+    "preview": "vite preview --outDir dist-arcade",
     "test": "vitest run",
     "test:demos": "vitest run --config vitest.demos.config.ts",
     "typecheck": "tsc --noEmit --pretty false"
