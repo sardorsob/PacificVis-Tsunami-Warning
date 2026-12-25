@@ -68,6 +68,9 @@ s = replace(
 export const eventAvailability = (e:EventEntry) => calculatedTravel(e.event_id) ? "Travel estimate" : "Depth only";
 """,
 )
+s = s.replace("ViewSwitch({ view, onView }: {", "ViewSwitch({ view, onView, entry }: { entry: EventEntry;").replace(
+    "{(Object.keys(LABEL) as (keyof typeof LABEL)[]).map", '{!!entry.records && (["story","paired"] as const).map'
+)
 write("story/ViewSwitch.tsx", s)
 s = 'import {source} from "../publicData";\n' + read("story/EventsView.tsx")
 s = replace(
@@ -94,9 +97,15 @@ s = replace(
 s = replace(
     s, "  const key = (e: EventEntry)", "export const shownEvents", "  return [...events];\n}\n"
 )
-s = s.replace("key={o} aria-pressed", 'key={o} disabled={o!=="date"} aria-pressed').replace(
-    "<option key={k}", "<option disabled key={k}"
+s = replace(
+    s, '    <div className="ladder-sort"', '    <p className="story-small">{`${rows.length}',
+    """    {events.some(e=>e.records) && <label className="story-event events-filter"><span>Show</span>
+      <select aria-label="Show" value={has ?? ""} onChange={e => onHas(e.target.value ? "records" : null)}>
+        <option value="">All events</option><option value="records">With station records</option>
+      </select></label>}
+""",
 )
+s = s.replace("has={props.has}", 'has={props.has==="records" && events.some(e=>e.records) ? "records" : null}')
 s = (
     s.replace(" · M${magnitudeText(e.magnitude)}", "")
     .replace(" · M${magnitudeText(selected.magnitude)}", "")
@@ -113,20 +122,21 @@ s = replace(
     "      <p>{countsLine(c)}",
     "  </>;",
     """      <p>{shortCounts(selected)}</p><p>{source(selected.event_id).utc} · USGS</p></section>
-    <section className="story-arm" style={armBox(L.support)} aria-label="Reported times by clock hour"><h2 className="story-arm__h">Reported times by clock hour</h2>
-      <p>Station reports are unavailable in this edition.</p><p>Estimates are independent calculations, not observations.</p></section>
+    <section className="story-arm" style={armBox(L.support)} aria-label="Reading the map"><h2 className="story-arm__h">Reading the map</h2>
+      <p>Travel estimates show how long a wave could take to reach a place. They do not show warning times or wave heights.</p></section>
 """,
 )
 s = (
-    s.replace(
-        'onClick={() => props.onStep("startTour")}>Take the tour',
-        'disabled title="The tour requires station records">Take the tour',
-    )
+    s.replace("Pacific · ${events[0]", "Pacific Tsunami Atlas · ${events[0]")
+    .replace("Listed for this earthquake", "Selected earthquake")
+    .replace("{lead}{arms}{panel}{column}", "{lead}{panel}{arms}{column}")
     .replace("NTWC · NCEI. Equal Earth", "USGS ComCat. Equal Earth")
     .replace(
         "Internal descriptive evidence only.", '<a href="/credits.html">Sources and limitations</a>'
     )
 )
+s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <p className="story-small">Historical atlas only. Never use it for warnings or evacuation decisions.</p>;
+""")
 write("story/EventsView.tsx", s)
 s = read("story/StoryView.tsx")
 s = s.replace(
@@ -147,19 +157,15 @@ s = s.replace(
     "const simLegend = !grid.active ?",
     """const simLegend = regional ? <div className="story-sim-legend"><p>Compare offshore depths from ETOPO and GEBCO. No regional wave fields are included.</p></div> : !grid.active ?""",
 )
-s = s.replace(" · M${magnitudeText(entry.magnitude)}", "").replace(
-    'onClick={() => dispatch({ type: "startTour" })}>Take the tour',
-    'disabled title="The tour requires station records">Take the tour',
-)
+s = s.replace(" · M${magnitudeText(entry.magnitude)}", "").replace("<ViewSwitch view=", "<ViewSwitch entry={entry} view=")
+s = replace(s, "  const tour = lead ?", "  const pick = (id: string)", "  const tour = null;\n")
 s = s.replace(
     "const simulationSwitch = simulationAvailable && <SimulationSwitch travel={travel} active={simulating} onChange={changeSimulation}/>;",
-    """const simulationSwitch = <div className="story-sim-switch" role="group" aria-label="Map layer">
-    <button type="button" aria-pressed={true} disabled>{regional?"Depth only":"Travel times"}</button>
-    <button type="button" disabled title="Station reports unavailable in this edition">Station reports</button></div>;""",
+    "const simulationSwitch = null;",
 )
 s = s.replace(
     'const mapCredit = <p className="story-credits">{terrain} Equal Earth, 160° W.</p>;',
-    """const mapCredit = <p className="story-credits">{terrain} Equal Earth, 160° W. <a href="/credits.html">Sources and limitations</a></p>;""",
+    """const mapCredit = <p className="story-credits">{terrain} Equal Earth, 160° W. Historical use only. <a href="/credits.html">Sources and limitations</a></p>;""",
 )
 s = s.replace(
     "if (grid.active) return;\n    if (simulating)",

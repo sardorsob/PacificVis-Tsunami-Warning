@@ -61,14 +61,7 @@ s = (
 )
 f.write_text(s)
 f = out / "story/EventsView.tsx"
-s = (
-    f.read_text()
-    .replace('"With station records",()=>false', '"With station records",e=>!!e.records')
-    .replace(
-        "<option disabled key={k}",
-        '<option disabled={k!=="records"||!events.some(e=>e.records)} key={k}',
-    )
-)
+s = f.read_text().replace('"With station records",()=>false', '"With station records",e=>!!e.records')
 s = (
     s.replace(
         "  const e=source(entry.event_id);",
@@ -80,9 +73,6 @@ s = (
     )
     .replace('].join(" · ");', '].join(" · ")+extra;', 1)
 )
-s = s.replace(
-    "Station reports are unavailable in this edition.", "Published arrival reports are unavailable."
-).replace("      <p>{shortCounts(selected)}", "      <p>{shortCounts(selected)}")
 f.write_text(s)
 f = out / "story/StoryView.tsx"
 s = f.read_text().replace(
@@ -90,8 +80,8 @@ s = f.read_text().replace(
     "const depth=regionalMeta(eventId);\n  const regional=props.simulationMode===false ? undefined : depth;",
 )
 s = s.replace(
-    "const simulationSwitch = <div",
-    'const simulationSwitch = stations.length ? <div className="story-sim-switch" role="group" aria-label="Map layer">\n    <button type="button" aria-pressed={!!regional||simulating} onClick={()=>changeSimulation(true)}>{depth?"Depth only":"Travel times"}</button>\n    <button type="button" aria-pressed={!regional&&!simulating} onClick={()=>changeSimulation(false)}>Station records</button></div> : <div',
+    "const simulationSwitch = null;",
+    'const simulationSwitch = stations.length ? <div className="story-sim-switch" role="group" aria-label="Map layer">\n    <button type="button" aria-pressed={!!regional||simulating} onClick={()=>changeSimulation(true)}>{depth?"Depth only":"Travel times"}</button>\n    <button type="button" aria-pressed={!regional&&!simulating} onClick={()=>changeSimulation(false)}>Station records</button></div> : null;',
 )
 s = s.replace("if (active === simulating)", "if (active === (simulating||!!regional))")
 s = s.replace(
@@ -128,3 +118,8 @@ s = s.replace(
   });""",
 )
 f.write_text(s)
+
+
+for name in ("PairedView", "ArrivalsView"):
+    f = out / f"story/{name}.tsx"
+    f.write_text(f.read_text().replace("<ViewSwitch view=", "<ViewSwitch entry={props.entry} view="))
