@@ -21,6 +21,13 @@ for(const [engine,width,height] of [["chromium",1440,900],["webkit",390,844],["w
       const id=new URL(r.request().url()).searchParams.get("station");
       return r.fulfill({json:{metadata:{id},data:[{t:"2011-03-11 06:00",v:"0"},{t:"2011-03-11 06:01",v:"1"}]}});
     });
+    await p.route("https://www.ngdc.noaa.gov/**",r=>{
+      const q=new URL(r.request().url()).searchParams;
+      const page=Number(q.get("page"));
+      const item={id:page,tsunamiEventId:Number(q.get("tsunamiEventId")),typeMeasurementId:2,publish:true,
+        locationName:page===1?"Test harbor":"Second gauge",maxWaveArrMin:42,maxWaveArrDay:11,maxWaveArrHour:5};
+      return r.fulfill({json:{page,totalPages:2,totalItems:2,items:[item]}});
+    });
     await p.goto(base+"/demos.html?view=explore&event="+event);
     await click("Compare events");
     const dialog=p.locator("dialog.duel");
@@ -46,6 +53,13 @@ for(const [engine,width,height] of [["chromium",1440,900],["webkit",390,844],["w
     await p.locator(".story--paired .story-card .record-chart").nth(1).waitFor();
     await p.reload();
     await p.locator(".story--paired .story-card .record-chart").nth(1).waitFor();
+    await click("Reported times");
+    await p.locator(".ladder-row").nth(1).waitFor();
+    await p.getByRole("searchbox").fill("harbor");
+    assert.equal(await p.locator(".ladder-row").count(),1);
+    assert.match(await p.locator(".ladder-row").innerText(),/Initial time incomplete/);
+    await click("Map");
+    await p.locator(".story-views").first().waitFor();
     assert.deepEqual(errors,[]);
     console.log(engine,width,"passed");
   }finally{await browser.close();}

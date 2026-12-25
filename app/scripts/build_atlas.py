@@ -57,6 +57,16 @@ def build(root: Path) -> None:
     demos = project / "src/demos"
     shutil.copyfile(app / "scripts/noaa.ts", demos / "stationData.ts")
     shutil.copyfile(atlas / "gauges.json", demos / "gauges.json")
+    shutil.copyfile(atlas / "reportIds.json", demos / "reportIds.json")
+    shutil.copyfile(app / "scripts/ReportedTimes.tsx", demos / "story/ArrivalsView.tsx")
+    switch = demos / "story/ViewSwitch.tsx"
+    switch.write_text(
+        switch.read_text().replace(
+            '!!entry.records && (["story","paired"] as const).map',
+            '(entry.records?(["story","paired","times"] as const):'
+            '(["story","times"] as const)).map',
+        )
+    )
     subprocess.run(["tsc", "-p", "tsconfig.public.json"], cwd=project, check=True)
     subprocess.run(
         ["vite", "build", "--mode", "static", "--config", "vite.public.ts"],

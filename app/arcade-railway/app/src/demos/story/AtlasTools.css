@@ -57,3 +57,9 @@
   text-decoration:none;
 }
 .story .project-github:focus-visible {outline:3px solid white;outline-offset:3px}
+.noaa-times .ladder-section {padding-bottom:44px}
+.noaa-times .ladder-section a {color:var(--cab-cyan);text-decoration:underline;display:inline-block;padding:12px 0}
+.noaa-times .ladder-sort {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.noaa-times .ladder-sort input,.noaa-times .ladder-sort button {min-height:44px;font-size:16px}
+.noaa-times .ladder-sort input {display:block;background:#07162d;color:white;border:1px solid #829aba;width:min(100%,18rem)}
+.noaa-times .ladder-row {font-size:15px;line-height:1.45}
