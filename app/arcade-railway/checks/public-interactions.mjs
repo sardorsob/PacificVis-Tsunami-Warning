@@ -60,6 +60,20 @@ for(const [engine,width,height] of [["chromium",1440,900],["webkit",390,844],["w
     assert.match(await p.locator(".ladder-row").innerText(),/Initial time incomplete/);
     await click("Map");
     await p.locator(".story-views").first().waitFor();
+    await p.goto(base+"/");
+    await click("Take the tour");
+    await p.getByRole("link",{name:/Start guided story/}).click();
+    for(let stop=1;stop<=6;stop++){
+      const guide=p.locator(".guided-story[open]");
+      await guide.waitFor();
+      assert.match(await guide.innerText(),new RegExp("STOP "+stop+" / 6"));
+      await click("Explore this stop");
+      if(stop===4)await p.locator(".story--paired .record-chart").nth(1).waitFor();
+      if(stop===5)await p.locator(".ladder-row").first().waitFor();
+      await click("Story "+stop+"/6");
+      if(stop<6)await guide.getByRole("link",{name:/Next stop/}).click();
+      else await click("End tour");
+    }
     assert.deepEqual(errors,[]);
     console.log(engine,width,"passed");
   }finally{await browser.close();}

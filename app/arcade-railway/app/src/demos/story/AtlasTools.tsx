@@ -1,3 +1,4 @@
+import { GuidedStory, storyStart } from "./GuidedStory";
 import { EventComparison } from "./EventComparison";
 import { useEffect, useRef, useState } from "react";
 import type { EventEntry } from "../types";
@@ -20,6 +21,10 @@ function tour(entry: EventEntry) {
       ["Compare travel times", "Open the grid comparison. Switch between the two estimates at the same time, then choose Difference to see the gap. Check the legend for the direction of the difference. A finer grid can change an estimate without making it more accurate. Escape closes the comparison."]);
   }
   if (entry.records) pages.push(["Inspect station records", "Choose Station records and select a gauge. When a second gauge is available, use Add lens B to keep one in view, then Make primary to swap them. Compare aligns records in UTC. Each gauge measures height from its own local reference level."]);
+  if(import.meta.env.MODE==="static"){
+    if(family!=="depth")pages.push(["Compare two earthquakes","Choose Compare events to align both maps by elapsed time. Pick a different earthquake in either menu. Zoom each map separately and drag to follow a coastline."]);
+    pages.push(["Check a reported time","Choose Reported times to search NOAA gauge reports. The initial wave and the largest wave can reach a gauge at different times."]);
+  }
   return pages;
 }
 
@@ -62,6 +67,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
   };
   return <>
     {!overview && source(entry.event_id).family!=="depth" && <button type="button" aria-haspopup="dialog" ref={trigger} onClick={()=>{pause?.();setComparing(true);}}>Compare events</button>}
+    {!overview && import.meta.env.MODE==="static" && <GuidedStory event={entry.event_id} pause={pause}/>}
     {comparing && <EventComparison initial={entry.event_id} close={()=>{setComparing(false);trigger.current?.focus({preventScroll:true});}}/>}
     {overview && import.meta.env.MODE === "static" && <EventSearch/>}
     <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
@@ -78,6 +84,7 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
         <button type="button" onClick={copy}>Copy event link</button>
         <p role="status">{message}</p>
       </> : <>
+      {step===0 && import.meta.env.MODE==="static" && <a className="story-start" href={storyStart}>Start guided story · Japan to Chile →</a>}
       <p>{pages[step][1]}</p>
       <footer>
         {step > 0 && <button type="button" onClick={()=>move(step-1)}>Back</button>}

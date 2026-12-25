@@ -63,3 +63,7 @@
 .noaa-times .ladder-sort input,.noaa-times .ladder-sort button {min-height:44px;font-size:16px}
 .noaa-times .ladder-sort input {display:block;background:#07162d;color:white;border:1px solid #829aba;width:min(100%,18rem)}
 .noaa-times .ladder-row {font-size:15px;line-height:1.45}
+.story .atlas-guide .story-start {color:var(--cab-amber);font-weight:bold}
+.story .story-views .guided-story button {flex:none;font-size:14px}
+.story .guided-story footer button {color:var(--cab-ink);background:var(--cab-amber)}
+.story .guided-story footer a {min-height:44px;box-sizing:border-box}
