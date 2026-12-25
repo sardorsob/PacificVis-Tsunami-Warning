@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Across the Pacific | Tsunami travel times for 49 earthquakes</title>
-  <meta name="description" content="Explore 49 Pacific earthquakes from 1996 to 2018. Compare modeled tsunami travel at 2, 6 and 10 hours from Japan, Chile, Samoa, New Zealand and Alaska.">
+  <title>Across the Pacific | Tsunami travel times for 106 earthquakes</title>
+  <meta name="description" content="Explore 106 Pacific earthquakes from 1996 to 2026. Compare modeled tsunami travel at 2, 6 and 10 hours from Japan, Chile, Samoa, New Zealand and Alaska.">
   <link rel="canonical" href="https://sardorsob.github.io/Tsunami-Propagation/">
   <link rel="icon" href="assets/wave.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/guide.css">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Across the Pacific · One ocean, 49 earthquakes">
-  <meta property="og:description" content="Five starting points, one clock. Compare modeled tsunami travel across the Pacific and explore the records behind 49 earthquakes.">
+  <meta property="og:title" content="Across the Pacific · One ocean, 106 earthquakes">
+  <meta property="og:description" content="Five starting points, one clock. Compare modeled tsunami travel across the Pacific and explore the records behind 106 earthquakes.">
   <meta property="og:url" content="https://sardorsob.github.io/Tsunami-Propagation/">
   <meta property="og:image" content="https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg">
   <meta property="og:image:alt" content="Modeled travel across the Pacific six hours after the Tōhoku earthquake">
@@ -19,7 +19,7 @@
   {
     "@context":"https://schema.org",
     "@type":"Article",
-    "headline":"Across the Pacific · One ocean, 49 earthquakes",
+    "headline":"Across the Pacific · One ocean, 106 earthquakes",
     "url":"https://sardorsob.github.io/Tsunami-Propagation/",
     "inLanguage":"en",
     "image":"https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg",
@@ -40,14 +40,14 @@
       <a href="#travel">Travel<span> times</span></a>
       <a href="#grids"><span>Depth </span>Grids</a>
       <a href="#reports"><span>Arrival </span>Reports</a>
-      <a href="#events">All 49<span> events</span></a>
+      <a href="#events"><span>All 106&nbsp;</span>Events</a>
       <a href="#sources">Sources</a>
     </nav>
   </aside>
   <main id="main" tabindex="-1">
     <section id="travel">
-      <div class="eyebrow">PacificVis 2027 · 1996–2018</div>
-      <h1>One ocean, 49 earthquakes</h1>
+      <div class="eyebrow">PacificVis 2027 · 1996–2026</div>
+      <h1>One ocean, 106 earthquakes</h1>
       <p>How far can a tsunami travel in six hours? Start at the gold star off Japan,
       then move the starting point to Chile, Samoa, New Zealand or Alaska.
       Switch earthquakes to compare them at the same elapsed time.</p>
@@ -129,7 +129,7 @@
       <p>Each map pairs two estimates of when a tsunami could reach a location.
       The pale blue band marks where the later estimate falls within the last 50 minutes.
       Gold marks places only one calculation has reached. Gray means the map withholds an estimate.</p>
-      <p>These five earthquakes come from a <a href="#events">collection of 49</a>.
+      <p>These five earthquakes come from a <a href="#events">collection of 106</a>.
       Even with the same amount of time on the clock, the front takes a different shape
       depending on where the journey begins.</p>
     </section>
@@ -164,10 +164,12 @@
       <a href="https://github.com/sardorsob/Tsunami-Propagation#query-the-tsunami-dataset-from-the-command-line">Reproduce this comparison ↗</a>
     </section>
     <section id="events">
-      <h2>Explore all 49 earthquakes</h2>
-      <p>Choose another starting point. Of the 46 earthquakes with travel estimates,
+      <h2>Explore all 106 earthquakes</h2>
+      <p>Try a more recent crossing. Open <a href="https://tsunami-propagation-explorer.vercel.app/events/2025-07-29-kamchatka-peninsula-russia-232452/">Kamchatka in July 2025</a>
+      and set the clock to six hours. Where does the front curve compared with the Tōhoku map above?</p>
+      <p>Choose another starting point. Of the 97 earthquakes with travel estimates,
       two isolate one shock in a sequence and four use an earthquake alone as a point source.
-      Three other locations have offshore depth maps only. Dates and times use UTC.</p>
+      Nine other locations have offshore depth maps only. Dates and times use UTC.</p>
       <details><summary>1996–1999 · 4 earthquakes</summary>
         <ul>
           <li><a href="https://tsunami-propagation-explorer.vercel.app/events/1996-06-10-adak-alaska-040335/">Adak, Alaska · Single shock <time datetime="1996-06-10T04:03:35.480Z">1996-06-10</time></a></li>
@@ -229,11 +231,83 @@
           <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2018-01-23-chiniak-alaska-093140/">Chiniak, Alaska <time datetime="2018-01-23T09:31:40.890Z">2018-01-23</time></a></li>
         </ul>
       </details>
+      <details><summary>2019–2021 · 16 earthquakes</summary>
+        <ul>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2019-06-15-kermadec-islands-new-zealand-225504/">Kermadec Islands, New Zealand <time datetime="2019-06-15T22:55:04.130Z">2019-06-15</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2019-11-14-ternate-indonesia-161740/">Ternate, Indonesia <time datetime="2019-11-14T16:17:40.578Z">2019-11-14</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2020-03-25-kuril-islands-russia-024921/">Kuril Islands, Russia <time datetime="2020-03-25T02:49:21.160Z">2020-03-25</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2020-06-18-south-of-the-kermadec-islands-124953/">South of the Kermadec Islands <time datetime="2020-06-18T12:49:53.844Z">2020-06-18</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2020-06-23-santa-maria-xadani-mexico-152904/">Santa María Xadani, Mexico · Depth only <time datetime="2020-06-23T15:29:04.350Z">2020-06-23</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2020-07-22-perryville-alaska-061244/">Perryville, Alaska <time datetime="2020-07-22T06:12:44.810Z">2020-07-22</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2020-10-19-sand-point-alaska-205438/">Sand Point, Alaska <time datetime="2020-10-19T20:54:38.950Z">2020-10-19</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2020-12-27-corral-chile-213914/">Corral, Chile <time datetime="2020-12-27T21:39:14.770Z">2020-12-27</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-02-10-loyalty-islands-new-caledonia-131955/">Loyalty Islands, New Caledonia <time datetime="2021-02-10T13:19:55.530Z">2021-02-10</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-02-13-namie-japan-140749/">Namie, Japan <time datetime="2021-02-13T14:07:49.797Z">2021-02-13</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-03-04-gisborne-new-zealand-132734/">Gisborne, New Zealand <time datetime="2021-03-04T13:27:34.647Z">2021-03-04</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-03-04-kermadec-islands-new-zealand-174123/">Kermadec Islands, New Zealand <time datetime="2021-03-04T17:41:23.370Z">2021-03-04 17:41</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-03-04-kermadec-islands-new-zealand-192833/">Kermadec Islands, New Zealand <time datetime="2021-03-04T19:28:33.178Z">2021-03-04 19:28</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-07-29-chignik-alaska-061548/">Chignik, Alaska <time datetime="2021-07-29T06:15:48.170Z">2021-07-29</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-08-11-pondaguitan-philippines-174613/">Pondaguitan, Philippines <time datetime="2021-08-11T17:46:13.143Z">2021-08-11</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2021-09-08-acapulco-mexico-014747/">Acapulco, Mexico · Depth only <time datetime="2021-09-08T01:47:47.437Z">2021-09-08</time></a></li>
+        </ul>
+      </details>
+      <details><summary>2022–2024 · 23 earthquakes</summary>
+        <ul>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-01-29-kermadec-islands-new-zealand-024639/">Kermadec Islands, New Zealand <time datetime="2022-01-29T02:46:39.588Z">2022-01-29</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-03-16-namie-japan-143630/">Namie, Japan <time datetime="2022-03-16T14:36:30.997Z">2022-03-16</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-03-30-tadine-new-caledonia-205658/">Tadine, New Caledonia <time datetime="2022-03-30T20:56:58.105Z">2022-03-30</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-03-31-loyalty-islands-new-caledonia-054401/">Loyalty Islands, New Caledonia <time datetime="2022-03-31T05:44:01.146Z">2022-03-31</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-07-27-bantay-philippines-004326/">Bantay, Philippines · Depth only <time datetime="2022-07-27T00:43:26.871Z">2022-07-27</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-09-19-aguililla-mexico-180508/">Aguililla, Mexico · Depth only <time datetime="2022-09-19T18:05:08.217Z">2022-09-19</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-11-11-neiafu-tonga-104846/">Neiafu, Tonga <time datetime="2022-11-11T10:48:46.710Z">2022-11-11</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2022-11-22-malango-solomon-islands-020306/">Malango, Solomon Islands <time datetime="2022-11-22T02:03:06.891Z">2022-11-22</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-01-09-tanimbar-islands-indonesia-174735/">Tanimbar Islands, Indonesia <time datetime="2023-01-09T17:47:35.037Z">2023-01-09</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-03-16-kermadec-islands-new-zealand-005600/">Kermadec Islands, New Zealand <time datetime="2023-03-16T00:56:00.149Z">2023-03-16</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-04-24-kermadec-islands-new-zealand-004155/">Kermadec Islands, New Zealand <time datetime="2023-04-24T00:41:55.894Z">2023-04-24</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-05-19-loyalty-islands-new-caledonia-025703/">Loyalty Islands, New Caledonia <time datetime="2023-05-19T02:57:03.172Z">2023-05-19</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-05-20-loyalty-islands-new-caledonia-015059/">Loyalty Islands, New Caledonia <time datetime="2023-05-20T01:50:59.158Z">2023-05-20</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-07-16-sand-point-alaska-064821/">Sand Point, Alaska <time datetime="2023-07-16T06:48:21.158Z">2023-07-16</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-11-22-port-olry-vanuatu-044731/">Port-Olry, Vanuatu <time datetime="2023-11-22T04:47:31.590Z">2023-11-22</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-12-02-gamut-philippines-143704/">Gamut, Philippines <time datetime="2023-12-02T14:37:04.454Z">2023-12-02</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2023-12-07-isangel-vanuatu-125630/">Isangel, Vanuatu <time datetime="2023-12-07T12:56:30.184Z">2023-12-07</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2024-04-02-hualien-taiwan-235812/">Hualien, Taiwan · Depth only <time datetime="2024-04-02T23:58:12.173Z">2024-04-02</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2024-06-28-atiquipa-peru-053636/">Atiquipa, Peru <time datetime="2024-06-28T05:36:36.902Z">2024-06-28</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2024-08-08-hyuga-nada-japan-074255/">Hyūga-nada, Japan <time datetime="2024-08-08T07:42:55.206Z">2024-08-08</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2024-08-17-kamchatka-peninsula-russia-191026/">Kamchatka Peninsula, Russia <time datetime="2024-08-17T19:10:26.820Z">2024-08-17</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2024-12-05-cape-mendocino-california-184421/">Cape Mendocino, California <time datetime="2024-12-05T18:44:21.812Z">2024-12-05</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2024-12-17-port-vila-vanuatu-014725/">Port Vila, Vanuatu <time datetime="2024-12-17T01:47:25.741Z">2024-12-17</time></a></li>
+        </ul>
+      </details>
+      <details><summary>2025–2026 · 18 earthquakes</summary>
+        <ul>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-01-13-miyazaki-japan-121932/">Miyazaki, Japan <time datetime="2025-01-13T12:19:32.252Z">2025-01-13</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-03-25-riverton-new-zealand-014311/">Riverton, New Zealand <time datetime="2025-03-25T01:43:11.796Z">2025-03-25</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-03-30-pangai-tonga-121850/">Pangai, Tonga <time datetime="2025-03-30T12:18:50.362Z">2025-03-30</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-05-02-drake-passage-125826/">Drake Passage <time datetime="2025-05-02T12:58:26.014Z">2025-05-02</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-07-16-sand-point-alaska-203741/">Sand Point, Alaska <time datetime="2025-07-16T20:37:41.667Z">2025-07-16</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-07-29-kamchatka-peninsula-russia-232452/">Kamchatka Peninsula, Russia <time datetime="2025-07-29T23:24:52.483Z">2025-07-29</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-09-13-kamchatka-peninsula-russia-023756/">Kamchatka Peninsula, Russia <time datetime="2025-09-13T02:37:56.761Z">2025-09-13</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-09-18-kamchatka-peninsula-russia-185814/">Kamchatka Peninsula, Russia <time datetime="2025-09-18T18:58:14.939Z">2025-09-18</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-10-10-santiago-philippines-014359/">Santiago, Philippines <time datetime="2025-10-10T01:43:59.585Z">2025-10-10</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-11-09-yamada-japan-080339/">Yamada, Japan <time datetime="2025-11-09T08:03:39.367Z">2025-11-09</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-12-08-aomori-japan-141509/">Aomori, Japan <time datetime="2025-12-08T14:15:09.896Z">2025-12-08</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2025-12-12-kuji-japan-024412/">Kuji, Japan <time datetime="2025-12-12T02:44:12.841Z">2025-12-12</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2026-01-02-san-marcos-mexico-135815/">San Marcos, Mexico · Depth only <time datetime="2026-01-02T13:58:15.741Z">2026-01-02</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2026-04-01-bitung-indonesia-224813/">Bitung, Indonesia <time datetime="2026-04-01T22:48:13.063Z">2026-04-01</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2026-04-20-sanriku-japan-075258/">Sanriku, Japan <time datetime="2026-04-20T07:52:58.908Z">2026-04-20</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2026-06-07-kablalan-philippines-233741/">Kablalan, Philippines <time datetime="2026-06-07T23:37:41.970Z">2026-06-07</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2026-07-17-puerto-madero-mexico-144839/">Puerto Madero, Mexico <time datetime="2026-07-17T14:48:39.881Z">2026-07-17</time></a></li>
+          <li><a href="https://tsunami-propagation-explorer.vercel.app/events/2026-10-24-port-olry-vanuatu-023128/">Port-Olry, Vanuatu <time datetime="2026-10-24T02:31:28.880Z">2026-10-24</time></a></li>
+        </ul>
+      </details>
       <p><a href="https://tsunami-propagation-explorer.vercel.app/events/">Search by place, date or grid ↗</a></p>
     </section>
     <section id="sources">
       <h2>Sources and methods</h2>
       <ul>
+        <li>For 2019–2026 we matched 57 earthquake entries from the
+        <a href="https://doi.org/10.7289/V5PN93H7">NOAA NCEI/WDS Global Historical Tsunami Database</a>
+        to reviewed USGS origins. The latest selected earthquake occurred on 24 October 2026.</li>
         <li><a href="https://earthquake.usgs.gov/data/comcat/">USGS ComCat</a> supplies earthquake locations and UTC origins.</li>
         <li><a href="https://doi.org/10.7289/V5J1012Q">NOAA ETOPO2v2c (2006)</a> and
         <a href="https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29">GEBCO 2025</a> supply ocean depths.
@@ -248,7 +322,7 @@
       <details id="mcp">
       <summary>Query tsunami data with local MCP</summary>
       <p>The research edition includes a read-only Model Context Protocol server.
-      Its six tools cover the dataset description, earthquakes, reports, places, stations and record coverage.</p>
+      Its six tools cover the original 49 events through 2018, including the dataset description, earthquakes, reports, places, stations and record coverage.</p>
       <p>With the verified v1 snapshot and a fully local client and model, call
       <code>events</code> with <code>{"query":"Tohoku"}</code>.
       Then pass its event ID to <code>stations</code> to check which instruments have records.</p>

@@ -116,3 +116,8 @@ footer {justify-content:space-between;border-top:1px solid var(--line);padding:1
   dd {font-size:17px}
   ul,ol {padding-left:22px}
 }
+@media(max-width:360px) {
+  nav {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;font-size:13px}
+  nav a {grid-column:span 2;padding-inline:3px;min-width:44px}
+  nav a:nth-last-child(-n+2) {grid-column:span 3}
+}
