@@ -71,6 +71,9 @@ export const eventAvailability = (e:EventEntry) => calculatedTravel(e.event_id) 
 s = s.replace("ViewSwitch({ view, onView }: {", "ViewSwitch({ view, onView, entry }: { entry: EventEntry;").replace(
     "{(Object.keys(LABEL) as (keyof typeof LABEL)[]).map", '{!!entry.records && (["story","paired"] as const).map'
 )
+s = 'import {AtlasTools} from "./AtlasTools";\n' + s.replace(
+    "onView, entry }: {", "onView, entry, pause }: { pause?: () => void;"
+).replace("  </nav>", "    <AtlasTools entry={entry} pause={pause}/>\n  </nav>")
 write("story/ViewSwitch.tsx", s)
 s = 'import {source} from "../publicData";\n' + read("story/EventsView.tsx")
 s = replace(
@@ -135,9 +138,10 @@ s = (
         "Internal descriptive evidence only.", '<a href="/credits.html">Sources and limitations</a>'
     )
 )
-s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <p className="story-small">Historical atlas only. Never use it for warnings or evacuation decisions.</p>;
+s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <><p className="story-small">Historical atlas only. Never use it for warnings or evacuation decisions.</p>
+    <div className="atlas-actions"><AtlasTools entry={selected} overview/></div></>;
 """)
-write("story/EventsView.tsx", s)
+write("story/EventsView.tsx", 'import {AtlasTools} from "./AtlasTools";\n' + s)
 s = read("story/StoryView.tsx")
 s = s.replace(
     "  const modelMap = simulating || grid.active;",
@@ -157,7 +161,7 @@ s = s.replace(
     "const simLegend = !grid.active ?",
     """const simLegend = regional ? <div className="story-sim-legend"><p>Compare offshore depths from ETOPO and GEBCO. No regional wave fields are included.</p></div> : !grid.active ?""",
 )
-s = s.replace(" · M${magnitudeText(entry.magnitude)}", "").replace("<ViewSwitch view=", "<ViewSwitch entry={entry} view=")
+s = s.replace(" · M${magnitudeText(entry.magnitude)}", "").replace("<ViewSwitch view=", "<ViewSwitch entry={entry} pause={() => { if (simulating ? simulation.playing : clock.playing) toggleRef.current(); }} view=")
 s = replace(s, "  const tour = lead ?", "  const pick = (id: string)", "  const tour = null;\n")
 s = s.replace(
     "const simulationSwitch = simulationAvailable && <SimulationSwitch travel={travel} active={simulating} onChange={changeSimulation}/>;",

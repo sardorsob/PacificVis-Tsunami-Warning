@@ -122,4 +122,5 @@ f.write_text(s)
 
 for name in ("PairedView", "ArrivalsView"):
     f = out / f"story/{name}.tsx"
-    f.write_text(f.read_text().replace("<ViewSwitch view=", "<ViewSwitch entry={props.entry} view="))
+    pause = "pause={clock.playing ? toggle : undefined}" if name == "PairedView" else ""
+    f.write_text(f.read_text().replace("<ViewSwitch view=", "<ViewSwitch entry={props.entry} " + pause + " view="))
