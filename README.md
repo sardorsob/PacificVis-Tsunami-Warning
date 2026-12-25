@@ -148,6 +148,17 @@ checks the event index, page links, sitemap, decoded map checksums and output
 inventory. Keep `app/dist/samples`, `app/demo-public` and the research
 checkout private.
 
+### GitHub Pages field guide
+
+The [field guide](https://sardorsob.github.io/Tsunami-Propagation/) lives in
+[`site/`](site). Its three maps show the public Tōhoku travel model at 2, 6 and
+10 hours, with the same camera position. The guide works without JavaScript.
+Preview it with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`.
+
+GitHub Pages serves the root of the `gh-pages` branch. After committing and
+pushing guide edits on `main`, publish only the site directory from that revision
+with `git subtree push --prefix=site origin gh-pages`.
+
 ## Open locally
 
 Use Python 3.12, `uv` 0.11.26, Node.js 24.18.0, and npm 11.16.0.
