@@ -1,0 +1,7 @@
+{
+  "git_sha": "53724e3b835168f7b4aed6a9c943e06c61a14c66",
+  "python": "3.12.13",
+  "revision": "uncommitted changes on this base, source hashes in inputs",
+  "run_id": "2026-12-24__2047__grid-recovery__53724e3",
+  "selection": "Local alternatives only. Retain all standard exclusions. No clock reassignment, source relocation, validation or release."
+}

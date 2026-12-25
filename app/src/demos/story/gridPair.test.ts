@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vitest";
-import { availableGridPair, loadPair, readCell, type GridPair } from "./gridPair";
+import { availableGridPair, componentClock, loadPair, readCell, type GridPair } from "./gridPair";
 
 function record(a: number, b: number, aDepth: number, bDepth: number, state: number, flags: number) {
   const data = new DataView(new ArrayBuffer(14));
@@ -137,4 +137,35 @@ test("does not yield a pair when an old event's response body resolves after abo
   control.abort();
   resolve(bytes);
   await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+});
+
+test("fails closed for untagged alternatives, other sequences and unexpected coastal events", () => {
+  vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
+    { eventId: "usp0007jcu", pair: "product", independent: true },
+    { eventId: "usp000h5np", pair: "product", alternative: "component" },
+    { eventId: "usp000gs2d", pair: "product", alternative: "component", independent: true },
+    { eventId: "usp000h2g9", pair: "fine", alternative: "coast", independent: true },
+    { eventId: "usp000bbpf", pair: "coastal", independent: true },
+    { eventId: "usp000bbpf", pair: "fine", alternative: "coast" },
+    { eventId: "usp0009j4n", pair: "coastal", alternative: "coast", independent: true },
+  ]);
+  for (const eventId of ["usp0007jcu", "usp000h5np", "usp000gs2d", "usp000h2g9", "usp000bbpf", "usp0009j4n"]) {
+    expect(availableGridPair(eventId)).toBe(false);
+    expect(componentClock(eventId)).toBeUndefined();
+  }
+});
+
+test.each([
+  ["official20100227063411530_30", "coastal", "coast"],
+  ["usp000bbpf", "fine", "coast"],
+  ["usp0007jcu", "scale", "component"],
+  ["usp000h5np", "product", "component"],
+] as const)("fetches %s %s only from the separate local alternative route", async (eventId, pair, alternative) => {
+  vi.stubGlobal("__LOCAL_GRID_PAIRS__", [{ eventId, pair, alternative, independent: true }]);
+  const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+  vi.stubGlobal("fetch", fetch);
+  const { signal } = new AbortController();
+  await expect(loadPair(eventId, pair, signal)).rejects.toThrow("response");
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(`/__local-grid-alternatives/${eventId}.${pair}.bin`,
+    expect.objectContaining({ mode: "same-origin", redirect: "error", signal }));
 });

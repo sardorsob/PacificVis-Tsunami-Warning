@@ -65,6 +65,17 @@ it("paints the fixed bands from flags, including rounded edges and withheld cell
     [59, 13, 63, 255], [59, 13, 63, 255],
     ...Array.from({ length: 7 }, () => [119, 126, 135, 255]),
   ]);
+  for (const kind of ["coastal", "fine"] as const) {
+    const alt = { ...pair, pair: kind, data, width: cells.length };
+    expect(paint(alt)).toEqual(scale);
+    const key = renderToStaticMarkup(<GridDifferenceKey pair={alt}/>);
+    expect(key).toContain("Absolute difference (minutes)");
+    expect(key).toContain("ETOPO2v2c 2′");
+    expect(key).toContain(kind === "coastal" ? "Coarsened ETOPO2v2c 4′" : "Filtered GEBCO 2025 2′");
+    expect(key).toContain("native ETOPO 2′ vs GEBCO 6′ check");
+    expect(key).toContain("30 h");
+    expect(key).toContain("60 min");
+  }
   expect(product).toEqual(scale);
   expect(paint({ ...pair, pair: "bathymetry", data, width: cells.length })).toEqual(scale);
 });

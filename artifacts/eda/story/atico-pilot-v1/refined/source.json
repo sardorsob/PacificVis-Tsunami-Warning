@@ -1,0 +1,124 @@
+{
+  "fsp": {
+    "archive_sha256": "f5f21b66e9ba658a9d6bcd90a3f24100244390145a03bed62e802b51973732bb",
+    "event_id": "official20010623203314130_33",
+    "last_modified_ms": 1486171597000,
+    "length": 32854,
+    "local_path": "data/raw/usgs/finite-fault-v1/official20010623203314130_33/1539805157990/complete_inversion.fsp",
+    "name": "complete_inversion.fsp",
+    "product_id": "urn:usgs-product:us:finite-fault:usp000ah4q:1539805157990",
+    "publisher_sha256": "34fb451642a52be47c58913070a58e902a99873d834f46892b68555086303443",
+    "retrieved_utc": "2026-12-24T03:36:13+00:00",
+    "sha256": "34fb451642a52be47c58913070a58e902a99873d834f46892b68555086303443",
+    "url": "https://earthquake.usgs.gov/product/finite-fault/usp000ah4q/us/1539805157990/complete_inversion.fsp"
+  },
+  "source_sha256": "34fb451642a52be47c58913070a58e902a99873d834f46892b68555086303443",
+  "receipt_sha256": "4e4b7fb8e3c6bdcfe1ec761d186f93764707229201f4d200411da94ce37fa110",
+  "solver_sha256": "28163f4169f1617a5169d9f98b0257d297eed67bffb39885e4491e6a19ad98dc",
+  "dtopotools_sha256": "befbdca07525497d79b60a4d214348db2362567cd79bb15784ee5d2140df49ec",
+  "clawpack": "5.14.0",
+  "dtopo_sha256": "919990035844d37e75de52d96f41e2a74b622ec58c5944f3c4ac0bbec56f0f91",
+  "rows": 330,
+  "rejected": 0,
+  "strike": 309.99,
+  "dip": 17.53,
+  "length_km": 18,
+  "width_km": 16,
+  "centroid_bounds_lat_lon_depth_km": [
+    [
+      -18.6609,
+      -74.7086,
+      4.0843
+    ],
+    [
+      -15.002,
+      -70.707,
+      71.5543
+    ]
+  ],
+  "header_moment_nm": 4.8607351e+21,
+  "patch_moment_sum_nm": 4.893071799999997e+21,
+  "mw_from_rows": 8.426387725707253,
+  "max_slip_m": 5.695,
+  "trup_range_s": [
+    0.0,
+    195.0
+  ],
+  "rise_range_s": [
+    1.8,
+    14.4
+  ],
+  "latest_completion_s": 207.6,
+  "header_cell_1based": 150,
+  "header_cell_trup_s": 3.4,
+  "first_patch_lat_lon": [
+    -18.6609,
+    -71.9938
+  ],
+  "dtopo_dt_s": 0.5,
+  "dtopo_final_range_m": [
+    -0.481,
+    1.158
+  ],
+  "dtopo_edge_max_abs_m": 0.003,
+  "local_dz_m": {
+    "p1": [
+      [
+        0.009,
+        0.009
+      ],
+      [
+        0.009,
+        0.009
+      ],
+      [
+        0.009,
+        0.009
+      ],
+      [
+        0.009,
+        0.009
+      ]
+    ],
+    "p2": [
+      [
+        0.009,
+        0.009
+      ],
+      [
+        0.009,
+        0.009
+      ],
+      [
+        0.009,
+        0.009
+      ],
+      [
+        0.009,
+        0.009
+      ]
+    ],
+    "p3": [
+      [
+        0.007,
+        0.007
+      ],
+      [
+        0.007,
+        0.007
+      ],
+      [
+        0.007,
+        0.007
+      ],
+      [
+        0.007,
+        0.007
+      ]
+    ]
+  },
+  "max_active_fields": 45,
+  "knots": 417,
+  "shared_frames_byte_identical": 105,
+  "reference_sha256": "940460c429cb2650521394cc0eb269ae6cc5ab67e5fb0339509de4b84e26474c"
+}

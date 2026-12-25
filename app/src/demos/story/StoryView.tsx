@@ -20,11 +20,12 @@ import { reducedMotion, useStoryClock } from "./useStoryClock";
 import { StationTools } from "./StationTools";
 import { EventSelect, magnitudeText, ViewSwitch } from "./ViewSwitch";
 import { availableSimulation, SimulationControls, SimulationLegend, SimulationSwitch, useSimulationPlayback } from "./Simulation";
+import { regionalMeta, RegionalWave } from "./RegionalWave";
 import { calculatedTravel } from "./SimulationField";
 import { GridCompare, GridSnapshotLegend, pauseAtGridEntry, restoreGridView, useGridComparison } from "./GridCompare";
 import { GridDifferenceKey } from "./GridDifference";
 import { GridReadout } from "./GridReadout";
-import { independentGridComparison } from "./gridPair";
+import { componentClock, independentGridComparison } from "./gridPair";
 import { samplePair } from "./gridSample";
 import { escapePausesMap, waveStartDecision } from "./waveActivation";
 import "./style.css";
@@ -149,6 +150,7 @@ export function StoryView(props: StoryViewProps) {
     && (simulating ? scenario || travel : scenario && !simulationAvailable) ? eventId : null;
   const grid = useGridComparison(gridEvent, props.restoreKey, scenario);
   const gridEligible = Object.values(grid.availablePairs).some(Boolean);
+  const component = gridEvent && gridEligible ? componentClock(gridEvent) : undefined;
   const modelMap = simulating || grid.active;
   const [gridSettled, setGridSettled] = useState(true);
   const fitK = fitView(PACIFIC_CROP, size.w, size.h).k;
@@ -584,7 +586,7 @@ export function StoryView(props: StoryViewProps) {
     onProduct={productKey => props.onState({ productKey }, live())}/>;
   const replay = !modelMap && !listed && reported && reported !== "rejected" ? reported : null;
   const pageTitle = replay ? "Reported times at stations" : undefined;
-  const simHead = grid.active ? <div className="story-grid-heading"><h1 className="story-title">Grid estimates</h1>
+  const simHead = grid.active ? <div className="story-grid-heading"><h1 className="story-title">{grid.point ? "Point estimates" : component ? "Component estimates" : "Grid estimates"}</h1>
     <span>Not observations</span></div>
     : <h1 className="story-title">{travel ? "Estimated travel time" : "Modeled tsunami spread"}</h1>;
   const gridPair = grid.status === "ready" ? grid.pair : null;
@@ -620,9 +622,13 @@ export function StoryView(props: StoryViewProps) {
       : simulating ? "Lens B shows the same simulation at the pinned station."
       : `${canSwap ? "Tap B or use Make primary to swap stations." : "B is pinned while A follows the lens."} Both share the UTC axis and the clock; heights stay station-local.`}</p>}</>}
   </section>;
-  const gridTrigger = gridEligible && (scenario || (simulation.status === "ready" && simulation.displayedLevel !== null)) &&
-    <button type="button" className="story-grid-trigger" onClick={openGrid}>Compare grids</button>;
-  const bar = grid.active ? <GridCompare comparison={grid} scenario={scenario} onClose={() => closeGrid()} style={L.bar ?? undefined}/>
+  const regional = simulating && params.step === "explore" && simulation.status === "ready"
+    && simulation.displayedLevel !== null ? regionalMeta(eventId) : undefined;
+  const gridTrigger = regional ? <RegionalWave key={eventId + props.restoreKey} meta={regional} pause={() => {
+    pauseAtGridEntry(simulation); stopCamera(); userPlayback(true);
+  }}/> : gridEligible && (scenario || (simulation.status === "ready" && simulation.displayedLevel !== null)) &&
+    <button type="button" className="story-grid-trigger" onClick={openGrid}>{grid.point ? "Compare point grids" : component ? "Compare component grids" : "Compare grids"}</button>;
+  const bar = grid.active ? <GridCompare comparison={grid} scenario={scenario} component={component} onClose={() => closeGrid()} style={L.bar ?? undefined}/>
     : simulating ? <SimulationControls style={L.bar ?? undefined} level={simulation.level} max={simulation.max} playing={simulation.playing}
     travel={travel} status={simulation.status} reduced={!motionOK} onToggle={() => toggleRef.current()}
     onSeek={level => { userPlayback(true); simulation.seek(level); }} onRetry={simulation.retry}>
@@ -654,7 +660,7 @@ export function StoryView(props: StoryViewProps) {
       <Overlay reportReplay={!modelMap && !listed} view={view} stations={stations} epicentre={epicentre} anchors={modelMap ? new Map() : anchors} t={t} aId={lensStation} width={size.w} height={size.h}
         lenses={[{ cx: L.cx, cy: L.cy, r: L.r }, ...(bStation ? [{ cx: bSlot[0], cy: bSlot[1], r: L.bR }] : [])]}
         avoid={[{ left: L.cx - L.titleW / 2, right: L.cx + L.titleW / 2, top: L.titleBottom - (L.mode === "narrow" ? 99 : 80) * L.ui, bottom: L.titleBottom }]}
-        bId={b?.station.station_id ?? null} marks={!modelMap && reported && reported !== "rejected" ? reported.marks : undefined} origin={grid.active && scenario ? "Catalog epicentre"
+        bId={b?.station.station_id ?? null} marks={!modelMap && reported && reported !== "rejected" ? reported.marks : undefined} origin={grid.active && scenario ? (component ? "Component epicentre" : "Catalog epicentre")
           : modelMap ? undefined : originLabel(entry.label, origin)}/>
       <g className="story-leads" aria-hidden="true">
         {wide && !modelMap && <><line x1={L.cx - L.r} y1={L.cy} x2={L.record.left + L.aw} y2={leadY(L.record, armH[0])}/>

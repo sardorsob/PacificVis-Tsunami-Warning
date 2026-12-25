@@ -1,0 +1,109 @@
+{
+  "coordinates": "longitude degrees east, latitude degrees north",
+  "crs": "unknown",
+  "datum": "unknown",
+  "documentation": "https://sift.pmel.noaa.gov/ComMIT/compressed/",
+  "files": {
+    "ac_050_a-1.nc": {
+      "sha256": "90e73e91c06849edfcfbf13447e87e3afceb5f300fb398d5efe5b46840441380",
+      "size": 161417,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/ac_050_a_ha.nc?xmin=227.400&ymin=52.250&xmax=229.400&ymax=54.250"
+    },
+    "ac_050_a-2.nc": {
+      "sha256": "997a9c50debd0fdf80f4d8e7a124944ab4d1670546d7f929228c12bbbfa6779b",
+      "size": 405923,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/ac_050_a_ha.nc?xmin=226.400&ymin=51.250&xmax=230.400&ymax=55.250"
+    },
+    "ac_050_a-3.nc": {
+      "sha256": "df9947a249e192204835bb49a617dbc61e7e37ba0927931d5dcb7bd1e49bd771",
+      "size": 725188,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/ac_050_a_ha.nc?xmin=225.400&ymin=50.250&xmax=231.400&ymax=56.250"
+    },
+    "ac_051_a-1.nc": {
+      "sha256": "7c793bced19f6c3f566279fd4220923dc347afd553831bed83aa0025e3330af1",
+      "size": 203423,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/ac_051_a_ha.nc?xmin=228.200&ymin=51.630&xmax=230.200&ymax=53.630"
+    },
+    "ac_051_a-2.nc": {
+      "sha256": "a7133a7ca5ed8bcc9f7e9e34929dbe317014648d6f9f1a2346a2f0a66092116c",
+      "size": 470818,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/ac_051_a_ha.nc?xmin=227.200&ymin=50.630&xmax=231.200&ymax=54.630"
+    },
+    "ac_051_a-3.nc": {
+      "sha256": "a057aea414a41d65082abdd630e4e708009f7d1d0c24372ef49e42b13548863a",
+      "size": 761246,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/ac_051_a_ha.nc?xmin=226.200&ymin=49.630&xmax=232.200&ymax=55.630"
+    },
+    "cs_027_a-1.nc": {
+      "sha256": "24d6ffd9463978e517ca715af001a0671c4adec138f2695f25de65587c3c585b",
+      "size": 124698,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_027_a_ha.nc?xmin=273.500&ymin=9.200&xmax=275.500&ymax=11.200"
+    },
+    "cs_027_a-2.nc": {
+      "sha256": "9f56065ce4400938a10203d82614e627d4d1bc30ed6804b4729408f451fb958c",
+      "size": 304142,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_027_a_ha.nc?xmin=272.500&ymin=8.200&xmax=276.500&ymax=12.200"
+    },
+    "cs_027_a-3.nc": {
+      "sha256": "6e838c6611a6dc01679a1524e2b970a0626441a12e5be46e5d2a0cab688081aa",
+      "size": 511073,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_027_a_ha.nc?xmin=271.500&ymin=7.200&xmax=277.500&ymax=13.200"
+    },
+    "cs_028_a-1.nc": {
+      "sha256": "3259fb6244f504ac76bfde23108ed3006b8096d0831abe278e0acb3adfabf2cc",
+      "size": 111104,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_028_a_ha.nc?xmin=274.000&ymin=8.900&xmax=276.000&ymax=10.900"
+    },
+    "cs_028_a-2.nc": {
+      "sha256": "688bc41edaca49345af967a2b97122d0e1c0604fbd4717e06120c4fb7c42d5b8",
+      "size": 286686,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_028_a_ha.nc?xmin=273.000&ymin=7.900&xmax=277.000&ymax=11.900"
+    },
+    "cs_028_a-3.nc": {
+      "sha256": "f36a03ee6f376861637b9abbdba74b35d0ad18e5d706ac1dcfaf3baf51e032eb",
+      "size": 520137,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_028_a_ha.nc?xmin=272.000&ymin=6.900&xmax=278.000&ymax=12.900"
+    },
+    "cs_028_z-1.nc": {
+      "sha256": "38ef5c27e4d43d4a8e5082b41b8a4b5717718a539ad5113f9a365803dc68bbc2",
+      "size": 88819,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_028_z_ha.nc?xmin=274.100&ymin=9.200&xmax=276.100&ymax=11.200"
+    },
+    "cs_028_z-2.nc": {
+      "sha256": "265c8826870a0319b87faf412c009a0ce9bc55f95f58be4e1cad6d40f7cbe60f",
+      "size": 217141,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_028_z_ha.nc?xmin=273.100&ymin=8.200&xmax=277.100&ymax=12.200"
+    },
+    "cs_028_z-3.nc": {
+      "sha256": "5463a427d86645ee68f53a9c3200e55f621fbc92f1ac70d6d89f6a063e671bce",
+      "size": 410150,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_028_z_ha.nc?xmin=272.100&ymin=7.200&xmax=278.100&ymax=13.200"
+    },
+    "cs_073_z-1.nc": {
+      "sha256": "ca27be437cf0bb086509dd6627e00103fed6fab41203a833772a1a857b1c3775",
+      "size": 99130,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_073_z_ha.nc?xmin=289.000&ymin=-22.300&xmax=291.000&ymax=-20.300"
+    },
+    "cs_073_z-2.nc": {
+      "sha256": "8f1762cd69e1338878dd1364308137b58734bcc278293826a094782a765217e4",
+      "size": 237510,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_073_z_ha.nc?xmin=288.000&ymin=-23.300&xmax=291.400&ymax=-19.300"
+    },
+    "cs_073_z-3.nc": {
+      "sha256": "49a23a9d552ac1325b7c4c4c7a4053893011ef624a2c3f4b5ade8b77246b0166",
+      "size": 408042,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/cs_073_z_ha.nc?xmin=287.000&ymin=-24.300&xmax=291.400&ymax=-18.300"
+    },
+    "info_sz.dat": {
+      "sha256": "b10c3ecf96f2133feb71207f42fdb1b3d35f2683a47d934e5988cd52c656ab4f",
+      "size": 262548,
+      "url": "https://sift.pmel.noaa.gov/ComMIT/compressed/info_sz.dat"
+    }
+  },
+  "missing": "index triple -1, no zero substitution",
+  "publisher": "NOAA PMEL NCTR",
+  "retrieved_utc": "2026-12-24",
+  "terms": "unknown",
+  "time": "model indices only, historical origin unknown",
+  "units": "depth and deformation meters, packed ha cm, time seconds"
+}

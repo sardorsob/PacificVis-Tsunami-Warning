@@ -49,6 +49,22 @@ remains unavailable; no contour or image is used as a substitute for it.
   and IH-Tsusy percentages. Three events lack an all-water coarse source
   block, so Resolution and Bathymetry at 6′ stay disabled. See the [results and reproduction
   steps](../../../artifacts/eda/story/grid-scenarios-v1/report.md).
+- **[Separate alternatives](../../../artifacts/eda/story/grid-alternatives-v1/report.md) (local only).**
+  Choose [**Fine grids 2′**](../../../artifacts/eda/story/grid-review-v1/report.md)
+  in any of the 40 events with standard comparisons. This keeps the starting
+  cell and spacing fixed while switching depth products.
+  **Coastal 4′** works for Maule and Aitape (2002). Lakatoro's 4′ cell contains land.
+  In Adak and Gizo, **Compare component grids** uses the named earthquake's
+  origin. Exit to return to the original playback step.
+- **[Compare point grids](../../../artifacts/eda/story/point-grids-v1/report.md) (local only).**
+  At Atico, Manokwari, Sola and Aitape (1998), compare two 2′ estimates
+  for one earthquake. Read the source omissions before using the slider.
+  Exit returns to the paused frame of the original animation.
+- **[Compare regional waves](../../../artifacts/eda/story/regional-wave-v1/report.md) (local only).**
+  At Haida Gwaii, Tocopilla or Hojancha, select a five-minute snapshot,
+  then choose ETOPO, GEBCO or Difference. Inspect an offshore cell for
+  modeled centimetres. Leave the caution mask on to hide small or time-step
+  sensitive differences. Close returns to paused playback.
 - **Station reports (41 events without NOAA contours).** In Chiniak, choose
   Station reports if the simulation is showing, then seek to 4 h. Amber brackets
   mark the latest positioned reports, including ties. The panel shows the

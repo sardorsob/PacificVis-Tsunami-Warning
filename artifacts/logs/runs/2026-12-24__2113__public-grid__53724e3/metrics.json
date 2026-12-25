@@ -1,0 +1,17 @@
+{
+  "events_with_any_experiment": 49,
+  "geoclaw_runs": 12,
+  "interactive_events": 42,
+  "netcdf_subsets": 18,
+  "new_fine_pairs": 37,
+  "nonzero_short": 950,
+  "probe_tests": 27,
+  "screen_pass": 11,
+  "short_traces": 970,
+  "standard_pairs": 154,
+  "stored_initial_matches": 2350,
+  "traces": 2775,
+  "unit_sources": 6,
+  "valid_fine_pixels_new": 29353884,
+  "verified_inventory": 851
+}

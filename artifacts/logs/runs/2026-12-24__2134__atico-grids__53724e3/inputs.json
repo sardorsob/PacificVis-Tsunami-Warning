@@ -1,0 +1,16 @@
+{
+  "artifacts/eda/story/atico-hawaii-v1/receipt.json": "e43d29794a8abfb3c8ef6d26d1f73fff08704b07d402d87bffcaa3cca7b2cb4d",
+  "artifacts/eda/story/atico-pilot-v1/source.json": "940460c429cb2650521394cc0eb269ae6cc5ab67e5fb0339509de4b84e26474c",
+  "artifacts/eda/story/grid-review-v1/fine.json": "7419d3512108e19b28f5f9b6e6f1c1e4f95b1b63210fdc8b543a0e05d3adc617",
+  "artifacts/eda/story/offshore-observations-v1/audit.json": "c302bb91452b3a0c121710110d669b40b7d43d0e3b3c36350efb9035a261ffbc",
+  "artifacts/eda/story/regional-dart-v1/receipt.json": "7d55f50efad1fb68d06a180b9f48d28101d2a1c017233c1f84da8493bcee1ace",
+  "artifacts/eda/story/sasz-v1/source.json": "e2b6cb148ea53ce20e17d8bd8d42dab3802f25a4ab29cd21adf4b95ed5a4a1e1",
+  "scripts/story/atico_hawaii.py": "531cc9c2364754b01d200fe630c2a2a7fc8cbbe266d1bee31bb9f9939325ac14",
+  "scripts/story/atico_refined.py": "c50ffc64d97171232e0716618bfa0754beb73739573b699e648dca82c5e85b58",
+  "scripts/story/atico_wave.py": "8014543c1a998e4dee10a743a06caaa1349aae11d74799af41abebb346eb65fe",
+  "scripts/story/coverage_review.py": "5319e591ca32ea667884e07274dc8c30c20723c12104848d516d54294a541332",
+  "scripts/story/offshore_observations.py": "c4fa815580ee3ad1ef098213a57a6b6da6543a2abf479ce9161e318801e92c84",
+  "scripts/story/regional_dart.py": "6dbce1b562642e06658a37607e0323b4084a535047ca31261a9150d5b72433e9",
+  "scripts/story/sasz.py": "5948563a11a644c10014edcd1002c00b3f010a2d4fb88934c614a23d39345093",
+  "scripts/story/sift_wave.py": "11f087140ae45cf9ccfed5194af17a3ada04ef1d5691a9674deb5ae8791dec5c"
+}

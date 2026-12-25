@@ -38,6 +38,10 @@
 }
 .story-sheet .story-grid-compare__group:has(> button:nth-child(4)) > button { padding-inline: 4px; }
 .story-sheet .story-grid-compare__grids { grid-row: 2; grid-column: 1 / -1; }
+.story-grid-compare__coast > strong { font-size: .8125rem; }
+.story-sheet .story-grid-compare__coast { grid-row: 2; grid-column: 1 / -1; }
+.story-sheet .story-grid-compare__coast + .story-grid-compare__grids { grid-row: 3; }
+.story-sheet .story-grid-compare__coast:has(> button:nth-of-type(2)) > strong { flex-basis: 100%; }
 .story-sheet .story-grid-compare__exit { grid-row: 1; grid-column: 2; }
 .story-sheet .story-grid-compare__time { grid-template-columns: auto minmax(0, 1fr) auto; }
 .story-sheet .story-grid-compare__time p { grid-column: 1 / -1; }

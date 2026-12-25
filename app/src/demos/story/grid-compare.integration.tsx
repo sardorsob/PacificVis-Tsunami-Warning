@@ -5,7 +5,7 @@ import { currentGridSession, GridCompare, restoreGridView, useGridComparison } f
 import { GridDifferenceKey } from "./GridDifference";
 import { GridReadout } from "./GridReadout";
 import { samplePair } from "./gridSample";
-import { availableGridPair, independentGridComparison, type GridPair } from "./gridPair";
+import { availableGridPair, componentClock, independentGridComparison, type GridPair, type PairKind } from "./gridPair";
 import { toMap } from "./StoryMap";
 
 const eventId = "us10006jbi";
@@ -87,6 +87,114 @@ describe("local comparison with partial availability", () => {
     const sourceOnly = preview("usp0008mdk", true);
     expect(sourceOnly).toMatch(/aria-pressed="true"[^>]*>Starting cell<\/button>/);
     expect(sourceOnly).toMatch(/aria-pressed="true"[^>]*>Reference start<\/button>/);
+  });
+});
+
+describe("independent alternatives", () => {
+  function preview(id: string, selected: PairKind, alternate = false) {
+    function OpenComparison() {
+      const c = useGridComparison(id, 0, independentGridComparison(id));
+      const [stage, setStage] = useState(0);
+      if (stage === 0) {
+        c.open(45, entry);
+        setStage(1);
+      } else if (stage === 1) {
+        c.selectPair(selected);
+        if (alternate) c.selectGrid("alternate");
+        setStage(2);
+      }
+      return c.active ? <GridCompare comparison={{ ...c, status: "ready" }} scenario component={componentClock(id)} onClose={() => {}}/> : null;
+    }
+    return renderToStaticMarkup(<OpenComparison/>);
+  }
+
+  it.each([
+    ["official20010623203314130_33", "Distributed rupture omitted"],
+    ["usp000gs2d", "First shock only"],
+    ["usp000h2g9", "stronger later shock"],
+    ["usp0008rpa", "Delayed slump omitted"],
+  ])("isolates the point experiment at %s", (id, omission) => {
+    const point = { eventId: id, pair: "point", alternative: "point" };
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [point, { eventId: id, pair: "product" }]);
+    expect(availableGridPair(id)).toBe(false);
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [{ ...point, independent: true }]);
+    const html = preview(id, "product", true);
+    expect(html).toContain("Point source 2′");
+    expect(html).toContain(omission);
+    expect(html).toContain("1 h 0 min");
+    expect(html).not.toContain("Grid products");
+    expect(html).not.toContain("Coastal 4′");
+    expect(html.includes("Dry 6′ source")).toBe(["official20010623203314130_33", "usp000gs2d"].includes(id));
+  });
+
+  it.each([[eventId, false], ["official20110311054624120_30", true]] as const)(
+    "preserves the fine alternative's clock without coastal exclusions for %s", (id, independent) => {
+      vi.stubGlobal("__LOCAL_GRID_PAIRS__", [{eventId: id, pair: "fine", alternative: "fine", independent}]);
+      const html = preview(id, "fine", true);
+      expect(html).toContain("Fine-grid alternative");
+      expect(html).not.toContain("mixed 6′");
+      expect(html).not.toContain("Coastal 4′");
+      expect(html).toContain(independent ? "1 h 0 min" : "7 h 30 min");
+      expect(independentGridComparison(id)).toBe(independent);
+    });
+
+  it.each(["usp000bbpf", "official20100227063411530_30"])("offers coastal alternatives separately for %s", id => {
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
+      { eventId: id, pair: "product", independent: true }, { eventId: id, pair: "source", independent: true },
+      { eventId: id, pair: "coastal", independent: true, alternative: "coast" },
+      { eventId: id, pair: "fine", independent: true, alternative: "coast" },
+    ]);
+    for (const kind of ["scale", "bathymetry"] as const) {
+      const disabled = preview(id, kind);
+      expect(disabled).toMatch(/aria-pressed="true"[^>]*>Grid products/);
+      expect(disabled).toMatch(/disabled=""[^>]*>Resolution/);
+      expect(disabled).toMatch(/disabled=""[^>]*>Bathymetry at 6′/);
+    }
+    const coast = preview(id, "coastal");
+    expect(coast).toContain('aria-label="Coastal alternatives"');
+    expect(coast).toMatch(/aria-pressed="true"[^>]*>Coastal 4′/);
+    expect(coast).toContain("2×2");
+    expect(coast).toContain("can shift");
+    expect(coast).toContain("mixed 6′");
+    expect(coast).toMatch(/aria-pressed="true"[^>]*>Difference/);
+    const fine = preview(id, "fine", true);
+    expect(fine).toMatch(/aria-pressed="true"[^>]*>Fine grids 2′/);
+    expect(fine).toMatch(/aria-pressed="true"[^>]*>GEBCO 2′/);
+    expect(fine).toContain("filtered GEBCO");
+    expect(fine).toContain('aria-valuetext="1 h 0 min"');
+    expect(fine).not.toContain("Component alternatives");
+  });
+
+  it("keeps the mixed 4′ start disabled at Lakatoro with only its 2′ alternative", () => {
+    const id = "usp0009j4n";
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", [
+      { eventId: id, pair: "product", independent: true },
+      { eventId: id, pair: "source", independent: true },
+      { eventId: id, pair: "fine", independent: true, alternative: "coast" },
+    ]);
+    const held = preview(id, "coastal");
+    expect(held).toMatch(/disabled=""[^>]*>Coastal 4′/);
+    expect(held).toMatch(/aria-pressed="true"[^>]*>Grid products/);
+    expect(preview(id, "fine")).toMatch(/aria-pressed="true"[^>]*>Fine grids 2′/);
+  });
+
+  it.each([
+    ["usp0007jcu", "7.9", "1996-06-10 04:03:35.480 UTC"],
+    ["usp000h5np", "7.1", "2010-01-03 22:36:25.640 UTC"],
+  ])("pins %s to a single USGS component across all four views", (id, mw, stamp) => {
+    const kinds = ["product", "source", "scale", "bathymetry"] as const;
+    vi.stubGlobal("__LOCAL_GRID_PAIRS__", kinds.map(pair => ({ eventId: id, pair, independent: true, alternative: "component" })));
+    for (const kind of kinds) {
+      const html = preview(id, kind, true);
+      expect(html).toContain('aria-label="Component alternatives"');
+      expect(html).toContain("Single component only");
+      expect(html).toContain("USGS");
+      expect(html).toContain("Mw " + mw);
+      expect(html).toContain(stamp);
+      expect(html).toContain("Playback keeps its own clock");
+      expect(html).toContain('aria-valuetext="1 h 0 min"');
+      expect(html).not.toContain("Coastal alternatives");
+    }
   });
 });
 
@@ -196,7 +304,7 @@ describe("Gisborne grid comparison session", () => {
     const noop = () => {};
     const comparison: ReturnType<typeof useGridComparison> = {
       active: true, kind: "scale", view: "difference", step: 45, status: "ready", pair, image: null, entry,
-      availablePairs: { scale: true, product: true, source: false, bathymetry: false },
+      point: undefined, extendedFine: false, availablePairs: { scale: true, product: true, source: false, bathymetry: false, coastal: false, point: false, fine: false },
       open: noop, close: noop, selectPair: noop, selectGrid: noop, seek: noop, retry: noop,
     };
     const html = renderToStaticMarkup(<>

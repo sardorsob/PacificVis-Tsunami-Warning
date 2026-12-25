@@ -1,0 +1,11 @@
+{
+  "artifacts/eda/story/grid-review-v1/events.csv": "a2ce7d2dd64b428b21c14849d14b29035a10ec00265e4aee432565c43fdd60b1",
+  "artifacts/eda/story/offshore-observations-v1/windows.csv": "c913d8ed30b70d76cdd3806852f739537c60aaf5e4c407da37019bee795342b3",
+  "artifacts/eda/story/recovery-support-v1/support.json": "7718e6ec63206c87ce926d53f91250f25a224c27f5ce8ecde1c9fb5134acd7f3",
+  "artifacts/eda/story/regional-dart-v1/receipt.json": "7d55f50efad1fb68d06a180b9f48d28101d2a1c017233c1f84da8493bcee1ace",
+  "artifacts/eda/story/tocopilla-long-v1/sources.json": "99365c8d7b771a6fee460bffdfa060dd96f2da4b7c056802bfac94f92e653818",
+  "scripts/story/point_grids.py": "f427b21b3bfce7b374e3c2f8f5c199c2ce9fada27324ecb1b828d2bf195b0828",
+  "scripts/story/point_review.py": "1ff27278eac9272f50ce183cb253af3831a8be8482d29d64c1da58997444e306",
+  "scripts/story/sift_wave.py": "a2267e0b364653f031301922565ae7afc22b9c4116ad5a8753f69eac17fd2dcd",
+  "scripts/story/tocopilla_long.py": "104cb2caf19cbf35f099683f5bec558d6238abc9f52d0cb3ad4eef0541c35bbc"
+}

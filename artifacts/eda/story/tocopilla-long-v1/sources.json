@@ -1,0 +1,26 @@
+{
+  "retrieved_utc": "2026-12-24",
+  "publisher": "NOAA",
+  "terms": "unknown",
+  "crs": "unknown",
+  "vertical_datum": "unknown",
+  "release": "withheld",
+  "inventory": "https://www.ngdc.noaa.gov/hazard/json/dart_inventory.json",
+  "network": "https://www.pmel.noaa.gov/pubs/PDF/spil3192/spil3192_sec6.pdf#page=32",
+  "annual": "https://www.ndbc.noaa.gov/data/historical/dart/32401t2007.txt.gz",
+  "p4": "recovery-ncei-b6efb566b569680d:4",
+  "p5": "ia-window-545e6d33bc70f1556b7e",
+  "p6": "NOAA Table 6",
+  "sha256": {
+    "data/raw/tocopilla-long-v1/network.pdf": "266c945677316e77d3e95ace9880d09757c682c2570f13a5d1b8ba13198672b2",
+    "data/raw/tocopilla-long-v1/dart_inventory.json": "bf61f3da7acee726f9193ea920b5d234eeffdf0fdbf9879d5d793d240bb69f1f",
+    "data/raw/tocopilla-long-v1/ih-retry.json": "6fbd640735f3930658af779ec567e3a30d6dc4ef3c94d80ab767e7453f6e42cf",
+    "data/raw/regional-dart-v1/32401t2007.txt.gz": "7912cf258fe1f901de4e056263fc05d972f07ce8aad5f2ff0d35791a33d3ea94",
+    "data/interim/story-index/story-arrivals-v2/usp000fshy.json": "2f902735c4ef29bd775d6cfb08ce2f7f8bd2801f75147cedefb696c5536eeccb",
+    "artifacts/eda/story/offshore-observations-v1/windows.csv": "c913d8ed30b70d76cdd3806852f739537c60aaf5e4c407da37019bee795342b3"
+  },
+  "ncei_url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/runups?tsunamiEventId=3293&typeMeasurementId=2&typeMeasurementId=3&itemsPerPage=200&page=1",
+  "ncei_retrieved_utc": "2026-11-01",
+  "station_header_url": "https://web.archive.org/web/20161223064646id_/http://www.tsunami.gov/previous.events/11-14-07-Chile/32401_R_2007.318",
+  "station_header_retrieved_utc": "2026-10-31"
+}

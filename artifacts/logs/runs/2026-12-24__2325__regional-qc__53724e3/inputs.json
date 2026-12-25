@@ -1,0 +1,18 @@
+{
+  "artifacts/eda/story/fine-relief-v1/tiles.json": "26374835fdce2b4707a084335874ab9c19c7b71900d61f10410351e7f34474bf",
+  "artifacts/eda/story/offshore-observations-v1/events.csv": "764b643c51fe956079a8e34f44cb991284c1f9ba693ac2a0305d8441457bc74b",
+  "artifacts/eda/story/regional-wave-v1/audit.json": "d16bdd83be73ccbf9f76343a5450c365abee34196ef38f647f156d22ac64327c",
+  "data/raw/regional-qc-v1/32411.das": "d053e412ac59646a34643fe2acab7d403fe6bd4f091b97af3b74731e1c03b965",
+  "data/raw/regional-qc-v1/32411_20110516to20120913_qc.csv.gz": "d221d0b41c2d3cf1aef81807cc005ad38c1b3a09dcefa8df3335f651afefc44c",
+  "data/raw/regional-qc-v1/32412.das": "917dbc95eca7d249b0995ce38973bb0c3023dc3bc12b0182087a7816476bbcc6",
+  "data/raw/regional-qc-v1/32412_20071101to20091009_qc.csv.gz": "c821f6b82334e460281ef6308f29ef52857833c2f162c08808f9a8955949f351",
+  "data/raw/regional-qc-v1/46404.das": "d6f4697a43181f2100c4e2696315845bdb2cbfc7fa758bdaadf4433169686541",
+  "data/raw/regional-qc-v1/46404_20121007to20131119_qc.csv.gz": "9e49595c2f5ed6db7242ec3500f978a2168cecd35c44f086fc8b0ee4e8936405",
+  "data/raw/regional-qc-v1/46407.das": "05c74025bd16bf70899c3babe6f988c8af844f628327044ea893b79c66283b36",
+  "data/raw/regional-qc-v1/46407_20121005to20140307_qc.csv.gz": "5227cf8f112f90890803ce992c6576b3f098e4031cbc0491ecae4bdc36831f25",
+  "scripts/story/regional_export.py": "3c8fd36be8c64376dd0e984234d176820aecbf5b2528d8ef7c209d8ee8b738a7",
+  "scripts/story/regional_qc.py": "8e1f1d00e91ebf7e00fd7330b04d1955dc1a3cd40183a1a27c62f3aa5c927d35",
+  "scripts/story/regional_reuse.py": "bbef0b7866809e209f9204c7d233bf8b74ec8276e0c4fe5a1ddaa119e7b7ad37",
+  "scripts/story/regional_wave.py": "eedfaca359def4d4fe4a1d68395ccddadfd61f9acc536bd4553fb162acd86f1a",
+  "scripts/story/sift_wave.py": "8b4abf78ba26f71f35f5ed469f8a4965f282a68ee780b7c893347bd9a098a599"
+}

@@ -1,0 +1,302 @@
+{
+  "hawaii": {
+    "1612340": {
+      "station": {
+        "id": "1612340",
+        "name": "Honolulu",
+        "lat": "21.3033",
+        "lon": "-157.8645"
+      },
+      "report": "official20010623203314130_33:0:33",
+      "utc": "2001-06-24T10:30:00Z",
+      "support": {
+        "etopo2": "dry or missing",
+        "gebco2": "dry or missing"
+      },
+      "before": {
+        "flags": {
+          "0,0,0,0": 30
+        },
+        "clean": 30,
+        "centered_rms_mm": 10.38
+      },
+      "after": {
+        "flags": {
+          "0,0,0,0": 9,
+          "0,0,0,1": 18,
+          "0,0,1,1": 2,
+          "0,0,1,0": 1
+        },
+        "clean": 9,
+        "centered_rms_mm": null
+      },
+      "status": "Place only. Outside model domain and duration. No validation.",
+      "one_minute": "No data returned",
+      "release": "withheld"
+    },
+    "1617760": {
+      "station": {
+        "id": "1617760",
+        "name": "Hilo, Hilo Bay, Kuhio Bay",
+        "lat": "19.7303",
+        "lon": "-155.0556"
+      },
+      "report": "official20010623203314130_33:0:27",
+      "utc": "2001-06-24T10:00:00Z",
+      "support": {
+        "etopo2": "dry or missing",
+        "gebco2": "dry or missing"
+      },
+      "before": {
+        "flags": {
+          "0,0,0,0": 30
+        },
+        "clean": 30,
+        "centered_rms_mm": 11.95
+      },
+      "after": {
+        "flags": {
+          "0,0,0,0": 4,
+          "0,0,1,0": 6,
+          "0,0,1,1": 15,
+          "0,0,0,1": 5
+        },
+        "clean": 4,
+        "centered_rms_mm": null
+      },
+      "status": "Place only. Outside model domain and duration. No validation.",
+      "one_minute": "No data returned",
+      "release": "withheld"
+    }
+  },
+  "regional_records": [
+    {
+      "source_id": "ia-window-2294ddd2f36f527c81ce",
+      "station": "iqui",
+      "etopo2": "wet with 6/9 wet pixels",
+      "gebco2": "wet with 6/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-545e6d33bc70f1556b7e",
+      "station": "32401",
+      "etopo2": "wet with 9/9 wet pixels",
+      "gebco2": "wet with 9/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9437540-one_minute_water_level-event_window",
+      "station": "9437540",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9437540-water_level-event_window",
+      "station": "9437540",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9439040-one_minute_water_level-event_window",
+      "station": "9439040",
+      "etopo2": "wet with 5/9 wet pixels",
+      "gebco2": "wet with 3/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9439040-water_level-event_window",
+      "station": "9439040",
+      "etopo2": "wet with 5/9 wet pixels",
+      "gebco2": "wet with 3/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9440910-one_minute_water_level-event_window",
+      "station": "9440910",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9440910-water_level-event_window",
+      "station": "9440910",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9441102-one_minute_water_level-event_window",
+      "station": "9441102",
+      "etopo2": "wet with 6/9 wet pixels",
+      "gebco2": "wet with 6/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9441102-water_level-event_window",
+      "station": "9441102",
+      "etopo2": "wet with 6/9 wet pixels",
+      "gebco2": "wet with 6/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9443090-one_minute_water_level-event_window",
+      "station": "9443090",
+      "etopo2": "wet with 5/9 wet pixels",
+      "gebco2": "wet with 5/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9443090-water_level-event_window",
+      "station": "9443090",
+      "etopo2": "wet with 5/9 wet pixels",
+      "gebco2": "wet with 5/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9444090-one_minute_water_level-event_window",
+      "station": "9444090",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9444090-water_level-event_window",
+      "station": "9444090",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9450460-one_minute_water_level-event_window",
+      "station": "9450460",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9450460-water_level-event_window",
+      "station": "9450460",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9451054-one_minute_water_level-event_window",
+      "station": "9451054",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9451054-water_level-event_window",
+      "station": "9451054",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9452634-one_minute_water_level-event_window",
+      "station": "9452634",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9452634-water_level-event_window",
+      "station": "9452634",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9453220-one_minute_water_level-event_window",
+      "station": "9453220",
+      "etopo2": "dry or missing",
+      "gebco2": "wet with 3/9 wet pixels"
+    },
+    {
+      "source_id": "coops-window-usp000juhz-9453220-water_level-event_window",
+      "station": "9453220",
+      "etopo2": "dry or missing",
+      "gebco2": "wet with 3/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-231ca1a64220371769b9",
+      "station": "9437540",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-2beded14aae0ac149e60",
+      "station": "9444090",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-3060535064221c96ac40",
+      "station": "lpbc",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-3a5c453f054306a22168",
+      "station": "9442396",
+      "etopo2": "wet with 6/9 wet pixels",
+      "gebco2": "wet with 5/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-786c9fdd18ad3173d1e5",
+      "station": "9452634",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-7b8150fd6ef29fc002a1",
+      "station": "whbc",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-83d8704948a11cd55af2",
+      "station": "9440910",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-a5530927eefa0eefbb98",
+      "station": "crag",
+      "etopo2": "dry or missing",
+      "gebco2": "wet with 6/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-b939ae69034544902298",
+      "station": "9441102",
+      "etopo2": "wet with 6/9 wet pixels",
+      "gebco2": "wet with 6/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-baa717a2407b7ccc7ac2",
+      "station": "8812a",
+      "etopo2": "wet with 9/9 wet pixels",
+      "gebco2": "wet with 9/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-bc14d5c2f629780c16e6",
+      "station": "9443090",
+      "etopo2": "wet with 5/9 wet pixels",
+      "gebco2": "wet with 5/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-caea281f87dd643b73f3",
+      "station": "9451600",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-d0ba0d174482d04debf6",
+      "station": "9451054",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-d6f3cb9c52124b6ea6f8",
+      "station": "9439040",
+      "etopo2": "wet with 5/9 wet pixels",
+      "gebco2": "wet with 3/9 wet pixels"
+    },
+    {
+      "source_id": "ia-window-dc410740d7e3704cd34e",
+      "station": "9450460",
+      "etopo2": "dry or missing",
+      "gebco2": "dry or missing"
+    },
+    {
+      "source_id": "ia-window-f1ae19848fbe5bb6bb02",
+      "station": "9453220",
+      "etopo2": "dry or missing",
+      "gebco2": "wet with 3/9 wet pixels"
+    }
+  ]
+}

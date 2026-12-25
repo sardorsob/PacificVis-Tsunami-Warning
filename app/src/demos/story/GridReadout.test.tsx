@@ -63,6 +63,19 @@ describe("grid lens readout", () => {
     expect(render(valid, true, "scale")).toContain("Coarsened ETOPO2v2c 6′");
   });
 
+  it("keeps the two coastal alternatives distinct in the lens", () => {
+    for (const kind of ["coastal", "fine"] as const) {
+      const later = render(valid, true, kind);
+      expect(later).toContain("ETOPO2v2c 2′");
+      expect(later).toContain("ETOPO 2′ earlier");
+      expect(later).toContain(kind === "coastal" ? "Coarsened ETOPO2v2c 4′" : "Filtered GEBCO 2025 2′");
+      expect(later).toContain("1,100 m");
+      expect(later).toContain("1,200 m");
+      const earlier = render({ ...valid, aSeconds: 2400, bSeconds: 1800, direction: "earlier" }, true, kind);
+      expect(earlier).toContain(kind === "coastal" ? "ETOPO 4′ earlier" : "GEBCO 2′ earlier");
+    }
+  });
+
   it("names both 6′ grids and uses GEBCO minus ETOPO for the lens direction", () => {
     const later = render(valid, true, "bathymetry");
     expect(later).toContain("Coarsened ETOPO2v2c 6′");

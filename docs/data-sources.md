@@ -33,6 +33,14 @@ the continuous NCTR field remains blocked.
 
 ## What can be reused?
 
+The [standalone Railway candidate](data/railway-atlas.md) contains a
+restricted set of newly sampled grid comparisons and source credits.
+Its package check applies only to the listed files.
+
+The [regional reuse review](data/regional-reuse.md) covers the two relief
+products, recovered pressure data and what the local sample build contains.
+Keep the sample directory outside any public deployment.
+
 The atlas and the arrival-time study share a source snapshot at Git revision
 `0eeb3a4`. The older `paper-source-manifest*` filenames identify acquisition
 ledgers, not fitted models. Keep their versions and paths: station review,

@@ -1,0 +1,62 @@
+{
+  "acsza50": {
+    "case": "haida",
+    "geoclaw_peak_m": 0.24444407041399163,
+    "maximum_absolute_gap_m": 0.03035036864896888,
+    "noaa_peak_m": 0.2504223883152008,
+    "rms_node_gap_m": 0.0012259444022191415,
+    "slip_m": 1,
+    "unweighted_node_correlation": 0.9985216323917009,
+    "wet_nodes": 9346
+  },
+  "acsza51": {
+    "case": "haida",
+    "geoclaw_peak_m": 0.3282880324122315,
+    "maximum_absolute_gap_m": 0.08447822443078906,
+    "noaa_peak_m": 0.3416558504104614,
+    "rms_node_gap_m": 0.004672002193012943,
+    "slip_m": 1,
+    "unweighted_node_correlation": 0.9886876782483146,
+    "wet_nodes": 9165
+  },
+  "cssza27": {
+    "case": "hojancha",
+    "geoclaw_peak_m": 0.38904857529240855,
+    "maximum_absolute_gap_m": 0.04531669876137712,
+    "noaa_peak_m": 0.38552412390708923,
+    "rms_node_gap_m": 0.0028656781468795367,
+    "slip_m": 1,
+    "unweighted_node_correlation": 0.9965136079119038,
+    "wet_nodes": 5033
+  },
+  "cssza28": {
+    "case": "hojancha",
+    "geoclaw_peak_m": 0.40811498695700055,
+    "maximum_absolute_gap_m": 0.09592174018257382,
+    "noaa_peak_m": 0.4059043228626251,
+    "rms_node_gap_m": 0.006564780561023728,
+    "slip_m": 1,
+    "unweighted_node_correlation": 0.9816461419423943,
+    "wet_nodes": 4852
+  },
+  "csszz28": {
+    "case": "hojancha",
+    "geoclaw_peak_m": 0.251812643336888,
+    "maximum_absolute_gap_m": 0.024853272147662753,
+    "noaa_peak_m": 0.25834962725639343,
+    "rms_node_gap_m": 0.0013355255726575479,
+    "slip_m": 1,
+    "unweighted_node_correlation": 0.9959409351598364,
+    "wet_nodes": 4336
+  },
+  "csszz73": {
+    "case": "tocopilla",
+    "geoclaw_peak_m": 0.34439691156535135,
+    "maximum_absolute_gap_m": 0.053585457488695504,
+    "noaa_peak_m": 0.34513920545578003,
+    "rms_node_gap_m": 0.005084644448336229,
+    "slip_m": 1,
+    "unweighted_node_correlation": 0.9914264125919983,
+    "wet_nodes": 4365
+  }
+}

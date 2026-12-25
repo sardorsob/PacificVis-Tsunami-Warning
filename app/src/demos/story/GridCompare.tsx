@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { availableGridPair, gapCheck, GRID_LABELS, CELL_STRIDE, loadPair, type GridPair, type PairKind } from "./gridPair";
+import { availableGridPair, fineExtension, pointScope, gapCheck, GRID_LABELS, CELL_STRIDE, loadPair, type GridPair, type PairKind } from "./gridPair";
 import { differencePixels } from "./GridDifference";
 import { travelElapsed, type useSimulationPlayback } from "./Simulation";
 import { centreOn, toMap, type View } from "./StoryMap";
@@ -8,6 +8,7 @@ import "./gridCompare.css";
 const LAST_STEP = 180;
 const INDEPENDENT_STEP = 6; // 1 h on the diagnostic's own 10-minute scale.
 const LEGACY_PAIRS = ["scale", "product", "source", "bathymetry"] as const;
+const COAST_PAIRS = ["coastal", "fine"] as const;
 const SCENARIO_PAIRS = ["product", "scale", "source", "bathymetry"] as const;
 type SnapshotView = "reference" | "alternate";
 type GridView = SnapshotView | "difference";
@@ -80,6 +81,9 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
     product: eventId !== null && availableGridPair(eventId, "product"),
     source: eventId !== null && availableGridPair(eventId, "source"),
     bathymetry: eventId !== null && availableGridPair(eventId, "bathymetry"),
+    coastal: eventId !== null && availableGridPair(eventId, "coastal"),
+    point: eventId !== null && availableGridPair(eventId, "point"),
+    fine: eventId !== null && availableGridPair(eventId, "fine"),
   };
   const { session, current } = currentGridSession(eventId, restoreKey, saved, loaded);
   const request = session?.request;
@@ -105,9 +109,12 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
     aria-hidden="true" pointerEvents="none" style={{ imageRendering: "pixelated" }}/> : null, [href]);
   return {
     active: !!session, entry: session?.entry ?? null, pair, kind, view, step, image, availablePairs,
+    point: eventId ? pointScope(eventId) : undefined,
+    extendedFine: eventId !== null && fineExtension(eventId),
     status: current ? href ? "ready" as const : "error" as const : "loading" as const,
     open: (step: number | null, entry: GridEntry) => {
-      const kind = (scenario ? SCENARIO_PAIRS : LEGACY_PAIRS).find(kind => availablePairs[kind]);
+      const kind = availablePairs.point ? "point" : (scenario ? SCENARIO_PAIRS : LEGACY_PAIRS).find(kind => availablePairs[kind])
+        ?? COAST_PAIRS.find(kind => availablePairs[kind]);
       const snapshot = scenario ? INDEPENDENT_STEP : step;
       if (eventId && kind && snapshot !== null) setSession({
         request: { eventId, kind }, restoreKey, view: scenario ? "difference" : "reference", step: snapshot, entry,
@@ -122,20 +129,34 @@ export function useGridComparison(eventId: string | null, restoreKey: number, sc
   };
 }
 
-type GridCompareProps = { comparison: ReturnType<typeof useGridComparison>; onClose: () => void; style?: CSSProperties; scenario?: boolean };
+type GridCompareProps = { comparison: ReturnType<typeof useGridComparison>; onClose: () => void; style?: CSSProperties; scenario?: boolean; component?: string };
 
-export function GridCompare({ comparison: c, onClose, style, scenario = false }: GridCompareProps) {
+export function GridCompare({ comparison: c, onClose, style, scenario = false, component }: GridCompareProps) {
   const selectedControl = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => { selectedControl.current?.focus({ preventScroll: true }); }, []);
   const elapsed = travelElapsed(c.step);
+  const coast = !c.extendedFine && COAST_PAIRS.some(kind => c.availablePairs[kind]);
+  const pairButton = (kind: PairKind) => <button type="button" key={kind} aria-pressed={c.kind === kind}
+    disabled={!c.availablePairs[kind]} ref={kind === c.kind ? selectedControl : undefined}
+    onClick={() => c.selectPair(kind)}>{GRID_LABELS[kind].label}</button>;
   return <section className="story-panel story-clockbar story-grid-compare" aria-label="Compare grid estimates" style={style}>
+    {c.point && <p className="story-grid-compare__scope" role="note"><strong>USGS origin</strong> · {c.point}</p>}
+    {component && <p className="story-grid-compare__scope" role="note">
+      <strong>USGS origin · {component}</strong> · Single component only. Other shocks are excluded. Playback keeps its own clock.
+    </p>}
     <div className="story-grid-compare__choices">
-      <div className="story-grid-compare__group" role="group" aria-label="Grid pair">
+      {c.point ? pairButton("point") : <div className="story-grid-compare__group" role="group" aria-label={component ? "Component alternatives" : "Grid pair"}>
         {(scenario ? SCENARIO_PAIRS : LEGACY_PAIRS.filter(kind => kind === "scale" || kind === "product" || c.availablePairs[kind]))
-          .map(kind => <button type="button" key={kind} aria-pressed={c.kind === kind}
-          disabled={!c.availablePairs[kind]} ref={kind === c.kind ? selectedControl : undefined}
-          onClick={() => c.selectPair(kind)}>{GRID_LABELS[kind].label}</button>)}
-      </div>
+          .map(pairButton)}
+      </div>}
+      {c.extendedFine && <div className="story-grid-compare__group story-grid-compare__coast" role="group" aria-label="Fine-grid alternative">
+        <strong>Alternative</strong>
+        {pairButton("fine")}
+      </div>}
+      {coast && <div className="story-grid-compare__group story-grid-compare__coast" role="group" aria-label="Coastal alternatives">
+        <strong>Coastal alternatives</strong>
+        {COAST_PAIRS.map(pairButton)}
+      </div>}
       <div className="story-grid-compare__group story-grid-compare__grids" role="group" aria-label="Grid view">
         <button type="button" aria-pressed={c.view === "reference"} onClick={() => c.selectGrid("reference")}>{GRID_LABELS[c.kind].a.button}</button>
         <button type="button" aria-pressed={c.view === "alternate"} onClick={() => c.selectGrid("alternate")}>{GRID_LABELS[c.kind].b.button}</button>
@@ -143,8 +164,12 @@ export function GridCompare({ comparison: c, onClose, style, scenario = false }:
       </div>
       <button type="button" className="story-grid-compare__exit" onClick={onClose}>Exit grids</button>
     </div>
-    {(scenario || c.kind !== "product") && <p className="story-grid-compare__scope">
+    {(scenario || c.kind !== "product") && <p className="story-grid-compare__scope" aria-live="polite">
       {(scenario || c.kind === "source") && <>Hypothetical point-source estimates, not publisher maps or observations.</>}
+      {c.kind === "coastal" && <> At 4′, ETOPO averages fully wet 2×2 blocks by area. The starting cell’s center can shift and narrow routes can close.</>}
+      {(c.kind === "fine" || c.kind === "point") && <> Same 2′ starting cell, filtered GEBCO. Depths, masks and routes can differ. Gaps don’t measure accuracy.</>}
+      {coast && (c.kind === "coastal" || c.kind === "fine") && <> The mixed 6′ ETOPO block stays excluded.</>}
+      {coast && c.kind !== "coastal" && c.kind !== "fine" && <> The mixed 6′ ETOPO block rules out both coarsened 6′ comparisons.</>}
       {c.kind === "bathymetry" && <> Same 6′ starting cell and time zero. ETOPO uses area-weighted averages of fully wet 3×3 blocks. GEBCO is filtered. Depths, masks and routes can differ. Gaps don’t measure accuracy.</>}
       {c.kind === "scale" && <> Larger cells average depths and can shift the starting cell’s center or close narrow water routes.</>}
       {c.kind === "source" && <> One ETOPO cell north of the catalog cell (~3.7 km between cell centers), same elapsed zero. Not a corrected epicentre or a rupture model.</>}

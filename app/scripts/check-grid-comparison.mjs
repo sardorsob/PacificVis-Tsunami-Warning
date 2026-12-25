@@ -23,9 +23,10 @@ try {
       history[method] = (...args) => { window.gridCheckHistoryWrites++; return original(...args); };
     }
   });
-  const gridRequests = [];
+  const gridRequests = [], fineRequests = [];
   page.on("request", request => {
     const path = new URL(request.url()).pathname;
+    if (path.startsWith("/__local-grid-alternatives/")) fineRequests.push(path);
     if (path.startsWith("/__local-grid-pairs/")) gridRequests.push(path);
   });
 
@@ -73,6 +74,19 @@ try {
     await readout.locator("p").first().waitFor();
     const text = await readout.textContent();
     assert(text.startsWith("No estimates: ") || /ETOPO2v2c 6′.*GEBCO 2025 6′/.test(text), id);
+    const count = fineRequests.length;
+    await button("Fine grids 2′").click();
+    await difference.getByText(/Filtered GEBCO 2025 2′/).waitFor();
+    assert.equal(fineRequests.length, count + 1);
+    assert.equal(fineRequests.at(-1), "/__local-grid-alternatives/" + id + ".fine.bin");
+    assert.doesNotMatch(await panel.textContent(), /mixed 6′|Coastal 4′/);
+    await button("GEBCO 2′").click();
+    await slider.waitFor();
+    assert.equal(await slider.inputValue(), frame);
+    await button("ETOPO 2′").click();
+    assert.equal(await slider.inputValue(), frame);
+    await button("Difference").click();
+    await difference.waitFor();
   };
   const selectEvent = async id => {
     await event.selectOption(id);
@@ -194,7 +208,7 @@ try {
       assert.deepEqual(await historyState(), entry.history, "Fox Islands exit wrote history.");
     }
     assert.deepEqual(gridRequests.slice(before), pairPaths(id), `${id} requested the wrong event or pairs.`);
-    console.log(`${id}: four grid pairs kept the entry step${fox ? "; station lenses restored on exit" : ""}.`);
+    console.log(`${id}: four standard pairs and fine grids kept the entry step${fox ? "; station lenses restored on exit" : ""}.`);
   }
   const independent = page.getByRole("slider", { name: "Independent snapshot elapsed time" });
   const mixed = new Set(["usp0009j4n", "usp000bbpf", "official20100227063411530_30"]);
@@ -246,6 +260,7 @@ try {
     assert.deepEqual(gridRequests.slice(before), expected.map(kind => `/__local-grid-pairs/${id}.${kind}.bin`));
     console.log(`${id}: independent comparisons and Escape passed.`);
   }
+  assert.equal(new Set(fineRequests).size, 37);
   for (const [width, height] of [[320, 740], [390, 844], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });

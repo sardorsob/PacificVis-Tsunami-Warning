@@ -1,0 +1,87 @@
+{
+  "alternative_scope": "independent_of_standard_slots",
+  "counts": {
+    "IH_Tsusy": 33,
+    "NOAA_NCEI": 8,
+    "calculated_FMM": 8,
+    "calculated_events": 46,
+    "events": 49,
+    "excluded": 9,
+    "excluded_standard": 42,
+    "full": 37,
+    "interactive_events": 42,
+    "local_alternatives": 13,
+    "offline_contrasts": 12,
+    "partial": 3,
+    "standard_events": 40,
+    "standard_pairs": 154
+  },
+  "excluded_by_reason": {
+    "compound_attribution_unresolved": 16,
+    "earthquake_point_excludes_slump": 4,
+    "mixed_etopo6_source_block": 6,
+    "native_start_dry_or_missing": 16
+  },
+  "local_standard_by_mode": {
+    "bathymetry": 37,
+    "product": 40,
+    "scale": 37,
+    "source": 40
+  },
+  "local_verification": {
+    "alternative_bin": 13,
+    "calculated_png": 8,
+    "catalog_reports": 49,
+    "coarsened_field": 8,
+    "coarsened_grid": 8,
+    "component_catalog": 8,
+    "component_field": 8,
+    "contour_asset": 16,
+    "contour_input": 9,
+    "contour_manifest": 8,
+    "finite_fault_input": 21,
+    "ih_png": 33,
+    "north_field": 8,
+    "offline_field": 15,
+    "receipt": 30,
+    "relief": 20,
+    "retained_field": 145,
+    "source_samples": 1,
+    "standard_bin": 154,
+    "station_asset": 275,
+    "station_manifest": 14
+  },
+  "mixed_block_exclusions": 6,
+  "native_start_exclusions": 16,
+  "offline_catalog_events": 4,
+  "offline_scenarios": 5,
+  "offline_support": "full_common_finite_spherical_area",
+  "raw_ih": "pinned_receipts_only",
+  "release_scope": "local_comparisons_only",
+  "repeated_labels": {
+    "Aitape, Papua New Guinea": 2,
+    "Isangel, Vanuatu": 2,
+    "Kermadec Islands region": 2,
+    "Kirakira, Solomon Islands": 4,
+    "Kuril Islands, Russia": 2,
+    "Shing\u016b, Japan": 2
+  },
+  "reported_times": "separate_catalog_evidence",
+  "required_for_90_percent": 177,
+  "schema_version": 1,
+  "source_attribution": "unresolved_for_compound_sequences",
+  "standard_modes": [
+    "product",
+    "scale",
+    "source",
+    "bathymetry"
+  ],
+  "standard_slot_denominator": "catalog_event_x_standard_mode",
+  "standard_slots": 196,
+  "tables_sha256": {
+    "comparisons.csv": "aa49ebad0948f25b2e18c5c5fb80e730b303433fd51f1c455c8183a528307919",
+    "events.csv": "b006acf535d3b1ffe80bb2ed1efee5bea21e0276d1998d4deb6b6d2c7933a26d",
+    "receipts.csv": "3ff04a139e0368ca0da0898b51fb80317361f13eabc1e8bf20922ff7895cce68"
+  },
+  "upper_bound_before_attribution": 174
+}
