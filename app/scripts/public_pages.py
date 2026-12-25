@@ -64,6 +64,7 @@ and use <code>coverage</code> to check a station's available records.</p>
 <p>All six queries are read-only. A nearby gauge may differ from the instrument behind
 a report. An arrival estimate alone cannot tell you when a warning reached residents.</p>
 <p><a href="{REPO}#local-tsunami-mcp-server">Setup and command-line examples on GitHub ↗</a></p>
+<p><a href="https://sardorsob.github.io/Tsunami-Propagation/mcp/">Walk through a station coverage query ↗</a></p>
 """
 
 
@@ -176,6 +177,7 @@ def publish(public: Path, index: Path):
         <h2>Sources and reuse</h2>
         <p>USGS ComCat supplies earthquake locations and UTC origins. Depth products come from NOAA ETOPO2v2c and GEBCO 2025.
         See the <a href="/credits.html">methods and credits</a> for versions, processing and limits.</p>
+        <p><a href="https://sardorsob.github.io/Tsunami-Propagation/data/">Match event IDs to map files and cite the data ↗</a></p>
         <p>Station traces, reported arrival times, published contours and regional simulations stay in the research edition.
         This site does not offer those files for download.</p>""",
     )

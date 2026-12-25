@@ -28,7 +28,13 @@ nav a,label {color:var(--ink);background:var(--panel)}
 nav a {white-space:pre}
 nav a::before {content:"";width:8px;height:8px;background:currentColor;margin-right:10px}
 nav a:hover,label:hover {border-color:var(--cyan)}
-body:not(:has(section:target)) nav a:first-child,
+body:not(.reference):not(:has(section:target)) nav a:first-child,
+.reference:has(#collection:target) nav [href="#collection"],
+.reference:has(#example:target) nav [href="#example"],
+.reference:has(#cite:target) nav [href="#cite"],
+.reference:has(#start:target) nav [href="#start"],
+.reference:has(#queries:target) nav [href="#queries"],
+.reference:has(#interpret:target) nav [href="#interpret"],
 body:has(#travel:target) nav [href="#travel"],
 body:has(#grids:target) nav [href="#grids"],
 body:has(#reports:target) nav [href="#reports"],
@@ -120,4 +126,15 @@ footer {justify-content:space-between;border-top:1px solid var(--line);padding:1
   nav {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;font-size:13px}
   nav a {grid-column:span 2;padding-inline:3px;min-width:44px}
   nav a:nth-last-child(-n+2) {grid-column:span 3}
+}
+.reference .launch {display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.reference code {color:var(--cyan)}
+.reference ol {padding-left:1.5em}
+.reference li::marker {color:var(--amber);font-weight:bold}
+.reference section+section {margin-top:32px;padding-top:28px}
+@media(max-width:480px) {
+  .reference dl {justify-content:space-between;font-size:12px;padding:12px;gap:8px}
+  .reference nav {display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .reference nav a {grid-column:span 2;font-size:12px;padding-inline:2px}
+  .reference nav a:nth-last-child(-n+2) {grid-column:span 3}
 }

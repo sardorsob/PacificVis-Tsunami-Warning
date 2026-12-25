@@ -165,6 +165,7 @@
     </section>
     <section id="events">
       <h2>Explore all 106 earthquakes</h2>
+      <p><a href="data/">Find and cite map data</a> · <a href="mcp/">Query station coverage with MCP</a></p>
       <p>Try a more recent crossing. Open <a href="https://tsunami-propagation-explorer.vercel.app/events/2025-07-29-kamchatka-peninsula-russia-232452/">Kamchatka in July 2025</a>
       and set the clock to six hours. Where does the front curve compared with the Tōhoku map above?</p>
       <p>Choose another starting point. Of the 97 earthquakes with travel estimates,
@@ -319,18 +320,9 @@
       <a href="https://tsunami-propagation-explorer.vercel.app/data/">Data coverage</a> ·
       <a href="https://tsunami-propagation-explorer.vercel.app/credits.html">Credits and limitations</a> ·
       <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/docs/data-sources.md">Source inventory and reuse terms</a></p>
-      <details id="mcp">
-      <summary>Query tsunami data with local MCP</summary>
-      <p>The research edition includes a read-only Model Context Protocol server.
-      Its six tools cover the original 49 events through 2018, including the dataset description, earthquakes, reports, places, stations and record coverage.</p>
-      <p>With the verified v1 snapshot and a fully local client and model, call
-      <code>events</code> with <code>{"query":"Tohoku"}</code>.
-      Then pass its event ID to <code>stations</code> to check which instruments have records.</p>
-      <p>The snapshot requires separate research inputs. The public site offers no hosted MCP endpoint.
-      Keep results on your own computer.</p>
-      <a href="https://tsunami-propagation-explorer.vercel.app/mcp/">Local installation and examples ↗</a> ·
-      <a href="https://tsunami-propagation-explorer.vercel.app/developers/">Developer guide ↗</a>
-      </details>
+      <p id="mcp">For the original 49 events, follow the
+      <a href="mcp/">local MCP research example</a> from earthquake to station.
+      It requires the separate research snapshot.</p>
       <p>Developed for the PacificVis 2027 Visual Data Storytelling Contest. For historical exploration only.
       Never use these maps for warnings or evacuation decisions.</p>
     </section>
