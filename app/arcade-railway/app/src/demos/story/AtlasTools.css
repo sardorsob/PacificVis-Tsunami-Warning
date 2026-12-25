@@ -1,0 +1,30 @@
+.story .atlas-guide {
+  box-sizing:border-box;
+  width:min(29rem, calc(100vw - 24px));
+  max-width:none;
+  max-height:calc(100dvh - 32px);
+  margin:auto;
+  padding:clamp(14px,4vw,24px);
+  color:var(--cab-ivory);
+  background:var(--cab-face);
+  border:2px solid #84a0c7;
+  border-radius:6px;
+  box-shadow:var(--cab-rim);
+  font:1rem/1.5 system-ui,sans-serif;
+  white-space:normal;
+  text-align:left;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.atlas-guide::backdrop {background:#02071cd9}
+.atlas-guide :is(header,footer) {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.atlas-guide header span {color:var(--cab-amber);font:bold .85rem var(--cab-mono)}
+.story .atlas-guide h2 {font:bold 1.4rem/1.25 var(--cab-mono);color:var(--cab-cyan);margin:12px 0}
+.story .atlas-guide p {margin:12px 0;font:inherit;color:inherit}
+.story .atlas-guide footer+p {font-size:.9rem;border-top:1px solid #647998;padding-top:12px}
+.story .atlas-guide a {display:inline-block;color:var(--cab-cyan);padding:10px 0;text-decoration:underline}
+.story .atlas-guide footer button:last-child {background:var(--cab-amber);color:#07162d;margin-left:auto}
+.story .atlas-guide button,.story .story-views button,.story .atlas-actions button {min-height:44px;min-width:44px}
+.story .atlas-guide button {flex:none;font:bold .95rem var(--cab-mono);padding:6px 13px}
+.story .atlas-guide :focus-visible {outline:3px solid white;outline-offset:2px}
+.atlas-actions {display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}

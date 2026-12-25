@@ -1,0 +1,40 @@
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE),mobile=process.argv.includes('--mobile'),browser=await (mobile?pw.webkit:pw.chromium).launch(),base='http://127.0.0.1:4413';
+const page=await browser.newPage({...(mobile?pw.devices['iPhone 13']:{}),viewport:mobile?{width:320,height:568}:{width:1366,height:768},deviceScaleFactor:1,reducedMotion:'reduce'});
+page.setDefaultTimeout(5000);
+const q=s=>page.locator(s),btn=name=>page.getByRole('button',{name,exact:true}),hit=async a=>mobile?a.tap():a.click(),wait=n=>page.waitForTimeout(n),pick=page.getByRole('combobox',{name:'Event',exact:true}),snap=async n=>{if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/${n}${mobile?"m":"d"}.png`})},go=id=>page.goto(base+'/demos.html?view=explore&event='+id),trigger=q('.story-grid-trigger'),range=q('.story-clockbar input[type=range]:enabled'),shot=()=>range.inputValue();
+await page.route(/^https?:/,r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+page.on('pageerror',e=>console.log('ERROR',e.message));page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
+
+try {
+  await page.goto(base);
+  const tour=btn('Take the tour'),dialog=q('dialog[open]');
+  await tour.waitFor();
+  await wait(400);await snap('front');
+  assert.equal(await q('.ladder-sort,.events-filter').count(),0);
+  await hit(tour);
+  await dialog.waitFor();
+  await snap('guide');
+  await hit(btn('Next'));
+  await hit(btn('Next'));
+  await hit(btn('Finish'));
+  assert.equal(await dialog.count(),0);
+  if(!mobile)assert(await tour.evaluate(el=>el===document.activeElement));
+  await go('official20110311054624120_30');
+  await trigger.waitFor();await wait(400);await snap('map');
+  const help=btn('Help');
+  await hit(help);
+  await page.keyboard.press('Escape');
+  assert.equal(await dialog.count(),0);
+  await hit(trigger);
+  await btn('Difference').waitFor();
+  await hit(help);await page.keyboard.press('Escape');
+  await btn('Difference').waitFor();
+  await page.keyboard.press('Escape');
+  await go("usp000juhz");
+  await hit(help);await hit(btn('Next'));
+  await dialog.getByText('Compare the seafloor').waitFor();
+  await hit(btn('Finish'));
+  console.log('guide passed');
+}finally{await browser.close()}
