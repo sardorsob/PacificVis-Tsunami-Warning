@@ -45,5 +45,23 @@ try {
   await hit(help);await hit(btn('Next'));
   await dialog.getByText('Compare the seafloor').waitFor();
   await hit(btn('Finish'));
+  await hit(help);
+  await hit(page.getByRole('link',{name:'Methods, sources and limitations'}));
+  await q('h1').waitFor();
+  await hit(q('summary'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await hit(q('nav a'));await tour.waitFor();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await go('official20110311054624120_30&t=2');
+  await trigger.waitFor();
+  const play=q('.story-play');
+  if(!/^Pause/.test(await play.getAttribute('aria-label')))await hit(play);
+  await q('.story-play[aria-label^="Pause"]').waitFor();
+  await hit(help);
+  await dialog.waitFor();
+  const stopped=await shot();await wait(650);
+  assert.equal(await shot(),stopped);
+  await hit(btn('Close'));
+  await q('.story-play[aria-label^="Play"]').waitFor();
   console.log('guide passed');
 }finally{await browser.close()}
