@@ -4,7 +4,12 @@ How does the shape of the seafloor change the time a tsunami takes to cross the 
 Explore **106 selected earthquakes from 1996 to 2026** in an interactive map
 developed for the **PacificVis 2027 Visual Data Storytelling Contest**.
 
-**[Launch the explorer](https://tsunami-propagation-explorer.vercel.app/)** · **[Field guide on GitHub Pages](https://sardorsob.github.io/Tsunami-Propagation/)** · [Search events](https://tsunami-propagation-explorer.vercel.app/events/) · [Sources and methods](https://tsunami-propagation-explorer.vercel.app/credits.html) · [Local MCP guide](https://tsunami-propagation-explorer.vercel.app/mcp/)
+**[Launch the explorer](https://tsunami-propagation-explorer.vercel.app/)** · **[Field guide on GitHub Pages](https://sardorsob.github.io/Tsunami-Propagation/)** · [Search events](https://tsunami-propagation-explorer.vercel.app/events/) · [Sources and methods](https://tsunami-propagation-explorer.vercel.app/credits.html) · [Cite the software](CITATION.cff)
+
+| What you can explore | Coverage | Access |
+| --- | --- | --- |
+| [Public tsunami map data](https://sardorsob.github.io/Tsunami-Propagation/data/) | 106 earthquakes from 1996 to 2026. Compare travel estimates for 97 and offshore depths for nine. | Open in a browser or use the [469 map files](app/atlas/maps). |
+| [Local tsunami MCP server](https://sardorsob.github.io/Tsunami-Propagation/mcp/) | Six read-only tools for 49 earthquakes through 2018, 1,911 reports and station coverage. | Requires the [verified research snapshot](docs/data/atlas-dataset.md), a local client and a local model. |
 
 [![Tsunami Propagation Explorer showing Pacific earthquake locations](app/arcade-railway/atlas-card.png)](https://tsunami-propagation-explorer.vercel.app/)
 
@@ -327,6 +332,12 @@ data at Git base `0eeb3a4`. The explorer keeps the acquisition ledgers—includi
 the historical `paper-source-manifest*` filenames—and source-factual
 processing. It does not contain or display the paper's fitted results, figures,
 or prose. The shared source use is not an independent measurement or analysis.
+
+## How to cite
+
+Use [CITATION.cff](CITATION.cff) to cite Sardor Sobirov’s *Tsunami Propagation Explorer*.
+Record the Git commit you used. Credit the [original data providers](docs/data-sources.md)
+separately and identify the event, grid and source version behind each result.
 
 ## Release and reuse
 

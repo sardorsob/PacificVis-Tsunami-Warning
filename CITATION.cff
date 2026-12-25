@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+type: software
+title: Tsunami Propagation Explorer
+message: "Cite this software and the original data sources used in your analysis. Include the Git commit you used."
+authors:
+  - family-names: Sobirov
+    given-names: Sardor
+repository-code: "https://github.com/sardorsob/Tsunami-Propagation"
+url: "https://tsunami-propagation-explorer.vercel.app/"
+abstract: >-
+  Interactive maps compare modeled tsunami travel times and offshore depths
+  for selected Pacific earthquakes. A local Model Context Protocol server
+  supports read-only queries against a separate historical research snapshot.
+keywords:
+  - tsunami propagation
+  - bathymetry
+  - Pacific earthquakes
+  - Model Context Protocol
