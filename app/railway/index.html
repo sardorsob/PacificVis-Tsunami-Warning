@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacific Tsunami Atlas · Travel times and ocean depth</title>
+<meta name="description" content="Explore 49 historical Pacific earthquake locations. Compare modeled tsunami travel times and ocean depths across ETOPO and GEBCO grids. For research and education only.">
+<link rel="stylesheet" href="/atlas.css">
+<script type="module" src="/atlas.js"></script>
+</head>
+<body>
+<header>
+  <svg width="40" height="32" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M1 9Q10 0 20 8T39 7M1 17Q10 8 20 16T39 15M1 25Q10 16 20 24T39 23"/></svg>
+  <strong>Pacific Tsunami Atlas</strong><span class="period">1996 – 2018</span>
+  <button id="about">Sources &amp; methods</button>
+</header>
+<main>
+<aside>
+  <div class="across"><h2>Earthquakes</h2><span id="count">49</span></div>
+  <input id="search" type="search" aria-label="Find event by place, year or USGS ID" placeholder="Find a place or year">
+  <div id="list" aria-label="Event list"></div>
+</aside>
+<article>
+  <select id="mobile" aria-label="Earthquake"></select>
+  <div class="across title">
+    <div><small id="category">HISTORICAL EARTHQUAKE</small><h1 id="title">Pacific Ocean</h1>
+    <a id="origin" target="_blank" rel="noopener"></a></div>
+    <label>Compare<select id="mode"></select></label>
+  </div>
+  <p id="note"></p>
+  <div id="views" role="group" aria-label="Map layer">
+    <button id="a">ETOPO</button><button id="b">GEBCO</button><button id="diff">Difference</button>
+  </div>
+  <div class="stage">
+    <div id="viewport"><canvas tabindex="0" aria-label="Interactive ocean map. Click or use the arrow keys to inspect a cell." aria-describedby="readout" width="860" height="425"></canvas></div>
+    <span id="loading" role="status">Loading map…</span>
+  </div>
+  <div class="tools"><button id="zoom" aria-pressed="false">Zoom in</button><div id="legend"></div></div>
+  <div id="player">
+    <button id="play">▶ Play</button>
+    <input type="range" id="clock" max="180" value="60" aria-label="Elapsed model time">
+    <output id="time" for="clock">10 h 00 m</output>
+  </div>
+  <div id="readout" aria-live="polite">Select the ocean or use arrow keys to compare a location.</div>
+  <footer><b>Research only</b> · No warning, navigation or safety use. <span id="projection"></span><br>
+    USGS earthquake origins · NOAA ETOPO2v2c · GEBCO Compilation Group (2025) via GMT</footer>
+</article>
+</main>
+<dialog>
+<form method="dialog"><button>Close</button></form>
+<h2>Reading the atlas</h2>
+<p>Explore 49 earthquake locations. Forty have standard travel-time pairs, two isolate a single component, and four use earthquake-only alternatives. Three show local depths only. No observations, published contours or reconstructed wave heights appear here.</p>
+<h3>Travel time</h3>
+<p>The clock starts at a hypothetical point source. A fast marching solver estimates the earliest route over each depth grid at shallow-water speed √(g × depth). Colors show elapsed model time. The white edge shows the last ten minutes of modeled travel. Dark blue ahead of it marks supported cells beyond the current clock. It does not show a measured wave, its height, a warning or a safe interval.</p>
+<p>Maps show a subset of the original 20 km Equal Earth display samples, one per 40 km in projected space, without spatial interpolation. Zoom centers on the selection or the epicenter. Scroll to pan. The source ring marks the catalog location. The starting-cell test shifts the model start one 2′ row north. Coarser blocks can move the cell center and close channels.</p>
+<p>Both estimates must be supported, within 30 hours and no more than 60 minutes apart. A second check compares native ETOPO 2′ with GEBCO 6′ where available. Atico and Manokwari lack that coarse source check. Screening favors agreement. Sand indicates grid land, gray indicates excluded cells. Hidden values are unknown. Times round up to seconds. Difference subtracts the first displayed value from the second across the full supported area.</p>
+<h3>Depth only</h3>
+<p>Regional maps compare 2′ grid depths where both products indicate water. They include disconnected water bodies. The earthquake marker is geographic context only. Grid shorelines, filters and vertical references may differ. The colors saturate at the labeled limits. Depth is in meters below each grid’s own reference level. A common vertical datum is unknown.</p>
+<h3>Data and credit</h3>
+<p>Earthquake locations and UTC origins from <a href="https://earthquake.usgs.gov/earthquakes/search/">USGS ComCat</a>, accessed 31 October 2026. Select the UTC time for the individual source. Place names are atlas labels.</p>
+<p>NOAA National Geophysical Data Center (2006), <a href="https://doi.org/10.7289/V5J1012Q">2-minute Gridded Global Relief Data (ETOPO2) v2</a>, NOAA NCEI, accessed 16 December 2026. The historical cell-centered edition supports reproduction. NOAA provides no warranty.</p>
+<p><a href="https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29">GEBCO Compilation Group (2025), GEBCO 2025 Grid</a>. GMT filtered 2′ and 6′ products. <a href="https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use">Terms of use</a>. Independent analysis with no endorsement by GEBCO, IHO, IOC, NOAA or USGS. Never use for navigation or safety at sea.</p>
+</dialog>
+<noscript>Enable JavaScript to explore the interactive maps.</noscript>
+</body></html>
