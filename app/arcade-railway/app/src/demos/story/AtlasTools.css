@@ -28,3 +28,4 @@
 .story .atlas-guide button {flex:none;font:bold .95rem var(--cab-mono);padding:6px 13px}
 .story .atlas-guide :focus-visible {outline:3px solid white;outline-offset:2px}
 .atlas-actions {display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.story .atlas-guide input {display:block;box-sizing:border-box;width:100%;min-height:44px;background:#04091d;color:white;border:1px solid #84a0c7;margin:10px 0;padding:6px;font:1rem system-ui}

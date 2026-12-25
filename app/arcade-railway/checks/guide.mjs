@@ -21,6 +21,12 @@ try {
   await hit(btn('Finish'));
   assert.equal(await dialog.count(),0);
   if(!mobile)assert(await tour.evaluate(el=>el===document.activeElement));
+  await hit(btn('Share'));
+  const link=q('input[aria-label="Event link"]');
+  assert.equal(await link.inputValue(),base+'/demos.html?view=explore&event=official20110311054624120_30');
+  await hit(btn('Copy event link'));
+  await dialog.getByRole('status').filter({hasText:/copied|selected link/}).waitFor();
+  await hit(btn('Close'));
   await go('official20110311054624120_30');
   await trigger.waitFor();await wait(400);await snap('map');
   const help=btn('Help');
@@ -33,6 +39,9 @@ try {
   await btn('Difference').waitFor();
   await page.keyboard.press('Escape');
   await go("usp000juhz");
+  await hit(btn('Share'));
+  assert.equal(await link.inputValue(),base+'/demos.html?view=explore&event=usp000juhz');
+  await hit(btn('Close'));
   await hit(help);await hit(btn('Next'));
   await dialog.getByText('Compare the seafloor').waitFor();
   await hit(btn('Finish'));

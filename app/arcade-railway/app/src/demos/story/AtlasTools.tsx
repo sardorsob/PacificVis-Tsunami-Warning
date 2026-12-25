@@ -24,6 +24,22 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
+  const [sharing, setSharing] = useState(false);
+  const [message, setMessage] = useState("");
+  const address = useRef<HTMLInputElement>(null);
+  const link = new URL("/demos.html", location.origin);
+  link.searchParams.set("view","explore");
+  link.searchParams.set("event",entry.event_id);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link.href);
+      setMessage("Event link copied.");
+    } catch {
+      address.current?.focus();
+      address.current?.select();
+      setMessage("Copy the selected link using your device’s Copy command.");
+    }
+  };
   const pages = tour(entry);
   const move = (next: number) => {
     setStep(next);
@@ -32,24 +48,35 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
       dialog.current?.scrollTo(0, 0);
     });
   };
+  const open = (share: boolean) => {
+    pause?.();
+    setSharing(share);
+    setMessage("");
+    dialog.current?.showModal();
+    move(0);
+  };
   return <>
-    <button type="button" aria-haspopup="dialog" onClick={() => {
-      pause?.();
-      dialog.current?.showModal();
-      move(0);
-    }}>{overview ? "Take the tour" : "Help"}</button>
+    <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
+    <button type="button" aria-haspopup="dialog" onClick={()=>open(true)}>Share</button>
     <dialog className="atlas-guide" ref={dialog} aria-labelledby="guide-title" onKeyDown={e=>e.stopPropagation()}>
-      <header><span>FIELD GUIDE · {step + 1} / {pages.length}</span>
+      <header><span>{sharing ? "PACIFIC TSUNAMI ATLAS" : `FIELD GUIDE · ${step + 1} / ${pages.length}`}</span>
         <button type="button" onClick={()=>dialog.current?.close()}>Close</button></header>
       <p>{entry.label}</p>
-      <h2 id="guide-title" ref={title} tabIndex={-1}>{pages[step][0]}</h2>
+      <h2 id="guide-title" ref={title} tabIndex={-1}>{sharing ? "Share this event" : pages[step][0]}</h2>
+      {sharing ? <>
+        <p>This link opens the event map at its default view. It leaves out the clock, comparison and station selections.</p>
+        {["127.0.0.1","localhost","[::1]"].includes(location.hostname) && <p>Local preview links work only on this device while the preview is running.</p>}
+        <input ref={address} aria-label="Event link" readOnly value={link.href} onFocus={e=>e.currentTarget.select()}/>
+        <button type="button" onClick={copy}>Copy event link</button>
+        <p role="status">{message}</p>
+      </> : <>
       <p>{pages[step][1]}</p>
       <footer>
         {step > 0 && <button type="button" onClick={()=>move(step-1)}>Back</button>}
         {step + 1 < pages.length
           ? <button type="button" onClick={()=>move(step+1)}>Next</button>
           : <button type="button" onClick={()=>dialog.current?.close()}>Finish</button>}
-      </footer>
+      </footer></>}
       <p>Historical exploration only. Never use this atlas for warnings or evacuation decisions.</p>
       <a href="/credits.html">Methods, sources and limitations</a>
     </dialog>
