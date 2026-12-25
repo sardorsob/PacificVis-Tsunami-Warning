@@ -12,8 +12,8 @@ pins = dict(
         [
             "28352dc55f8dbea1037815f15d5583ebb68cff8b3e3bcc292e5fac285baffe12",
             "74277e28249d1c64f6fa597e31c83ff6f5cf043659c335030cf1029d31909b15",
-            "58c9db3f14ecaca49095f6c46af9eb52478394d93110b8f949006bab75495cdf",
-            "67062c93c46936a29dceebf9a33fb5b4824153fa6894fc05b29b966e987e57fd",
+            "031203ba4a430fce166a33128eeb0315e8df5885b83f7ab2278335f0e85fce2b",
+            "3c9cb3f2d0c800f3f97dce927991fca6df1b0a98753a4eb6c02b29619085a1ca",
             "469c49e64ff6f6b0993f30fec558e036b7c7b420d8984b47fee74f0734eb7783",
         ],
         strict=False,
@@ -31,7 +31,7 @@ def verify(d):
     for f, v in pins.items():
         assert sha((d / f).read_bytes()) == v, f
     files = json.loads((d / "checksums.json").read_text())
-    assert len(files) == 218 and set(files) == set(p.name for p in (d / "public").iterdir())
+    assert len(files) == 219 and set(files) == set(p.name for p in (d / "public").iterdir())
     for f, v in files.items():
         assert sha((d / "public" / f).read_bytes()) == v, f
     return sorted(list(pins) + ["public/" + f for f in files])
@@ -39,7 +39,7 @@ def verify(d):
 
 assert __debug__
 files = verify(root)
-path = out / "Pacific-Arcade-Railway-v2.zip"
+path = out / "Pacific-Arcade-Railway-v3.zip"
 with zipfile.ZipFile(path, "x") as z:
     for f in files:
         z.writestr(zipfile.ZipInfo(f), (root / f).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
