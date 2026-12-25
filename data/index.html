@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pacific tsunami data and bathymetry | Tsunami Propagation Explorer</title>
+  <meta name="description" content="Find the right travel-time grid for a Pacific earthquake, match USGS event IDs to map files and cite the depth products behind 469 comparisons.">
+  <link rel="canonical" href="https://sardorsob.github.io/Tsunami-Propagation/data/">
+  <link rel="icon" href="../assets/wave.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/guide.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pacific tsunami data and bathymetry">
+  <meta property="og:description" content="Find the right travel-time grid for a Pacific earthquake, match USGS event IDs to map files and cite the depth products behind 469 comparisons.">
+  <meta property="og:url" content="https://sardorsob.github.io/Tsunami-Propagation/data/">
+  <meta property="og:image" content="https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg">
+  <meta property="og:image:alt" content="Modeled travel six hours after the Tōhoku earthquake">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Pacific tsunami data and bathymetry",
+  "description": "Find the right travel-time grid for a Pacific earthquake, match USGS event IDs to map files and cite the depth products behind 469 comparisons.",
+  "url": "https://sardorsob.github.io/Tsunami-Propagation/data/",
+  "inLanguage": "en",
+  "mainEntity": {
+    "@type": "Dataset",
+    "name": "Pacific tsunami travel-time and offshore depth comparisons",
+    "description": "469 public map files for 106 selected earthquakes. 97 have modeled travel times and nine have offshore depths only.",
+    "temporalCoverage": "1996/2026",
+    "spatialCoverage": "Pacific Ocean",
+    "variableMeasured": [
+      "Modeled travel time in seconds",
+      "Offshore depth in meters"
+    ],
+    "creator": {
+      "@type": "Person",
+      "name": "Sardor Sobirov"
+    },
+    "isAccessibleForFree": true,
+    "url": "https://sardorsob.github.io/Tsunami-Propagation/data/",
+    "sameAs": "https://github.com/sardorsob/Tsunami-Propagation/tree/main/app/atlas"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "url": "https://sardorsob.github.io/Tsunami-Propagation/",
+    "name": "Tsunami Propagation Explorer"
+  }
+}
+  </script>
+</head>
+<body class="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="../"><img src="../assets/wave.svg" alt="" width="40" height="40">Tsunami Propagation Explorer</a>
+  <a href="https://github.com/sardorsob/Tsunami-Propagation">GitHub ↗</a>
+  <a class="launch" href="https://tsunami-propagation-explorer.vercel.app/">Launch explorer ↗</a>
+</header>
+<div class="layout">
+  <aside>
+    <nav aria-label="Guide sections">
+      <a href="../">Field guide</a>
+      <a href="#collection">Coverage</a>
+      <a href="#example">Event IDs</a>
+      <a href="#cite">Cite data</a>
+      <a href="../mcp/">Local MCP</a>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section id="collection">
+      <div class="eyebrow">Public maps · 1996–2026</div>
+      <h1>Pacific tsunami travel times and depth grids</h1>
+      <p>What does one map file represent? Start with the 106 earthquakes in the explorer.
+      Each has a USGS origin and a set of comparisons. An earthquake can have several maps.</p>
+      <dl><div><dt>Events</dt><dd>106</dd></div><div><dt>Travel pairs</dt><dd>460</dd></div><div><dt>Depth only</dt><dd>9</dd></div></dl>
+      <p>For 97 earthquakes, the clock shows how far a modeled front could travel.
+      The other nine have depth maps only. A blank cell means the comparison has no usable estimate there.</p>
+      <a class="launch" href="https://tsunami-propagation-explorer.vercel.app//events/">Search all events ↗</a>
+    </section>
+    <section id="example">
+      <h2>Two earthquakes, one date</h2>
+      <p>On 4 March 2021, two earthquakes near the Kermadec Islands shared a place label.
+      A search by date finds both. Use the origin time in UTC to choose one, then keep its USGS ID with your results.</p>
+      <ul>
+        <li><a href="https://tsunami-propagation-explorer.vercel.app//events/2021-03-04-kermadec-islands-new-zealand-174123/">17:41:23 UTC · us7000dfk3</a></li>
+        <li><a href="https://tsunami-propagation-explorer.vercel.app//events/2021-03-04-kermadec-islands-new-zealand-192833/">19:28:33 UTC · us7000dflf</a></li>
+      </ul>
+      <p>Open the earlier event and select <strong>Compare grids → Fine grids 2′</strong>.
+      This pair keeps the spacing fixed while changing the depth product.
+      Switch to <strong>Difference</strong> to see where the travel estimates diverge.</p>
+      <p>In the <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/app/atlas/screened.json">map index</a>, find
+      <code>us7000dfk3</code>. The <code>fine</code> entry corresponds to
+      <code>us7000dfk3.fine.bin</code> in the <a href="https://github.com/sardorsob/Tsunami-Propagation/tree/main/app/atlas/maps">map files</a>.
+      The index gives a SHA-256 checksum for the decompressed file.</p>
+    </section>
+    <section id="cite">
+      <h2>Use and cite the data</h2>
+      <p>The original 49 earthquakes and the 57 later events follow different
+      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/docs/data/modern-events.md">selection rules</a>.
+      Counts across years cannot establish a trend in tsunami frequency.
+      The <a href="../mcp/">local MCP server</a> covers the original 49.</p>
+      <p>Cite Sardor Sobirov’s <em>Tsunami Propagation Explorer</em> using
+      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/CITATION.cff">the software citation</a>.
+      Include the commit, event ID and grid pair. Credit USGS ComCat for origins,
+      NOAA ETOPO2v2c and GEBCO 2025 for depth, and NOAA NCEI/WDS for the historical
+      tsunami records used in the extension.</p>
+      <a href="https://tsunami-propagation-explorer.vercel.app//credits.html">Methods and credits ↗</a> · <a href="https://tsunami-propagation-explorer.vercel.app//data/">Map coverage ↗</a>
+    </section>
+  </main>
+</div>
+<footer><a href="../">← Field guide</a><a href="https://github.com/sardorsob/Tsunami-Propagation">Source code ↗</a></footer>
+</body>
+</html>

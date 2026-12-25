@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local tsunami MCP server | Tsunami Propagation Explorer</title>
+  <meta name="description" content="Use six read-only MCP tools with the 49-event historical tsunami snapshot. Follow a Tōhoku query from earthquake search to station coverage.">
+  <link rel="canonical" href="https://sardorsob.github.io/Tsunami-Propagation/mcp/">
+  <link rel="icon" href="../assets/wave.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/guide.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Local tsunami MCP server">
+  <meta property="og:description" content="Use six read-only MCP tools with the 49-event historical tsunami snapshot. Follow a Tōhoku query from earthquake search to station coverage.">
+  <meta property="og:url" content="https://sardorsob.github.io/Tsunami-Propagation/mcp/">
+  <meta property="og:image" content="https://sardorsob.github.io/Tsunami-Propagation/assets/tohoku-6.jpg">
+  <meta property="og:image:alt" content="Modeled travel six hours after the Tōhoku earthquake">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Local tsunami MCP server",
+  "description": "Use six read-only MCP tools with the 49-event historical tsunami snapshot. Follow a Tōhoku query from earthquake search to station coverage.",
+  "url": "https://sardorsob.github.io/Tsunami-Propagation/mcp/",
+  "inLanguage": "en",
+  "mainEntity": {
+    "@type": "SoftwareSourceCode",
+    "name": "Tsunami Propagation Explorer local MCP server",
+    "description": "Use six read-only MCP tools with the 49-event historical tsunami snapshot. Follow a Tōhoku query from earthquake search to station coverage.",
+    "author": {
+      "@type": "Person",
+      "name": "Sardor Sobirov"
+    },
+    "programmingLanguage": "Python",
+    "codeRepository": "https://github.com/sardorsob/Tsunami-Propagation",
+    "url": "https://github.com/sardorsob/Tsunami-Propagation/blob/main/scripts/story/atlas_mcp.py"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "url": "https://sardorsob.github.io/Tsunami-Propagation/",
+    "name": "Tsunami Propagation Explorer"
+  }
+}
+  </script>
+</head>
+<body class="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="../"><img src="../assets/wave.svg" alt="" width="40" height="40">Tsunami Propagation Explorer</a>
+  <a href="https://github.com/sardorsob/Tsunami-Propagation">GitHub ↗</a>
+  <a class="launch" href="https://tsunami-propagation-explorer.vercel.app/">Launch explorer ↗</a>
+</header>
+<div class="layout">
+  <aside>
+    <nav aria-label="Guide sections">
+      <a href="../">Field guide</a>
+      <a href="#start">Access</a>
+      <a href="#queries">Queries</a>
+      <a href="#interpret">Records</a>
+      <a href="../data/">Map data</a>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section id="start">
+      <div class="eyebrow">Local research · 1996–2018</div>
+      <h1>Query tsunami station records with MCP</h1>
+      <p>Which stations have records for the 2011 Tōhoku earthquake? The local
+      Model Context Protocol (MCP) server lets you follow an earthquake ID
+      from a catalog search to a station’s coverage record.</p>
+      <dl><div><dt>Events</dt><dd>49</dd></div><div><dt>Reports</dt><dd>1,911</dd></div><div><dt>Tools</dt><dd>6</dd></div></dl>
+      <p>You need the <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/docs/data/atlas-dataset.md">verified v1 research snapshot</a>.
+      The public checkout lacks the full research inputs. If you only have a browser,
+      <a href="../data/">explore the 106 public events</a> instead.</p>
+      <a class="launch" href="https://tsunami-propagation-explorer.vercel.app//mcp/">Local installation guide ↗</a>
+    </section>
+    <section id="queries">
+      <h2>From earthquake to station</h2>
+      <p>Install the optional tools with <code>uv sync --locked --inexact --group mcp</code>.
+      Use a fully local client and model. Your client starts
+      <code>python -m scripts.story.atlas_mcp</code> in the project environment and communicates
+      over standard input and output. There is no hosted MCP endpoint.</p>
+      <ol>
+        <li>Call <code>describe</code> with <code>{}</code>. Check the snapshot version and restrictions.</li>
+        <li>Call <code>events</code> with <code>{"query":"Tohoku"}</code>. Check the origin date and copy the event ID.</li>
+        <li>Call <code>stations</code> with <code>{"event_id":"official20110311054624120_30"}</code>.
+        Find station <code>9419750</code> in the results.</li>
+        <li>Call <code>coverage</code> with
+        <code>{"event_id":"official20110311054624120_30","station_id":"9419750"}</code>.
+        Keep the station ID in quotes.</li>
+      </ol>
+    </section>
+    <section id="interpret">
+      <h2>What does a record tell you?</h2>
+      <p>Coverage describes the samples available at an instrument. To find a historical
+      report, call <code>reports</code> with the same event ID. Use <code>places</code>
+      to check how the source labels a location. A report can refer to a different instrument
+      from the nearest gauge.</p>
+      <p>Only 14 events have sampled station records. An empty station list leaves
+      the question of a tsunami signal open. Keep the snapshot and query results on your computer.</p>
+      <a href="https://github.com/sardorsob/Tsunami-Propagation/blob/main/scripts/story/atlas_mcp.py">Python server source ↗</a> ·
+      <a href="https://github.com/sardorsob/Tsunami-Propagation#query-the-tsunami-dataset-from-the-command-line">Command-line equivalents ↗</a>
+    </section>
+  </main>
+</div>
+<footer><a href="../">← Field guide</a><a href="https://github.com/sardorsob/Tsunami-Propagation">Source code ↗</a></footer>
+</body>
+</html>
