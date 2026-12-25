@@ -49,7 +49,7 @@ for(const [engine,width,height] of [["chromium",1440,900],["webkit",390,844],["w
     await click("Station records");
     await click("Add lens B");
     await p.locator(".story-card .record-chart").nth(1).waitFor();
-    await click("Compare");
+    await click("Compare records");
     await p.locator(".story--paired .story-card .record-chart").nth(1).waitFor();
     await p.reload();
     await p.locator(".story--paired .story-card .record-chart").nth(1).waitFor();

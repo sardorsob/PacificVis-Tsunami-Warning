@@ -20,7 +20,17 @@ function Panel({side,id,other,change,field,ready}:{
   const [x,y]=[(e.x-430.25)*40000,(e.y-212.75)*40000];
   const [[cx,cy],center]=useState([x,y]);
   const drag=useRef<{id:number;x:number;y:number}|null>(null);
-  const w=34600000/zoom,h=17000000/zoom;
+  const map=useRef<HTMLDivElement>(null);
+  const [ratio,setRatio]=useState(346/170);
+  useEffect(()=>{
+    const el=map.current!;
+    const observer=new ResizeObserver(([{contentRect:r}])=>{if(r.width&&r.height)setRatio(r.width/r.height);});
+    observer.observe(el);
+    return ()=>observer.disconnect();
+  },[]);
+  // Fit the ocean height at 1× and keep the full projected width reachable by panning.
+  const w=Math.min(34600000,17000000*ratio)/zoom,h=w/ratio;
+  const movable=zoom>1||w<34600000;
   const left=clamp(cx,(34600000-w)/2)-w/2, top=clamp(cy,(17000000-h)/2)-h/2;
   function pan(dx:number,dy:number){
     center([clamp(left+w/2+dx*w,(34600000-w)/2),clamp(top+h/2+dy*h,(17000000-h)/2)]);
@@ -30,19 +40,19 @@ function Panel({side,id,other,change,field,ready}:{
     <label>{side}<select aria-label={"Event "+side} value={id} onChange={ev=>change(ev.target.value)}>
       {choices.map(c=><option key={c.id} value={c.id} disabled={c.id===other}>{c.utc.slice(0,10)} · {c.label} · {c.utc.slice(11,19)}</option>)}
     </select></label>
-    <div className="duel-map">
-      <svg role="img" aria-label={e.label+" · "+scope+". Zoom then drag or use arrow keys."} tabIndex={0}
+    <div className="duel-map" ref={map}>
+      <svg role="img" aria-label={e.label+" · "+scope+". Drag or use arrow keys."} tabIndex={0}
         viewBox={[left,top,w,h].join(" ")} onKeyDown={ev=>{
           const dir:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
           const d=dir[ev.key];if(d){ev.preventDefault();pan(d[0]/8,d[1]/8);}
         }}
-        onPointerDown={ev=>{if(zoom>1){drag.current={id:ev.pointerId,x:ev.clientX,y:ev.clientY};ev.currentTarget.setPointerCapture(ev.pointerId);}}}
+        onPointerDown={ev=>{if(movable){drag.current={id:ev.pointerId,x:ev.clientX,y:ev.clientY};ev.currentTarget.setPointerCapture(ev.pointerId);}}}
         onLostPointerCapture={()=>drag.current=null}
         onPointerMove={ev=>{if(drag.current?.id===ev.pointerId){
           const rect=ev.currentTarget.getBoundingClientRect();
           pan((drag.current.x-ev.clientX)/rect.width,(drag.current.y-ev.clientY)/rect.height);
           drag.current.x=ev.clientX;drag.current.y=ev.clientY;
-        }}} style={{touchAction:zoom>1?"none":"pan-y"}}>
+        }}} style={{touchAction:movable?"none":"pan-y"}}>
         {ready && field.image}
         {detail && <>
           <path d={detail.land} fillRule="evenodd" fill="#ddd"/>
@@ -50,7 +60,7 @@ function Panel({side,id,other,change,field,ready}:{
           <image href={detail.relief} clipPath={"url(#"+clip+")"} transform="scale(10000)" x={-1730} y={-850}
             width={3460} height={1700} preserveAspectRatio="none"/>
         </>}
-        <circle cx={x} cy={y} r={330000/zoom} fill="#ffcb58" stroke="#00102a" strokeWidth={100000/zoom}/>
+        <circle cx={x} cy={y} r={w/94} fill="#ffcb58" stroke="#00102a" strokeWidth={w/320}/>
       </svg>
       {field.status==="error" ? <button className="duel-retry" onClick={field.retry}>Retry map {side}</button> :
         !ready && <span role="status">Preparing maps…</span>}
@@ -105,7 +115,7 @@ export function EventComparison({initial,close}:{initial:string;close:()=>void})
       <Panel key={"a"+a} side="A" id={a} other={b} change={id=>{play(false);setA(id);}} field={held?frame.first:first} ready={ready||held}/>
       <Panel key={"b"+b} side="B" id={b} other={a} change={id=>{play(false);setB(id);}} field={held?frame.second:second} ready={ready||held}/>
     </div>
-    <p>Same elapsed time from each earthquake’s origin (UTC). <b>Blue</b> shows where both grids estimate the wave has reached. <strong>Gold</strong> means only one does. Grey marks unavailable estimates.</p>
-    <p>These maps estimate travel times. They show neither observed arrivals nor wave heights. Depth-only events have no travel clock.</p>
+    <p>Elapsed time from each origin (UTC) · <b>Blue</b> both estimates reached · <strong>Gold</strong> one estimate reached · Grey unavailable</p>
+    <p>Modeled travel times only. Drag each map or use its arrow keys to pan.</p>
   </dialog>;
 }

@@ -28,9 +28,18 @@ function tour(entry: EventEntry) {
   return pages;
 }
 
-export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; overview?: boolean; pause?: () => void }) {
+export function CompareEvents({entry,pause,home=false}:{entry:EventEntry;pause?:()=>void;home?:boolean}){
   const trigger=useRef<HTMLButtonElement>(null);
   const [comparing,setComparing]=useState(false);
+  if(source(entry.event_id).family==="depth")return null;
+  return <>
+    <button className={home?"events-open":"event-compare"} type="button" aria-haspopup="dialog" ref={trigger}
+      onClick={()=>{pause?.();setComparing(true);}}>Compare events</button>
+    {comparing && <EventComparison initial={entry.event_id} close={()=>{setComparing(false);trigger.current?.focus({preventScroll:true});}}/>}
+  </>;
+}
+
+export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; overview?: boolean; pause?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
@@ -66,10 +75,8 @@ export function AtlasTools({ entry, overview, pause }: { entry: EventEntry; over
     move(0);
   };
   return <>
-    {!overview && source(entry.event_id).family!=="depth" && <button type="button" aria-haspopup="dialog" ref={trigger} onClick={()=>{pause?.();setComparing(true);}}>Compare events</button>}
-    {!overview && import.meta.env.MODE==="static" && <GuidedStory event={entry.event_id} pause={pause}/>}
-    {comparing && <EventComparison initial={entry.event_id} close={()=>{setComparing(false);trigger.current?.focus({preventScroll:true});}}/>}
     {overview && import.meta.env.MODE === "static" && <EventSearch/>}
+    {!overview && import.meta.env.MODE==="static" && <GuidedStory event={entry.event_id} pause={pause}/>}
     <button type="button" aria-haspopup="dialog" onClick={()=>open(false)}>{overview ? "Take the tour" : "Help"}</button>
     <button type="button" aria-haspopup="dialog" onClick={()=>open(true)}>Share</button>
     {sharing !== null && <dialog onClose={()=>setSharing(null)} className="atlas-guide" ref={dialog} aria-labelledby="guide-title" onKeyDown={e=>e.stopPropagation()}>

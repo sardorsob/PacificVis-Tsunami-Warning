@@ -71,9 +71,14 @@ export const eventAvailability = (e:EventEntry) => calculatedTravel(e.event_id) 
 s = s.replace("ViewSwitch({ view, onView }: {", "ViewSwitch({ view, onView, entry }: { entry: EventEntry;").replace(
     "{(Object.keys(LABEL) as (keyof typeof LABEL)[]).map", '{!!entry.records && (["story","paired"] as const).map'
 )
-s = 'import {AtlasTools} from "./AtlasTools";\n' + s.replace(
+s = 'import {AtlasTools, CompareEvents} from "./AtlasTools";\n' + s.replace(
     "onView, entry }: {", "onView, entry, pause }: { pause?: () => void;"
 ).replace("  </nav>", "    <AtlasTools entry={entry} pause={pause}/>\n  </nav>")
+s = s.replace('paired: "Compare"', 'paired: "Compare records"').replace(
+    "    <AtlasTools entry={entry}", """    <CompareEvents entry={entry} pause={pause}/>
+    <button type="button" aria-pressed={view==="times"} onClick={()=>onView("times")}>Reported times</button>
+    <AtlasTools entry={entry}"""
+).replace('!!entry.records && (["story","paired"] as const).map', '(entry.records ? (["story","paired"] as const) : (["story"] as const)).map')
 write("story/ViewSwitch.tsx", s)
 s = 'import {source} from "../publicData";\n' + read("story/EventsView.tsx")
 s = replace(
@@ -141,7 +146,8 @@ s = (
 s = replace(s, "  const lead = stepNow", "  // The action", """  const lead = <><p className="story-small">Historical maps only. Never use it for warnings or evacuation decisions.</p>
     <div className="atlas-actions"><AtlasTools entry={selected} overview/><a className="project-github" href="https://github.com/sardorsob/Tsunami-Propagation" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub ↗</a></div></>;
 """)
-write("story/EventsView.tsx", 'import {AtlasTools} from "./AtlasTools";\n' + s)
+s = s.replace("{openLabel}</button>", "{openLabel}</button><CompareEvents entry={selected} home/>")
+write("story/EventsView.tsx", 'import {AtlasTools, CompareEvents} from "./AtlasTools";\n' + s)
 s = read("story/StoryView.tsx")
 s = s.replace(
     "  const modelMap = simulating || grid.active;",
