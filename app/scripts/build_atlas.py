@@ -1,12 +1,12 @@
 """Build the public Arcade edition using only files in app/ and the npm toolchain."""
 
-import os
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from public_pages import publish
 
 app = Path(__file__).resolve().parents[1]
 arcade = app / "arcade-railway"
@@ -37,16 +37,9 @@ def build(root: Path) -> None:
     )
     for path in (atlas / "maps").glob("*.bin"):
         shutil.copyfile(path, public / path.name)
-    for name in ("stage.py", "atlas-card.png", "credits.html", "server.mjs"):
-        shutil.copyfile(arcade / name, work / name)
-    subprocess.run([sys.executable, str(work / "stage.py")], check=True)
-
-    page = public / "demos.html"
-    domain = os.environ.get("VERCEL_URL")
-    if domain and re.fullmatch(r"[a-zA-Z0-9.-]+", domain):
-        card = f"https://{domain}/atlas-card.png"
-        page.write_text(page.read_text().replace('"/atlas-card.png"', f'"{card}"'))
-    shutil.copyfile(page, public / "index.html")
+    for name in ("atlas-card.png", "credits.html"):
+        shutil.copyfile(arcade / name, public / name)
+    publish(public, atlas / "screened.json")
     # Only public/ is published. Keep the research build in dist/samples intact.
     if output.exists():
         shutil.rmtree(output)

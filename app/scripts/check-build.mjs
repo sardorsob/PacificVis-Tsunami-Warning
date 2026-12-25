@@ -1,3 +1,5 @@
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -14,12 +16,43 @@ assert.equal(new Set(events.map(e => e.id)).size, 49);
 assert.equal(maps.length, 211);
 assert.deepEqual(maps.sort(), Object.keys(pins).sort());
 
-const entries = await readdir(root, { withFileTypes: true });
-const expected = new Set([...maps, "index.html", "demos.html", "atlas-card.png", "credits.html"]);
+const site = "https://tsunami-propagation-explorer.vercel.app";
+const text = async name => (await read(name)).toString();
+const listing = await text("events/index.html");
+const guides = [...listing.matchAll(/href="(\/events\/[a-z0-9-]+\/)"/g)].map(m => m[1]);
+assert.equal(new Set(guides).size, events.length);
+const paths = ["/", "/credits.html", "/mcp/", "/events/", ...guides];
+const names = paths.map(path => path.slice(1) + (path.endsWith("/") ? "index.html" : ""));
+const sitemap = await text("sitemap.xml");
+assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(),
+  paths.map(path => site + path).sort());
+assert((await text("robots.txt")).includes(site + "/sitemap.xml"));
+const titles = new Set();
+for (const [i, path] of paths.entries()) {
+  const page = await text(names[i]);
+  assert(page.includes('rel="canonical" href="' + site + path + '"'), path);
+  assert(page.includes('property="og:image" content="' + site + '/atlas-card.png"'));
+  assert(page.includes("https://github.com/sardorsob/Tsunami-Propagation"));
+  titles.add(page.match(/<title>(.+?)<\/title>/)[1]);
+}
+assert.equal(titles.size, paths.length);
+for (const [i, event] of events.entries()) {
+  const guide = await text(guides[i].slice(1) + "index.html");
+  assert(guide.includes('href="/demos.html?view=explore&amp;event=' + event.id + '"'));
+  assert(guide.includes('/eventpage/' + event.id + '/'));
+  assert(guide.includes(event.utc));
+  assert.equal(guide.includes("Compare offshore depths"), event.family === "depth");
+  assert.equal(guide.match(/<li>/g).length, event.modes.length);
+}
+const entries = await readdir(root, { withFileTypes: true, recursive: true });
+const expected = new Set([...maps, ...names, "event-search.js", "demos.html", "atlas-card.png", "robots.txt", "sitemap.xml"]);
 const generated = ["demos.js", "demos.css", "land-50m.js", "borders-50m.js", "relief.webp"];
 for (const file of entries) {
-  assert(file.isFile(), file.name);
-  if (expected.delete(file.name)) continue;
+  const path = relative(fileURLToPath(root), join(file.parentPath, file.name)).split(sep).join("/");
+  if (file.isDirectory() && paths.includes("/" + path + "/")) continue;
+  assert(file.isFile(), path);
+  if (expected.delete(path)) continue;
+  assert.equal(file.name, path);
   const key = file.name.replace(/-[\w-]{8}(?=\.(js|css|webp)$)/, "");
   const pos = generated.indexOf(key);
   assert(pos >= 0, "Unexpected output: " + file.name);

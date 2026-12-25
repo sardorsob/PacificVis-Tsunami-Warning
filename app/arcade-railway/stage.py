@@ -18,7 +18,7 @@ card = """<meta property="og:type" content="website"/>
 <meta property="og:image" content="/atlas-card.png"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="Tsunami Propagation Explorer, with historical earthquake locations across the Pacific."/>
+<meta property="og:image:alt" content="Tsunami Propagation Explorer · Pacific epicentres."/>
 <meta name="twitter:card" content="summary_large_image"/>
 """
 page.write_text(markup.replace("</head>", card + "</head>"))

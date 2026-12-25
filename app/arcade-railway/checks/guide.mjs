@@ -12,6 +12,32 @@ try {
   const tour=btn('Take the tour'),dialog=q('dialog[open]');
   await tour.waitFor();
   await wait(400);await snap('front');
+  if (process.argv.includes('--static')) {
+    const github=q('.project-github');
+    assert.equal(await github.getAttribute('href'),'https://github.com/sardorsob/Tsunami-Propagation');
+    const box=await github.boundingBox();
+    assert(box && box.height>=44 && box.x>=0 && box.x+box.width<=page.viewportSize().width);
+    await hit(tour);
+    await hit(dialog.getByRole('link',{name:'Event guides'}));
+    await q('.directory').waitFor();
+    const links=q('.directory a');
+    assert.equal(await links.count(),49);
+    const search=page.getByRole('searchbox');
+    await search.fill('no such event');
+    assert.equal(await q('.directory a:visible').count(),0);
+    await search.fill('Tohoku 2011');
+    assert.equal(await q('.directory a:visible').count(),1);
+    await hit(links.filter({hasText:'Tōhoku'}));
+    await hit(q('.open'));
+    await trigger.waitFor();
+    assert.equal(await pick.inputValue(),'official20110311054624120_30');
+    await hit(btn('Help'));
+    await hit(dialog.getByRole('link',{name:'Local MCP setup'}));
+    await page.getByRole('heading',{name:'Local tsunami MCP server'}).waitFor();
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await hit(page.getByRole('link',{name:'Interactive map'}));
+    await tour.waitFor();
+  }
   assert.equal(await q('.ladder-sort,.events-filter').count(),0);
   await hit(tour);
   await dialog.waitFor();
@@ -50,7 +76,7 @@ try {
   await q('h1').waitFor();
   await hit(q('summary'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await hit(q('nav a'));await tour.waitFor();
+  await hit(page.getByRole('link',{name:'← All events'}));await tour.waitFor();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await go('official20110311054624120_30&t=2');
   await trigger.waitFor();
