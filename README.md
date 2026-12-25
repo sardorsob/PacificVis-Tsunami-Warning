@@ -1,7 +1,7 @@
 # Tsunami Propagation Explorer
 
 How does the shape of the seafloor change the time a tsunami takes to cross the Pacific?
-Explore **49 historical earthquakes from 1996 to 2018** in an interactive map
+Explore **106 selected earthquakes from 1996 to 2026** in an interactive map
 developed for the **PacificVis 2027 Visual Data Storytelling Contest**.
 
 **[Launch the explorer](https://tsunami-propagation-explorer.vercel.app/)** · **[Field guide on GitHub Pages](https://sardorsob.github.io/Tsunami-Propagation/)** · [Search events](https://tsunami-propagation-explorer.vercel.app/events/) · [Sources and methods](https://tsunami-propagation-explorer.vercel.app/credits.html) · [Local MCP guide](https://tsunami-propagation-explorer.vercel.app/mcp/)
@@ -47,7 +47,7 @@ source reports. **Take the tour** is optional. The
 [viewer guide](app/src/demos/README.md) explains the layers, controls, keyboard
 operation, and evidence behind each view.
 
-All 49 events have timing tables, **14** have sampled station records, and
+All 49 events in the original research snapshot have timing tables, **14** have sampled station records, and
 **eight** have published NOAA/NCEI travel-time contours. The Tōhoku bundle
 contains 143,655 accepted observations from four DART stations and six
 coastal gauges. Not every report has a mapped location or a usable station trace.
@@ -81,7 +81,7 @@ Differences show sensitivity to the bathymetry (ocean depth) product,
 grid resolution, or model starting cell. They are not uncertainty bounds,
 observational error estimates, or corrections to the original layer.
 
-**All 49 events have a local interactive comparison.** Of these, 46 compare travel times. In addition
+**All 49 original events have a local interactive comparison.** Of these, 46 compare travel times. In addition
 to the 40 standard events and two single components, [Compare point grids](artifacts/eda/story/point-grids-v1/report.md)
 isolates an earthquake at Atico, Manokwari, Sola and Aitape (1998).
 For Haida Gwaii, Tocopilla and Hojancha, [Compare regional waves](artifacts/eda/story/regional-wave-v1/report.md)
@@ -113,9 +113,11 @@ earthquake by place, UTC date or USGS ID. Try `2011 Japan`, `Tohoku` or
 time before opening a map. Filter by map type and grid comparison, then
 choose a result to open the map or **Details** to read about the event.
 
-The [211 reviewed map files](app/atlas/maps) cover 49 locations. There are
-208 travel-time comparisons across 46 events. Haida Gwaii, Tocopilla and
-Hojancha show offshore depths only. Station traces, Lens B, reported arrivals
+The [469 map files](app/atlas/maps) include 460 travel-time comparisons
+across 97 earthquakes and nine depth-only maps. The [2019–2026 extension](docs/data/modern-events.md)
+adds 57 earthquakes, including [Kamchatka in July 2025](https://tsunami-propagation-explorer.vercel.app/events/2025-07-29-kamchatka-peninsula-russia-232452/)
+and [Sanriku in April 2026](https://tsunami-propagation-explorer.vercel.app/events/2026-04-20-sanriku-japan-075258/).
+The original 49-event research dataset and local MCP snapshot remain separate. Station traces, Lens B, reported arrivals
 and regional wave playback remain in the local research edition. See the
 [methods and credits](app/arcade-railway/credits.html) for interpretation and limits.
 
@@ -152,7 +154,7 @@ checkout private.
 
 The [field guide](https://sardorsob.github.io/Tsunami-Propagation/) lives in
 [`site/`](site). Compare Tōhoku, Maule, the Samoa Islands, Gisborne and Chiniak
-at 2, 6 and 10 hours on the same Pacific map. The guide links to all 49
+at 2, 6 and 10 hours on the same Pacific map. The guide links to all 106
 earthquakes and works without JavaScript.
 Preview it with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`.
 
